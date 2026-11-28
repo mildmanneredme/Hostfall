@@ -86,6 +86,8 @@ export interface Pathfinder {
   readonly reqNeed: Uint8Array;
   readonly status: Uint8Array;
   readonly waypointCount: Uint8Array;
+  /** Index of the waypoint the follower is heading for. */
+  readonly cursor: Uint8Array;
   /** 1 when the path was cut at MAX_WAYPOINTS and the goal was not reached. */
   readonly partial: Uint8Array;
   /** `PATH_SLOTS * MAX_WAYPOINTS * 2` Q8 world coordinates (x, z per waypoint). */
@@ -261,6 +263,7 @@ export function createPathfinder(grid: NavGrid): Pathfinder {
     reqNeed: new Uint8Array(PATH_SLOTS),
     status: new Uint8Array(PATH_SLOTS),
     waypointCount: new Uint8Array(PATH_SLOTS),
+    cursor: new Uint8Array(PATH_SLOTS),
     partial: new Uint8Array(PATH_SLOTS),
     waypoints: new Int32Array(PATH_SLOTS * MAX_WAYPOINTS * 2),
     freeSlots,
@@ -795,6 +798,7 @@ export function requestPath(
   p.reqNeed[h] = need < 1 ? 1 : need > MAX_NEED ? MAX_NEED : need;
   p.waypointCount[h] = 0;
   p.partial[h] = 0;
+  p.cursor[h] = 0;
   p.qHandle[p.qTail % QUEUE_CAPACITY] = h;
   p.qTail++;
   return h;
