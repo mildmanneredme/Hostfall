@@ -1,6 +1,6 @@
 import { isQualityName, type QualityName } from '../render/quality';
 
-export const SCENE_NAMES = ['march', 'clash', 'pan', 'vista'] as const;
+export const SCENE_NAMES = ['march', 'swarm', 'clash', 'pan', 'vista'] as const;
 export type SceneName = (typeof SCENE_NAMES)[number];
 
 /** `fit` frames the whole fight (clash); the others hold a named zoom stop. */
@@ -23,9 +23,14 @@ export interface BenchParams {
   readonly dpr: number | undefined;
   /** Freezes every animation clock at this many seconds (`time=`), for repeatable shots. */
   readonly time: number | undefined;
+  /** Map id (`map=open-field`); live scenes default to the first map, scripted ones to the placeholder terrain. */
+  readonly map: string | undefined;
   /** Start straight away; `autostart=0` waits for the Start button. */
   readonly autostart: boolean;
 }
+
+/** Scenes the sim worker runs; they need a map. */
+export const LIVE_SCENES: readonly SceneName[] = ['march', 'swarm'];
 
 export const DEFAULTS = {
   scene: 'clash',
@@ -75,6 +80,7 @@ export function parseBenchParams(search: string): BenchParams {
     warmup: Math.min(30, Math.max(0, number(q.get('warmup'), DEFAULTS.warmup))),
     dpr: dpr > 0 ? dpr : undefined,
     time: q.get('time') === null ? undefined : Math.max(0, number(q.get('time'), 0)),
+    map: q.get('map') ?? undefined,
     autostart: q.get('autostart') !== '0',
   };
 }

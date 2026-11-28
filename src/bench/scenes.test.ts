@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSnapshotBuffer, FLAG_FRESH, SnapshotReader, SnapshotWriter } from '../sim/snapshot';
-import { SCENE_NAMES } from './params';
+import { LIVE_SCENES, SCENE_NAMES } from './params';
 import { createScene } from './scenes';
 
 const MAP = 384;
@@ -15,15 +15,15 @@ function snapshot(name: (typeof SCENE_NAMES)[number], soldiers: number, tick: nu
 }
 
 // `march` runs on the sim worker; its snapshots are covered by the host and e2e tests.
-const SCRIPTED = SCENE_NAMES.filter((n) => n !== 'march');
+const SCRIPTED = SCENE_NAMES.filter((n) => !LIVE_SCENES.includes(n));
 
-describe('march scene', () => {
+describe.each(['march', 'swarm'] as const)('%s scene', (name) => {
   it('is live and reports whole squads, capped at the soldier capacity', () => {
-    const scene = createScene('march', 10_000, MAP);
+    const scene = createScene(name, 10_000, MAP);
     expect(scene.live).toBe(true);
     expect(scene.soldiers).toBe(10_000);
-    expect(createScene('march', 999_999, MAP).soldiers).toBeLessThanOrEqual(16_300);
-    expect(createScene('march', 0, MAP).soldiers).toBe(0);
+    expect(createScene(name, 999_999, MAP).soldiers).toBeLessThanOrEqual(16_300);
+    expect(createScene(name, 0, MAP).soldiers).toBe(0);
   });
 });
 

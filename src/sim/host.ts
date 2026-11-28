@@ -1,4 +1,4 @@
-import { createSnapshotBuffer, SnapshotWriter } from './snapshot';
+import { createSnapshotBuffer, MAX_SOLDIERS, SnapshotWriter } from './snapshot';
 import {
   clearFreshFlags,
   createSim,
@@ -8,7 +8,11 @@ import {
   submit,
   writeWorldSnapshot,
 } from './core';
+import { MAPS } from '../data/maps';
+import { buildNavGrid } from './nav/grid';
+import { createMovement, registerMovement } from './nav/movement';
 import { setupMarch } from './scenarios/march';
+import { setupSwarm } from './scenarios/swarm';
 import { POOL_SIZE, SPEEDS, type FromWorker, type ToWorker, type UiDelta } from './protocol';
 import type { Sim } from './core';
 
@@ -63,9 +67,15 @@ export class SimHost {
   handle(message: ToWorker): void {
     switch (message.type) {
       case 'init': {
-        const mapSize = message.mapSize;
+        const map = MAPS.find((m) => m.id === message.mapId) ?? (MAPS[0] as (typeof MAPS)[number]);
+        const mapSize = map.cells * map.cellM;
         const sim = createSim({ seed: message.seed, mapX: mapSize * 256, mapZ: mapSize * 256 });
-        const info = setupMarch(sim, message.soldiers, mapSize);
+        const mv = createMovement(buildNavGrid(map), MAX_SOLDIERS);
+        registerMovement(sim, mv);
+        const info =
+          message.scenario === 'swarm'
+            ? setupSwarm(sim, mv, message.soldiers, mapSize)
+            : setupMarch(sim, mv, message.soldiers, mapSize);
         const profiler = enableProfiler(sim, this.now);
         this.sim = sim;
         this.slowMs = message.slowMs;

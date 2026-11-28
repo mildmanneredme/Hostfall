@@ -12,10 +12,10 @@ export const SPEEDS = [1, 2, 4] as const;
 export interface InitMessage {
   readonly type: 'init';
   readonly seed: number;
-  readonly scenario: 'march';
+  readonly scenario: 'march' | 'swarm';
   readonly soldiers: number;
-  /** Map side in metres. */
-  readonly mapSize: number;
+  /** Id of a map in `data/maps` (the first map when unknown). */
+  readonly mapId: string;
   /** Test hook: milliseconds each tick busy-waits, to show the main thread stays responsive. */
   readonly slowMs: number;
 }

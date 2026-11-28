@@ -576,3 +576,32 @@ export function placeSquad(w: World, mv: Movement, id: number): void {
     s.heading[i] = facing;
   }
 }
+
+/**
+ * A spot for a new squad near (x, z) (Q8): the point itself if it has room for a squad, else
+ * the nearest of a spiral of candidate points 8 m apart. Scenarios use it to place squads on
+ * maps with walls. Returns false when nothing is free within 12 rings.
+ */
+export function findOpenSpot(mv: Movement, x: number, z: number, out: Int32Array): boolean {
+  const g = mv.grid;
+  const q8 = g.cellM * 256;
+  const step = 2048; // 8 m
+  for (let ring = 0; ring <= 12; ring++) {
+    for (let dz = -ring; dz <= ring; dz++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        if ((dx < 0 ? -dx : dx) !== ring && (dz < 0 ? -dz : dz) !== ring) continue;
+        const px = x + dx * step;
+        const pz = z + dz * step;
+        const cx = Math.floor(px / q8);
+        const cz = Math.floor(pz / q8);
+        if (cx < 0 || cz < 0 || cx >= g.cells || cz >= g.cells) continue;
+        if ((mv.pathfinder.clearance[cz * g.cells + cx] as number) >= 3) {
+          out[0] = px;
+          out[1] = pz;
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}

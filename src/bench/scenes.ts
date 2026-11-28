@@ -155,13 +155,13 @@ export function createScene(
   mapSize: number,
   zoom: ZoomMode = 'fit',
 ): BenchScene {
-  if (name === 'march') {
+  if (name === 'march' || name === 'swarm') {
     return {
       name,
       soldiers: marchSoldiers(soldiers),
       live: true,
       write: () => {
-        throw new Error('march runs on the sim worker');
+        throw new Error(`${name} runs on the sim worker`);
       },
       camera: (_elapsed, _seconds, camera) => camera.setWidth(camera.zoomStops().Theatre),
     };
