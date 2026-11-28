@@ -10,6 +10,9 @@ export const REPLAY_VERSION = 1;
 export const CHECKPOINT_TICKS = 50;
 
 export interface ReplayCommand {
+  /** Sim tick at which the command was submitted; the player submits it at the same tick. */
+  at: number;
+  /** Tick the command executes on. */
   tick: number;
   playerId: number;
   type: number;
@@ -60,6 +63,7 @@ export function startRecording(
   };
   sim.onAccepted = (cmd) => {
     replay.commands.push({
+      at: sim.world.tick,
       tick: cmd.tick,
       playerId: cmd.playerId,
       type: cmd.type,
@@ -105,11 +109,13 @@ export function playReplay(
   let cp = 0;
   let divergedAt = -1;
   while (sim.world.tick < replay.ticks) {
-    // Feed commands up to 64 ticks ahead, in recorded (submission) order.
-    while (next < replay.commands.length) {
-      const c = replay.commands[next] as ReplayCommand;
-      if (c.tick > sim.world.tick + 64) break;
-      submit(sim, c);
+    // Submit each command on the tick it was originally submitted, in recorded order, so
+    // the queue sees exactly what it saw during the match (including when it filled up).
+    while (
+      next < replay.commands.length &&
+      (replay.commands[next] as ReplayCommand).at <= sim.world.tick
+    ) {
+      submit(sim, replay.commands[next] as ReplayCommand);
       next++;
     }
     stepSim(sim);

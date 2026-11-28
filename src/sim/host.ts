@@ -1,0 +1,158 @@
+import { createSnapshotBuffer, SnapshotWriter } from './snapshot';
+import { clearFreshFlags, createSim, simHash, stepSim, submit, writeWorldSnapshot } from './core';
+import { setupMarch } from './scenarios/march';
+import { POOL_SIZE, SPEEDS, type FromWorker, type ToWorker, type UiDelta } from './protocol';
+import type { Sim } from './core';
+
+/**
+ * The worker's brain, separate from the `self.onmessage` wiring so it can be driven from
+ * tests with a fake clock. It owns the sim and the snapshot buffer pool; the worker entry
+ * (`worker.ts`) only forwards messages and calls {@link SimHost.pump} on a timer.
+ */
+
+const TICK_MS = 100;
+/** Ticks run per pump at most; beyond this the backlog is dropped (the sim falls behind real time). */
+const MAX_CATCHUP = 8;
+/** Milliseconds a pump may spend on catch-up ticks after its first. */
+const PUMP_BUDGET_MS = 40;
+
+export type Post = (message: FromWorker, transfer: ArrayBuffer[]) => void;
+
+export class SimHost {
+  private sim: Sim | null = null;
+  private paused = false;
+  private speed = 1;
+  private slowMs = 0;
+  private nextAt = 0;
+  private readonly pool: ArrayBuffer[] = [];
+  private writeMs = 0;
+  // One-second window of tick timings.
+  private windowStart = 0;
+  private windowSum = 0;
+  private windowTicks = 0;
+  private windowMax = 0;
+  private meanMs = 0;
+  private maxMs = 0;
+  private readonly delta = {
+    tick: 0,
+    soldiers: 0,
+    squads: 0,
+    paused: false,
+    speed: 1,
+    tickMsMean: 0,
+    tickMsMax: 0,
+    writeMs: 0,
+    hash: 0,
+  };
+
+  constructor(
+    private readonly post: Post,
+    private readonly now: () => number,
+  ) {}
+
+  handle(message: ToWorker): void {
+    switch (message.type) {
+      case 'init': {
+        const mapSize = message.mapSize;
+        const sim = createSim({ seed: message.seed, mapX: mapSize * 256, mapZ: mapSize * 256 });
+        const info = setupMarch(sim, message.soldiers, mapSize);
+        this.sim = sim;
+        this.slowMs = message.slowMs;
+        this.nextAt = 0;
+        this.pool.length = 0;
+        for (let i = 0; i < POOL_SIZE; i++) this.pool.push(createSnapshotBuffer());
+        this.post({ type: 'ready', soldiers: info.soldiers, squads: info.squads }, []);
+        break;
+      }
+      case 'command':
+        if (this.sim) submit(this.sim, message.command);
+        break;
+      case 'pause':
+        this.paused = message.paused;
+        this.nextAt = 0;
+        break;
+      case 'speed':
+        if ((SPEEDS as readonly number[]).includes(message.speed)) this.speed = message.speed;
+        break;
+      case 'recycle':
+        if (this.pool.length < POOL_SIZE) this.pool.push(message.buffer);
+        break;
+    }
+  }
+
+  /** Current tick of the sim, or -1 before init. */
+  get tick(): number {
+    return this.sim ? this.sim.world.tick : -1;
+  }
+
+  /** Runs the ticks that are due and sends one snapshot for them. Call every few milliseconds. */
+  pump(): void {
+    const sim = this.sim;
+    if (!sim) return;
+    const t = this.now();
+    if (this.paused) {
+      this.nextAt = 0;
+      return;
+    }
+    if (this.nextAt === 0) this.nextAt = t;
+    const step = TICK_MS / this.speed;
+    let ran = 0;
+    // At least one tick per pump, then catch up only while the pump stays short, so a slow
+    // sim still reads its messages (commands, pause) between ticks.
+    while (
+      this.nextAt <= t &&
+      ran < MAX_CATCHUP &&
+      (ran === 0 || this.now() - t < PUMP_BUDGET_MS)
+    ) {
+      const t0 = this.now();
+      stepSim(sim);
+      if (this.slowMs > 0) while (this.now() - t0 < this.slowMs) /* busy wait */ ;
+      this.recordTick(this.now() - t0, t);
+      this.nextAt += step;
+      ran++;
+    }
+    if (this.nextAt <= t) this.nextAt = t + step; // too far behind: drop the backlog
+    if (ran > 0) this.sendSnapshot();
+  }
+
+  private recordTick(ms: number, t: number): void {
+    if (this.windowStart === 0) this.windowStart = t;
+    this.windowSum += ms;
+    this.windowTicks++;
+    if (ms > this.windowMax) this.windowMax = ms;
+    if (t - this.windowStart >= 1000) {
+      this.meanMs = this.windowSum / this.windowTicks;
+      this.maxMs = this.windowMax;
+      this.windowStart = t;
+      this.windowSum = 0;
+      this.windowTicks = 0;
+      this.windowMax = 0;
+    }
+  }
+
+  private sendSnapshot(): void {
+    const sim = this.sim;
+    const buffer = this.pool.pop();
+    // The main thread still holds every buffer: skip this snapshot, the sim carries on and
+    // fresh flags stay set until one is delivered.
+    if (!sim || !buffer) return;
+    const t0 = this.now();
+    const writer = new SnapshotWriter(buffer);
+    writeWorldSnapshot(sim.world, writer);
+    writer.finish();
+    clearFreshFlags(sim.world);
+    this.writeMs = this.now() - t0;
+    const d = this.delta;
+    d.tick = sim.world.tick;
+    d.soldiers = sim.world.soldierCount;
+    d.squads = sim.world.squadOrderLen;
+    d.paused = this.paused;
+    d.speed = this.speed;
+    d.tickMsMean = this.meanMs;
+    d.tickMsMax = this.maxMs;
+    d.writeMs = this.writeMs;
+    d.hash = sim.world.tick % 50 === 0 ? simHash(sim) : d.hash;
+    const ui: UiDelta = { ...d };
+    this.post({ type: 'snapshot', buffer, tick: sim.world.tick, ui }, [buffer]);
+  }
+}

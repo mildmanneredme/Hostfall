@@ -1,0 +1,76 @@
+import type { Command } from '../sim/commands';
+import type { FromWorker, InitMessage, ToWorker, UiDelta } from '../sim/protocol';
+import { SnapshotReader } from '../sim/snapshot';
+
+/**
+ * Main-thread end of the sim worker (architecture doc section 2). Commands go out as plain
+ * messages; snapshots come back as transferred buffers, are handed to the listener and then
+ * returned to the worker's pool straight away. The renderer copies what it needs inside the
+ * callback, so a buffer is never held across frames.
+ */
+
+export interface SimBridgeOptions {
+  readonly seed: number;
+  readonly soldiers: number;
+  readonly mapSize: number;
+  /** Test hook: per-tick busy-wait in the worker, in milliseconds. */
+  readonly slowMs?: number;
+}
+
+export type SnapshotListener = (reader: SnapshotReader, ui: UiDelta) => void;
+
+export interface SimBridge {
+  /** Resolves with the scenario's real soldier count once the worker has built it. */
+  readonly ready: Promise<{ soldiers: number; squads: number }>;
+  onSnapshot(listener: SnapshotListener): void;
+  send(command: Command): void;
+  setPaused(paused: boolean): void;
+  setSpeed(speed: number): void;
+  /** Latest HUD state from the worker, or null before the first snapshot. */
+  latest(): UiDelta | null;
+  dispose(): void;
+}
+
+export function createSimBridge(options: SimBridgeOptions): SimBridge {
+  const worker = new Worker(new URL('./simWorker.ts', import.meta.url), { type: 'module' });
+  const listeners: SnapshotListener[] = [];
+  let latest: UiDelta | null = null;
+  let resolveReady!: (info: { soldiers: number; squads: number }) => void;
+  const ready = new Promise<{ soldiers: number; squads: number }>((r) => (resolveReady = r));
+
+  function post(message: ToWorker, transfer: Transferable[] = []): void {
+    worker.postMessage(message, transfer);
+  }
+
+  worker.onmessage = (event: MessageEvent<FromWorker>) => {
+    const m = event.data;
+    if (m.type === 'ready') {
+      resolveReady({ soldiers: m.soldiers, squads: m.squads });
+      return;
+    }
+    latest = m.ui;
+    const reader = new SnapshotReader(m.buffer);
+    for (const listener of listeners) listener(reader, m.ui);
+    post({ type: 'recycle', buffer: m.buffer }, [m.buffer]);
+  };
+
+  const init: InitMessage = {
+    type: 'init',
+    seed: options.seed,
+    scenario: 'march',
+    soldiers: options.soldiers,
+    mapSize: options.mapSize,
+    slowMs: options.slowMs ?? 0,
+  };
+  post(init);
+
+  return {
+    ready,
+    onSnapshot: (listener) => void listeners.push(listener),
+    send: (command) => post({ type: 'command', command }),
+    setPaused: (paused) => post({ type: 'pause', paused }),
+    setSpeed: (speed) => post({ type: 'speed', speed }),
+    latest: () => latest,
+    dispose: () => worker.terminate(),
+  };
+}

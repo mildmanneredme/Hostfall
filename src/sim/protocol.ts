@@ -1,0 +1,52 @@
+import type { Command } from './commands';
+
+/**
+ * Messages between the main thread and the sim worker (architecture doc section 2). Plain
+ * data only, so they survive structured cloning. Snapshot buffers move by transfer and come
+ * back through `recycle` (a pool of {@link POOL_SIZE}).
+ */
+
+export const POOL_SIZE = 3;
+export const SPEEDS = [1, 2, 4] as const;
+
+export interface InitMessage {
+  readonly type: 'init';
+  readonly seed: number;
+  readonly scenario: 'march';
+  readonly soldiers: number;
+  /** Map side in metres. */
+  readonly mapSize: number;
+  /** Test hook: milliseconds each tick busy-waits, to show the main thread stays responsive. */
+  readonly slowMs: number;
+}
+
+export type ToWorker =
+  | InitMessage
+  | { readonly type: 'command'; readonly command: Command }
+  | { readonly type: 'pause'; readonly paused: boolean }
+  | { readonly type: 'speed'; readonly speed: number }
+  | { readonly type: 'recycle'; readonly buffer: ArrayBuffer };
+
+/** Small per-tick state for the HUD (the "UI delta"). */
+export interface UiDelta {
+  readonly tick: number;
+  readonly soldiers: number;
+  readonly squads: number;
+  readonly paused: boolean;
+  readonly speed: number;
+  /** Mean milliseconds per tick over the last second, and the worst tick in that window. */
+  readonly tickMsMean: number;
+  readonly tickMsMax: number;
+  /** Milliseconds the worker spent writing the last snapshot. */
+  readonly writeMs: number;
+  readonly hash: number;
+}
+
+export type FromWorker =
+  | { readonly type: 'ready'; readonly soldiers: number; readonly squads: number }
+  | {
+      readonly type: 'snapshot';
+      readonly buffer: ArrayBuffer;
+      readonly tick: number;
+      readonly ui: UiDelta;
+    };

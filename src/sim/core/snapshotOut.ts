@@ -1,0 +1,45 @@
+import type { SnapshotWriter } from '../snapshot';
+import type { World } from './world';
+
+/** Largest unit type id the snapshot writer sweeps (types are small integers). */
+export const MAX_UNIT_TYPES = 16;
+
+/**
+ * Writes every live soldier into `writer` sorted by unit type (architecture doc 4.5):
+ * one sweep of the squads per type, so soldiers of a squad stay contiguous. Positions
+ * go out as metres. Fresh flags are left as they are; the caller clears them with
+ * `clearFreshFlags` once the snapshot is actually delivered. Allocation-free.
+ * Returns the number of soldiers written.
+ */
+export function writeWorldSnapshot(w: World, writer: SnapshotWriter): number {
+  const s = w.soldiers;
+  const q = w.squads;
+  writer.begin(w.tick);
+  let written = 0;
+  for (let type = 0; type < MAX_UNIT_TYPES; type++) {
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      if (q.unitType[id] !== type) continue;
+      const first = q.first[id] as number;
+      const end = first + (q.count[id] as number);
+      const owner = q.owner[id] as number;
+      for (let i = first; i < end; i++) {
+        const ok = writer.addSoldier(
+          (s.posX[i] as number) / 256,
+          (s.posZ[i] as number) / 256,
+          s.heading[i] as number,
+          type,
+          id,
+          s.animState[i] as number,
+          s.animSeed[i] as number,
+          owner,
+          s.flags[i] as number,
+          s.uid[i] as number,
+        );
+        if (!ok) return written;
+        written++;
+      }
+    }
+  }
+  return written;
+}

@@ -1,4 +1,4 @@
-import { createPlaceholderMover } from '../app/placeholderMover';
+import { marchSoldiers } from '../sim/scenarios/march';
 import type { GameCamera } from '../render/camera';
 import { FLAG_FRESH, type SnapshotWriter } from '../sim/snapshot';
 import type { SceneName, ZoomMode } from './params';
@@ -13,6 +13,8 @@ export interface BenchScene {
   readonly name: SceneName;
   /** Soldiers the scene actually writes (rounded down to whole squads). */
   readonly soldiers: number;
+  /** True when the sim worker produces this scene's snapshots; `write` is then unused. */
+  readonly live?: boolean;
   /** Writes snapshot number `tick` (10 Hz). */
   write(writer: SnapshotWriter, tick: number): void;
   /** Positions the camera for `elapsed` seconds into a run of `seconds`. */
@@ -147,11 +149,13 @@ export function createScene(
   zoom: ZoomMode = 'fit',
 ): BenchScene {
   if (name === 'march') {
-    const mover = createPlaceholderMover(soldiers, mapSize);
     return {
       name,
-      soldiers: mover.soldiers,
-      write: (writer, tick) => mover.write(writer, tick),
+      soldiers: marchSoldiers(soldiers),
+      live: true,
+      write: () => {
+        throw new Error('march runs on the sim worker');
+      },
       camera: (_elapsed, _seconds, camera) => camera.setWidth(camera.zoomStops().Theatre),
     };
   }

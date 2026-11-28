@@ -6,6 +6,16 @@ export const fps = signal(0);
 export const frameMs = signal(0);
 
 /** Render-spike counters shown in the debug overlay (full overlay arrives in M1-T5). */
+/** Worker sim readout for the debug overlay. */
+export const simStats = signal({
+  tick: 0,
+  tickMsMean: 0,
+  tickMsMax: 0,
+  writeMs: 0,
+  paused: false,
+  speed: 1,
+});
+
 export const debugStats = signal({
   soldiers: 0,
   snapshotWrites: 0,

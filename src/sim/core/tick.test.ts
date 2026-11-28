@@ -220,6 +220,24 @@ describe('replay', () => {
     expect(res.divergedAt).toBe(150);
   });
 
+  it('replays a burst larger than the queue exactly as it was recorded', () => {
+    const sim = newSim(11);
+    const id = squad(sim, 0);
+    const rec = startRecording(sim, { map: 'test', seed: 11, players: 1 });
+    // 600 commands in one tick: 512 fit, the rest are refused, in the match and in the replay.
+    for (let i = 0; i < 600; i++) {
+      submit(sim, cmd({ squadIds: [id], tick: 2, x: (i + 1) * 256, flags: CMD_QUEUE }));
+    }
+    for (let t = 0; t < 100; t++) {
+      stepSim(sim);
+      rec.afterStep(sim);
+    }
+    expect(rec.replay.commands.length).toBe(512);
+    const res = playReplay(JSON.parse(JSON.stringify(rec.replay)), (s) => void squad(s, 0));
+    expect(res.divergedAt).toBe(-1);
+    expect(res.hash).toBe(simHash(sim));
+  });
+
   it('rejects an unknown replay version', () => {
     const sim = newSim();
     const rec = startRecording(sim, { map: 'test', seed: 1, players: 1 });

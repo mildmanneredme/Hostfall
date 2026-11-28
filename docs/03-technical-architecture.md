@@ -70,7 +70,8 @@ src/
     ai/                strategic layer and per-faction modules
     commands.ts        command types and validation
     snapshot.ts        render snapshot and UI delta encoding
-    worker.ts          worker entry: message loop only
+    host.ts            SimHost: owns the sim, tick scheduling and the snapshot pool
+    protocol.ts        messages between main thread and worker
   render/              three.js scene. Reads snapshots only.
     units/             instanced unit renderer, LOD, animation textures
     terrain/           heightmap mesh, splat material, fog overlay, rootmat overlay
@@ -79,7 +80,7 @@ src/
     camera.ts
   input/               pointer and keyboard to intents; gesture recognisers
   ui/                  Preact HUD, menus, layout
-  app/                 bootstrap, worker bridge, settings, quality governor, storage
+  app/                 bootstrap, worker entry (simWorker.ts: message loop only), worker bridge, settings, quality governor, storage
   data/                unit, faction and map definitions (typed data, no logic)
   bench/               benchmark scenes and the /bench page
 tests/                 cross-module tests; unit tests sit beside their source

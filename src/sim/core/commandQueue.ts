@@ -1,5 +1,6 @@
 import {
   CMD_QUEUE,
+  CommandType,
   MAX_COMMAND_SQUADS,
   MAX_COMMAND_TYPE,
   MAX_PLAYERS,
@@ -110,8 +111,8 @@ export function submitCommand(q: CommandQueue, w: World, cmd: Command): RejectRe
   return Reject.None;
 }
 
-/** Appends or replaces a squad's orders. Returns false when the ring is full. */
-function giveOrder(
+/** Appends or replaces a squad's orders (also used by scripted systems). Returns false when the ring is full. */
+export function giveOrder(
   w: World,
   id: number,
   kind: number,
@@ -173,7 +174,7 @@ export function applyCommands(q: CommandQueue, w: World, mapX: number, mapZ: num
 }
 
 function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: number): void {
-  const needsTarget = q.type[e] !== 2; // Hold has no target
+  const needsTarget = q.type[e] !== CommandType.Hold;
   const x = q.x[e] as number;
   const z = q.z[e] as number;
   if (needsTarget && (x < 0 || z < 0 || x > mapX || z > mapZ)) {
