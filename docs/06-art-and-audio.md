@@ -109,8 +109,8 @@ darker), a team-colour mask, and an emissive channel.
 
 - **Per-instance tint jitter** of about 5% value so ranks do not look
   cloned, and small heading jitter for Skein.
-- **Directional blob shadows** under every soldier: one instanced quad per
-  soldier, stretched away from the sun, in one draw call. They replace
+- **Directional blob shadows** under every soldier drawn at L0 to L2 (none
+  under L3 squad icons): one instanced quad per soldier, stretched away from the sun, in one draw call. They replace
   per-soldier shadow maps at every quality tier.
 - **Squad standards:** one tall banner per squad (Compact and Kilnborn;
   Skein carry a glowing crest instead), team-coloured cloth with a
@@ -162,14 +162,15 @@ These sit inside the performance doc's budgets; they do not add to them.
 | Item | Draw calls | Triangles (Theatre view) | Per frame CPU |
 | --- | --- | --- | --- |
 | Terrain, water, cloud sea | at most 4 plus terrain chunks | as today plus 4 | none beyond uniforms |
-| Decoration | at most 6 | at most 150 k (mobile), 400 k (desktop) | none beyond uniforms |
-| Blob shadows and standards | 2 | 2 per soldier plus a few hundred | none beyond uniforms |
+| Decoration | at most 6 | at most 60 k (Low, mobile floor), 150 k (Medium), 400 k (High, desktop); on Low, density is set so `clash` and `pan` stay under the floor's 300 k total | none beyond uniforms |
+| Blob shadows and standards | 2 | 2 per soldier drawn at L0 to L2 (none under L3 icons) plus a few hundred | none beyond uniforms |
 | Post pass | 1 (Medium, High) | 2 | none |
 | Light bake at load | 0 | 0 | under 300 ms on the mobile reference for a Medium map, off the critical path where possible |
 
 The `clash` bench at 10,000 soldiers must stay within the M1 gate figures
-on every quality preset, and the frame time on the desktop and phone used
-for M1 must not rise by more than 2 ms at Battle zoom. If a feature breaks
+on every quality preset, and the frame time on the product owner's desktop
+and phone must not rise by more than 2 ms at Battle zoom over the pinned M1
+baseline in [docs/perf/M1.md section 7](perf/M1.md). If a feature breaks
 that, it goes behind High or is cut.
 
 ### 1.11 Faction silhouette rule

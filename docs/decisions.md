@@ -6,9 +6,14 @@ Newest first. See [08-workflow.md](08-workflow.md) "Changing the plan".
 ## 2026-11-28: Art direction "living relief map" and a parallel art track
 
 The product owner judged the M1 view "horribly basic as a game" and asked
-for the art to be uplifted now rather than at M12. M1 left headroom (10,000
-soldiers at 60 fps on a real phone, 5 draw calls, about 0.3 ms CPU), so the
-plan spends some of it on looks. Art doc section 1 now defines a concrete,
+for the art to be uplifted now rather than at M12. M1's software-GL counts
+leave large draw-call and triangle headroom (8 calls, at most about 220k
+triangles at 10,000 soldiers against budgets of 80 to 200 calls and 300k to
+2 M triangles). The one device run so far (docs/perf/M1.md section 5) shows
+the pipeline works on a real phone, but it was icons-only on a flagship GPU,
+so frame-time headroom is unproven until the M1 gate runs. The plan
+therefore spends draw calls and triangles carefully and measures frame time
+against a pinned M1 baseline (docs/perf/M1.md section 7). Art doc section 1 now defines a concrete,
 original target: a sun-raked terrain with contour lines, baked terrain and
 scenery shadows, a cloud-sea map edge, water, instanced decoration,
 lacquered-miniature soldiers with faction materials, directional blob
@@ -18,7 +23,8 @@ bench only, run in parallel with M2 onwards. The performance doc's shadow
 row changes from "blob shadows on low and medium, a shadow map on high" to
 baked static shadows plus blob shadows on every tier, which is cheaper and
 consistent across devices. Budgets are unchanged; the art track must keep
-Battle-zoom frame time within 2 ms of M1 on the product owner's devices.
+Battle-zoom frame time within 2 ms of the pinned M1 baseline on the product
+owner's devices.
 A reference mockup and screenshots are in `docs/art/`.
 
 ## 2026-11-28: Snapshots carry a stable soldier uid; the renderer pairs by uid

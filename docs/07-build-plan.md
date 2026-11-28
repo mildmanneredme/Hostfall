@@ -30,7 +30,9 @@ of Done in the workflow doc holds, and the Reviewer has approved.
 
 The art track (A) runs alongside M2 onwards with its own Builder. It touches
 only `src/render/`, `src/ui/`, `src/bench/`, `e2e/` and docs, never
-`src/sim/`, so it does not collide with the simulation milestones.
+`src/sim/` or `src/data/`, so it does not collide with the simulation
+milestones. A-T4 and A-T5 edit the unit renderer, which M2-T4 rewires to the
+worker snapshot, so they land after M2-T4 merges (or rebase onto it).
 
 Critical path: M0 → M1 → M2 → M3 → M5 → M7 → M8. M4 can start once M2 is
 merged, and M6 once M4 is merged, in parallel with M5. M10 and M11 can run in
@@ -83,24 +85,29 @@ Every task in this track:
   the numbers on `main` (draw calls, triangles, average and 99th percentile
   frame time), measured the same way in the same container, and says they
   are emulated;
-- stays inside the budgets in art doc section 1.10.
+- stays inside the budgets in art doc section 1.10;
+- changes no sim state hash (the track never touches `src/sim/` or
+  `src/data/`).
+
+The frame-time baseline is the pinned pre-art deployment in
+`docs/perf/M1.md` section 7, not the live production URL.
 
 Order: A-T1 first. Then A-T2 → A-T3 → A-T6 (terrain line) and A-T4 → A-T5 →
-A-T8 (units line). A-T7 needs A-T1. A-T9 is *(parallel ok)* at any time.
+A-T8 (units line; A-T4 and A-T5 after M2-T4). A-T7 needs A-T1. A-T9 is *(parallel ok)* at any time.
 A-T10 is last.
 
 | Task | Deliverable | Acceptance |
 | --- | --- | --- |
 | A-T1 | Look foundation: `render/materials/lightingGlsl.ts` (sun, hemisphere sky, wrap, rim, height haze, cloud shadows per art doc 1.3) used by terrain and unit materials; light preset as data (`render/look/presets.ts`, *Golden afternoon*); ACES tone mapping and correct colour space for every material; scene background matches the haze. A deterministic `vista` bench scene (fixed seed, `time=` parameter to freeze animation) and `npm run shots`, a Playwright script that saves the fixed views listed above to `shots/` (git-ignored) | Shots attached; draw calls and triangles on `clash` unchanged; all materials read their light from the preset (test); no per-frame allocation added |
-| A-T2 | Terrain surface per art doc 1.4: five layers with macro variation, cliff strata, 2 m and 10 m contour lines, baked light texture (R sun visibility, G ambient occlusion) computed at load from the heightfield in `render/terrain/lightBake.ts`, sampled by terrain and units | Unit tests: a ridge shadows its lee side and a flat map is fully lit; AO is lower in a valley than on a peak. Bake time for the 512 m test map reported (container figure); terrain still 4 or fewer draw calls |
+| A-T2 | Terrain surface per art doc 1.4: five layers with macro variation, cliff strata, 2 m and 10 m contour lines, baked light texture (R sun visibility, G ambient occlusion) computed at load from the heightfield in `render/terrain/lightBake.ts`, sampled by terrain and units | Unit tests: a ridge shadows its lee side and a flat map is fully lit; AO is lower in a valley than on a peak. Bake times for the 512 m test map at 1 m (Medium) and 0.5 m (High) texels reported (container figures); terrain still 4 or fewer draw calls |
 | A-T3 | Map edge and water: plateau falloff with cliffs at the edges of the placeholder test map, cloud-sea plane, water plane with depth tint, ripples, glint and shoreline band; `waterLevel` and edge settings as render options so M3-T1 maps can supply them | Strategic zoom shows the map as an island in cloud with no gaps or seams at any zoom (shots); at most 2 extra draw calls |
-| A-T4 | Soldier recipes v2 per art doc 1.6: primitive kit (tapered and faceted cylinders, rounded heads, boxes) with per-part colour, team mask and emissive carried through the VAT bake; three faction recipes (Compact line infantry, Skein brood, Kilnborn construct) at L0 and L1, impostors baked from them; per-instance tint jitter; bench parameter `factions=` to pick which faction each side uses | Triangle budgets per art doc section 3 hold (extend the soldier-geometry budget test); team mask covers at least 30% of the projected silhouette from the game camera (test using a render or projected-area calculation); silhouette screenshots of one squad per faction with team colour removed attached |
-| A-T5 | Grounding: directional blob shadows (one instanced quad per drawn soldier, one draw call, all tiers) and squad standards (one per squad at the rear, team cloth with per-player sigil shape, wind sway, one draw call), placed from data the renderer already computes per snapshot | Exactly 2 extra draw calls; instance buffers written only on snapshots; standards hide with the squad when it is culled |
-| A-T6 | Decoration per art doc 1.5: deterministic scatter from a seed and the heightfield (render-only), instanced conifers, broadleaf trees, rocks, and grass tufts at Close zoom; two tree LODs; wind sway; tree and rock shadows written into the light bake; density per quality preset; chunk culling | Same seed gives the same scatter (test); budgets in art doc 1.10 hold at Theatre on Low and High |
+| A-T4 | Soldier recipes v2 per art doc 1.6: primitive kit (tapered and faceted cylinders, rounded heads, boxes) with per-part colour, team mask and emissive carried through the VAT bake; three faction recipes (Compact line infantry, Skein brood, Kilnborn construct) at L0 and L1, kept in `src/render/units/` keyed by unit type (not in `src/data/`; faction data in M7, M10 and M11 maps its units onto these recipes), impostors baked from them; per-instance tint jitter; bench parameter `factions=` to pick which faction each side uses | Triangle budgets per art doc section 3 hold (extend the soldier-geometry budget test); team mask covers at least 30% of the projected silhouette from the game camera (test using a render or projected-area calculation); silhouette screenshots of one squad per faction with team colour removed attached |
+| A-T5 | Grounding: directional blob shadows (one instanced quad per soldier drawn at L0 to L2, none under L3 icons, one draw call, all tiers) and squad standards (one per squad at the rear, team cloth with per-player sigil shape, wind sway, one draw call), placed from data the renderer already computes per snapshot | Exactly 2 extra draw calls; instance buffers written only on snapshots; standards hide with the squad when it is culled |
+| A-T6 | Decoration per art doc 1.5: deterministic scatter from a seed and the heightfield (render-only), instanced conifers, broadleaf trees, rocks, and grass tufts at Close zoom; two tree LODs; wind sway; tree and rock shadows written into the light bake; density per quality preset; chunk culling | Same seed gives the same scatter (test); budgets in art doc 1.10 hold at Theatre on Low and High, and `clash` and `pan` on Low stay under 300 k triangles in total |
 | A-T7 | Post: one combined pass on Medium and High (tone map, split-tone grade, saturation, vignette) and the Low path with tone mapping in materials; optional depth ink outline and tilt-shift on High behind flags, each kept only if measured under 0.5 ms | Low has no render target; Medium and High add exactly one full-screen pass; screenshots on all three presets |
 | A-T8 | Pooled instanced particle system in `render/fx` with fixed budgets per preset (art doc section 4), driven by emitters; ambient motes, march dust per moving squad (one emitter per squad), Skein spores and Kilnborn embers as emitter presets; an API that M5-T5 can feed with snapshot fx events | Pools never grow (test); one draw call per particle material; particle counts hold at the preset budgets in `clash` |
 | A-T9 *(parallel ok)* | UI tone per art doc 1.9: `src/ui/theme.css` custom properties, restyle of the existing FPS overlay and the `/bench` panel, system font stack until a licensed font is chosen | All interactive elements at least 44 CSS px (Playwright check); no other layout changes |
-| A-T10 | Look report `docs/perf/art.md`: before and after shots at every zoom, `clash` numbers on every preset against M1, bake times, and a run list for the product owner's phone and desktop | Report merged. **Check:** product owner reviews the look on a phone and a desktop; frame time at Battle zoom rises by no more than 2 ms over M1 on those devices |
+| A-T10 | Look report `docs/perf/art.md`: before and after shots at every zoom, `clash` numbers on every preset against M1, bake times, and a run list for the product owner's phone and desktop | Report merged. **Check:** product owner reviews the look on a phone and a desktop; frame time at Battle zoom rises by no more than 2 ms over the pinned baseline in `docs/perf/M1.md` section 7 on those devices |
 
 ## M2 Simulation core
 
