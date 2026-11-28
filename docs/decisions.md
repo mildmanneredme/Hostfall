@@ -3,6 +3,48 @@
 Dated one-paragraph records of changes to design, architecture or budgets.
 Newest first. See [08-workflow.md](08-workflow.md) "Changing the plan".
 
+## 2026-11-28: Art target raised to high fidelity; AI-generated models
+
+The product owner reviewed the "living relief map" mockup and found it still
+too low-fidelity, asking for AAA-grade graphics, and chose AI-generated 3D
+models as the asset source. The art target (art doc section 1) becomes
+physically based and high fidelity: image-based lighting, a real-time sun
+shadow map, GTAO, bloom, SMAA, an instanced grass field, detail normal maps
+and material classes per unit vertex. The relief-map features (baked light
+texture, blob shadows, cloud-sea edge) stay as the Low and Medium path, and
+contour lines become an optional tactical overlay. The High preset may spend
+the full desktop budgets in docs/04; phones default to Medium or Low. The
+performance doc's shadow and post-processing rows change accordingly. The
+art track is renumbered A-T1 to A-T12, adding real-time shadows (A-T3) and a
+glTF import and bake path (A-T11) so generated models drop in as data. No
+text-to-3D service is connected yet; procedural high-detail recipes are the
+fallback until the product owner links one and approves its spend and
+licence.
+
+## 2026-11-28: Art direction "living relief map" and a parallel art track
+
+The product owner judged the M1 view "horribly basic as a game" and asked
+for the art to be uplifted now rather than at M12. M1's software-GL counts
+leave large draw-call and triangle headroom (8 calls, at most about 220k
+triangles at 10,000 soldiers against budgets of 80 to 200 calls and 300k to
+2 M triangles). The one device run so far (docs/perf/M1.md section 5) shows
+the pipeline works on a real phone, but it was icons-only on a flagship GPU,
+so frame-time headroom is unproven until the M1 gate runs. The plan
+therefore spends draw calls and triangles carefully and measures frame time
+against a pinned M1 baseline (docs/perf/M1.md section 7). Art doc section 1 now defines a concrete,
+original target: a sun-raked terrain with contour lines, baked terrain and
+scenery shadows, a cloud-sea map edge, water, instanced decoration,
+lacquered-miniature soldiers with faction materials, directional blob
+shadows, squad standards, one combined post pass, ambient particles and a
+UI tone. Build plan gains an art track (A-T1 to A-T10) in render, UI and
+bench only, run in parallel with M2 onwards. The performance doc's shadow
+row changes from "blob shadows on low and medium, a shadow map on high" to
+baked static shadows plus blob shadows on every tier, which is cheaper and
+consistent across devices. Budgets are unchanged; the art track must keep
+Battle-zoom frame time within 2 ms of the pinned M1 baseline on the product
+owner's devices.
+A reference mockup and screenshots are in `docs/art/`.
+
 ## 2026-11-28: Snapshots carry a stable soldier uid; the renderer pairs by uid
 
 The PR #7 review (M1-T2) found that the renderer paired soldiers between two

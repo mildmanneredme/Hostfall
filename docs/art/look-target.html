@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hostfall look target</title>
+<style>
+  :root { --bg: #0e1418; --ink: #ece4cf; --muted: #a9a28f; --brass: #c9a45c; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .bar { position: fixed; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .bar button { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid rgba(201,164,92,.55);
+    background: rgba(14,20,24,.78); color: var(--ink); font: 600 13px/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; backdrop-filter: blur(6px); cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: rgba(201,164,92,.92); color: #151a1c; }
+  .tag { position: fixed; left: 16px; top: 14px; padding: 8px 12px; border-left: 2px solid var(--brass); background: rgba(14,20,24,.72);
+    font: 600 11px/1.3 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); backdrop-filter: blur(6px); }
+  .tag b { display: block; color: var(--ink); letter-spacing: .02em; text-transform: none; font-size: 15px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="tag">Hostfall look target <b>Living relief map</b></div>
+<div class="bar" id="bar">
+  <button data-zoom="close">Close</button>
+  <button data-zoom="battle" aria-pressed="true">Battle</button>
+  <button data-zoom="theatre">Theatre</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// ---------- deterministic helpers ----------
+let seed = 1337;
+const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+function hash(x, y) { let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1); h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+const sm = (t) => t * t * (3 - 2 * t);
+const clamp01 = (t) => Math.max(0, Math.min(1, t));
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), tx = sm(x - xi), ty = sm(y - yi);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; }
+function fbm(x, y, o = 4) { let v = 0, a = 0.5; for (let i = 0; i < o; i++) { v += a * vnoise(x, y); x *= 2.03; y *= 2.03; a *= 0.5; } return v; }
+
+// ---------- light preset: "golden afternoon" ----------
+const SUN = new THREE.Vector3(-0.62, 0.58, 0.42).normalize();   // from the west-south-west, fairly low: shadows fall up and right on screen
+const LIGHT = {
+  sun: SUN,
+  sunColour: new THREE.Color(1.0, 0.84, 0.62).multiplyScalar(2.0),
+  sky: new THREE.Color(0.50, 0.64, 0.84).multiplyScalar(0.9),
+  bounce: new THREE.Color(0.45, 0.36, 0.24).multiplyScalar(0.6),
+  haze: new THREE.Color(0.80, 0.83, 0.84),
+};
+const TEAM = [new THREE.Color('#2f6fe0'), new THREE.Color('#d8402c'), new THREE.Color('#e7aa22')];
+
+// ---------- heightfield: a plateau that falls away into a cloud sea ----------
+const N = 241, SIZE = N - 1, WATER = 1.0;
+const H = new Float32Array(N * N);
+const riverZ = (x) => 92 + 22 * Math.sin(x * 0.024) + 8 * Math.sin(x * 0.061 + 1.3);
+for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  const x = i, z = j;
+  let h = 11 * fbm(x * 0.012, z * 0.012, 4) + 2.2 * fbm(x * 0.05 + 9, z * 0.05, 3);
+  h += 46 * Math.max(0, fbm(x * 0.010 + 40, z * 0.010 + 3, 4) - 0.48);  // ridges
+  h += 7 * sm(clamp01(1 - Math.hypot(x - 150, z - 150) / 22)) + 3 * sm(clamp01(1 - Math.hypot(x - 150, z - 150) / 40));  // the Kilnborn hold a knoll
+  h -= 3;
+  const rd = Math.abs(z - riverZ(x));
+  const v = sm(clamp01((rd - 3) / 26));
+  h = h * v + (WATER - 1.4) * (1 - v);
+  const ed = Math.min(x, z, SIZE - x, SIZE - z);
+  const edge = sm(clamp01((ed - 1) / 12));
+  h = h * edge + (-30 + 6 * fbm(x * 0.15, z * 0.15, 2)) * (1 - edge);
+  H[j * N + i] = h;
+}
+const hAt = (x, z) => { const i = Math.max(0, Math.min(N - 2, Math.floor(x))), j = Math.max(0, Math.min(N - 2, Math.floor(z)));
+  const tx = clamp01(x - i), tz = clamp01(z - j);
+  return (H[j*N+i]*(1-tx)+H[j*N+i+1]*tx)*(1-tz)+(H[(j+1)*N+i]*(1-tx)+H[(j+1)*N+i+1]*tx)*tz; };
+
+// ---------- battle layout ----------
+const FIELD = { x: 120, z: 150 };   // centre of the clash
+const squads = [];
+function squad(owner, faction, cx, cz, cols, rows, heading, gap) {
+  squads.push({ owner, faction, cx, cz, cols, rows, heading, gap });
+}
+// Compact (blue): dense rectangular lines facing east
+for (let k = 0; k < 4; k++) squad(0, 'compact', 92, 120 + k * 15, 4, 12, -Math.PI / 2, 1.2);
+squad(0, 'compact', 72, 135, 6, 8, -Math.PI / 2, 1.1);
+// Kilnborn (red): few, heavy, wide-spaced wedges facing west
+for (let k = 0; k < 3; k++) squad(1, 'kiln', 130, 124 + k * 20, 4, 4, Math.PI / 2, 2.1);
+// Skein (amber): loose, staggered broods pouring down from the north
+for (let k = 0; k < 3; k++) squad(2, 'skein', 104 + k * 22, 176 + (k % 2) * 6, 7, 6, Math.PI, 1.35);
+
+// ---------- decoration scatter (cosmetic, render-side only) ----------
+const trees = [];
+for (let k = 0; k < 9000 && trees.length < 2400; k++) {
+  const x = 3 + rand() * (SIZE - 6), z = 3 + rand() * (SIZE - 6), h = hAt(x, z);
+  const forest = fbm(x * 0.025 + 70, z * 0.025, 3);
+  if (h < WATER + 0.6 || rand() > (forest - 0.47) * 4) continue;
+  if (Math.abs(x - 112) < 42 && Math.abs(z - 146) < 40) continue;   // keep the battlefield open
+  trees.push({ x, z, h, s: 0.75 + rand() * 0.75, kind: rand() < 0.68 ? 0 : 1, r: rand() * 6.28 });
+}
+const rocks = [];
+for (let k = 0; k < 4000 && rocks.length < 500; k++) {
+  const x = 3 + rand() * (SIZE - 6), z = 3 + rand() * (SIZE - 6);
+  const sl = Math.abs(hAt(x + 1, z) - hAt(x - 1, z)) + Math.abs(hAt(x, z + 1) - hAt(x, z - 1));
+  if (sl < 1.3 || hAt(x, z) < -5) continue;
+  rocks.push({ x, z, h: hAt(x, z), s: 0.4 + rand() * 1.1, r: rand() * 6.28 });
+}
+
+// ---------- baked light texture: sun visibility (terrain + trees) and AO, computed once at load ----------
+const LMR = 2, LN = SIZE * LMR;   // half-metre texels
+const light = new Uint8Array(LN * LN * 4);
+const sunH = Math.hypot(SUN.x, SUN.z), dx = SUN.x / sunH, dz = SUN.z / sunH, rise = SUN.y / sunH;
+const shade = new Float32Array(LN * LN).fill(1);
+for (const t of trees) {   // tree canopies cast soft blobs along the sun direction
+  const len = (t.kind ? 5.5 : 4.2) * t.s / rise * 0.5;
+  for (let q = 0; q < 6; q++) {
+    const cx = (t.x - dx * len * (q / 5)) * LMR, cz = (t.z - dz * len * (q / 5)) * LMR, r = 1.5 * t.s * LMR;
+    for (let v = Math.floor(cz - r); v <= cz + r; v++) for (let u = Math.floor(cx - r); u <= cx + r; u++) {
+      if (u < 0 || v < 0 || u >= LN || v >= LN) continue;
+      const d = Math.hypot(u - cx, v - cz) / r; if (d < 1) shade[v*LN+u] = Math.min(shade[v*LN+u], 0.35 + 0.65 * sm(d));
+    }
+  }
+}
+for (let v = 0; v < LN; v++) for (let u = 0; u < LN; u++) {
+  const x = (u + 0.5) / LMR, z = (v + 0.5) / LMR, h0 = hAt(x, z);
+  let lit = 1;
+  for (let t = 1; t < 70; t *= 1.15) {
+    const d = hAt(x + dx * t, z + dz * t) - (h0 + rise * t);
+    if (d > 0) { lit = Math.min(lit, clamp01(1 - d * 1.2)); if (lit <= 0) break; }
+  }
+  let avg = 0; for (let a = 0; a < 8; a++) { const an = a * 0.785; avg += hAt(x + Math.cos(an) * 4, z + Math.sin(an) * 4) + hAt(x + Math.cos(an) * 9, z + Math.sin(an) * 9); }
+  const ao = clamp01(1 - (avg / 16 - h0) * 0.12);
+  const o = (v * LN + u) * 4;
+  light[o] = Math.round(255 * lit * shade[v*LN+u]);
+  light[o + 1] = Math.round(255 * Math.max(0.35, ao));
+  light[o + 3] = 255;
+}
+const lightTex = new THREE.DataTexture(light, LN, LN, THREE.RGBAFormat);
+lightTex.magFilter = lightTex.minFilter = THREE.LinearFilter; lightTex.needsUpdate = true;
+
+// ---------- shared lighting GLSL: sun + hemisphere sky + rim, height and distance haze ----------
+const LIGHT_GLSL = /* glsl */`
+uniform vec3 uSun, uSunCol, uSky, uBounce, uHaze;
+uniform float uTime;
+vec3 shadeLit(vec3 albedo, vec3 n, float sunVis, float ao, vec3 viewDir, float rim) {
+  float ndl = max(dot(n, uSun), 0.0);
+  float wrap = max((dot(n, uSun) + 0.35) / 1.35, 0.0);   // soft wrap keeps the shadow side readable
+  vec3 hemi = mix(uBounce, uSky, n.y * 0.5 + 0.5);
+  vec3 c = albedo * (uSunCol * mix(ndl, wrap, 0.2) * sunVis + hemi * ao * 0.75);
+  float f = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
+  c += rim * f * uSunCol * 0.18 * (0.4 + 0.6 * sunVis);
+  return c;
+}
+vec3 haze(vec3 c, vec3 world) {
+  float low = 1.0 - smoothstep(-28.0, 2.0, world.y);           // valley and cloud-sea mist
+  float far = smoothstep(150.0, 260.0, 240.0 - world.z);       // gentle aerial perspective to the north
+  return mix(c, uHaze, clamp(low * 0.85 + far * 0.25, 0.0, 1.0));
+}
+float cloudShadow(vec2 xz) {   // slow drifting cloud shadows
+  vec2 p = xz * 0.012 + vec2(uTime * 0.004, uTime * 0.0015);
+  float v = sin(p.x * 3.1 + sin(p.y * 2.3)) * 0.5 + sin(p.y * 2.7 + sin(p.x * 1.7) * 1.4) * 0.5;
+  return 1.0 - 0.28 * smoothstep(0.25, 0.85, v);
+}`;
+const lightUniforms = () => ({
+  uSun: { value: SUN }, uSunCol: { value: LIGHT.sunColour }, uSky: { value: LIGHT.sky },
+  uBounce: { value: LIGHT.bounce }, uHaze: { value: LIGHT.haze }, uTime: { value: 0 },
+});
+const timed = [];
+
+// ---------- terrain ----------
+const tGeo = new THREE.PlaneGeometry(SIZE, SIZE, SIZE, SIZE); tGeo.rotateX(-Math.PI / 2); tGeo.translate(SIZE / 2, 0, SIZE / 2);
+{ const p = tGeo.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, hAt(p.getX(k), p.getZ(k))); tGeo.computeVertexNormals(); }
+const terrainMat = new THREE.ShaderMaterial({
+  uniforms: { ...lightUniforms(), uLight: { value: lightTex }, uSize: { value: SIZE }, uWater: { value: WATER } },
+  vertexShader: /* glsl */`
+    varying vec3 vW; varying vec3 vN;
+    void main() { vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */`
+    precision highp float;
+    ${LIGHT_GLSL}
+    uniform sampler2D uLight; uniform float uSize, uWater;
+    varying vec3 vW; varying vec3 vN;
+    float h2(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+    float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+      return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+    float fb(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<4;i++){ v+=a*n2(p); p*=2.07; a*=0.5; } return v; }
+    void main() {
+      vec3 n = normalize(vN); float slope = 1.0 - n.y;
+      float macro = fb(vW.xz * 0.018), micro = fb(vW.xz * 0.45), fine = n2(vW.xz * 3.1);
+      // palette: sage meadow, sun-dried heath, ochre earth, slate rock, river silt
+      vec3 meadow = mix(vec3(0.33,0.39,0.25), vec3(0.42,0.46,0.30), macro);
+      meadow *= 0.92 + 0.16 * micro;
+      vec3 heath  = mix(vec3(0.53,0.50,0.38), vec3(0.60,0.55,0.42), micro);
+      vec3 earth  = mix(vec3(0.47,0.40,0.31), vec3(0.53,0.45,0.35), fine);
+      vec3 rock   = mix(vec3(0.42,0.42,0.43), vec3(0.56,0.54,0.50), micro);
+      rock *= 0.82 + 0.3 * smoothstep(0.3, 0.7, fract(vW.y * 0.9 + micro * 0.6));   // cliff strata
+      vec3 silt   = vec3(0.42,0.38,0.29);
+      vec3 a = mix(meadow, heath, smoothstep(0.56, 0.72, macro + vW.y * 0.012));
+      a = mix(a, earth, smoothstep(0.66, 0.82, fb(vW.xz * 0.11) + (1.0 - macro) * 0.2) * 0.45);
+      a = mix(a, silt, 1.0 - smoothstep(uWater - 0.2, uWater + 1.2, vW.y));
+      a = mix(a, rock, smoothstep(0.22, 0.42, slope + (micro - 0.5) * 0.15));
+      // contour lines every 2 m, faded on steep faces and under water: the "relief map" signature
+      float hc = vW.y / 2.0; float w = fwidth(hc);
+      float line = 1.0 - smoothstep(0.0, w * 1.4, abs(fract(hc - 0.5) - 0.5));
+      float major = 1.0 - smoothstep(0.0, w * 1.8, abs(fract(hc / 5.0 - 0.5) - 0.5) * 5.0);
+      float cfade = (1.0 - smoothstep(0.2, 0.5, slope)) * step(uWater + 0.2, vW.y) * step(-6.0, vW.y);
+      a *= 1.0 - cfade * (line * 0.16 + major * 0.18);
+      a = pow(a, vec3(2.2));
+      vec2 luv = clamp(vW.xz / uSize, 0.0, 1.0);
+      vec4 L = texture2D(uLight, luv);
+      vec3 view = normalize(cameraPosition - vW);
+      vec3 c = shadeLit(a, n, L.r * cloudShadow(vW.xz), L.g, vec3(0.0,1.0,0.0), 0.0);
+      gl_FragColor = vec4(haze(c, vW), 1.0);
+    }`,
+});
+timed.push(terrainMat);
+
+// ---------- water: depth-tinted, shoreline foam, sun glint ----------
+const waterMat = new THREE.ShaderMaterial({
+  transparent: true,
+  uniforms: { ...lightUniforms(), uSize: { value: SIZE }, uLight: { value: lightTex } },
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: /* glsl */`
+    precision highp float; ${LIGHT_GLSL}
+    uniform float uSize; uniform sampler2D uLight; varying vec3 vW;
+    float ripple(vec2 p){ return sin(p.x*1.7+uTime*1.3+sin(p.y*0.9))*sin(p.y*2.1-uTime*1.1+sin(p.x*0.7)); }
+    void main(){
+      vec2 luv = clamp(vW.xz/uSize,0.0,1.0);
+      float depth = 0.0; // depth comes from the bed height baked into alpha below
+      float r = ripple(vW.xz*0.9) * 0.5 + ripple(vW.xz*2.3+3.0) * 0.25;
+      vec3 n = normalize(vec3(r*0.18, 1.0, r*0.12));
+      vec3 deep = vec3(0.10,0.28,0.32), shallow = vec3(0.26,0.46,0.44);
+      vec3 c = pow(mix(shallow, deep, 0.55 + 0.3 * r), vec3(2.2));
+      vec3 view = normalize(cameraPosition - vW);
+      float spec = pow(max(dot(reflect(-uSun, n), view), 0.0), 60.0);
+      vec4 L = texture2D(uLight, luv);
+      c = c * (uSky * 0.9 + uSunCol * 0.25 * L.r) + spec * uSunCol * 0.6 * L.r;
+      gl_FragColor = vec4(haze(c, vW), 0.86);
+    }`,
+});
+const waterGeo = new THREE.PlaneGeometry(SIZE - 20, SIZE - 20); waterGeo.rotateX(-Math.PI / 2);
+const water = new THREE.Mesh(waterGeo, waterMat); water.position.set(SIZE / 2, WATER, SIZE / 2);
+timed.push(waterMat);
+
+// shoreline foam is drawn in the terrain pass in production; here a thin bright band on the bed
+// ---------- cloud sea below the plateau ----------
+const cloudMat = new THREE.ShaderMaterial({
+  uniforms: { ...lightUniforms() },
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: /* glsl */`
+    precision highp float; ${LIGHT_GLSL} varying vec3 vW;
+    float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+    float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+    float fb(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*n2(p); p*=2.1; a*=0.5; } return v; }
+    void main(){
+      vec2 p = vW.xz*0.02 + vec2(uTime*0.01, 0.0);
+      float d = fb(p + fb(p*1.7)*0.8);
+      float puff = smoothstep(0.35, 0.8, d);
+      vec3 c = mix(vec3(0.55,0.62,0.70), vec3(1.0,0.93,0.82), puff);
+      c = pow(mix(c, uHaze, 0.25), vec3(2.2));
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+});
+const cloudGeo = new THREE.PlaneGeometry(2400, 2400); cloudGeo.rotateX(-Math.PI / 2);
+const clouds = new THREE.Mesh(cloudGeo, cloudMat); clouds.position.set(SIZE / 2, -27, SIZE / 2);
+timed.push(cloudMat);
+
+// ---------- instanced material for props and soldiers (vertex colour + team mask + emissive) ----------
+function instMat({ sway = 0, rim = 1 } = {}) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...lightUniforms(), uTeam: { value: TEAM }, uLight: { value: lightTex }, uSize: { value: SIZE }, uSway: { value: sway }, uRim: { value: rim } },
+    vertexShader: /* glsl */`
+      attribute vec4 aInst;    // x, y, z, heading
+      attribute vec2 aInst2;   // owner, tint jitter
+      attribute vec3 color;    // albedo
+      attribute vec2 aMask;    // team mask, emissive
+      uniform vec3 uTeam[3]; uniform float uSway, uTime;
+      varying vec3 vAlb; varying vec3 vN; varying vec3 vW; varying float vEm; varying vec3 vTeam; varying float vY;
+      void main(){
+        float c = cos(aInst.w), s = sin(aInst.w);
+        vec3 p = position;
+        p.x += uSway * p.y * p.y * 0.01 * sin(uTime * 1.3 + aInst.x * 0.3 + aInst.z * 0.2);
+        vec3 r = vec3(c*p.x + s*p.z, p.y, -s*p.x + c*p.z);
+        vN = vec3(c*normal.x + s*normal.z, normal.y, -s*normal.x + c*normal.z);
+        vW = r + aInst.xyz;
+        vec3 team = uTeam[int(aInst2.x + 0.5)];
+        vTeam = team;
+        vAlb = mix(color * (1.0 + aInst2.y), team, aMask.x);
+        vEm = aMask.y; vY = position.y;
+        gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
+      }`,
+    fragmentShader: /* glsl */`
+      precision highp float; ${LIGHT_GLSL}
+      uniform sampler2D uLight; uniform float uSize, uRim;
+      varying vec3 vAlb; varying vec3 vN; varying vec3 vW; varying float vEm; varying vec3 vTeam; varying float vY;
+      void main(){
+        vec3 n = normalize(vN);
+        vec4 L = texture2D(uLight, clamp(vW.xz/uSize,0.0,1.0));
+        vec3 view = normalize(cameraPosition - vW);
+        float ao = mix(0.55, 1.0, clamp(vY / 1.6, 0.0, 1.0));     // baked-look AO: feet darker
+        vec3 c = shadeLit(vAlb, n, mix(1.0, L.r, 0.85) * cloudShadow(vW.xz), ao * mix(0.7, 1.0, L.g), view, uRim);
+        // emissive: >0.5 glows in team colour (Skein nodes), <0.5 glows furnace orange (Kilnborn)
+        vec3 em = vEm > 0.5 ? vTeam * 2.6 : vec3(2.4, 0.9, 0.25);
+        c += em * step(0.01, vEm);
+        gl_FragColor = vec4(haze(c, vW), 1.0);
+      }`,
+  });
+  timed.push(m); return m;
+}
+
+// geometry helpers: each part carries colour, team mask and emissive
+function part(geo, colour, { team = 0, em = 0, at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
+  geo = geo.toNonIndexed();
+  geo.scale(...scale); geo.rotateX(rot[0]); geo.rotateY(rot[1]); geo.rotateZ(rot[2]); geo.translate(...at);
+  const n = geo.attributes.position.count, col = new THREE.Color(colour);
+  const c = new Float32Array(n * 3), m = new Float32Array(n * 2);
+  for (let k = 0; k < n; k++) { c.set([col.r, col.g, col.b], k * 3); m.set([team, em], k * 2); }
+  geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); geo.setAttribute('aMask', new THREE.BufferAttribute(m, 2));
+  delete geo.attributes.uv; geo.computeVertexNormals();
+  return geo;
+}
+const cyl = (rt, rb, h, s = 6) => new THREE.CylinderGeometry(rt, rb, h, s);
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
+
+// Halden Compact line infantry: drilled rectangles, tall plumed caps, pavise-backed packs, long arms
+function compactSoldier(variant) {
+  const wool = '#cfc3a4', steel = '#3d4146', wood = '#6b4a2c', skin = '#c99a76', brass = '#b88c3a';
+  const parts = [
+    part(cyl(0.11, 0.09, 0.85), wool, { at: [-0.13, 0.43, 0] }),
+    part(cyl(0.11, 0.09, 0.85), wool, { at: [0.13, 0.43, 0] }),
+    part(box(0.27, 0.16, 0.3), steel, { at: [-0.13, 0.08, -0.04] }),
+    part(box(0.27, 0.16, 0.3), steel, { at: [0.13, 0.08, -0.04] }),
+    part(cyl(0.27, 0.21, 0.78, 4), '#ffffff', { team: 1, at: [0, 1.22, 0], rot: [0, Math.PI / 4, 0], scale: [1.15, 1, 0.75] }),  // tabard
+    part(box(0.6, 0.1, 0.32), brass, { at: [0, 0.86, 0] }),                                         // belt
+    part(box(0.68, 0.14, 0.34), '#ffffff', { team: 1, at: [0, 1.6, 0] }),                                        // shoulder bar
+    part(ico(0.17, 1), skin, { at: [0, 1.86, 0] }),
+    part(cyl(0.2, 0.19, 0.38, 4), steel, { at: [0, 2.13, 0], rot: [0, Math.PI / 4, 0] }),           // square cap
+    part(box(0.44, 0.05, 0.44), steel, { at: [0, 1.95, -0.04] }),                                   // brim
+    part(box(0.06, 0.26, 0.06), '#ffffff', { team: 1, at: [0, 2.43, 0] }),                         // plume
+    part(box(0.5, 0.56, 0.2), '#ffffff', { team: 1, at: [0, 1.28, 0.26] }),                         // painted pack
+    part(cyl(0.07, 0.07, 0.62), wool, { at: [-0.37, 1.28, -0.12], rot: [0.5, 0, 0.1] }),
+    part(cyl(0.07, 0.07, 0.62), wool, { at: [0.37, 1.28, -0.12], rot: [0.5, 0, -0.1] }),
+    part(box(0.07, 0.07, 1.7), wood, { at: [0.18, 1.18, -0.42], rot: [variant ? 0.35 : 0.15, 0, 0] }),  // long arm
+    part(box(0.03, 0.03, 0.45), '#d9d9d9', { at: [0.18, variant ? 1.55 : 1.32, -1.42], rot: [variant ? 0.35 : 0.15, 0, 0] }),
+  ];
+  return mergeGeometries(parts);
+}
+// Kilnborn construct: wedges and facets, thick limbs, tiny head, glazed ceramic with a furnace core
+function kilnConstruct() {
+  const glaze = '#b9ad94', clay = '#6e4330', brass = '#a77b2e';
+  const parts = [
+    part(cyl(0.24, 0.34, 1.0, 5), clay, { at: [-0.32, 0.5, 0] }),
+    part(cyl(0.24, 0.34, 1.0, 5), clay, { at: [0.32, 0.5, 0] }),
+    part(cyl(0.85, 0.45, 1.25, 5), '#ffffff', { team: 1, at: [0, 1.62, 0], scale: [1.1, 1, 0.75] }),   // glazed wedge torso in team glaze
+    part(cyl(0.88, 0.88, 0.22, 5), glaze, { at: [0, 2.1, 0], scale: [1.12, 1, 0.77] }),               // pale rim band
+    part(cyl(0.3, 0.2, 0.3, 5), brass, { at: [0, 1.5, -0.5], rot: [Math.PI / 2, 0, 0] }),
+    part(cyl(0.19, 0.19, 0.08, 6), '#ffffff', { em: 0.25, at: [0, 1.5, -0.67], rot: [Math.PI / 2, 0, 0] }), // furnace core
+    part(ico(0.19, 0), glaze, { at: [0, 2.45, -0.1] }),
+    part(cyl(0.22, 0.32, 1.15, 5), clay, { at: [-0.98, 1.45, -0.2], rot: [0.3, 0, 0.25] }),
+    part(cyl(0.22, 0.32, 1.15, 5), clay, { at: [0.98, 1.45, -0.2], rot: [0.3, 0, -0.25] }),
+    part(box(0.6, 0.5, 0.6), brass, { at: [1.1, 0.85, -0.45] }),                                         // maul fist
+    part(cyl(0.05, 0.05, 0.9, 4), '#ffffff', { team: 1, at: [-0.5, 2.7, 0.3] }),                         // pennant pole
+    part(box(0.06, 0.32, 0.42), '#ffffff', { team: 1, at: [-0.5, 3.0, 0.52] }),
+  ];
+  return mergeGeometries(parts);
+}
+// Skein brood: curves and knots, never symmetrical, glowing nodes in the brood colour
+function skeinBeast(v) {
+  const chitin = '#2a3a3a', fibre = '#4b5e4a';
+  const parts = [
+    part(ico(0.55, 1), chitin, { at: [0, 0.75, 0.1], scale: [0.9, 0.7, 1.4] }),
+    part(ico(0.38, 1), fibre, { at: [0.1, 1.0, -0.65], scale: [0.85, 0.8, 1.1] }),
+    part(ico(0.3, 1), chitin, { at: [-0.05, 0.75, 0.95], scale: [0.8, 0.7, 1.3] }),
+    part(cyl(0.02, 0.1, 0.9, 4), fibre, { at: [-0.35, 0.45, -0.4], rot: [0.5, 0, 0.6] }),
+    part(cyl(0.02, 0.1, 0.9, 4), fibre, { at: [0.4, 0.45, -0.3], rot: [0.4, 0, -0.7] }),
+    part(cyl(0.02, 0.1, 0.8, 4), fibre, { at: [-0.4, 0.4, 0.5], rot: [-0.4, 0, 0.7] }),
+    part(cyl(0.02, 0.1, 0.8, 4), fibre, { at: [0.38, 0.4, 0.55], rot: [-0.5, 0, -0.6] }),
+    part(cyl(0.01, 0.07, 0.95, 4), chitin, { at: [0.2 + v * 0.1, 1.55, -0.95], rot: [-0.9, 0, -0.3] }),   // curled feeler
+    part(ico(0.13, 0), '#ffffff', { em: 1, at: [0.25, 1.22, 0.1] }),
+    part(ico(0.1, 0), '#ffffff', { em: 1, at: [-0.2, 1.12, 0.45] }),
+    part(ico(0.09, 0), '#ffffff', { em: 1, at: [0.3, 1.25, -0.75] }),
+    part(ico(0.34, 1), '#ffffff', { team: 0.85, at: [-0.08, 1.15, 0.2], scale: [1, 0.45, 1.4] }),        // crest
+  ];
+  return mergeGeometries(parts);
+}
+// Props: faceted conifers, round-crowned broadleaf, rocks
+const pine = mergeGeometries([
+  part(cyl(0.12, 0.16, 1.2), '#4a3424', { at: [0, 0.6, 0] }),
+  part(cyl(0, 1.5, 2.6, 6), '#2b4a2c', { at: [0, 2.1, 0] }),
+  part(cyl(0, 1.15, 2.1, 6), '#335a32', { at: [0, 3.3, 0] }),
+  part(cyl(0, 0.75, 1.6, 6), '#3d6a38', { at: [0, 4.3, 0] }),
+]);
+const oak = mergeGeometries([
+  part(cyl(0.16, 0.24, 1.6), '#4a3424', { at: [0, 0.8, 0] }),
+  part(ico(1.5, 1), '#4f7230', { at: [0, 2.6, 0], scale: [1, 0.85, 1] }),
+  part(ico(1.0, 1), '#5c8236', { at: [0.7, 3.0, 0.3] }),
+  part(ico(0.9, 1), '#46682b', { at: [-0.7, 2.4, -0.3] }),
+]);
+const rockGeo = mergeGeometries([part(ico(1, 0), '#7a766c', { scale: [1.2, 0.6, 1] })]);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9aa7ae);
+scene.add(new THREE.Mesh(tGeo, terrainMat), water, clouds);
+
+function instanced(geo, mat, items) {
+  const g = new THREE.InstancedBufferGeometry();
+  g.index = geo.index; g.attributes = geo.attributes;
+  const a = new Float32Array(items.length * 4), b = new Float32Array(items.length * 2);
+  items.forEach((it, k) => { a.set([it.x, it.y, it.z, it.h], k * 4); b.set([it.o, it.t], k * 2); });
+  g.setAttribute('aInst', new THREE.InstancedBufferAttribute(a, 4));
+  g.setAttribute('aInst2', new THREE.InstancedBufferAttribute(b, 2));
+  g.instanceCount = items.length;
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; scene.add(m); return m;
+}
+const propMat = instMat({ sway: 1, rim: 0.4 });
+instanced(pine, propMat, trees.filter(t => t.kind === 0).map(t => ({ x: t.x, y: t.h - 0.1, z: t.z, h: t.r, o: 0, t: (hash(t.x * 9, t.z * 9) - 0.5) * 0.3 })));
+instanced(oak, propMat, trees.filter(t => t.kind === 1).map(t => ({ x: t.x, y: t.h - 0.1, z: t.z, h: t.r, o: 0, t: (hash(t.x * 9, t.z * 9) - 0.5) * 0.3 })));
+instanced(rockGeo, instMat({ rim: 0.2 }), rocks.map(r => ({ x: r.x, y: r.h - 0.2, z: r.z, h: r.r, o: 0, t: 0 })));
+
+// soldiers per faction + blob shadows + squad banners
+const soldiers = { compact: [], kiln: [], skein: [] }, blobs = [], banners = [];
+for (const s of squads) {
+  const c = Math.cos(s.heading), sn = Math.sin(s.heading);
+  for (let r = 0; r < s.rows; r++) for (let q = 0; q < s.cols; q++) {
+    let lx = (q - (s.cols - 1) / 2) * s.gap, lz = (r - (s.rows - 1) / 2) * s.gap * (s.faction === 'compact' ? 0.8 : 1);
+    if (s.faction === 'compact') { lx = (r - (s.rows - 1) / 2) * s.gap * 0.8; lz = (q - (s.cols - 1) / 2) * s.gap; }
+    if (s.faction === 'skein') { lx += (rand() - 0.5) * 1.6; lz += (rand() - 0.5) * 1.6 + Math.sin(q * 1.3) * 0.8; }
+    const x = s.cx + c * lx + sn * lz, z = s.cz - sn * lx + c * lz;
+    const jitter = s.faction === 'skein' ? (rand() - 0.5) * 1.2 : s.faction === 'kiln' ? (rand() - 0.5) * 0.25 : (rand() - 0.5) * 0.05;
+    const scale = s.faction === 'kiln' ? 1.0 : 1;
+    soldiers[s.faction].push({ x, y: hAt(x, z), z, h: s.heading + jitter, o: s.owner, t: (rand() - 0.5) * 0.12, v: (r + q) % 2 });
+    const bl = s.faction === 'kiln' ? 1.7 : s.faction === 'skein' ? 1.3 : 0.75;
+    blobs.push({ x: x + dx * -0.0, z, y: hAt(x, z), r: bl });
+  }
+  if (s.faction !== 'skein') banners.push({ x: s.cx + sn * ((s.rows - 1) / 2 * s.gap * 0.8 + 1.4), z: s.cz, o: s.owner, f: s.faction });
+}
+const compactMat = instMat({ rim: 1 });
+const geos = { compact: [compactSoldier(0), compactSoldier(1)], kiln: [kilnConstruct()], skein: [skeinBeast(0), skeinBeast(1)] };
+for (const f of Object.keys(soldiers)) {
+  const g = geos[f];
+  g.forEach((geo, vi) => instanced(geo, f === 'compact' ? compactMat : instMat({ rim: 1 }), soldiers[f].filter((s, k) => k % g.length === vi)));
+}
+
+// directional blob shadows: one instanced quad per soldier, stretched away from the sun
+const blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
+const blobMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+  uniforms: { uSun: { value: SUN } },
+  vertexShader: /* glsl */`
+    attribute vec4 aB; uniform vec3 uSun; varying vec2 vUv;
+    void main(){ vUv = uv * 2.0 - 1.0;
+      vec2 d = -normalize(uSun.xz); vec2 side = vec2(-d.y, d.x);
+      vec2 p = position.x * side * aB.w * 1.1 + position.z * d * aB.w * 2.6 + d * aB.w * 0.9;
+      gl_Position = projectionMatrix * viewMatrix * vec4(aB.x + p.x, aB.y + 0.05, aB.z + p.y, 1.0); }`,
+  fragmentShader: `precision highp float; varying vec2 vUv; void main(){ float d = dot(vUv, vUv); gl_FragColor = vec4(0.04,0.05,0.09, 0.55 * (1.0 - smoothstep(0.15, 1.0, d))); }`,
+});
+{
+  const g = new THREE.InstancedBufferGeometry(); g.index = blobGeo.index; g.attributes = blobGeo.attributes;
+  const a = new Float32Array(blobs.length * 4); blobs.forEach((b, k) => a.set([b.x, b.y, b.z, b.r], k * 4));
+  g.setAttribute('aB', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = blobs.length;
+  const m = new THREE.Mesh(g, blobMat); m.frustumCulled = false; m.renderOrder = 1; scene.add(m);
+}
+// squad banners: tall standard, team-coloured cloth, one draw call for all squads
+const bannerGeo = mergeGeometries([
+  part(cyl(0.06, 0.06, 5.2, 4), '#4a3424', { at: [0, 2.6, 0] }),
+  part(box(0.9, 0.12, 0.12), '#b88c3a', { at: [0, 5.1, 0] }),
+  part(box(0.06, 1.7, 1.2), '#ffffff', { team: 1, at: [0, 4.15, 0] }),
+  part(box(0.08, 0.5, 0.5), '#f0e6cf', { at: [0, 4.3, 0], rot: [Math.PI / 4, 0, 0] }),   // per-player shape sigil
+]);
+instanced(bannerGeo, instMat({ sway: 1.2, rim: 0.6 }), banners.map(b => ({ x: b.x, y: hAt(b.x, b.z), z: b.z, h: 0, o: b.o, t: 0 })));
+
+// ---------- camera: orthographic, 55 degree pitch, looking north (matches the game) ----------
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
+const PITCH = 55 * Math.PI / 180;
+const ZOOMS = { close: { w: 40, x: 106, z: 140 }, battle: { w: 90, x: 112, z: 140 }, theatre: { w: 260, x: 130, z: 128 } };
+let zoom = new URLSearchParams(location.search).get('zoom') || 'battle';
+function frame() {
+  const Z = ZOOMS[zoom] || ZOOMS.battle, w = innerWidth, h = innerHeight;
+  const halfW = Z.w / 2, halfH = halfW * h / w;
+  Object.assign(camera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
+  camera.position.set(Z.x, hAt(Z.x, Z.z) + Math.sin(PITCH) * 600, Z.z + Math.cos(PITCH) * 600);
+  camera.lookAt(Z.x, hAt(Z.x, Z.z), Z.z); camera.updateProjectionMatrix();
+  document.querySelectorAll('[data-zoom]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zoom === zoom)));
+}
+document.getElementById('bar').addEventListener('click', (e) => { const z = e.target.closest('[data-zoom]'); if (z) { zoom = z.dataset.zoom; frame(); } });
+
+// ---------- renderer and the single combined post pass (grade, vignette) ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.prepend(renderer.domElement);
+const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: { tScene: { value: rt.texture } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: /* glsl */`
+    precision highp float; uniform sampler2D tScene; varying vec2 vUv;
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+    void main(){
+      vec3 c = texture2D(tScene, vUv).rgb * 0.95;
+      c = aces(c);
+      float l = dot(c, vec3(0.2126,0.7152,0.0722));
+      c = mix(c, c * vec3(0.92,0.98,1.08), 1.0 - smoothstep(0.0, 0.45, l));   // cool shadows
+      c = mix(c, c * vec3(1.06,1.01,0.92), smoothstep(0.45, 1.0, l));        // warm highlights
+      c = mix(vec3(l), c, 1.08);                                              // a touch more saturation
+      vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.55;                         // vignette
+      gl_FragColor = vec4(pow(c, vec3(1.0/2.2)), 1.0);
+    }`,
+  depthTest: false,
+}));
+const postScene = new THREE.Scene(); postScene.add(post);
+const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+function resize() { renderer.setSize(innerWidth, innerHeight); const pr = renderer.getPixelRatio(); rt.setSize(innerWidth * pr, innerHeight * pr); frame(); }
+addEventListener('resize', resize); resize();
+const t0 = performance.now();
+renderer.setAnimationLoop(() => {
+  const t = (performance.now() - t0) / 1000 + 40;
+  for (const m of timed) m.uniforms.uTime.value = t;
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+});
+window.__ready = true;
+</script>
+</body>
+</html>

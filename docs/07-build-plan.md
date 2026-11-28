@@ -14,6 +14,7 @@ of Done in the workflow doc holds, and the Reviewer has approved.
 | --- | --- | --- | --- |
 | M0 | Scaffold | Empty app builds, tests and deploys | CI green |
 | M1 | Render-scale spike | 10,000 animated placeholder soldiers on screen within budget | **perf gate** |
+| A | Art track *(parallel)* | The high-fidelity look from art doc section 1, in render and UI only | look review, perf check |
 | M2 | Simulation core | Deterministic worker sim driving the renderer | determinism, sim bench in CI |
 | M3 | Map and navigation | Squads path and march in formation across real terrain | **perf gate** |
 | M4 | Camera, input, orders | Select and order squads on desktop and touch | device check |
@@ -26,6 +27,12 @@ of Done in the workflow doc holds, and the Reviewer has approved.
 | M11 | Kilnborn | Third faction | playtest |
 | M12 | Polish and release | Art, audio, tutorial, balance, release build | **perf gate**, release review |
 | M13 | Multiplayer | Online 1v1 by lockstep (post-launch) | separate plan |
+
+The art track (A) runs alongside M2 onwards with its own Builder. It touches
+only `src/render/`, `src/ui/`, `src/bench/`, `e2e/` and docs, never
+`src/sim/` or `src/data/`, so it does not collide with the simulation
+milestones. A-T5 and A-T6 edit the unit renderer, which M2-T4 rewires to the
+worker snapshot, so they land after M2-T4 merges (or rebase onto it).
 
 Critical path: M0 → M1 → M2 → M3 → M5 → M7 → M8. M4 can start once M2 is
 merged, and M6 once M4 is merged, in parallel with M5. M10 and M11 can run in
@@ -62,6 +69,47 @@ that fills the same snapshot format the sim will later produce.
 | M1-T4 | Global LOD by zoom: L0, L1, L2 impostors (atlas rendered at load), L3 squad icons; per-squad culling against a padded view rectangle | LOD switches at the documented thresholds; triangle count at Battle zoom with 10,000 soldiers is within the mobile budget on Low |
 | M1-T5 | `/bench` page with `march`, `clash` (visual only) and `pan` scenes, URL parameters, on-screen and JSON results; debug overlay with frame time, draw calls, triangles; quality presets Low/Medium/High and device-pixel-ratio cap | Playwright render-budget smoke test passes; JSON downloads |
 | M1-T6 | Perf report: run `/bench` on available hardware, tune LOD thresholds and presets, write `docs/perf/M1.md` with results and any budget changes proposed | Report merged. **Gate:** product owner or tester attaches reference-device results meeting section 2 budgets for rendering |
+
+## A Art track *(parallel; look review, perf check)*
+
+Goal: replace the M1 "debug view" look with the high-fidelity target in art
+doc section 1, on procedural art first and AI-generated models when
+available, scaled by quality preset so phones stay within budget. Runs in parallel with M2 onwards; render, UI and bench
+only. The reference mockup is `docs/art/look-target-hifi.html`.
+
+Every task in this track:
+
+- attaches before and after screenshots from `npm run shots` (added in A-T1)
+  at Close, Battle, Theatre and Strategic zoom, Low and High, to the PR;
+- reports `clash` bench numbers at 10,000 soldiers on Low and High against
+  the numbers on `main` (draw calls, triangles, average and 99th percentile
+  frame time), measured the same way in the same container, and says they
+  are emulated;
+- stays inside the budgets in art doc section 1.10;
+- changes no sim state hash (the track never touches `src/sim/` or
+  `src/data/`).
+
+The frame-time baseline is the pinned pre-art deployment in
+`docs/perf/M1.md` section 7, not the live production URL.
+
+Order: A-T1 first. Then A-T2 → A-T4 → A-T7 (terrain line) and A-T3 → A-T5 →
+A-T6 → A-T9 (lighting and units line; A-T5 and A-T6 after M2-T4). A-T8 needs
+A-T1. A-T10 is *(parallel ok)* at any time. A-T11 needs A-T5. A-T12 is last.
+
+| Task | Deliverable | Acceptance |
+| --- | --- | --- |
+| A-T1 | Look foundation: physically based lighting for terrain and units (`MeshStandardMaterial`/`MeshPhysicalMaterial` extended with `onBeforeCompile` for heightmap, instancing and VAT, or an equivalent custom PBR shader), procedural sky baked to a PMREM environment map, sun and hemisphere lights from a light preset as data (`render/look/presets.ts`, *Golden afternoon*), ACES tone mapping and sRGB output everywhere, fog and haze; the Low path's shared lighting chunk; a deterministic `vista` bench scene (`time=` freezes animation) and `npm run shots` saving Close, Battle, Theatre and Strategic views on Low, Medium and High to `shots/` | Shots attached; all materials read their light from the preset (test); no per-frame allocation added; `clash` numbers on every preset reported |
+| A-T2 | Terrain surface per art doc 1.4: five layers with macro variation and cliff strata, tiling detail normal and roughness maps generated in code (periodic, seamless), baked light texture (R sun visibility, G AO) in `render/terrain/lightBake.ts`, contour lines as a toggleable tactical overlay | Tests: a ridge shadows its lee side, a flat map is fully lit, AO is lower in a valley than on a peak, detail textures tile without seams; bake times at 1 m and 0.5 m texels reported; terrain 4 or fewer draw calls |
+| A-T3 | Real-time sun shadows: one shadow map fitted to the visible ground when the view changes (4096 High, 2048 Medium, none Low), cast by terrain, props, standards and L0/L1 soldiers (VAT-aware depth material), soft PCF; Low and L2 keep blob shadows | Shadows line up with animated soldiers (shots at Close); no shadow acne or peter-panning in shots; shadow-map type checked against the pinned three.js version (0.187 has no `PCFSoftShadowMap`); on Medium, `clash` (`zoom=battle` and `fit`) and `pan` stay under 600 k triangles per frame including the shadow pass, applying the cut order in art doc 1.10 if not; cost on each preset reported |
+| A-T4 | Map edge and water: plateau falloff with cliffs, cloud-sea plane, physically based water reflecting the environment with scrolling normals, depth tint, glint and shoreline band; `waterLevel` and edge settings as render options for M3-T1 maps | Strategic zoom shows an island in cloud with no gaps at any zoom; at most 2 extra draw calls |
+| A-T5 | Soldier recipes v2 per art doc 1.6: high-detail procedural kit (capsules, lathed and displaced shapes) with per-vertex albedo, team mask and material class (cloth, metal, glaze, glow) carried through the VAT bake into one PBR unit shader; Compact, Skein and Kilnborn recipes at L0 and L1 in `src/render/units/` keyed by unit type; impostors baked from them with the same lighting; tint jitter; bench `factions=` parameter | Triangle budgets per art doc section 3 (extend the budget test); team mask covers at least 30% of the projected silhouette (test); still one draw call per unit type per LOD; silhouette shots per faction with team colour removed |
+| A-T6 | Grounding and standards: blob shadows for Low and L2 (none under L3), squad standards with cloth sway casting shadows, placed from data the renderer computes per snapshot | At most 2 extra draw calls; buffers written only on snapshots; standards hide when the squad is culled |
+| A-T7 | Decoration per art doc 1.5: deterministic scatter (render-only), instanced conifers, broadleaf trees and displaced rocks with two LODs and wind, written into the light bake; instanced grass field at Close and Battle with wind, density per preset, chunk culling | Same seed gives the same scatter (test); art doc 1.10 budgets hold at Theatre on Low and High, `clash` and `pan` on Low stay under 300 k triangles, and on Medium `clash` (`zoom=battle` and `fit`) and `pan` stay under 600 k including the shadow pass |
+| A-T8 | Post per art doc 1.7: High chain (GTAO, bloom, output with grade, SMAA), Medium combined pass with light bloom, Low none; optional ink outline and tilt-shift behind flags, kept only under 0.5 ms each | Pass counts per preset as specified (test or debug counter); the High chain is loaded by dynamic `import()` and the entry bundle size is reported; shots on all three presets |
+| A-T9 | Pooled instanced particle system in `render/fx` with per-preset budgets; ambient motes, march dust per moving squad, Skein spores, Kilnborn embers (emissive, bloom on High); API for M5-T5 | Pools never grow (test); one draw call per particle material; budgets hold in `clash` |
+| A-T10 *(parallel ok)* | UI tone per art doc 1.9: `src/ui/theme.css` tokens, restyle of the FPS overlay and the `/bench` panel | All interactive elements at least 44 CSS px (Playwright check) |
+| A-T11 | glTF unit import (core of M12-T1 pulled forward): load a `.glb`, decimate to the section 3 budgets, map material slots to the four material classes and the team mask, bake procedural or authored clips to the VAT, render impostors; manifest per unit type with the procedural recipe as fallback. Ready for AI-generated models (art doc 1.1a) | A sample CC0 or generated `.glb` renders at every LOD next to procedural units; loader is a dynamic `import()` and the entry bundle size is reported; licence recorded in `docs/asset-licences.md` |
+| A-T12 | Look report `docs/perf/art.md`: shots at every zoom and preset, `clash` and `pan` numbers against the pinned baseline, bake times, a run list for the product owner's phone and desktop | Report merged. **Check:** product owner reviews the look on a phone and a desktop; frame-time limits in art doc 1.10 hold |
 
 ## M2 Simulation core
 
@@ -105,7 +153,7 @@ mover.
 | M5-T2 | Squad targeting: staggered acquisition through the spatial hash, stance behaviour, pursuit and leash | Squads engage, chase or hold according to stance; cost stays within the targeting share of the tick budget |
 | M5-T3 | Damage resolution per design doc section 5: contact count, type versus armour, arcs, cover, high ground; soldier deaths and squad destruction; veterancy | Table-driven tests for every modifier; a flanked squad loses measurably faster |
 | M5-T4 | Shells: delayed area damage with friendly fire; deploy and minimum range for artillery | Tests for timing, radius and friendly fire |
-| M5-T5 | Fx events in snapshots; pooled tracers, impacts, death animations and fading corpses; hit flash; squad strength bars | `clash` scene reads clearly at Battle zoom; particle pools never grow |
+| M5-T5 | Fx events in snapshots feeding the A-T9 particle system; pooled tracers, impacts, death animations and fading corpses; hit flash; squad strength bars | `clash` scene reads clearly at Battle zoom; particle pools never grow |
 | M5-T6 | Vision and fog: staggered coarse-grid visibility per player, cover blocking, high-ground bonus; fog texture in terrain shader; snapshot contains only visible enemies | Enemy soldiers in fog are absent from the snapshot (test); explored and visible states render distinctly |
 | M5-T7 | Generic failure-state hook (state meter, modifiers, events) with a simple test implementation; `clash` bench on the real combat sim; perf report `docs/perf/M5.md` | **Gate:** all section 2 budgets met at tier caps for `clash` |
 
@@ -182,8 +230,8 @@ production framework and the faction plug-in contract.
 
 | Task | Deliverable | Acceptance |
 | --- | --- | --- |
-| M12-T1 | Asset pipeline per art doc section 3 (`tools/bake-units`), manifest loader, KTX2 textures; placeholders remain the fallback | A sample `.glb` goes through the pipeline and renders at every LOD |
-| M12-T2 | Art pass on all three factions (final models if supplied, otherwise polished procedural recipes), terrain and decoration, lighting and grading | Silhouette test from art doc section 1 passes for each faction |
+| M12-T1 | Asset pipeline per art doc section 3 (the glTF import and VAT bake already exist from A-T11) (`tools/bake-units`), manifest loader, KTX2 textures; placeholders remain the fallback | A sample `.glb` goes through the pipeline and renders at every LOD |
+| M12-T2 | Art pass on all three factions (final models if supplied, otherwise polished procedural recipes building on the art track), terrain and decoration, extra light presets, grading | Silhouette test from art doc section 1 passes for each faction |
 | M12-T3 | Effects pass and faction state visuals; particle budgets per tier | Budgets hold in `clash` |
 | M12-T4 | Audio: mixer with scale-aware layers, faction palettes, music stems, volume settings | Voice caps hold; audio unlocks on first gesture on iOS and Android |
 | M12-T5 | Tutorials: one guided scenario per faction, scripted through the command and alert systems | Completable on touch and desktop |
