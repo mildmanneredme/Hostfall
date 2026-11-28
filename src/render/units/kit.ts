@@ -240,17 +240,19 @@ export class Rig {
     const face = (a: Vec3, b: Vec3, c: Vec3, d4: Vec3): void => {
       const e1: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
       const e2: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      // The corners are listed clockwise seen from outside, so the outward normal is the
+      // negated cross product and the indices below run (a, c, b).
       const n: Vec3 = [
-        e1[1] * e2[2] - e1[2] * e2[1],
-        e1[2] * e2[0] - e1[0] * e2[2],
-        e1[0] * e2[1] - e1[1] * e2[0],
+        e1[2] * e2[1] - e1[1] * e2[2],
+        e1[0] * e2[2] - e1[2] * e2[0],
+        e1[1] * e2[0] - e1[0] * e2[1],
       ];
       const t = (p: Vec3): number => (h > 0 ? (p[1] + h / 2) / h : 0);
       const ia = this.push(a, n, place, style, t(a));
       const ib = this.push(b, n, place, style, t(b));
       const ic = this.push(c, n, place, style, t(c));
       const id = this.push(d4, n, place, style, t(d4));
-      this.indices.push(ia, ib, ic, ia, ic, id);
+      this.indices.push(ia, ic, ib, ia, id, ic);
     };
     const b00 = corner(false, -1, -1);
     const b10 = corner(false, 1, -1);
