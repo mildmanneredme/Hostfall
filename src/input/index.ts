@@ -1,2 +1,37 @@
-// Placeholder. See docs/03-technical-architecture.md section 3.
-export {};
+import { createIntentBus, type IntentBus } from './bus';
+import { attachPointerInput, type DomAdapter } from './domAdapter';
+import { createMapper, type Mapper, type MapperContext, type Modes } from './mapper';
+import type { PointerKind } from './types';
+
+export * from './types';
+export * from './thresholds';
+export { createIntentBus, type IntentBus } from './bus';
+export { createRecogniser, type Recogniser } from './gestures';
+export {
+  createMapper,
+  type Mapper,
+  type MapperContext,
+  type Modes,
+  type ModeName,
+  type DragPreview,
+} from './mapper';
+export { attachPointerInput, type DomAdapter } from './domAdapter';
+
+export interface InputSystem {
+  readonly bus: IntentBus;
+  readonly mapper: Mapper;
+  readonly adapter: DomAdapter;
+  dispose(): void;
+}
+
+/** Wires the DOM adapter, gesture recogniser, intent mapper and bus for one element. */
+export function createInput(
+  el: HTMLElement,
+  ctx: MapperContext,
+  hooks: { onKind?: (kind: PointerKind) => void; onModes?: (modes: Readonly<Modes>) => void } = {},
+): InputSystem {
+  const bus = createIntentBus();
+  const mapper = createMapper(ctx, (i) => bus.emit(i), hooks.onModes);
+  const adapter = attachPointerInput(el, (g) => mapper.gesture(g), hooks.onKind);
+  return { bus, mapper, adapter, dispose: () => adapter.dispose() };
+}
