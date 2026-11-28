@@ -1,9 +1,27 @@
 import { MAPS } from '../data/maps';
-import { attachCameraKeys, createCameraControl, createInput, type Intent } from '../input';
+import {
+  Selection,
+  SquadTable,
+  attachCameraKeys,
+  createCameraControl,
+  createInput,
+  createPicker,
+  createSelectionControl,
+  type GroundView,
+  type Intent,
+} from '../input';
 import { MAX_SOLDIERS } from '../sim/snapshot';
 import { isQualityName } from '../render/quality';
 import { createStage } from '../render/stage';
-import { debugStats, fps, frameMs, mountOverlay, simStats } from '../ui';
+import {
+  chooserActions,
+  debugStats,
+  fps,
+  frameMs,
+  mountOverlay,
+  overlapChooser,
+  simStats,
+} from '../ui';
 import { createSimBridge } from './simBridge';
 import '../ui/theme.css';
 import './style.css';
@@ -90,6 +108,9 @@ bridge.onSnapshot((reader, ui) => {
   if (feedHeld && !stepWaiter) return;
   const now = performance.now();
   stage.units.applySnapshot(reader, now / 1000);
+  squadTable.update(reader);
+  selectionControl.onSnapshot();
+  syncRings();
   lastSnapshotAt = now;
   if (stepWaiter) {
     const done = stepWaiter;
@@ -127,16 +148,91 @@ const meter = createFpsMeter((value, ms) => {
 // command handlers (T2, T4) subscribe to it; until then the intents are only logged for `?debug`.
 const inputTarget = stageRoot.querySelector<HTMLElement>('canvas#game') ?? stageRoot;
 const cameraControl = createCameraControl(stage.camera);
+
+// Picking and selection (M4-T3): the squad table is rebuilt from every snapshot, picking reads it
+// through the camera's ground mapping (no raycasts), and the selection model drives the rings.
+const LOCAL_PLAYER = 0;
+const squadTable = new SquadTable();
+const selection = new Selection();
+const groundView: GroundView = {
+  get pixelsPerMetreX() {
+    return inputTarget.clientWidth / stage.camera.width;
+  },
+  get pixelsPerMetreZ() {
+    return inputTarget.clientHeight / stage.camera.groundDepth;
+  },
+  toWorld(px, py, out) {
+    const ndcX = (2 * px) / Math.max(1, inputTarget.clientWidth) - 1;
+    const ndcY = 1 - (2 * py) / Math.max(1, inputTarget.clientHeight);
+    stage.camera.groundAt(ndcX, ndcY, out);
+  },
+  // Height-aware: squads and rings are drawn on the terrain, so they are picked where they appear.
+  toScreen(x, z, out) {
+    stage.camera.ndcOf(x, stage.terrain.heightAt(x, z), z, out);
+    out.x = ((out.x + 1) / 2) * inputTarget.clientWidth;
+    out.y = ((1 - out.y) / 2) * inputTarget.clientHeight;
+  },
+};
+const picker = createPicker(squadTable, groundView, selection, () => LOCAL_PLAYER);
+const selectionControl = createSelectionControl(
+  squadTable,
+  picker,
+  selection,
+  () => LOCAL_PLAYER,
+  (id) => {
+    const cam = stage.camera;
+    const x = squadTable.centreX(id);
+    const z = squadTable.centreZ(id);
+    return (
+      Math.abs(x - cam.centreX) <= cam.width / 2 && Math.abs(z - cam.centreZ) <= cam.groundDepth / 2
+    );
+  },
+);
+const ringSource = {
+  get count() {
+    return selection.size;
+  },
+  id: (i: number) => selection.at(i),
+  x: (i: number) => squadTable.centreX(selection.at(i)),
+  z: (i: number) => squadTable.centreZ(selection.at(i)),
+  radius: (i: number) => {
+    const id = selection.at(i);
+    return (
+      Math.max(
+        squadTable.maxX[id]! - squadTable.minX[id]!,
+        squadTable.maxZ[id]! - squadTable.minZ[id]!,
+      ) /
+        2 +
+      1.5
+    );
+  },
+};
+selectionControl.onChooser((entries) => {
+  overlapChooser.value = entries;
+});
+chooserActions.choose = (id) => selectionControl.chooseFromChooser(id, input.mapper.modes.multi);
+chooserActions.dismiss = () => selectionControl.dismissChooser();
+let ringsVersion = -1;
+function syncRings(): void {
+  stage.selection.update(ringSource);
+  ringsVersion = selection.version;
+}
 const input = createInput(
   inputTarget,
-  { hit: () => 'none', hasSelection: () => false },
-  { onKind: (kind) => cameraControl.setInputKind(kind) },
+  { hit: (p) => selectionControl.hit(p), hasSelection: () => selectionControl.hasSelection() },
+  {
+    onKind: (kind) => {
+      cameraControl.setInputKind(kind);
+      selectionControl.setInputKind(kind);
+    },
+  },
 );
 const intentLog: Intent[] = [];
 input.bus.subscribe((intent) => {
   if (intentLog.length >= 200) intentLog.shift();
   intentLog.push(intent);
   cameraControl.handle(intent);
+  selectionControl.handle(intent);
 });
 attachCameraKeys(cameraControl);
 const syncInputViewport = (): void =>
@@ -164,12 +260,36 @@ if (params.has('debug')) {
         stepWaiter = resolve;
       }),
     bridge,
-    input: { intents: intentLog, mapper: input.mapper, camera: cameraControl },
+    input: {
+      intents: intentLog,
+      mapper: input.mapper,
+      camera: cameraControl,
+      selection: {
+        ids: () => Array.from({ length: selection.size }, (_, i) => selection.at(i)),
+        squads: () =>
+          Array.from(squadTable.active.subarray(0, squadTable.present), (id) => ({
+            id,
+            owner: squadTable.owner[id]!,
+            type: squadTable.unitType[id]!,
+            count: squadTable.count[id]!,
+            x: squadTable.centreX(id),
+            z: squadTable.centreZ(id),
+          })),
+        rings: () => stage.selection.count,
+        toScreen: (x: number, z: number) => {
+          const out = { x: 0, y: 0 };
+          groundView.toScreen(x, z, out);
+          return out;
+        },
+      },
+    },
   };
 }
 
 function frame(now: number): void {
   cameraControl.update(now);
+  if (selection.version !== ringsVersion) syncRings();
+  stage.selection.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.setTime(now / 1000);
   meter(now);

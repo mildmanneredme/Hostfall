@@ -137,3 +137,10 @@ owner's standing delegation; supersedes the tolerance part of the earlier entry.
 
 **Checked.** A deliberately low base ratio fails the gate; a real base passes; the workflow
 passes `BASE_SHA` from the pull request's base.
+
+## 2026-11-28: CI job timeout 15 to 30 minutes
+
+The `check` job was cancelled at the 15 minute limit on #47 with every e2e test passing so far: the runner
+was about five times slower than usual (selection specs took over a minute each, locally 12 seconds), and the
+suite has grown to 46 e2e specs. A healthy run takes 10 to 11 minutes, so 15 left no room for a slow runner.
+The limit is now 30 minutes. It is only a cap; it does not change what runs.
