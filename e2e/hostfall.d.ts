@@ -23,10 +23,21 @@ interface HostfallDebug {
     };
     stats(): { calls: number; triangles: number };
   };
-  /** Stops the 10 Hz snapshot feed; frames keep drawing. */
+  /** Stops applying worker snapshots (the sim keeps running); frames keep drawing. */
   pause(): void;
-  /** Pushes exactly one snapshot. */
-  step(): void;
+  /** Applies exactly the next worker snapshot; resolves once it is applied. */
+  step(): Promise<void>;
+  bridge: {
+    setPaused(paused: boolean): void;
+    setSpeed(speed: number): void;
+    latest(): {
+      tick: number;
+      soldiers: number;
+      squads: number;
+      paused: boolean;
+      speed: number;
+    } | null;
+  };
 }
 
 interface Window {

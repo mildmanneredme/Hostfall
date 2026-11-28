@@ -1,3 +1,4 @@
+import type { SimBridge } from '../app/simBridge';
 import type { Stage } from '../render/stage';
 import { createSnapshotBuffer, SnapshotReader, SnapshotWriter } from '../sim/snapshot';
 import type { BenchParams } from './params';
@@ -40,13 +41,21 @@ export interface BenchResult {
     readonly frameMs: Distribution;
     /** Main-thread time to update and submit a frame, ms. Does not include GPU time. */
     readonly cpuMs: Distribution;
-    /** Scene write plus renderer upload per 10 Hz snapshot, ms. Stands in for the sim tick until M2. */
+    /** Main-thread milliseconds per snapshot: scene write plus upload, or (worker scenes) the upload alone. */
     readonly snapshotMs: { readonly count: number; readonly mean: number; readonly max: number };
     readonly drawCalls: { readonly mean: number; readonly max: number };
     readonly triangles: { readonly mean: number; readonly max: number };
     readonly drawnSoldiers: { readonly mean: number; readonly max: number };
     readonly lodFrames: readonly [number, number, number, number];
     readonly heapMB: { readonly start: number; readonly end: number } | null;
+    /** Worker sim timings, for scenes that run on the worker (`march`); null otherwise. */
+    readonly sim: {
+      readonly snapshots: number;
+      /** Worker milliseconds per tick: the mean of the 1 s windows and the worst tick seen. */
+      readonly tickMs: { readonly mean: number; readonly max: number };
+      /** Worker milliseconds to write one snapshot. */
+      readonly writeMs: { readonly mean: number; readonly max: number };
+    } | null;
   };
   /** Honest limits of this number: set by the runner, read by whoever attaches the file. */
   readonly notes: readonly string[];
@@ -83,6 +92,7 @@ export function startBench(
   scene: BenchScene,
   stage: Stage,
   onProgress: (progress: BenchProgress) => void,
+  feed?: SimBridge,
 ): BenchHandle {
   const buffers = [createSnapshotBuffer(), createSnapshotBuffer()] as const;
   const writers = [new SnapshotWriter(buffers[0]), new SnapshotWriter(buffers[1])] as const;
@@ -91,6 +101,9 @@ export function startBench(
   const frameMs = new Samples(MAX_FRAMES);
   const cpuMs = new Samples(MAX_FRAMES);
   const snapshotMs = new Running();
+  const simTickMean = new Running();
+  let simTickMax = 0;
+  const simWriteMs = new Running();
   const calls = new Running();
   const triangles = new Running();
   const drawn = new Running();
@@ -125,6 +138,20 @@ export function startBench(
     if (measuring) snapshotMs.push(performance.now() - t0);
   }
 
+  // Worker scenes: snapshots arrive on their own schedule; apply each as it comes.
+  feed?.onSnapshot((reader, ui) => {
+    const now = performance.now();
+    const t0 = now;
+    stage.units.applySnapshot(reader, now / 1000);
+    lastSnapshotAt = now;
+    if (startedAt !== 0 && now >= measureFrom && !cancelled) {
+      snapshotMs.push(performance.now() - t0);
+      simTickMean.push(ui.tickMsMean);
+      if (ui.tickMsMax > simTickMax) simTickMax = ui.tickMsMax;
+      simWriteMs.push(ui.writeMs);
+    }
+  });
+
   function finish(now: number): void {
     const info = stage.info();
     const seconds = (now - measureFrom) / 1000;
@@ -132,7 +159,9 @@ export function startBench(
     const notes = [
       'Frame times come from this browser and GPU only; headless or software GL numbers are not representative.',
       'cpuMs is main-thread time to update and submit a frame; it excludes GPU time.',
-      'snapshotMs stands in for the sim tick until the worker sim arrives in M2.',
+      feed
+        ? 'sim.tickMs and sim.writeMs are measured inside the worker; snapshotMs is the main-thread upload only.'
+        : 'snapshotMs stands in for the sim tick: scripted scenes run on the main thread, not the worker sim.',
     ];
     if (frameMs.dropped > 0)
       notes.push(`${frameMs.dropped} frame samples were dropped (run too long).`);
@@ -172,6 +201,13 @@ export function startBench(
         drawnSoldiers: { mean: drawn.mean, max: drawn.max },
         lodFrames,
         heapMB: heapStart === null ? null : { start: heapStart, end: heapMB() ?? heapStart },
+        sim: feed
+          ? {
+              snapshots: simWriteMs.count,
+              tickMs: { mean: simTickMean.mean, max: simTickMax },
+              writeMs: { mean: simWriteMs.mean, max: simWriteMs.max },
+            }
+          : null,
       },
       notes,
     });
@@ -193,7 +229,9 @@ export function startBench(
       heapStart = heapMB();
     }
 
-    if (lastSnapshotAt === 0) {
+    if (feed) {
+      // Snapshots come from the worker; nothing to pace here.
+    } else if (lastSnapshotAt === 0) {
       lastSnapshotAt = now;
       pushSnapshot(now, false);
     } else if (now - lastSnapshotAt >= TICK_MS) {
@@ -204,7 +242,7 @@ export function startBench(
     const cpuStart = performance.now();
     scene.camera(measuring ? elapsedMeasured : 0, params.seconds, stage.camera);
     stage.units.setFrame(
-      params.time !== undefined ? 0 : (now - lastSnapshotAt) / TICK_MS,
+      params.time !== undefined || lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / TICK_MS,
       params.time ?? now / 1000,
     );
     stage.setTime(params.time ?? now / 1000);

@@ -11,6 +11,11 @@ interface Result {
     triangles: { max: number };
     lodFrames: number[];
     frameMs: { count: number; p99: number };
+    sim: {
+      snapshots: number;
+      tickMs: { mean: number; max: number };
+      writeMs: { max: number };
+    } | null;
   };
 }
 
@@ -97,6 +102,10 @@ test.describe('/bench', () => {
     const r = await runBench(page, 'scene=march&soldiers=3000&seconds=1&warmup=0.5');
     expect(r.measured.frameMs.count).toBe(r.measured.frames);
     expect(r.measured.frameMs.p99).toBeGreaterThan(0);
+    // march runs on the worker sim and reports its own timings.
+    expect(r.measured.sim?.snapshots).toBeGreaterThan(0);
+    expect(r.measured.sim?.tickMs.max).toBeGreaterThan(0);
+    expect(r.measured.drawnSoldiers.max).toBe(3000);
   });
 
   test('the quality preset caps the pixel ratio', async ({ browser }) => {

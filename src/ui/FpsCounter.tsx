@@ -1,7 +1,8 @@
-import { debugStats, fps, frameMs } from './state';
+import { debugStats, fps, frameMs, simStats } from './state';
 
 export function FpsCounter() {
   const d = debugStats.value;
+  const s = simStats.value;
   return (
     <div class="fps-counter" aria-label="Render statistics">
       <div data-testid="fps">
@@ -12,6 +13,14 @@ export function FpsCounter() {
       </div>
       <div class="debug-line" data-testid="debug-lod">
         L{d.lod} · {d.drawn} drawn
+      </div>
+      <div class="debug-line" data-testid="debug-sim">
+        tick {s.tick} · sim {s.tickMsMean.toFixed(2)} ms (max {s.tickMsMax.toFixed(1)}) · write{' '}
+        {s.writeMs.toFixed(1)} ms · x{s.speed}
+        {s.paused ? ' · paused' : ''}
+      </div>
+      <div class="debug-line" data-testid="debug-systems">
+        {s.systems}
       </div>
       <div class="debug-line" data-testid="debug-writes">
         {d.snapshotWrites} instance writes ({d.writesPerSecond.toFixed(1)}/s)
