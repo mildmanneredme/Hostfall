@@ -12,7 +12,16 @@ mountOverlay(overlayRoot);
 
 const meter = createFpsMeter((value) => {
   fps.value = value;
+  // Read by the e2e render-budget check; cheap and only twice a second.
+  const { calls, triangles } = stage.stats();
+  stageRoot.dataset['drawCalls'] = String(calls);
+  stageRoot.dataset['triangles'] = String(triangles);
 });
+
+// `?debug` exposes the camera for tests and manual poking from the console.
+if (new URLSearchParams(location.search).has('debug')) {
+  (window as unknown as { hostfall: unknown }).hostfall = { camera: stage.camera, stage };
+}
 
 function frame(now: number): void {
   meter(now);
