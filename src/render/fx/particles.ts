@@ -21,13 +21,15 @@ import { LOOK_OUTPUT_GLSL } from '../materials/lightingGlsl';
  * {@link MAX_PARTICLES}; a quality preset only chooses how much of the ring is live
  * (`setBudget`), and the oldest particle is overwritten when it is full.
  */
-export const PARTICLE_KINDS = ['mote', 'dust', 'spore', 'ember'] as const;
+export const PARTICLE_KINDS = ['mote', 'dust', 'spore', 'ember', 'spark', 'puff'] as const;
 export type ParticleKind = (typeof PARTICLE_KINDS)[number];
 export const PARTICLE_KIND_ID: Readonly<Record<ParticleKind, number>> = {
   mote: 0,
   dust: 1,
   spore: 2,
   ember: 3,
+  spark: 4,
+  puff: 5,
 };
 
 /** The largest budget of any preset (art doc section 4). */
@@ -46,15 +48,17 @@ varying vec2 vQuad;
 varying vec4 vColour;
 
 // Per kind: base colour (linear, may exceed 1 for glow), opacity, vertical acceleration, growth.
-const vec3 COLOURS[4] = vec3[4](
+const vec3 COLOURS[6] = vec3[6](
   vec3(1.0, 0.95, 0.75),   // mote: warm sunlit pollen
   vec3(0.7, 0.58, 0.42),   // dust: dry earth, lit
   vec3(0.35, 1.1, 0.7),    // spore: cold green glow
-  vec3(3.2, 1.1, 0.25)     // ember: emissive
+  vec3(3.2, 1.1, 0.25),    // ember: emissive
+  vec3(4.0, 3.0, 1.4),     // spark: a hit's brief white-gold flash
+  vec3(0.62, 0.56, 0.48)   // puff: the dust a falling soldier throws up
 );
-const float OPACITY[4] = float[4](0.7, 0.55, 0.85, 1.0);
-const float LIFT[4] = float[4](0.0, -0.25, 0.1, 0.9);
-const float GROWTH[4] = float[4](0.0, 1.8, 0.2, -0.5);
+const float OPACITY[6] = float[6](0.7, 0.55, 0.85, 1.0, 1.0, 0.38);
+const float LIFT[6] = float[6](0.0, -0.25, 0.1, 0.9, -9.0, 0.3);
+const float GROWTH[6] = float[6](0.0, 1.8, 0.2, -0.5, -0.7, 1.5);
 
 void main() {
   float age = uTime - aA.w;

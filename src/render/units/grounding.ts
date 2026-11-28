@@ -194,7 +194,7 @@ const standardVertex = /* glsl */ `
 ${HEIGHT_GLSL}
 attribute vec3 aPart;   // x: 0 pole, 1 cloth; y, z: cloth uv
 attribute vec4 aStand;  // prevX, prevZ, currX, currZ
-attribute vec4 aMeta;   // owner, spare, phase, spare
+attribute vec4 aMeta;   // owner, health (0 to 1), phase, morale (0 to 1)
 uniform float uAlpha;
 uniform float uTime;
 uniform vec3 uTeam[8];
@@ -206,6 +206,7 @@ varying vec2 vUv;
 varying float vCloth;
 varying float vOwner;
 varying float vLocalY;
+varying vec2 vState;
 #endif
 void main() {
   vec2 xz = mix(aStand.xy, aStand.zw, uAlpha);
@@ -223,6 +224,7 @@ void main() {
   vWorld = world;
   vNormal = normalize(vec3(-cloth * wave * 0.6, 0.0, 1.0));
   vOwner = aMeta.x;
+  vState = vec2(aMeta.y, aMeta.w);
   vLocalY = local.y;
   vColour = uTeam[int(aMeta.x + 0.5)];
   vUv = aPart.yz;
@@ -242,6 +244,7 @@ varying vec2 vUv;
 varying float vCloth;
 varying float vOwner;
 varying float vLocalY;
+varying vec2 vState;
 
 // A per-player sigil in cloth space (u along the cloth, v from the top), returned as a mask.
 float sigil(int id, vec2 uv) {
@@ -271,6 +274,17 @@ void main() {
     albedo = mix(vColour, vec3(0.78, 0.74, 0.62), mask * 0.9);
     // Hem stripe along the top and bottom edges.
     albedo = mix(albedo, vec3(0.9, 0.78, 0.4), smoothstep(0.09, 0.07, min(vUv.y, 1.0 - vUv.y)) * 0.6);
+    // Morale: a wavering squad's colours fade towards grey.
+    float grey = dot(albedo, vec3(0.3, 0.59, 0.11));
+    albedo = mix(vec3(grey), albedo, mix(0.35, 1.0, clamp(vState.y, 0.0, 1.0)));
+    // Health bar along the lower edge of the cloth: a dark track and a fill whose length is the
+    // share of the squad still standing, green when healthy through amber to red.
+    float inBar = step(0.1, vUv.x) * step(vUv.x, 0.9) * step(0.70, vUv.y) * step(vUv.y, 0.89);
+    float health = clamp(vState.x, 0.0, 1.0);
+    float fill = step(vUv.x, 0.1 + 0.8 * health);
+    vec3 barColour = mix(vec3(0.82, 0.16, 0.12), vec3(0.95, 0.72, 0.15), smoothstep(0.0, 0.5, health));
+    barColour = mix(barColour, vec3(0.36, 0.72, 0.28), smoothstep(0.5, 1.0, health));
+    albedo = mix(albedo, mix(vec3(0.06, 0.05, 0.05), barColour, fill), inBar * 0.95);
   } else {
     albedo = vec3(0.22, 0.15, 0.1);
   }

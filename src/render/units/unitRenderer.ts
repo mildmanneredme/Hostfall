@@ -374,6 +374,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   // Per-squad standard state: where the centre was and is, and the last snapshot that held it.
   const standMaster = new Float32Array(MAX_SQUADS * STANDARD_FLOATS);
   const standSquad = new Uint16Array(MAX_SQUADS);
+  /** Most soldiers each squad has had since it appeared: the banner's health bar is count over this. */
+  const standPeak = new Uint16Array(MAX_SQUADS);
   const standCurX = new Float32Array(MAX_SQUADS);
   const standCurZ = new Float32Array(MAX_SQUADS);
   const standSeen = new Uint32Array(MAX_SQUADS);
@@ -598,9 +600,14 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         standMaster[o + 2] = cx;
         standMaster[o + 3] = cz;
         standMaster[o + 4] = bounds.owner[sq]!;
-        standMaster[o + 5] = 0;
+        // Health: soldiers standing over the most the squad has had. A squad that was absent from
+        // the previous snapshot starts again, so a reused id does not inherit an old peak.
+        const alive = bounds.count[sq]!;
+        standPeak[sq] = continuous ? Math.max(standPeak[sq]!, alive) : alive;
+        standMaster[o + 5] = standPeak[sq]! > 0 ? alive / standPeak[sq]! : 1;
         standMaster[o + 6] = (sq * 0.6180339887) % 1; // sway phase, fixed per squad
-        standMaster[o + 7] = 0;
+        // Morale (0 to 1) is not in the snapshot yet, so banners read steady until it is.
+        standMaster[o + 7] = 1;
         standSquad[k] = sq;
         squads.x[k] = cx;
         squads.z[k] = cz;

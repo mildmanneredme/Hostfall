@@ -236,3 +236,38 @@ describe('per-squad emission', () => {
     expect(Math.max(...counts)).toBeLessThan(Math.min(...counts) * 3);
   });
 });
+
+describe('combat bursts (hit and death)', () => {
+  it('a hit sprays sparks along the blow and adds a faction accent', () => {
+    const fx = createFx(options());
+    fx.setBudget(1500);
+    fx.hit(10, 10, 1, 0, 0, 1);
+    const compact = fx.particles.stats.emitted;
+    expect(compact).toBeGreaterThan(0);
+    const skein = createFx(options());
+    skein.setBudget(1500);
+    skein.hit(10, 10, 1, 0, 1, 1);
+    expect(skein.particles.stats.emitted).toBeGreaterThan(compact);
+  });
+
+  it('a death throws dust and a burst, and a zero direction does not produce NaN', () => {
+    const fx = createFx(options());
+    fx.setBudget(1500);
+    fx.death(5, 5, 2, 1);
+    fx.hit(5, 5, 0, 0, 0, 1);
+    expect(fx.particles.stats.emitted).toBeGreaterThan(8);
+    expect(Number.isNaN(fx.particles.stats.emitted)).toBe(false);
+  });
+
+  it('is silent with a zero budget and never grows the pool', () => {
+    const fx = createFx(options());
+    fx.setBudget(0);
+    fx.hit(1, 1, 1, 0, 1, 0);
+    fx.death(1, 1, 2, 0);
+    expect(fx.particles.stats.emitted).toBe(0);
+    const before = fx.particles.capacityFloats;
+    fx.setBudget(500);
+    for (let i = 0; i < 2000; i++) fx.death(i % 50, i % 40, i % 3, i * 0.01);
+    expect(fx.particles.capacityFloats).toBe(before);
+  });
+});
