@@ -1,0 +1,8 @@
+dist/
+coverage/
+node_modules/
+package-lock.json
+docs/
+README.md
+CLAUDE.md
+.github/pull_request_template.md
