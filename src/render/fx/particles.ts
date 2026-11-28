@@ -194,6 +194,28 @@ export function createParticles(options: ParticleOptions): Particles {
   let head = 0;
   let active = true;
 
+  // Only the slots written since the last upload go to the GPU (one range, reused, so no
+  // allocation per emit). `fullUpload` covers a reset, which rewrites every slot.
+  let fullUpload = false;
+  const dirty = { start: 0, count: 0 };
+  buffer.onUpload(() => {
+    fullUpload = false;
+  });
+  const markDirty = (offset: number): void => {
+    buffer.needsUpdate = true;
+    if (fullUpload) return;
+    const ranges = buffer.updateRanges;
+    if (ranges.length === 0) {
+      dirty.start = offset;
+      dirty.count = FLOATS;
+      ranges.push(dirty);
+    } else {
+      const end = Math.max(dirty.start + dirty.count, offset + FLOATS);
+      dirty.start = Math.min(dirty.start, offset);
+      dirty.count = end - dirty.start;
+    }
+  };
+
   const apply = (): void => {
     mesh.visible = active && stats.budget > 0;
   };
@@ -210,6 +232,9 @@ export function createParticles(options: ParticleOptions): Particles {
       // Shrinking or growing re-seats the ring: start clean rather than keep stale slots.
       for (let i = 0; i < MAX_PARTICLES; i++) data[i * FLOATS + 3] = -1e9;
       head = 0;
+      // A full upload (no ranges) until the next upload has happened.
+      fullUpload = true;
+      buffer.clearUpdateRanges();
       buffer.needsUpdate = true;
       apply();
     },
@@ -232,7 +257,7 @@ export function createParticles(options: ParticleOptions): Particles {
       data[o + 10] = seed;
       head = (head + 1) % stats.budget;
       stats.emitted++;
-      buffer.needsUpdate = true;
+      markDirty(o);
     },
     setActive(next) {
       active = next;

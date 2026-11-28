@@ -9,6 +9,8 @@ import { createParticles, type Particles } from './particles';
  */
 export interface SquadMotion {
   count: number;
+  /** Bumped on every snapshot applied; a squad's step is only current while this keeps changing. */
+  serial: number;
   /** Centre of the squad's bounds, metres. */
   readonly x: Float32Array;
   readonly z: Float32Array;
@@ -55,6 +57,13 @@ const MAX_VIEW_WIDTH = 220;
 const MOTE_VIEW_WIDTH = 120;
 /** Longest gap one update may cover; a pause or a seek does not emit a burst. */
 const MAX_DT = 0.25;
+/** After this long without a snapshot (paused game, stalled worker) squads count as standing. */
+const STALE_SECONDS = 0.35;
+/**
+ * Faster than any squad's centre can walk (soldiers cap at 5.2 m/s): a centre that jumps
+ * because soldiers died or a squad id was recycled is not a march.
+ */
+const MAX_CENTRE_SPEED = 8;
 
 const MOTE_LIFE = 6;
 const DUST_LIFE = 2.4;
@@ -81,6 +90,8 @@ export function createFx(options: FxOptions): Fx {
   const particles = createParticles(options);
   let budget = 0;
   let lastTime = Number.NaN;
+  let lastSerial = -1;
+  let serialAt = 0;
   let counter = 0;
   // Fractional particles carried between frames, so low rates still emit at the right pace.
   const carry = new Float64Array(4);
@@ -107,6 +118,11 @@ export function createFx(options: FxOptions): Fx {
       particles.setActive(width <= MAX_VIEW_WIDTH && budget > 0);
       const dt = Number.isFinite(lastTime) ? Math.min(MAX_DT, Math.max(0, now - lastTime)) : 0;
       lastTime = now;
+      if (squads.serial !== lastSerial) {
+        lastSerial = squads.serial;
+        serialAt = now;
+      }
+      const fresh = now - serialAt <= STALE_SECONDS;
       if (dt === 0 || budget === 0 || width > MAX_VIEW_WIDTH) return;
 
       // Squads on screen, by what they emit.
@@ -120,7 +136,7 @@ export function createFx(options: FxOptions): Fx {
         if (x < view.minX - padX || x > view.maxX + padX) continue;
         if (z < view.minZ - padX || z > view.maxZ + padX) continue;
         const speed = Math.hypot(squads.stepX[k]!, squads.stepZ[k]!) / SNAPSHOT_SECONDS;
-        if (speed > DUST_SPEED) moving++;
+        if (fresh && speed > DUST_SPEED && speed < MAX_CENTRE_SPEED) moving++;
         const f = squads.faction[k]!;
         if (f === 1) skein++;
         else if (f === 2) kiln++;
@@ -143,7 +159,7 @@ export function createFx(options: FxOptions): Fx {
         const speed = Math.hypot(sx, sz);
         const f = squads.faction[k]!;
 
-        if (speed > DUST_SPEED) {
+        if (fresh && speed > DUST_SPEED && speed < MAX_CENTRE_SPEED) {
           const nx = sx / speed;
           const nz = sz / speed;
           for (let n = take(1, dustRate * dt); n > 0; n--) {
@@ -229,6 +245,7 @@ export function createFx(options: FxOptions): Fx {
 export function createSquadMotion(capacity: number): SquadMotion {
   return {
     count: 0,
+    serial: 0,
     x: new Float32Array(capacity),
     z: new Float32Array(capacity),
     stepX: new Float32Array(capacity),
