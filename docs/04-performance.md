@@ -120,9 +120,11 @@ Standard scenes:
 ### Automated gates
 
 - **Sim benchmark in CI** (from M2): `npm run bench` runs the `stress`
-  scenario (march plus casualties, reinforcements and commands; `clash` and
-  `swarm` join when combat exists) headless at 10,000 soldiers for 600
-  ticks. The time is divided by a fixed calibration loop, so the machine
+  scenario (march plus casualties, reinforcements and commands, on the real
+  movement systems since M3; `clash` joins when combat exists) headless at
+  10,000 soldiers for 300 ticks. `march` and `swarm` at 10,000 soldiers each
+  also run for 700 ticks and must average under the 12 ms ceiling with a p99
+  under 30 ms. The time is divided by a fixed calibration loop, so the machine
   mostly cancels out, and the PR fails if that ratio regresses more than 35%
   against the committed baseline (`bench/baseline.json`) or the mean tick
   exceeds the 12 ms ceiling. Vitest 5 has no `bench` function, so the

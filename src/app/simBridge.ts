@@ -12,7 +12,8 @@ import { SnapshotReader } from '../sim/snapshot';
 export interface SimBridgeOptions {
   readonly seed: number;
   readonly soldiers: number;
-  readonly mapSize: number;
+  readonly mapId: string;
+  readonly scenario?: 'march' | 'swarm';
   /** Test hook: per-tick busy-wait in the worker, in milliseconds. */
   readonly slowMs?: number;
 }
@@ -61,9 +62,9 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
   const init: InitMessage = {
     type: 'init',
     seed: options.seed,
-    scenario: 'march',
+    scenario: options.scenario ?? 'march',
     soldiers: options.soldiers,
-    mapSize: options.mapSize,
+    mapId: options.mapId,
     slowMs: options.slowMs ?? 0,
   };
   post(init);

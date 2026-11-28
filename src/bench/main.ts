@@ -2,7 +2,8 @@ import '../app/style.css';
 import { createSimBridge } from '../app/simBridge';
 import { createStage } from '../render/stage';
 import { forceLodThresholds } from '../render/units/lod';
-import { parseBenchParams } from './params';
+import { MAPS } from '../data/maps';
+import { LIVE_SCENES, parseBenchParams } from './params';
 import { startBench, type BenchResult } from './run';
 import { createScene } from './scenes';
 
@@ -20,9 +21,14 @@ const stageRoot = document.getElementById('stage');
 const overlayRoot = document.getElementById('overlay');
 if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in bench/index.html');
 
+// Live scenes (march, swarm) run on the worker sim, which needs a map; scripted scenes keep the
+// placeholder terrain unless `map=` names one.
+const mapDef = LIVE_SCENES.includes(params.scene)
+  ? (MAPS.find((m) => m.id === params.map) ?? MAPS[0])
+  : MAPS.find((m) => m.id === params.map);
 const stage = createStage(
   stageRoot,
-  undefined,
+  mapDef,
   params.water === undefined ? {} : { waterLevel: params.water },
 );
 stage.setQuality(params.quality, params.dpr);
@@ -30,7 +36,12 @@ if (params.lod !== undefined) stage.units.setLodThresholds(forceLodThresholds(pa
 const scene = createScene(params.scene, params.soldiers, stage.terrain.size, params.zoom);
 
 const bridge = scene.live
-  ? createSimBridge({ seed: 1, soldiers: params.soldiers, mapSize: stage.terrain.size })
+  ? createSimBridge({
+      seed: 1,
+      soldiers: params.soldiers,
+      mapId: mapDef?.id ?? '',
+      scenario: params.scene === 'swarm' ? 'swarm' : 'march',
+    })
   : undefined;
 
 const panel = document.createElement('div');

@@ -2,6 +2,7 @@ import { CommandType, INPUT_DELAY_TICKS } from '../commands';
 import { rngBelow } from '../core/rng';
 import { Phase, registerSystem, submit, type Sim } from '../core/tick';
 import { addSoldiers, killSoldier } from '../core/world';
+import type { Movement } from '../nav/movement';
 import { MARCH_SQUAD_SIZE, setupMarch, type MarchInfo } from './march';
 
 /**
@@ -14,8 +15,8 @@ import { MARCH_SQUAD_SIZE, setupMarch, type MarchInfo } from './march';
 /** Soldiers killed per tick per 10,000 in the army. */
 const KILLS_PER_10K = 8;
 
-export function setupStress(sim: Sim, soldiers: number, mapSizeM: number): MarchInfo {
-  const info = setupMarch(sim, soldiers, mapSizeM);
+export function setupStress(sim: Sim, mv: Movement, soldiers: number, mapSizeM: number): MarchInfo {
+  const info = setupMarch(sim, mv, soldiers, mapSizeM);
   const perTick = Math.max(1, Math.floor((info.soldiers * KILLS_PER_10K) / 10_000));
   registerSystem(sim, 'churn', Phase.Damage, (w, tick) => {
     for (let k = 0; k < perTick && w.soldierCount > 0; k++) {

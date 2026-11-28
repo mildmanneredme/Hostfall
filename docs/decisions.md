@@ -111,3 +111,12 @@ stall). The calibration loop is ALU bound and the stress run is memory bound, so
 between CPU types. 35% (limit 5.66) covers the observed spread and still fails the deliberate
 regression used to prove the gate (8x extra loop, ratio 6.5). The absolute 12 ms tick ceiling is
 unchanged. Decided by the Builder under the product owner's standing delegation.
+## 2026-11-28: Stress benchmark re-baselined for the real movement systems
+
+M2 benchmarked the stress scenario on the placeholder straight-line mover (ratio about 4.2, 0.09 ms
+per tick). From M3-T6 the scenario runs the real pathing, squad-move and soldier-steer systems, so
+the same gate now measures the code that matters: 3.2 ms per tick at 10,000 soldiers, ratio about 54
+(three local runs: 53.6, 53.8, 55.8). The baseline in `bench/baseline.json` moves to 54 with the same
+35% tolerance. The run is 300 ticks of 6 paired rounds to keep CI time down (about 19 s for the whole
+bench file). Separate `march` and `swarm` runs gate the absolute budget from docs/04: mean tick under
+12 ms and p99 under 30 ms at the 10,000-soldier desktop tier cap.

@@ -29,5 +29,5 @@ test('camera clamps pan and zoom', async ({ page }) => {
   expect(result.widest.width).toBeCloseTo(result.widest.max, 6);
   expect(result.x).toBeCloseTo(40 - 8, 6);
   expect(result.z).toBeGreaterThan(192);
-  expect(result.z).toBeLessThan(384 + 8);
+  expect(result.z).toBeLessThan(768 + 8);
 });

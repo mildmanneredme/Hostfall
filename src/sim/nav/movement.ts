@@ -1,12 +1,27 @@
 import { CommandType } from '../commands';
-import { angleDiff, cos, headingOf, hypot, idiv, sin } from '../core/fixed';
+import { angleDiff, clamp, cos, headingOf, hypot, idiv, sin } from '../core/fixed';
 import { Phase, registerSystem, type Sim } from '../core/tick';
-import { NONE, ORDER_RING, type World } from '../core/world';
+import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
 import { slotOffset, roomForWidth } from './formation';
+import {
+  acquireField,
+  createFlowFields,
+  DIR_X,
+  DIR_Z,
+  FIELD_GOAL,
+  FIELD_NONE,
+  fieldDir,
+  fieldState,
+  FieldState,
+  releaseField,
+  stepFlowFields,
+  type FlowFields,
+} from './flowField';
 import { COST_BLOCKED, type NavGrid } from './grid';
 import {
   createPathfinder,
   PathStatus,
+  pathCellOf,
   pathLength,
   pathX,
   pathZ,
@@ -46,12 +61,46 @@ const SEPARATION_RADIUS = 154;
 const SNAP_DISTANCE = 5120;
 const MAX_PUSH = 40;
 const NEIGHBOURS = 6;
+/** Squads sharing a destination at which a flow field replaces per-squad A*. */
+export const FLOW_MIN_SQUADS = 6;
+/** Shorter trips than this (60 m, Q8) never use a field. */
+const FIELD_MIN_TRIP = 15360;
+/** A squad on a field switches to its own path for the last stretch (40 m, Q8). */
+const HANDOFF = 10240;
+/** Cells of look-ahead when following a field, so squads do not zig-zag between 8 directions. */
+const LOOKAHEAD = 4;
+/** Group offsets are capped at this distance from the group target (120 m, Q8). */
+const GROUP_RADIUS = 30720;
+/** Squads of one group keep at least this far apart at their goals (28 m, Q8). */
+const GOAL_SPACING = 7168;
+const SPREAD_PASSES = 12;
+const MODE_NONE = 0;
+const MODE_PATH = 1;
+const MODE_FIELD = 2;
 const ANIM_IDLE = 0;
 const ANIM_WALK = 1;
 
 export interface Movement {
   readonly grid: NavGrid;
   readonly pathfinder: Pathfinder;
+  readonly flow: FlowFields;
+  /** Per squad: the order target the state below was built for, the personal goal inside the
+   * group's spread, the group size, whether goal state is current, and how it is travelling. */
+  readonly keyX: Int32Array;
+  readonly keyZ: Int32Array;
+  readonly goalX: Int32Array;
+  readonly goalZ: Int32Array;
+  readonly groupSize: Uint16Array;
+  readonly assigned: Uint8Array;
+  readonly mode: Uint8Array;
+  readonly fieldSlot: Uint8Array;
+  /** Scratch: the squads of the group being assigned. */
+  readonly groupFirst: Int32Array;
+  readonly bucketStart: Int32Array;
+  readonly bucketCursor: Int32Array;
+  readonly bucketItems: Int32Array;
+  readonly bucketOf: Int32Array;
+  readonly mapQ8: number;
   readonly hash: SpatialHash;
   readonly slot: Int32Array;
   readonly near: Int32Array;
@@ -61,9 +110,27 @@ export interface Movement {
 
 export function createMovement(grid: NavGrid, capacity: number): Movement {
   const mapQ8 = grid.cells * grid.cellM * 256;
+  const pathfinder = createPathfinder(grid);
+  const goalCols = Math.floor(mapQ8 / GOAL_SPACING) + 1;
+  const goalBuckets = goalCols * goalCols;
   return {
     grid,
-    pathfinder: createPathfinder(grid),
+    pathfinder,
+    flow: createFlowFields(pathfinder),
+    keyX: new Int32Array(MAX_SQUADS),
+    keyZ: new Int32Array(MAX_SQUADS),
+    goalX: new Int32Array(MAX_SQUADS),
+    goalZ: new Int32Array(MAX_SQUADS),
+    groupSize: new Uint16Array(MAX_SQUADS),
+    assigned: new Uint8Array(MAX_SQUADS),
+    mode: new Uint8Array(MAX_SQUADS),
+    fieldSlot: new Uint8Array(MAX_SQUADS).fill(255),
+    groupFirst: new Int32Array(MAX_SQUADS),
+    bucketStart: new Int32Array(goalBuckets + 1),
+    bucketCursor: new Int32Array(goalBuckets),
+    bucketItems: new Int32Array(MAX_SQUADS),
+    bucketOf: new Int32Array(MAX_SQUADS),
+    mapQ8,
     hash: createSpatialHash(mapQ8, mapQ8, capacity),
     slot: new Int32Array(2),
     near: new Int32Array(NEIGHBOURS),
@@ -73,6 +140,7 @@ export function createMovement(grid: NavGrid, capacity: number): Movement {
 
 /** Registers the three systems on `sim`. */
 export function registerMovement(sim: Sim, mv: Movement): void {
+  registerSystem(sim, 'path-sweep', Phase.Ai, (w) => sweepSystem(w, mv));
   registerSystem(sim, 'pathing', Phase.Pathing, (w) => pathingSystem(w, mv));
   registerSystem(sim, 'squad-move', Phase.Movement, (w) => squadMoveSystem(w, mv));
   registerSystem(sim, 'soldier-steer', Phase.Movement, (w) => steerSystem(w, mv));
@@ -97,36 +165,260 @@ function dropPath(w: World, mv: Movement, id: number): void {
   w.squads.pathHandle[id] = NONE;
 }
 
-function pathingSystem(w: World, mv: Movement): void {
+function dropField(mv: Movement, id: number): void {
+  const slot = mv.fieldSlot[id] as number;
+  if (slot !== 255) releaseField(mv.flow, slot);
+  mv.fieldSlot[id] = 255;
+}
+
+/** Forgets everything the squad was doing to get somewhere. */
+function resetTravel(w: World, mv: Movement, id: number): void {
+  dropPath(w, mv, id);
+  dropField(mv, id);
+  mv.assigned[id] = 0;
+  mv.mode[id] = MODE_NONE;
+}
+
+/**
+ * First system of the tick: a squad destroyed last tick may still hold a path or a field, and
+ * its id can be reused before the pathing system sees it, so release everything here.
+ */
+function sweepSystem(w: World, mv: Movement): void {
   const q = w.squads;
-  const pf = mv.pathfinder;
+  for (let id = 0; id < MAX_SQUADS; id++) {
+    if (
+      q.alive[id] === 0 &&
+      (q.pathHandle[id] !== NONE || mv.fieldSlot[id] !== 255 || mv.assigned[id] === 1)
+    ) {
+      resetTravel(w, mv, id);
+    }
+  }
+}
+
+/**
+ * Gives every squad whose front Move order has no current goal state a personal goal. Squads
+ * whose new order names the same target form a group: each keeps its offset from the group's
+ * centre (capped), then goals closer than GOAL_SPACING are pushed apart, so a group order
+ * spreads out at the destination instead of stacking.
+ */
+function assignGoals(w: World, mv: Movement): void {
+  const q = w.squads;
   for (let n = 0; n < w.squadOrderLen; n++) {
     const id = w.squadOrder[n] as number;
     const at = frontMove(w, id);
     if (at < 0) {
-      dropPath(w, mv, id);
+      if (mv.assigned[id] === 1) resetTravel(w, mv, id);
       continue;
     }
-    const ox = q.orderX[at] as number;
-    const oz = q.orderZ[at] as number;
-    let h = q.pathHandle[id] as number;
-    if (h !== NONE && (pf.reqGoalX[h] !== ox || pf.reqGoalZ[h] !== oz)) {
-      dropPath(w, mv, id); // the order changed under the path
-      h = NONE;
+    const tx = q.orderX[at] as number;
+    const tz = q.orderZ[at] as number;
+    if (mv.assigned[id] === 1 && mv.keyX[id] === tx && mv.keyZ[id] === tz) continue;
+    resetTravel(w, mv, id); // new or changed order
+    // Gather this squad's group: every squad with the same pending target and no goal yet.
+    let count = 0;
+    let sx = 0;
+    let sz = 0;
+    for (let m = 0; m < w.squadOrderLen; m++) {
+      const j = w.squadOrder[m] as number;
+      const aj = frontMove(w, j);
+      if (aj < 0 || q.orderX[aj] !== tx || q.orderZ[aj] !== tz) continue;
+      if (mv.assigned[j] === 1 && mv.keyX[j] === tx && mv.keyZ[j] === tz) continue;
+      count++;
+      sx += q.centreX[j] as number;
+      sz += q.centreZ[j] as number;
     }
-    if (h === NONE) {
-      const got = requestPath(
-        pf,
-        q.centreX[id] as number,
-        q.centreZ[id] as number,
-        ox,
-        oz,
-        SQUAD_NEED,
-      );
-      if (got >= 0) q.pathHandle[id] = got;
+    const mx = Math.floor(sx / count);
+    const mz = Math.floor(sz / count);
+    const first = mv.groupFirst;
+    let k = 0;
+    for (let m = 0; m < w.squadOrderLen; m++) {
+      const j = w.squadOrder[m] as number;
+      const aj = frontMove(w, j);
+      if (aj < 0 || q.orderX[aj] !== tx || q.orderZ[aj] !== tz) continue;
+      if (mv.assigned[j] === 1 && mv.keyX[j] === tx && mv.keyZ[j] === tz) continue;
+      resetTravel(w, mv, j); // release the path and field of its previous order
+      let ox = (q.centreX[j] as number) - mx;
+      let oz = (q.centreZ[j] as number) - mz;
+      const d = hypot(ox, oz);
+      if (d > GROUP_RADIUS) {
+        ox = idiv(ox * GROUP_RADIUS, d);
+        oz = idiv(oz * GROUP_RADIUS, d);
+      }
+      if (count === 1) ox = oz = 0;
+      mv.goalX[j] = tx + ox;
+      mv.goalZ[j] = tz + oz;
+      mv.keyX[j] = tx;
+      mv.keyZ[j] = tz;
+      mv.groupSize[j] = count;
+      mv.assigned[j] = 1;
+      mv.mode[j] = MODE_NONE;
+      if (k < first.length) first[k++] = j;
+    }
+    spreadGoals(mv, k, mv.mapQ8);
+  }
+}
+
+/**
+ * Pushes the goals of the first `n` squads in `groupFirst` apart until none is closer than
+ * GOAL_SPACING. Goals are bucketed into a grid of GOAL_SPACING cells each pass, so a pass looks
+ * only at the nine buckets around a goal (O(n) per pass, not O(n^2)); goals are kept inside the
+ * map so the grid always covers them.
+ */
+function spreadGoals(mv: Movement, n: number, mapQ8: number): void {
+  const ids = mv.groupFirst;
+  const cols = Math.floor(mapQ8 / GOAL_SPACING) + 1;
+  const buckets = cols * cols;
+  const start = mv.bucketStart;
+  const items = mv.bucketItems;
+  const of = mv.bucketOf;
+  const lo = GOAL_SPACING >> 1;
+  const hi = mapQ8 - lo;
+  for (let pass = 0; pass < SPREAD_PASSES; pass++) {
+    start.fill(0, 0, buckets + 1);
+    for (let a = 0; a < n; a++) {
+      const i = ids[a] as number;
+      const gx = clamp(mv.goalX[i] as number, lo, hi);
+      const gz = clamp(mv.goalZ[i] as number, lo, hi);
+      mv.goalX[i] = gx;
+      mv.goalZ[i] = gz;
+      const bkt = Math.floor(gz / GOAL_SPACING) * cols + Math.floor(gx / GOAL_SPACING);
+      of[a] = bkt;
+      start[bkt + 1]!++;
+    }
+    for (let k = 0; k < buckets; k++)
+      start[k + 1] = (start[k + 1] as number) + (start[k] as number);
+    // `items` is filled with positions in `ids`, in ascending order within a bucket.
+    const cursor = mv.bucketCursor;
+    for (let k = 0; k < buckets; k++) cursor[k] = start[k] as number;
+    for (let a = 0; a < n; a++) items[(cursor[of[a] as number] as number)++] = a;
+    let moved = false;
+    for (let a = 0; a < n; a++) {
+      const i = ids[a] as number;
+      const bx = (of[a] as number) % cols;
+      const bz = ((of[a] as number) - bx) / cols;
+      for (let nz = bz - 1; nz <= bz + 1; nz++) {
+        if (nz < 0 || nz >= cols) continue;
+        for (let nx = bx - 1; nx <= bx + 1; nx++) {
+          if (nx < 0 || nx >= cols) continue;
+          const cell = nz * cols + nx;
+          for (let k = start[cell] as number; k < (start[cell + 1] as number); k++) {
+            const b = items[k] as number;
+            if (b <= a) continue; // each pair once
+            const j = ids[b] as number;
+            let dx = (mv.goalX[j] as number) - (mv.goalX[i] as number);
+            let dz = (mv.goalZ[j] as number) - (mv.goalZ[i] as number);
+            if (dx * dx + dz * dz >= GOAL_SPACING * GOAL_SPACING) continue;
+            const d = hypot(dx, dz);
+            if (d >= GOAL_SPACING) continue;
+            if (d === 0) {
+              // Same point: separate along a direction derived from the pair, deterministically.
+              dx = 1;
+              dz = (a + b) & 1 ? 1 : -1;
+            }
+            const dd = d === 0 ? hypot(dx, dz) : d;
+            const push = (GOAL_SPACING - d) >> 1;
+            const px = idiv(dx * push, dd);
+            const pz = idiv(dz * push, dd);
+            mv.goalX[i] = (mv.goalX[i] as number) - px;
+            mv.goalZ[i] = (mv.goalZ[i] as number) - pz;
+            mv.goalX[j] = (mv.goalX[j] as number) + px;
+            mv.goalZ[j] = (mv.goalZ[j] as number) + pz;
+            moved = true;
+          }
+        }
+      }
+    }
+    if (!moved) break;
+  }
+}
+
+function pathingSystem(w: World, mv: Movement): void {
+  const q = w.squads;
+  const pf = mv.pathfinder;
+  assignGoals(w, mv);
+  for (let n = 0; n < w.squadOrderLen; n++) {
+    const id = w.squadOrder[n] as number;
+    if (mv.assigned[id] === 0) continue;
+    const gx = mv.goalX[id] as number;
+    const gz = mv.goalZ[id] as number;
+    if (mv.mode[id] === MODE_NONE) {
+      const cx = q.centreX[id] as number;
+      const cz = q.centreZ[id] as number;
+      const trip = hypot(gx - cx, gz - cz);
+      mv.mode[id] = MODE_PATH;
+      if ((mv.groupSize[id] as number) >= FLOW_MIN_SQUADS && trip > FIELD_MIN_TRIP) {
+        const slot = acquireField(
+          mv.flow,
+          pathCellOf(pf, mv.keyX[id] as number, mv.keyZ[id] as number),
+          SQUAD_NEED,
+          pathCellOf(pf, cx, cz),
+        );
+        if (slot >= 0) {
+          mv.fieldSlot[id] = slot;
+          mv.mode[id] = MODE_FIELD;
+        }
+      }
+    }
+    if (mv.mode[id] === MODE_FIELD) {
+      const slot = mv.fieldSlot[id] as number;
+      if (fieldState(mv.flow, slot) === FieldState.Failed) {
+        dropField(mv, id);
+        mv.mode[id] = MODE_PATH;
+      }
+    }
+    if (mv.mode[id] === MODE_PATH) {
+      let h = q.pathHandle[id] as number;
+      if (h !== NONE && (pf.reqGoalX[h] !== gx || pf.reqGoalZ[h] !== gz)) {
+        dropPath(w, mv, id);
+        h = NONE;
+      }
+      if (h === NONE) {
+        const got = requestPath(
+          pf,
+          q.centreX[id] as number,
+          q.centreZ[id] as number,
+          gx,
+          gz,
+          SQUAD_NEED,
+        );
+        if (got >= 0) q.pathHandle[id] = got;
+      }
     }
   }
   stepPathfinder(pf);
+  stepFlowFields(mv.flow, w.tick);
+}
+
+/** Turns the squad toward `heading` by at most SQUAD_TURN. */
+function turnToward(w: World, id: number, heading: number): void {
+  const q = w.squads;
+  const turn = angleDiff(q.facing[id] as number, heading);
+  const step = turn > SQUAD_TURN ? SQUAD_TURN : turn < -SQUAD_TURN ? -SQUAD_TURN : turn;
+  q.facing[id] = ((q.facing[id] as number) + step) & 0xffff;
+}
+
+/** Walks the centre up to SQUAD_SPEED toward (wx, wz); returns true on arrival. */
+function stepToward(w: World, id: number, wx: number, wz: number): boolean {
+  const q = w.squads;
+  const cx = q.centreX[id] as number;
+  const cz = q.centreZ[id] as number;
+  const dx = wx - cx;
+  const dz = wz - cz;
+  const dist = hypot(dx, dz);
+  if (dist > 0) turnToward(w, id, headingOf(dx, dz));
+  if (dist <= SQUAD_SPEED) {
+    q.centreX[id] = wx;
+    q.centreZ[id] = wz;
+    return true;
+  }
+  q.centreX[id] = cx + idiv(dx * SQUAD_SPEED, dist);
+  q.centreZ[id] = cz + idiv(dz * SQUAD_SPEED, dist);
+  return false;
+}
+
+function arrived(w: World, mv: Movement, id: number): void {
+  resetTravel(w, mv, id);
+  if (frontMove(w, id) >= 0) popOrder(w, id);
 }
 
 function squadMoveSystem(w: World, mv: Movement): void {
@@ -135,41 +427,55 @@ function squadMoveSystem(w: World, mv: Movement): void {
   mv.moved = 0;
   for (let n = 0; n < w.squadOrderLen; n++) {
     const id = w.squadOrder[n] as number;
+    if (mv.assigned[id] === 0) continue;
+    if (mv.mode[id] === MODE_FIELD) {
+      followField(w, mv, id);
+      continue;
+    }
     const h = q.pathHandle[id] as number;
     if (h === NONE) continue;
     const status = pf.status[h];
     if (status === PathStatus.Failed) {
-      // Nowhere to go (width class cannot get there): drop the order.
-      dropPath(w, mv, id);
-      if (frontMove(w, id) >= 0) popOrder(w, id);
+      arrived(w, mv, id); // nowhere to go for this width class: drop the order
       continue;
     }
     if (status !== PathStatus.Ready) continue; // still queued or searching: stand and wait
     const k = pf.cursor[h] as number;
-    const wx = pathX(pf, h, k);
-    const wz = pathZ(pf, h, k);
-    const cx = q.centreX[id] as number;
-    const cz = q.centreZ[id] as number;
-    const dx = wx - cx;
-    const dz = wz - cz;
-    const dist = hypot(dx, dz);
-    const target = headingOf(dx, dz);
-    if (dist > 0) {
-      const turn = angleDiff(q.facing[id] as number, target);
-      const step = turn > SQUAD_TURN ? SQUAD_TURN : turn < -SQUAD_TURN ? -SQUAD_TURN : turn;
-      q.facing[id] = ((q.facing[id] as number) + step) & 0xffff;
-    }
-    if (dist <= SQUAD_SPEED) {
-      q.centreX[id] = wx;
-      q.centreZ[id] = wz;
+    if (stepToward(w, id, pathX(pf, h, k), pathZ(pf, h, k))) {
       pf.cursor[h] = k + 1;
       if (k + 1 >= pathLength(pf, h)) finishLeg(w, mv, id, h);
-    } else {
-      q.centreX[id] = cx + idiv(dx * SQUAD_SPEED, dist);
-      q.centreZ[id] = cz + idiv(dz * SQUAD_SPEED, dist);
     }
     mv.moved++;
   }
+}
+
+/** Follows the shared flow field; hands over to a personal path for the last stretch. */
+function followField(w: World, mv: Movement, id: number): void {
+  const q = w.squads;
+  const pf = mv.pathfinder;
+  const slot = mv.fieldSlot[id] as number;
+  if (fieldState(mv.flow, slot) !== FieldState.Ready) return; // still building: stand and wait
+  const cx = q.centreX[id] as number;
+  const cz = q.centreZ[id] as number;
+  const n = mv.grid.cells;
+  const q8 = mv.grid.cellM * 256;
+  let cell = pathCellOf(pf, cx, cz);
+  let d = fieldDir(mv.flow, slot, cell);
+  const near = hypot((mv.goalX[id] as number) - cx, (mv.goalZ[id] as number) - cz) <= HANDOFF;
+  if (near || d === FIELD_GOAL || d === FIELD_NONE) {
+    dropField(mv, id);
+    mv.mode[id] = MODE_PATH; // pathing requests the last stretch next tick
+    return;
+  }
+  // Aim a few cells down the field so the walk is smooth.
+  for (let step = 0; step < LOOKAHEAD && d !== FIELD_GOAL && d !== FIELD_NONE; step++) {
+    const x = (cell % n) + (DIR_X[d] as number);
+    const z = Math.floor(cell / n) + (DIR_Z[d] as number);
+    cell = z * n + x;
+    d = fieldDir(mv.flow, slot, cell);
+  }
+  stepToward(w, id, (cell % n) * q8 + (q8 >> 1), Math.floor(cell / n) * q8 + (q8 >> 1));
+  mv.moved++;
 }
 
 /** The squad reached the last waypoint of its path: continue a cut path, or finish the order. */
@@ -191,8 +497,7 @@ function finishLeg(w: World, mv: Movement, id: number, h: number): void {
     q.pathHandle[id] = next >= 0 ? next : NONE; // NONE: pathing asks again next tick
     return;
   }
-  dropPath(w, mv, id);
-  if (frontMove(w, id) >= 0) popOrder(w, id);
+  arrived(w, mv, id);
 }
 
 /** True when the Q8 position is outside the map or on impassable ground. */
@@ -324,4 +629,33 @@ export function placeSquad(w: World, mv: Movement, id: number): void {
     s.posZ[i] = (q.centreZ[id] as number) + ((l * sn - f * c) >> 16);
     s.heading[i] = facing;
   }
+}
+
+/**
+ * A spot for a new squad near (x, z) (Q8): the point itself if it has room for a squad, else
+ * the nearest of a spiral of candidate points 8 m apart. Scenarios use it to place squads on
+ * maps with walls. Returns false when nothing is free within 12 rings.
+ */
+export function findOpenSpot(mv: Movement, x: number, z: number, out: Int32Array): boolean {
+  const g = mv.grid;
+  const q8 = g.cellM * 256;
+  const step = 2048; // 8 m
+  for (let ring = 0; ring <= 12; ring++) {
+    for (let dz = -ring; dz <= ring; dz++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        if ((dx < 0 ? -dx : dx) !== ring && (dz < 0 ? -dz : dz) !== ring) continue;
+        const px = x + dx * step;
+        const pz = z + dz * step;
+        const cx = Math.floor(px / q8);
+        const cz = Math.floor(pz / q8);
+        if (cx < 0 || cz < 0 || cx >= g.cells || cz >= g.cells) continue;
+        if ((mv.pathfinder.clearance[cz * g.cells + cx] as number) >= 3) {
+          out[0] = px;
+          out[1] = pz;
+          return true;
+        }
+      }
+    }
+  }
+  return false;
 }

@@ -2,13 +2,19 @@ import { runInNewContext } from 'node:vm';
 import { setFlagsFromString } from 'node:v8';
 import { describe, expect, it } from 'vitest';
 import { checkWorld, createSim, enableProfiler, simHash, stepSim, type Sim } from '../src/sim/core';
+import { OPEN_FIELD } from '../src/data/maps';
+import { buildNavGrid } from '../src/sim/nav/grid';
+import { createMovement, registerMovement } from '../src/sim/nav/movement';
 import { setupStress, stressCommands } from '../src/sim/scenarios/stress';
 
-const MAP_M = 400;
+const MAP_M = OPEN_FIELD.cells * OPEN_FIELD.cellM;
+const GRID = buildNavGrid(OPEN_FIELD);
 
 function newStress(seed: number, soldiers: number): Sim {
   const sim = createSim({ seed, mapX: MAP_M * 256, mapZ: MAP_M * 256 });
-  setupStress(sim, soldiers, MAP_M);
+  const mv = createMovement(GRID, 16384);
+  registerMovement(sim, mv);
+  setupStress(sim, mv, soldiers, MAP_M);
   return sim;
 }
 
@@ -35,7 +41,7 @@ describe('determinism gate (architecture doc 4.1)', () => {
     // The scenario really did something: soldiers died and were replaced, orders flowed.
     expect(new Set(ha).size).toBe(ha.length);
     expect(a.queue.applied).toBeGreaterThan(100);
-  });
+  }, 30_000);
 
   it('a different seed gives a different battle', () => {
     const a = run(newStress(1, 1000), 200);

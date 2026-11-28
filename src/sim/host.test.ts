@@ -3,6 +3,9 @@ import { SimHost } from './host';
 import { POOL_SIZE, type FromWorker } from './protocol';
 import { SnapshotReader } from './snapshot';
 import { simHash, createSim, stepSim } from './core';
+import { OPEN_FIELD } from '../data/maps';
+import { buildNavGrid } from './nav/grid';
+import { createMovement, registerMovement } from './nav/movement';
 import { setupMarch } from './scenarios/march';
 
 function harness(slowMs = 0) {
@@ -12,7 +15,14 @@ function harness(slowMs = 0) {
     (m) => void sent.push(m),
     () => clock,
   );
-  host.handle({ type: 'init', seed: 3, scenario: 'march', soldiers: 1000, mapSize: 400, slowMs });
+  host.handle({
+    type: 'init',
+    seed: 3,
+    scenario: 'march',
+    soldiers: 1000,
+    mapId: 'open-field',
+    slowMs,
+  });
   const snapshots = () => sent.filter((m) => m.type === 'snapshot');
   return {
     host,
@@ -85,8 +95,10 @@ describe('SimHost', () => {
 describe('march scenario determinism', () => {
   it('same seed and ticks give the same hash; soldiers actually move', () => {
     const run = (): { hash: number; x0: number } => {
-      const sim = createSim({ seed: 9, mapX: 400 * 256, mapZ: 400 * 256 });
-      setupMarch(sim, 2000, 400);
+      const sim = createSim({ seed: 9, mapX: 768 * 256, mapZ: 768 * 256 });
+      const mv = createMovement(buildNavGrid(OPEN_FIELD), 16384);
+      registerMovement(sim, mv);
+      setupMarch(sim, mv, 2000, 768);
       const start = sim.world.soldiers.posX[0] as number;
       for (let i = 0; i < 300; i++) stepSim(sim);
       return { hash: simHash(sim), x0: (sim.world.soldiers.posX[0] as number) - start };

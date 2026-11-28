@@ -13,7 +13,8 @@ const stageRoot = document.getElementById('stage');
 const overlayRoot = document.getElementById('overlay');
 if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in index.html');
 
-const mapDef = MAPS.find((m) => m.id === params.get('map'));
+// The game runs on a real map: `?map=<id>` picks one, the first is the default.
+const mapDef = MAPS.find((m) => m.id === params.get('map')) ?? MAPS[0];
 const stage = createStage(stageRoot, mapDef);
 mountOverlay(overlayRoot);
 
@@ -32,7 +33,7 @@ const slowSim = Number(params.get('slowSim') ?? 0);
 const bridge = createSimBridge({
   seed: 1,
   soldiers: soldierTarget,
-  mapSize: stage.terrain.size,
+  mapId: mapDef?.id ?? '',
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });
 

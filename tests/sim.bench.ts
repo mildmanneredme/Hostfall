@@ -14,6 +14,12 @@ import {
   stepPathfinder,
 } from '../src/sim/nav/pathfinder';
 import { createSpatialHash, queryRadius, rebuildSpatialHash } from '../src/sim/nav/spatialHash';
+import { OPEN_FIELD } from '../src/data/maps';
+import { createMovement, registerMovement } from '../src/sim/nav/movement';
+import { CommandType } from '../src/sim/commands';
+import { giveOrder } from '../src/sim/core/commandQueue';
+import { setupMarch, spawnGrid } from '../src/sim/scenarios/march';
+import { setupSwarm } from '../src/sim/scenarios/swarm';
 import { setupStress, stressCommands } from '../src/sim/scenarios/stress';
 
 /**
@@ -24,8 +30,9 @@ import { setupStress, stressCommands } from '../src/sim/scenarios/stress';
  * Update the baseline only in a PR that says why.
  */
 
-const TICKS = 600;
-const RUNS = 15;
+const TICKS = 300;
+const OPEN_GRID = buildNavGrid(OPEN_FIELD);
+const RUNS = 6;
 
 interface Baseline {
   ratio: number;
@@ -47,8 +54,10 @@ function calibrate(): number {
 }
 
 function stress(): void {
-  const sim = createSim({ seed: 1, mapX: 400 * 256, mapZ: 400 * 256 });
-  setupStress(sim, 10_000, 400);
+  const sim = createSim({ seed: 1, mapX: 768 * 256, mapZ: 768 * 256 });
+  const mv = createMovement(OPEN_GRID, 16384);
+  registerMovement(sim, mv);
+  setupStress(sim, mv, 10_000, 768);
   for (let t = 0; t < TICKS; t++) {
     stressCommands(sim);
     stepSim(sim);
@@ -75,7 +84,7 @@ function timeMs(fn: () => unknown): number {
  * stress time of that round.
  */
 function pairedRatio(): { ratio: number; stressMs: number; calibrationMs: number } {
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 2; i++) {
     calibrate();
     stress();
   }
@@ -197,5 +206,80 @@ describe('pathfinder benchmark (M3-T3)', () => {
         expect(p95Ms).toBeLessThan(4);
       }
     }
+  });
+});
+
+describe('tier-cap tick budgets (M3-T6)', () => {
+  // docs/04: desktop tier cap is 10,000 soldiers; average tick 12 ms, worst 30 ms.
+  it.each([
+    ['march', setupMarch],
+    ['swarm', setupSwarm],
+  ] as const)('%s at 10,000 soldiers stays inside the tick budget', (name, setup) => {
+    const run = (): { mean: number; p99: number; max: number; soldiers: number } => {
+      const sim = createSim({ seed: 1, mapX: 768 * 256, mapZ: 768 * 256 });
+      const mv = createMovement(OPEN_GRID, 16384);
+      registerMovement(sim, mv);
+      const info = setup(sim, mv, 10_000, 768);
+      const times: number[] = [];
+      for (let t = 0; t < 700; t++) {
+        const a = performance.now();
+        stepSim(sim);
+        times.push(performance.now() - a);
+      }
+      times.sort((x, y) => x - y);
+      const mean = times.reduce((x, y) => x + y, 0) / times.length;
+      return {
+        mean,
+        p99: times[Math.floor(times.length * 0.99)] as number,
+        max: times[times.length - 1] as number,
+        soldiers: info.soldiers,
+      };
+    };
+    run(); // warm-up round: the first ticks include JIT compilation
+    const r = run();
+    const baseline = JSON.parse(readFileSync('bench/baseline.json', 'utf8')) as Baseline;
+    console.log(
+      `${name}: ${r.soldiers} soldiers, tick mean ${r.mean.toFixed(2)} ms, p99 ${r.p99.toFixed(2)} ms, max ${r.max.toFixed(2)} ms`,
+    );
+    expect(r.soldiers).toBe(10_000);
+    expect(r.mean, 'mean tick').toBeLessThan(baseline.ceilingTickMs);
+    expect(r.p99, 'p99 tick against the 30 ms worst-case budget').toBeLessThan(30);
+  });
+});
+
+describe('order spike (M3-T6)', () => {
+  // The whole army ordered to one point in a single tick is the worst case for goal spreading
+  // and field building. Review measured 339 ms for 1,000 squads with the O(k^2) spread.
+  it('every squad ordered to one point at the 163-squad cap stays under 30 ms', () => {
+    const measure = (): number => {
+      const sim = createSim({ seed: 1, mapX: 768 * 256, mapZ: 768 * 256 });
+      const mv = createMovement(OPEN_GRID, 16384);
+      registerMovement(sim, mv);
+      spawnGrid(sim, mv, 16_300, 768);
+      for (let t = 0; t < 5; t++) stepSim(sim);
+      const w = sim.world;
+      for (let n = 0; n < w.squadOrderLen; n++) {
+        giveOrder(
+          w,
+          w.squadOrder[n] as number,
+          CommandType.Move,
+          384 * 256,
+          600 * 256,
+          0xffff,
+          false,
+        );
+      }
+      let worst = 0;
+      for (let t = 0; t < 10; t++) {
+        const a = performance.now();
+        stepSim(sim);
+        worst = Math.max(worst, performance.now() - a);
+      }
+      return worst;
+    };
+    measure(); // warm-up
+    const worst = measure();
+    console.log(`order spike: worst tick ${worst.toFixed(2)} ms for 163 squads to one point`);
+    expect(worst).toBeLessThan(30);
   });
 });
