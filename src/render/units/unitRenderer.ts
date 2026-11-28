@@ -8,7 +8,7 @@ import {
   type ShaderMaterial,
   type DataTexture,
 } from 'three';
-import { MAX_SOLDIERS, type SnapshotReader } from '../../sim/snapshot';
+import { FLAG_FRESH, MAX_SOLDIERS, type SnapshotReader } from '../../sim/snapshot';
 import { createUnitMaterial } from '../materials/unitMaterial';
 import { UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
 
@@ -35,10 +35,13 @@ export interface UnitRenderer {
   readonly stats: UnitRendererStats;
   /** Upload version of each unit type's instance buffer; changes only when a snapshot is applied. */
   bufferVersions(): number[];
+  /** The 8-float instance data of a unit type (read it, never write it): for tests and debugging. */
+  instanceData(unitType: number): Float32Array;
   /**
    * Writes a snapshot into the instance buffers. Call once per snapshot (10 Hz): this and
-   * nothing else touches the buffers. The previous snapshot's positions become the
-   * interpolation start.
+   * nothing else touches the buffers. Soldiers are paired with their previous position by
+   * uid (architecture doc 4.5), so a death or a soldier entering or leaving view affects
+   * only that soldier.
    */
   applySnapshot(reader: SnapshotReader): void;
   /** Sets how far the view is between the previous and current snapshot, 0 to 1. */
@@ -100,11 +103,22 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const counts = new Int32Array(UNIT_TYPE_COUNT);
   const stats: UnitRendererStats = { snapshotWrites: 0, soldiers: 0 };
 
+  // Per-uid previous state, allocated once. seenIn holds tick + 1 of the last applied
+  // snapshot containing the uid (0 = never seen).
+  const uidMask = MAX_SOLDIERS - 1;
+  const prevX = new Float32Array(MAX_SOLDIERS);
+  const prevZ = new Float32Array(MAX_SOLDIERS);
+  const prevHeading = new Float32Array(MAX_SOLDIERS);
+  const seenIn = new Uint32Array(MAX_SOLDIERS);
+  let lastApplied = 0xffffffff; // tick + 1 of the previously applied snapshot; no match at start
+
   return {
     group,
     stats,
     bufferVersions: () => batches.map((b) => b.buffer.version),
+    instanceData: (t) => batches[t]!.data,
     applySnapshot(reader) {
+      const tickPlusOne = (reader.tick + 1) >>> 0;
       reader.typeRanges(starts, counts, UNIT_TYPE_COUNT);
       let total = 0;
       for (let t = 0; t < UNIT_TYPE_COUNT; t++) {
@@ -112,30 +126,27 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         if (!batch) continue;
         const n = Math.min(counts[t] ?? 0, capacity);
         const first = starts[t] ?? 0;
-        // Index-matched interpolation only holds while the type's soldiers keep their
-        // slots; if the count changed, snap (prev = curr) instead of blending strangers.
-        const keepPrev = n === batch.count;
         const data = batch.data;
         for (let j = 0; j < n; j++) {
           const i = first + j;
           const o = j * FLOATS;
+          const uid = reader.uid(i) & uidMask;
           const x = reader.x(i);
           const z = reader.z(i);
           const heading = reader.heading(i);
-          if (keepPrev) {
-            data[o] = data[o + 2] ?? x;
-            data[o + 1] = data[o + 3] ?? z;
-            data[o + 4] = data[o + 5] ?? heading;
-          } else {
-            data[o] = x;
-            data[o + 1] = z;
-            data[o + 4] = heading;
-          }
+          const continuous = seenIn[uid] === lastApplied && (reader.flags(i) & FLAG_FRESH) === 0;
+          data[o] = continuous ? prevX[uid]! : x;
+          data[o + 1] = continuous ? prevZ[uid]! : z;
+          data[o + 4] = continuous ? prevHeading[uid]! : heading;
           data[o + 2] = x;
           data[o + 3] = z;
           data[o + 5] = heading;
           data[o + 6] = reader.owner(i);
           data[o + 7] = reader.animSeed(i);
+          prevX[uid] = x;
+          prevZ[uid] = z;
+          prevHeading[uid] = heading;
+          seenIn[uid] = tickPlusOne;
         }
         batch.count = n;
         batch.mesh.geometry.instanceCount = n;
@@ -147,6 +158,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         }
         total += n;
       }
+      lastApplied = tickPlusOne;
       stats.soldiers = total;
       stats.snapshotWrites++;
     },

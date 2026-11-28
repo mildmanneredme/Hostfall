@@ -33,15 +33,15 @@ describe('snapshot layout', () => {
     const buffer = createSnapshotBuffer(2);
     const w = new SnapshotWriter(buffer);
     w.begin(0x01020304);
-    w.addSoldier(1.5, -2.25, 0x1234, 3, 0x0506, 7, 8, 9, 10);
+    w.addSoldier(1.5, -2.25, 0x1234, 3, 0x0506, 7, 8, 9, 10, 0x0b0c);
     expect(w.finish()).toBe(snapshotByteLength(1));
     const bytes = new Uint8Array(buffer);
     expect(Array.from(bytes.subarray(0, 8))).toEqual([4, 3, 2, 1, 1, 0, 0, 0]);
     const s = Array.from(bytes.subarray(24, 44));
-    // x = 1.5 (0x3FC00000), z = -2.25 (0xC0100000), heading, type, squad, anim, seed, owner, flags, pad
+    // x = 1.5 (0x3FC00000), z = -2.25 (0xC0100000), heading, type, squad, anim, seed, owner, flags, uid
     expect(s).toEqual([
       0x00, 0x00, 0xc0, 0x3f, 0x00, 0x00, 0x10, 0xc0, 0x34, 0x12, 0x03, 0x00, 0x06, 0x05, 7, 8, 9,
-      10, 0, 0,
+      10, 0x0c, 0x0b,
     ]);
   });
 });
@@ -62,15 +62,16 @@ describe('snapshot round trip', () => {
         Math.floor(rand() * 256),
         Math.floor(rand() * 8),
         Math.floor(rand() * 256),
+        Math.floor(rand() * 16384),
       ]);
     }
     const buffer = createSnapshotBuffer(n);
     const w = new SnapshotWriter(buffer);
     w.begin(777);
     for (const e of expected) {
-      expect(w.addSoldier(e[0]!, e[1]!, e[2]!, e[3]!, e[4]!, e[5]!, e[6]!, e[7]!, e[8]!)).toBe(
-        true,
-      );
+      expect(
+        w.addSoldier(e[0]!, e[1]!, e[2]!, e[3]!, e[4]!, e[5]!, e[6]!, e[7]!, e[8]!, e[9]!),
+      ).toBe(true);
     }
     w.finish();
 
@@ -98,6 +99,7 @@ describe('snapshot round trip', () => {
         r.animSeed(i),
         r.owner(i),
         r.flags(i),
+        r.uid(i),
       ]).toEqual(e);
     }
   });
@@ -106,7 +108,7 @@ describe('snapshot round trip', () => {
     const buffer = createSnapshotBuffer(1);
     const w = new SnapshotWriter(buffer);
     w.begin(0);
-    w.addSoldier(383.999, 0.001, 0, 0, 0, 0, 0, 0, 0);
+    w.addSoldier(383.999, 0.001, 0, 0, 0, 0, 0, 0, 0, 0);
     w.finish();
     const r = new SnapshotReader(buffer);
     expect(Math.abs(r.x(0) - 383.999)).toBeLessThan(0.00002);
@@ -118,12 +120,12 @@ describe('snapshot round trip', () => {
     const w = new SnapshotWriter(buffer);
     const r = new SnapshotReader(buffer);
     w.begin(1);
-    for (let i = 0; i < 10; i++) w.addSoldier(i, i, 0, 0, 0, 0, 0, 0, 0);
+    for (let i = 0; i < 10; i++) w.addSoldier(i, i, 0, 0, 0, 0, 0, 0, 0, 0);
     w.finish();
     r.refresh();
     expect(r.soldierCount).toBe(10);
     w.begin(2);
-    for (let i = 0; i < 3; i++) w.addSoldier(100 + i, 0, 0, 0, 0, 0, 0, 0, 0);
+    for (let i = 0; i < 3; i++) w.addSoldier(100 + i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     expect(w.finish()).toBe(snapshotByteLength(3));
     r.refresh();
     expect(r.soldierCount).toBe(3);
@@ -135,10 +137,10 @@ describe('snapshot guards', () => {
   it('refuses soldiers past capacity and out-of-order unit types', () => {
     const w = new SnapshotWriter(createSnapshotBuffer(2));
     w.begin(0);
-    expect(w.addSoldier(0, 0, 0, 1, 0, 0, 0, 0, 0)).toBe(true);
-    expect(() => w.addSoldier(0, 0, 0, 0, 0, 0, 0, 0, 0)).toThrow(RangeError);
-    expect(w.addSoldier(0, 0, 0, 1, 0, 0, 0, 0, 0)).toBe(true);
-    expect(w.addSoldier(0, 0, 0, 2, 0, 0, 0, 0, 0)).toBe(false);
+    expect(w.addSoldier(0, 0, 0, 1, 0, 0, 0, 0, 0, 0)).toBe(true);
+    expect(() => w.addSoldier(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)).toThrow(RangeError);
+    expect(w.addSoldier(0, 0, 0, 1, 0, 0, 0, 0, 0, 0)).toBe(true);
+    expect(w.addSoldier(0, 0, 0, 2, 0, 0, 0, 0, 0, 0)).toBe(false);
     expect(w.finish()).toBe(snapshotByteLength(2));
   });
 
@@ -157,7 +159,7 @@ describe('typeRanges', () => {
     const w = new SnapshotWriter(buffer);
     w.begin(0);
     counts.forEach((c, type) => {
-      for (let i = 0; i < c; i++) w.addSoldier(0, 0, 0, type, 0, 0, 0, 0, 0);
+      for (let i = 0; i < c; i++) w.addSoldier(0, 0, 0, type, 0, 0, 0, 0, 0, 0);
     });
     w.finish();
     const r = new SnapshotReader(buffer);

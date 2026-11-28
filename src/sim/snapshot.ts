@@ -21,6 +21,9 @@ export const SOLDIER_BYTES = 20;
 /** Largest soldier count a snapshot may hold (architecture doc 4.2 soldier capacity). */
 export const MAX_SOLDIERS = 16384;
 
+/** Bit 0 of a soldier's flags: set in the first snapshot after the soldier spawns (architecture doc 4.5). */
+export const FLAG_FRESH = 1;
+
 const LE = true;
 
 // Header field offsets.
@@ -41,7 +44,7 @@ const S_ANIM = 14;
 const S_SEED = 15;
 const S_OWNER = 16;
 const S_FLAGS = 17;
-const S_PAD = 18;
+const S_UID = 18;
 
 export interface SnapshotHeader {
   tick: number;
@@ -99,6 +102,7 @@ export class SnapshotWriter {
 
   /**
    * Appends one soldier. `x` and `z` are metres; `heading` is brads (65,536 per turn).
+   * `uid` is the soldier's stable id (below {@link MAX_SOLDIERS}); `flags` bit 0 is {@link FLAG_FRESH}.
    * Returns false, writing nothing, when the buffer is full.
    */
   addSoldier(
@@ -111,6 +115,7 @@ export class SnapshotWriter {
     animSeed: number,
     owner: number,
     flags: number,
+    uid: number,
   ): boolean {
     if (this.count >= this.capacity) return false;
     if (unitType < this.lastType) {
@@ -128,7 +133,7 @@ export class SnapshotWriter {
     v.setUint8(o + S_SEED, animSeed);
     v.setUint8(o + S_OWNER, owner);
     v.setUint8(o + S_FLAGS, flags);
-    v.setUint16(o + S_PAD, 0, LE);
+    v.setUint16(o + S_UID, uid, LE);
     this.count++;
     return true;
   }
@@ -171,6 +176,11 @@ export class SnapshotReader {
     return this.soldiers;
   }
 
+  /** Tick number from the header. */
+  get tick(): number {
+    return this.view.getUint32(H_TICK, LE);
+  }
+
   readHeader(out: SnapshotHeader): void {
     const v = this.view;
     out.tick = v.getUint32(H_TICK, LE);
@@ -208,6 +218,10 @@ export class SnapshotReader {
   }
   flags(i: number): number {
     return this.view.getUint8(this.at(i) + S_FLAGS);
+  }
+  /** Stable soldier id, unchanged while the soldier lives. */
+  uid(i: number): number {
+    return this.view.getUint16(this.at(i) + S_UID, LE);
   }
 
   /**

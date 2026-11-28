@@ -1,4 +1,4 @@
-import { MAX_SOLDIERS, type SnapshotWriter } from '../sim/snapshot';
+import { FLAG_FRESH, MAX_SOLDIERS, type SnapshotWriter } from '../sim/snapshot';
 
 /**
  * Throwaway main-thread mover for the M1 render spike. It fills the same snapshot format
@@ -70,9 +70,22 @@ export function createPlaceholderMover(soldiers: number, mapSize: number): Place
             const gx = ((k % 10) - 4.5) * SPACING;
             const gz = (Math.floor(k / 10) - 4.5) * SPACING;
             // Rotate the formation grid with the squad heading.
-            const x = cx + gx * c + gz * sn;
-            const z = cz - gx * sn + gz * c;
-            writer.addSoldier(x, z, heading, type, s, 1, (k * 37) & 255, owner, 0);
+            const x = cx + gx * c - gz * sn;
+            const z = cz + gx * sn + gz * c;
+            // uid is stable per soldier; every soldier is fresh in the very first snapshot.
+            const uid = s * SQUAD_SIZE + k;
+            writer.addSoldier(
+              x,
+              z,
+              heading,
+              type,
+              s,
+              1,
+              (k * 37) & 255,
+              owner,
+              tick === 0 ? FLAG_FRESH : 0,
+              uid,
+            );
           }
         }
       }
