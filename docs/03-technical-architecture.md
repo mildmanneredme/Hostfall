@@ -234,12 +234,16 @@ fog honest and reduces work.
 **Interpolation identity.** Because of fog and swap-remove, a soldier's
 position in the snapshot says nothing about where it was in the previous one.
 The renderer pairs the two snapshots by **uid**, never by index. It keeps
-`prevX`, `prevZ`, `prevHeading` (Float32Array) and `seenIn` (Uint32Array,
-the tick of the last applied snapshot that contained the uid), all sized
-16,384 and allocated once. For each soldier in a new snapshot it interpolates
-from the stored values only if `seenIn[uid]` equals the tick of the previously
-applied snapshot and the `fresh` flag is clear; otherwise it snaps (previous
-equals current). The sim sets `fresh` in the first snapshot after a soldier
+per-uid tables, all sized 16,384 and allocated once: `prevX`, `prevZ`,
+`prevHeading` (Float32Array); `animState` (Uint8Array) and `animStart`
+(Float32Array, the time the current clip started), so a swap-remove never
+restarts or mis-times a clip; and `seenIn` (Uint32Array) holding **tick + 1**
+of the last applied snapshot that contained the uid, with 0 meaning never
+seen. For each soldier in a new snapshot it interpolates from the stored
+values only if `seenIn[uid]` equals the previously applied snapshot's tick
++ 1 and the `fresh` flag is clear; otherwise it snaps (previous equals
+current) and restarts the clip. `fresh` is **bit 0** of the soldier `flags`
+byte. The sim sets `fresh` in the first snapshot after a soldier
 spawns, which covers a uid freed and reused between two consecutive
 snapshots. A soldier that dies, or enters or leaves view, affects only
 itself.
