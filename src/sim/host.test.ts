@@ -64,9 +64,15 @@ describe('SimHost', () => {
     const h = harness();
     h.advance(0);
     h.host.handle({ type: 'pause', paused: true });
+    const before = h.snapshots().length;
     const t = h.host.tick;
     for (let i = 0; i < 5; i++) h.advance(100);
     expect(h.host.tick).toBe(t);
+    // The paused state is published once, without advancing the sim.
+    const msgs = h.snapshots();
+    expect(msgs.length).toBe(before + 1);
+    const last = msgs[msgs.length - 1];
+    expect(last?.type === 'snapshot' && last.ui.paused).toBe(true);
     h.host.handle({ type: 'pause', paused: false });
     h.host.handle({ type: 'speed', speed: 4 });
     h.advance(0);

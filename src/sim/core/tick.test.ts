@@ -94,6 +94,7 @@ describe('command queue', () => {
   it('refuses malformed, late and out-of-map commands', () => {
     const sim = newSim();
     const id = squad(sim, 0);
+    expect(submit(sim, cmd({ squadIds: [id], x: 2 ** 32 + 256 }))).toBe(Reject.OutOfMap);
     expect(submit(sim, cmd({ squadIds: [id], playerId: 9 }))).toBe(Reject.BadPlayer);
     expect(submit(sim, cmd({ squadIds: [id], type: 99 }))).toBe(Reject.BadType);
     expect(submit(sim, cmd({ squadIds: [] }))).toBe(Reject.BadSquads);
@@ -104,7 +105,7 @@ describe('command queue', () => {
     submit(sim, cmd({ squadIds: [id], tick: 2, x: MAP + 1 }));
     stepSim(sim);
     expect(sim.world.squads.orderLen[id]).toBe(0);
-    expect(sim.queue.rejected[Reject.OutOfMap]).toBe(1);
+    expect(sim.queue.rejected[Reject.OutOfMap]).toBe(2);
   });
 
   it('replaces orders by default and appends with the queue flag, in arrival order', () => {

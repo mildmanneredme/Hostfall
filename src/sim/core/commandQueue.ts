@@ -41,6 +41,10 @@ export interface CommandQueue {
   applied: number;
 }
 
+function isInt32(v: number): boolean {
+  return Number.isInteger(v) && v >= -2147483648 && v <= 2147483647;
+}
+
 function bump(q: CommandQueue, r: number): void {
   q.rejected[r] = (q.rejected[r] as number) + 1;
 }
@@ -89,7 +93,8 @@ export function submitCommand(q: CommandQueue, w: World, cmd: Command): RejectRe
     if (!Number.isInteger(id) || id < 0 || id >= MAX_SQUADS) return fail(Reject.BadSquads);
   }
   if (!Number.isInteger(cmd.tick) || cmd.tick < w.tick) return fail(Reject.Late);
-  if (!Number.isInteger(cmd.x) || !Number.isInteger(cmd.z)) return fail(Reject.OutOfMap);
+  // Must fit the Int32 storage, or narrowing could turn an out-of-map target into a valid one.
+  if (!isInt32(cmd.x) || !isInt32(cmd.z)) return fail(Reject.OutOfMap);
   if (q.pending >= COMMAND_CAPACITY) return fail(Reject.Full);
 
   let slot = q.cursor;

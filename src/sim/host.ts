@@ -29,6 +29,8 @@ export type Post = (message: FromWorker, transfer: ArrayBuffer[]) => void;
 export class SimHost {
   private sim: Sim | null = null;
   private paused = false;
+  /** A pause or speed change the HUD has not been told about yet. */
+  private statePending = false;
   private speed = 1;
   private slowMs = 0;
   private nextAt = 0;
@@ -86,10 +88,14 @@ export class SimHost {
         break;
       case 'pause':
         this.paused = message.paused;
+        this.statePending = true;
         this.nextAt = 0;
         break;
       case 'speed':
-        if ((SPEEDS as readonly number[]).includes(message.speed)) this.speed = message.speed;
+        if ((SPEEDS as readonly number[]).includes(message.speed)) {
+          this.speed = message.speed;
+          this.statePending = true;
+        }
         break;
       case 'recycle':
         if (this.pool.length < POOL_SIZE) this.pool.push(message.buffer);
@@ -109,6 +115,11 @@ export class SimHost {
     const t = this.now();
     if (this.paused) {
       this.nextAt = 0;
+      // Publish the paused state once, without advancing the sim, so the HUD can show it.
+      if (this.statePending) {
+        this.statePending = false;
+        this.sendSnapshot();
+      }
       return;
     }
     if (this.nextAt === 0) this.nextAt = t;

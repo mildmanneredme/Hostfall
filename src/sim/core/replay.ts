@@ -6,7 +6,8 @@ import { createSim, simHash, stepSim, submit, type Sim, type SimOptions } from '
  * that drifts is caught at the first checkpoint instead of at the end.
  */
 
-export const REPLAY_VERSION = 1;
+/** 2: commands carry `at`, the tick they were submitted on. */
+export const REPLAY_VERSION = 2;
 export const CHECKPOINT_TICKS = 50;
 
 export interface ReplayCommand {

@@ -29,7 +29,7 @@ const bridge = createSimBridge({
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });
 
-const TICK_MS = 100;
+let tickMs = 100; // snapshot interval; shrinks at x2 and x4 so interpolation spans one tick
 let lastSnapshotAt = 0;
 
 // Debug hooks for tests: hold the feed (snapshots are dropped, the sim keeps running) and
@@ -59,6 +59,7 @@ bridge.onSnapshot((reader, ui) => {
     speed: ui.speed,
     systems: systemLine(ui.systemMs),
   };
+  tickMs = 100 / ui.speed;
   if (feedHeld && !stepWaiter) return;
   const now = performance.now();
   stage.units.applySnapshot(reader, now / 1000);
@@ -113,7 +114,7 @@ if (params.has('debug')) {
 }
 
 function frame(now: number): void {
-  stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / TICK_MS, now / 1000);
+  stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   meter(now);
   stage.render();
   requestAnimationFrame(frame);
