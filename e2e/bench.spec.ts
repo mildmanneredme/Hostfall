@@ -7,6 +7,7 @@ interface Result {
   measured: {
     frames: number;
     drawCalls: { max: number };
+    drawnSoldiers: { max: number };
     triangles: { max: number };
     lodFrames: number[];
     frameMs: { count: number; p99: number };
@@ -36,6 +37,8 @@ test.describe('/bench', () => {
     expect(r.params).toMatchObject({ scene: 'clash', quality: 'low' });
     expect(r.params.soldiers).toBeGreaterThan(9_000);
     expect(r.measured.frames).toBeGreaterThan(0);
+    // The camera frames the whole fight, so nearly every soldier is on screen.
+    expect(r.measured.drawnSoldiers.max).toBeGreaterThan(8_000);
     expect(r.measured.drawCalls.max).toBeLessThanOrEqual(80); // mobile floor, doc 04 section 2
     expect(r.measured.triangles.max).toBeLessThanOrEqual(300_000);
   });

@@ -5,7 +5,7 @@ import {
   SnapshotWriter,
 } from '../sim/snapshot';
 import { createStage } from '../render/stage';
-import { debugStats, fps, mountOverlay } from '../ui';
+import { debugStats, fps, frameMs, mountOverlay } from '../ui';
 import './style.css';
 import { createFpsMeter } from './fps';
 import { createPlaceholderMover } from './placeholderMover';
@@ -47,8 +47,9 @@ function pushSnapshot(): void {
 
 let lastWrites = 0;
 let lastReport = 0;
-const meter = createFpsMeter((value) => {
+const meter = createFpsMeter((value, ms) => {
   fps.value = value;
+  frameMs.value = ms;
   const now = performance.now();
   const { calls, triangles } = stage.stats();
   const writes = stage.units.stats.snapshotWrites;
