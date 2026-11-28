@@ -1,2 +1,8 @@
-// Placeholder. See docs/03-technical-architecture.md section 3.
-export {};
+export { createFx, createSquadMotion, type Fx, type FxView, type SquadMotion } from './fx';
+export {
+  createParticles,
+  MAX_PARTICLES,
+  PARTICLE_KINDS,
+  type ParticleKind,
+  type Particles,
+} from './particles';
