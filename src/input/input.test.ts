@@ -292,15 +292,19 @@ describe('mapper: touch', () => {
     expect(r.intents).toEqual([{ type: 'selectAt', point: { x: 400, y: 40 }, additive: false }]);
   });
 
-  it('double tapping a squad selects all of its type; double tapping ground does nothing extra', () => {
+  it('double tapping a squad selects all of its type; a double tap on ground is two ordinary taps', () => {
     const r = rig(hitAt);
     tapAt(r, 40, 40, 0);
     tapAt(r, 42, 41, 150);
     expect(r.intents.map((i) => i.type)).toEqual(['selectAt', 'selectSimilar']);
-    const g = rig(hitAt);
+    const g = rig(hitAt, true);
     tapAt(g, 400, 40, 0);
-    tapAt(g, 400, 40, 150);
-    expect(g.intents.map((i) => i.type)).toEqual(['selectAt']);
+    tapAt(g, 410, 40, 150);
+    // The second quick tap is not lost: a player correcting a move taps the ground twice.
+    expect(g.intents).toEqual([
+      { type: 'contextCommand', point: { x: 400, y: 40 }, queued: false },
+      { type: 'contextCommand', point: { x: 410, y: 40 }, queued: false },
+    ]);
   });
 
   it('a one-finger drag on empty ground pans, including the distance spent on the threshold', () => {

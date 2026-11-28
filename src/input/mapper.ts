@@ -114,7 +114,7 @@ export function createMapper(
     }
   }
 
-  function finish(d: Drag): void {
+  function finish(d: Drag, t: number): void {
     const queued = d.shift || modes.queue;
     switch (d.purpose) {
       case 'rect': {
@@ -144,6 +144,7 @@ export function createMapper(
         break;
       }
       case 'pan':
+        emit({ type: 'cameraPan', dx: 0, dy: 0, final: true, t });
         break;
     }
   }
@@ -200,6 +201,9 @@ export function createMapper(
           else tap(g.p, g.sample);
         } else if (hit === 'squad' || hit === 'selectedSquad') {
           emit({ type: 'selectSimilar', point: g.p });
+        } else {
+          // A quick second tap on the ground (correcting a move) is an ordinary tap.
+          tap(g.p, g.sample);
         }
         break;
       }
@@ -218,18 +222,18 @@ export function createMapper(
         extend(drag, g.p);
         // The drag threshold has already been crossed; pan by that distance so it does not lag.
         if (purpose === 'pan')
-          emit({ type: 'cameraPan', dx: g.p.x - g.from.x, dy: g.p.y - g.from.y });
+          emit({ type: 'cameraPan', dx: g.p.x - g.from.x, dy: g.p.y - g.from.y, t: g.sample.t });
         break;
       }
       case 'dragMove':
         if (drag === undefined) break;
         extend(drag, g.p);
-        if (drag.purpose === 'pan') emit({ type: 'cameraPan', dx: g.dx, dy: g.dy });
+        if (drag.purpose === 'pan') emit({ type: 'cameraPan', dx: g.dx, dy: g.dy, t: g.t });
         break;
       case 'dragEnd':
         if (drag === undefined) break;
         extend(drag, g.p);
-        finish(drag);
+        finish(drag, g.t);
         drag = undefined;
         break;
       case 'dragCancel':
