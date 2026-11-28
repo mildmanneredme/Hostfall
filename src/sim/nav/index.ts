@@ -5,3 +5,4 @@ export * from './spatialHash';
 export * from './pathfinder';
 export * from './formation';
 export * from './movement';
+export * from './flowField';
