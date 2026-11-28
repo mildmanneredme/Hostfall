@@ -225,3 +225,13 @@ that the sim never reads heights.
 
 **Known limits.** Targeting does not use the high-ground range bonus (damage does). Veterancy xp is held in
 the combat state, not the world; only the rank is hashed. Artillery is skipped until shells (M5-T4).
+
+## Shells (M5-T4)
+
+Interim numbers under the product owner's standing delegation; change freely in a docs PR.
+
+- A shell aims at the target squad's centre as it is when the gun fires. A target that walks away from the aim point during the flight is missed.
+- Blast damage falls from 100% of the weapon damage at the centre to 50% at the rim (then times the type-versus-armour percent). No arc, cover, high-ground or veterancy modifiers apply to shells.
+- Friendly fire is on: every soldier inside the radius is hurt, whoever owns it.
+- Deploy: an artillery squad counts up while it has no orders and resets as soon as it has any (pursuit moves included). It fires once the count reaches the unit's `deployTicks`, then every cooldown, only at targets between its minimum range and range.
+- Landing is two-phase: hit points first, reaping after, because the soldier hash is only valid until soldiers are removed.
