@@ -101,3 +101,13 @@ can return later as an import step that emits this data. Validation runs as a Vi
 shipped map (`src/sim/nav/nav.test.ts`) instead of a separate Node script, which would need a TS
 loader. Wellspring fairness is checked as sorted walking distances per player within 15%.
 Decided by the Builder under the product owner's standing delegation.
+
+## 2026-11-28: Sim benchmark tolerance widened from 15% to 35%
+
+The M2-T5 gate compares a stress run with a calibration loop. On GitHub runners it measured 4.1 to
+4.2 on most runs but 5.06 and 5.20 on two consecutive runs of PR 32, with no change to the code the
+stress run executes (both numbers came from the best of 15 paired rounds, so it was not a passing
+stall). The calibration loop is ALU bound and the stress run is memory bound, so the ratio shifts
+between CPU types. 35% (limit 5.66) covers the observed spread and still fails the deliberate
+regression used to prove the gate (8x extra loop, ratio 6.5). The absolute 12 ms tick ceiling is
+unchanged. Decided by the Builder under the product owner's standing delegation.
