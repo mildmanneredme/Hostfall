@@ -20,6 +20,7 @@ export interface BenchResult {
     readonly warmup: number;
     readonly dprCap: number | null;
     readonly zoom: string;
+    readonly lod: number | null;
   };
   readonly environment: {
     readonly userAgent: string;
@@ -147,6 +148,7 @@ export function startBench(
         warmup: params.warmup,
         dprCap: params.dpr ?? null,
         zoom: params.zoom,
+        lod: params.lod ?? null,
       },
       environment: {
         userAgent: navigator.userAgent,

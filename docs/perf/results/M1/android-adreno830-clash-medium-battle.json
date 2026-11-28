@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "startedAt": "2026-11-28T16:31:22.092Z",
+  "params": {
+    "scene": "clash",
+    "requestedSoldiers": 5000,
+    "soldiers": 5000,
+    "quality": "medium",
+    "seconds": 30,
+    "warmup": 1,
+    "dprCap": null,
+    "zoom": "battle"
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    "devicePixelRatio": 2.625,
+    "pixelRatioUsed": 1.5,
+    "viewport": {
+      "width": 411,
+      "height": 813
+    },
+    "drawingBuffer": {
+      "width": 616,
+      "height": 1219
+    },
+    "gpu": "ANGLE (Qualcomm, Adreno (TM) 830, OpenGL ES 3.2)",
+    "hardwareConcurrency": 8,
+    "deviceMemoryGB": 8
+  },
+  "measured": {
+    "seconds": 30.001968,
+    "frames": 1802,
+    "fps": 60.062726551804865,
+    "frameMs": {
+      "count": 1802,
+      "mean": 16.652330743617757,
+      "p50": 16.599999999998545,
+      "p95": 16.699999999999818,
+      "p99": 16.700000000000728,
+      "max": 149.29999999999927
+    },
+    "cpuMs": {
+      "count": 1802,
+      "mean": 0.29905660157727615,
+      "p50": 0.2999999523162842,
+      "p95": 0.5,
+      "p99": 0.7000000476837158,
+      "max": 1.5999999046325684
+    },
+    "snapshotMs": {
+      "count": 301,
+      "mean": 1.6471760795758017,
+      "max": 3.9000000953674316
+    },
+    "drawCalls": {
+      "mean": 5,
+      "max": 5
+    },
+    "triangles": {
+      "mean": 18532,
+      "max": 18532
+    },
+    "drawnSoldiers": {
+      "mean": 3186.6814650388455,
+      "max": 3200
+    },
+    "lodFrames": [
+      0,
+      0,
+      0,
+      1802
+    ],
+    "heapMB": {
+      "start": 16.307830810546875,
+      "end": 16.307830810546875
+    }
+  },
+  "notes": [
+    "Frame times come from this browser and GPU only; headless or software GL numbers are not representative.",
+    "cpuMs is main-thread time to update and submit a frame; it excludes GPU time.",
+    "snapshotMs stands in for the sim tick until the worker sim arrives in M2."
+  ]
+}
