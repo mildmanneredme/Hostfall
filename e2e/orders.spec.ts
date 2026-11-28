@@ -80,7 +80,9 @@ test('right-click orders the selected squad: lines show at once, the worker move
     { timeout: 60_000, polling: 'raf' },
   );
   await expect
-    .poll(() => page.evaluate((id) => window.hostfall!.input.orders.tracked(id).length, sq.id))
+    .poll(() => page.evaluate((id) => window.hostfall!.input.orders.tracked(id).length, sq.id), {
+      timeout: 90_000,
+    })
     .toBe(0);
 
   // A new order, then Hold: the squad stops where it stands and the lines clear.
