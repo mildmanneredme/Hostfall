@@ -1,5 +1,6 @@
 import {
   BufferAttribute,
+  DoubleSide,
   InstancedBufferGeometry,
   InstancedInterleavedBuffer,
   InterleavedBufferAttribute,
@@ -101,6 +102,9 @@ export function createSelectionRings(options: GroundingOptions): SelectionRings 
     transparent: true,
     depthWrite: false,
     depthTest: false,
+    // The quad lies in XY and is mapped onto the ground (XZ) in the shader, which flips its
+    // winding to face down; draw both sides so the camera above sees it.
+    side: DoubleSide,
   });
   const mesh = new Mesh(geometry, material);
   mesh.frustumCulled = false;

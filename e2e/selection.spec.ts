@@ -195,3 +195,45 @@ test.describe('phone', () => {
     expect((await sel(page)).length).toBe(1);
   });
 });
+
+test('the selection ring is actually drawn on screen, not just counted', async ({ page }) => {
+  await open(page);
+  const box = await canvasBox(page);
+  const own = await frame(page, 0, 80);
+  await page.waitForTimeout(300);
+  const at = await page.evaluate(
+    ([id]) => {
+      const h = window.hostfall!;
+      const s = h.input.selection.squads().find((q) => q.id === id)!;
+      return h.input.selection.toScreen(s.x, s.z);
+    },
+    [own.id] as const,
+  );
+  // Count ring-coloured pixels (the gold of the ring) on screen. Cull-facing bugs left the ring
+  // counted but invisible, which only a look at the pixels catches.
+  const gold = async () => {
+    const png = await page.screenshot({ clip: box });
+    return page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext('2d')!;
+      ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i]! > 200 && d[i + 1]! > 150 && d[i + 2]! < 140) n++;
+      }
+      return n;
+    }, png.toString('base64'));
+  };
+  const before = await gold();
+  await page.mouse.click(box.x + at.x, box.y + at.y);
+  expect(await sel(page)).toEqual([own.id]);
+  await page.waitForTimeout(400);
+  const after = await gold();
+  expect(after).toBeGreaterThan(before + 40);
+});
