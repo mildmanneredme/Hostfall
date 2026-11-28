@@ -181,12 +181,17 @@ export function createPostPipeline(renderer: WebGLRenderer, samples: number): Po
       renderer.render(sceneToDraw, cameraToUse);
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
+      // Overlay layer on top of the graded frame. A Color background forces a clear even with
+      // autoClear off, which would wipe the frame, so the background is lifted for this draw.
       const mask = cameraToUse.layers.mask;
+      const background = sceneToDraw.background;
       cameraToUse.layers.set(1);
+      sceneToDraw.background = null;
       const autoClear = renderer.autoClear;
       renderer.autoClear = false;
       renderer.render(sceneToDraw, cameraToUse);
       renderer.autoClear = autoClear;
+      sceneToDraw.background = background;
       cameraToUse.layers.mask = mask;
     },
     dispose() {

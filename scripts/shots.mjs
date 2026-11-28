@@ -57,7 +57,7 @@ try {
         timeout: 120_000,
       });
       await page.addStyleTag({ content: '.bench-panel{display:none!important}' });
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(quality === 'low' ? 1500 : 6000);
       const file = `${out}/${zoom}-${quality}.png`;
       await page.screenshot({ path: file });
       console.log(file);

@@ -20,6 +20,12 @@ uniform vec4 uLookParams;
 uniform samplerCube uEnv;
 uniform vec3 uSky;
 uniform vec3 uBounce;
+// Baked light over the map: r sun visibility, g ambient occlusion (art doc 1.4).
+uniform sampler2D uLightTex;
+
+vec2 bakedLight(vec2 xz) {
+  return texture2D(uLightTex, clamp(xz / uHazeParams.z, 0.0, 1.0)).rg;
+}
 
 const float PI = 3.14159265359;
 

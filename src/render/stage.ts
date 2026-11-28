@@ -5,6 +5,7 @@ import { createTerrain, type Terrain } from './terrain/terrain';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize } from './terrain/heightField';
+import { bakeLight } from './terrain/lightBake';
 import { createPostPipeline, type PostPipeline } from './post/postPipeline';
 import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
 
@@ -22,6 +23,8 @@ export interface StageInfo {
   /** Unmasked GPU renderer string where the browser exposes it, else null. */
   readonly gpu: string | null;
   readonly quality: QualityName;
+  /** Milliseconds the light bake took at load (main thread). */
+  readonly lightBakeMs: number;
 }
 
 export interface Stage {
@@ -67,6 +70,9 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
   const field = map ? createMapField(map) : createTestField();
   const look = createLook(fieldSize(field), { renderer });
   renderer.toneMappingExposure = look.preset.exposure;
+  const bakeStart = performance.now();
+  look.setLightBake(bakeLight(field, look.preset.sunDirection));
+  const lightBakeMs = performance.now() - bakeStart;
   const terrain = createTerrain(field, look, map);
   scene.add(terrain.group);
   const units = createUnitRenderer({
@@ -175,6 +181,7 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
         drawingBufferHeight: gl.drawingBufferHeight,
         gpu,
         quality,
+        lightBakeMs,
       };
     },
     dispose() {

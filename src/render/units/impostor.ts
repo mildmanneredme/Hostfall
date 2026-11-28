@@ -265,6 +265,9 @@ void main() {
   // The atlas holds gamma-encoded lit colour scaled down by ${BAKE_SCALE.toFixed(1)} (see the bake).
   vec3 lit = pow(albedo.rgb, vec3(2.2)) * ${BAKE_SCALE.toFixed(1)} * mix(vec3(1.0), vTeam, team);
   lit *= mix(1.0, cloudShadow(vWorld.xz), 0.5);
+  // The atlas is lit by the open sun: take the direct share away in baked shadow.
+  vec2 baked = bakedLight(vWorld.xz);
+  lit *= (0.4 + 0.6 * mix(1.0, baked.x, 0.85)) * mix(0.8, 1.0, baked.y);
   gl_FragColor = vec4(applyHaze(lit, vWorld), 1.0);
 ${LOOK_OUTPUT_GLSL}
 }

@@ -98,6 +98,23 @@ test.describe('/bench', () => {
     expect(r.measured.triangles.max).toBeLessThanOrEqual(600_000);
   });
 
+  for (const quality of ['low', 'medium', 'high']) {
+    test(`the scene is visible on ${quality}, not just the haze colour`, async ({ page }) => {
+      // Medium and High draw through the post pass; a pass that clears the frame leaves one flat
+      // colour, which compresses to a few KB. A drawn battle is far bigger.
+      await page.goto(
+        `/bench/?scene=vista&soldiers=2000&quality=${quality}&zoom=battle&time=5&dpr=0.5&seconds=60&warmup=0`,
+      );
+      await page.waitForFunction(() => window.hostfallBench?.status === 'running', undefined, {
+        timeout: 60_000,
+      });
+      await page.addStyleTag({ content: '.bench-panel{display:none!important}' });
+      await page.waitForTimeout(1500);
+      const png = await page.screenshot();
+      expect(png.length).toBeGreaterThan(40_000);
+    });
+  }
+
   test('march runs and reports frame statistics', async ({ page }) => {
     const r = await runBench(page, 'scene=march&soldiers=3000&quality=low&seconds=4&warmup=1');
     expect(r.measured.frameMs.count).toBe(r.measured.frames);

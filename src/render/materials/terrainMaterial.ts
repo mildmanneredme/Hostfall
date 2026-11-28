@@ -1,4 +1,4 @@
-import { type DataTexture, ShaderMaterial, Vector2 } from 'three';
+import { type DataTexture, ShaderMaterial, type Texture, Vector2 } from 'three';
 import type { Look } from '../look/look';
 import { HEIGHT_GLSL } from './heightSampling';
 import { CAMERA_GLSL, LIGHT_GLSL, LOOK_OUTPUT_GLSL } from './lightingGlsl';
@@ -30,6 +30,8 @@ ${CAMERA_GLSL}
 uniform float uMapSize;
 uniform sampler2D uMask;
 uniform float uMaskCells; // 0 when the map has no feature mask
+uniform sampler2D uDetail;
+uniform float uContours;
 
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -59,22 +61,50 @@ float fbm(vec2 p) {
   return v;
 }
 
+// One thin line per interval of height, one pixel wide at every zoom (screen-space derivative).
+float contour(float h, float interval) {
+  float w = max(fwidth(h), 1e-4);
+  float d = abs(fract(h / interval + 0.5) - 0.5) * interval;
+  return 1.0 - smoothstep(0.0, w * 1.2, d);
+}
+
 void main() {
   vec3 n = normalize(vNormal);
   float slope = 1.0 - n.y;
-  float n1 = fbm(vWorld.xz * 0.045);
-  float n2 = fbm(vWorld.xz * 0.6 + 11.0);
+  vec2 xz = vWorld.xz;
+  float n1 = fbm(xz * 0.045);
+  float n2 = fbm(xz * 0.6 + 11.0);
+  float dry = fbm(xz * 0.021 + 40.0);
 
-  // Splat weights from height, slope and noise: muted palette so units read on top.
-  vec3 grass = mix(vec3(0.29, 0.38, 0.21), vec3(0.34, 0.43, 0.24), n1);
-  vec3 dirt  = mix(vec3(0.40, 0.33, 0.24), vec3(0.46, 0.38, 0.28), n2);
-  vec3 rock  = mix(vec3(0.43, 0.43, 0.42), vec3(0.52, 0.51, 0.49), n2);
+  // Layers: meadow (two greens), sun-dried heath, packed earth, slate rock, river silt. Weights
+  // from height, slope and two noise scales; muted so soldiers carry the colour.
+  vec3 meadow = mix(vec3(0.27, 0.37, 0.20), vec3(0.36, 0.45, 0.25), n1);
+  vec3 heath  = mix(vec3(0.52, 0.48, 0.34), vec3(0.60, 0.54, 0.38), n2);
+  vec3 earth  = mix(vec3(0.42, 0.34, 0.25), vec3(0.50, 0.40, 0.29), n2);
+  vec3 silt   = vec3(0.45, 0.40, 0.31);
+  vec3 rock   = mix(vec3(0.40, 0.40, 0.41), vec3(0.54, 0.52, 0.48), n2);
 
-  float wDirt = smoothstep(0.38, 0.62, n1 + (1.0 - smoothstep(1.0, 5.0, vWorld.y)) * 0.35);
+  // Cliff strata: horizontal bands of slightly different slate, wavering with the noise.
+  float strata = 0.5 + 0.5 * sin(vWorld.y * 2.6 + n1 * 6.0 + n2 * 1.5);
+  rock = mix(rock * 0.82, rock * 1.12, smoothstep(0.25, 0.75, strata));
+
+  float wHeath = smoothstep(0.5, 0.68, dry) * smoothstep(1.5, 6.0, vWorld.y);
+  float wEarth = smoothstep(0.42, 0.62, n1 + (1.0 - smoothstep(1.0, 5.0, vWorld.y)) * 0.3);
+  float wSilt = (1.0 - smoothstep(0.6, 2.4, vWorld.y)) * (1.0 - smoothstep(0.05, 0.2, slope));
   float wRock = smoothstep(0.12, 0.26, slope + (n2 - 0.5) * 0.08);
-  vec3 albedo = mix(grass, dirt, wDirt * 0.8);
+  vec3 albedo = mix(meadow, heath, wHeath * 0.85);
+  albedo = mix(albedo, earth, wEarth * 0.75);
+  albedo = mix(albedo, silt, wSilt);
   albedo = mix(albedo, rock, wRock);
 
+  // Tiling detail: two scales of the same periodic map, offset so the repeats never line up,
+  // perturb the normal and the roughness. Rock is bumpier than grass.
+  vec4 d1 = texture2D(uDetail, xz * 0.31);
+  vec4 d2 = texture2D(uDetail, xz * 0.043 + 0.37);
+  vec2 dn = (d1.rg + d2.rg - 1.0);
+  float bump = mix(0.55, 1.1, wRock);
+  n = normalize(vec3(n.x + dn.x * bump, n.y, n.z + dn.y * bump));
+  albedo *= 0.88 + 0.24 * (d1.a * 0.6 + d2.a * 0.4);
   if (uMaskCells > 0.0) {
     // Feature class per nav cell: 1 rough, 2 blocked, 3 cover. Cells are hard-edged on purpose
     // so the nav grid reads at a glance.
@@ -87,18 +117,30 @@ void main() {
   Surface surface;
   surface.albedo = srgbToLinear(albedo);
   surface.normal = n;
-  surface.roughness = mix(0.88, 0.97, n2);
+  surface.roughness = clamp(mix(0.86, 0.95, n2) + (d1.b - 0.5) * 0.2 - wRock * 0.05, 0.5, 1.0);
   surface.metalness = 0.0;
-  surface.ao = 1.0;
-  surface.sunVis = 1.0;
+  vec2 baked = bakedLight(vWorld.xz);
+  surface.ao = baked.y;
+  surface.sunVis = baked.x;
   surface.emissive = vec3(0.0);
-  gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);
+  vec3 lit = shadePbr(surface, cameraDirection(), vWorld);
+
+  // Tactical overlay (off by default): a thin line every 2 m and a stronger one every 10 m,
+  // faded on steep faces.
+  if (uContours > 0.0) {
+    float c = max(0.35 * contour(vWorld.y, 2.0), 0.8 * contour(vWorld.y, 10.0));
+    c *= (1.0 - smoothstep(0.35, 0.6, slope)) * uContours;
+    lit = mix(lit, lit * 0.35, c);
+  }
+  gl_FragColor = vec4(lit, 1.0);
 ${LOOK_OUTPUT_GLSL}
 }
 `;
 
 export interface TerrainMaterialOptions {
   readonly look: Look;
+  /** Tiling detail map (see createDetailTexture); without it the surface has no grain. */
+  readonly detail?: Texture;
   readonly heightTexture: DataTexture;
   readonly samples: number;
   readonly cellSize: number;
@@ -118,6 +160,8 @@ export function createTerrainMaterial(options: TerrainMaterialOptions): ShaderMa
       uSamples: { value: new Vector2(options.samples, options.samples) },
       uCellSize: { value: options.cellSize },
       uMapSize: { value: mapSize },
+      uDetail: { value: options.detail ?? null },
+      uContours: { value: 0 },
       ...options.look.uniforms,
       uMask: { value: options.maskTexture ?? options.heightTexture },
       uMaskCells: { value: options.maskTexture ? (options.maskCells ?? 0) : 0 },
