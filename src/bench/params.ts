@@ -13,6 +13,8 @@ export interface BenchParams {
   readonly quality: QualityName;
   /** Clash framing; the other scenes ignore it. */
   readonly zoom: ZoomMode;
+  /** Forces one LOD for the whole run (0 to 3) so a run measures that level; undefined picks by zoom. */
+  readonly lod: 0 | 1 | 2 | 3 | undefined;
   /** Measured seconds, after the warm-up. */
   readonly seconds: number;
   /** Seconds drawn before measuring starts (shader compile, first uploads). */
@@ -40,6 +42,12 @@ function number(value: string | null, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+function forcedLod(value: string | null): BenchParams['lod'] {
+  return value === '0' || value === '1' || value === '2' || value === '3'
+    ? (Number(value) as 0 | 1 | 2 | 3)
+    : undefined;
+}
+
 /** Reads `/bench?scene=clash&soldiers=10000&quality=medium&seconds=30` style parameters. */
 export function parseBenchParams(search: string): BenchParams {
   const q = new URLSearchParams(search);
@@ -60,6 +68,7 @@ export function parseBenchParams(search: string): BenchParams {
     ),
     quality: isQualityName(quality) ? quality : DEFAULTS.quality,
     zoom: (ZOOM_MODES as readonly string[]).includes(zoom ?? '') ? (zoom as ZoomMode) : 'fit',
+    lod: forcedLod(q.get('lod')),
     seconds: Math.min(MAX_SECONDS, Math.max(0.5, number(q.get('seconds'), DEFAULTS.seconds))),
     warmup: Math.min(30, Math.max(0, number(q.get('warmup'), DEFAULTS.warmup))),
     dpr: dpr > 0 ? dpr : undefined,

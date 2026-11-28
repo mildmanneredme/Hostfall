@@ -68,14 +68,14 @@ rather than skipping), but the worst-case budget is what keeps motion smooth.
 | Textures | One atlas per faction for units; compressed textures (KTX2/Basis) introduced in M12 |
 | UI | DOM HUD updates only from UI deltas at 10 Hz or less, batched through signals; no layout reads in the frame loop; banners and health bars are in WebGL, not DOM |
 
-### LOD thresholds (starting values; tuned in M1)
+### LOD thresholds (tuned in M1)
 
 | LOD | Soldier height on screen | Geometry | Animation |
 | --- | --- | --- | --- |
 | L0 | over 48 px | Full mesh, 300 to 800 triangles | VAT, full frame rate |
 | L1 | 20 to 48 px | Reduced mesh, 60 to 150 triangles | VAT, half frame rate |
-| L2 | 6 to 20 px | Impostor quad from a pre-rendered 8-direction atlas | 4-frame sprite cycle |
-| L3 | under 6 px | Not drawn; squad shown as icon and strength bar | none |
+| L2 | 4 to 20 px | Impostor quad from a pre-rendered 8-direction atlas | 4-frame sprite cycle |
+| L3 | under 4 px | Not drawn; squad shown as icon and strength bar | none |
 
 On the mobile floor tier L0 is disabled and L1 starts at 32 px.
 

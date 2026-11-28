@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "startedAt": "2026-11-28T16:32:36.764Z",
+  "params": {
+    "scene": "pan",
+    "requestedSoldiers": 5000,
+    "soldiers": 5000,
+    "quality": "medium",
+    "seconds": 30,
+    "warmup": 1,
+    "dprCap": null,
+    "zoom": "fit"
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    "devicePixelRatio": 2.625,
+    "pixelRatioUsed": 1.5,
+    "viewport": {
+      "width": 411,
+      "height": 813
+    },
+    "drawingBuffer": {
+      "width": 616,
+      "height": 1219
+    },
+    "gpu": "ANGLE (Qualcomm, Adreno (TM) 830, OpenGL ES 3.2)",
+    "hardwareConcurrency": 8,
+    "deviceMemoryGB": 8
+  },
+  "measured": {
+    "seconds": 30.000234,
+    "frames": 1799,
+    "fps": 59.96619893031501,
+    "frameMs": {
+      "count": 1799,
+      "mean": 16.679099499721605,
+      "p50": 16.599999999998545,
+      "p95": 16.699999999999818,
+      "p99": 16.700000000000728,
+      "max": 149.0999999999999
+    },
+    "cpuMs": {
+      "count": 1799,
+      "mean": 0.4027237373964862,
+      "p50": 0.3000001907348633,
+      "p95": 0.5999999046325684,
+      "p99": 0.9000000953674316,
+      "max": 75.5
+    },
+    "snapshotMs": {
+      "count": 301,
+      "mean": 1.8255813850516893,
+      "max": 3.200000047683716
+    },
+    "drawCalls": {
+      "mean": 5.700389105058366,
+      "max": 8
+    },
+    "triangles": {
+      "mean": 19297.869927737633,
+      "max": 25032
+    },
+    "drawnSoldiers": {
+      "mean": 3924.958310172318,
+      "max": 5000
+    },
+    "lodFrames": [
+      0,
+      0,
+      420,
+      1379
+    ],
+    "heapMB": {
+      "start": 18.405914306640625,
+      "end": 18.405914306640625
+    }
+  },
+  "notes": [
+    "Frame times come from this browser and GPU only; headless or software GL numbers are not representative.",
+    "cpuMs is main-thread time to update and submit a frame; it excludes GPU time.",
+    "snapshotMs stands in for the sim tick until the worker sim arrives in M2."
+  ]
+}

@@ -1,5 +1,6 @@
 import '../app/style.css';
 import { createStage } from '../render/stage';
+import { forceLodThresholds } from '../render/units/lod';
 import { parseBenchParams } from './params';
 import { startBench, type BenchResult } from './run';
 import { createScene } from './scenes';
@@ -20,6 +21,7 @@ if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in b
 
 const stage = createStage(stageRoot);
 stage.setQuality(params.quality, params.dpr);
+if (params.lod !== undefined) stage.units.setLodThresholds(forceLodThresholds(params.lod));
 const scene = createScene(params.scene, params.soldiers, stage.terrain.size, params.zoom);
 
 const panel = document.createElement('div');

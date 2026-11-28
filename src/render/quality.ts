@@ -18,7 +18,7 @@ export interface QualityPreset {
 export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
   low: { name: 'low', pixelRatioCap: 1, lod: MOBILE_FLOOR_LOD },
   medium: { name: 'medium', pixelRatioCap: 1.5, lod: STANDARD_LOD },
-  high: { name: 'high', pixelRatioCap: 2, lod: { l0: 40, l1: 16, l2: 5 } },
+  high: { name: 'high', pixelRatioCap: 2, lod: { l0: 40, l1: 16, l2: 3.5 } },
 };
 
 export function isQualityName(value: string | null | undefined): value is QualityName {
