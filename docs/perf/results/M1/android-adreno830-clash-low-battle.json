@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "startedAt": "2026-11-28T16:31:59.480Z",
+  "params": {
+    "scene": "clash",
+    "requestedSoldiers": 5000,
+    "soldiers": 5000,
+    "quality": "low",
+    "seconds": 30,
+    "warmup": 1,
+    "dprCap": null,
+    "zoom": "battle"
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    "devicePixelRatio": 2.625,
+    "pixelRatioUsed": 1,
+    "viewport": {
+      "width": 411,
+      "height": 813
+    },
+    "drawingBuffer": {
+      "width": 411,
+      "height": 813
+    },
+    "gpu": "ANGLE (Qualcomm, Adreno (TM) 830, OpenGL ES 3.2)",
+    "hardwareConcurrency": 8,
+    "deviceMemoryGB": 8
+  },
+  "measured": {
+    "seconds": 30.001468,
+    "frames": 1803,
+    "fps": 60.09705925056734,
+    "frameMs": {
+      "count": 1803,
+      "mean": 16.642872989461544,
+      "p50": 16.599999999998545,
+      "p95": 16.700000000000273,
+      "p99": 16.700000000000728,
+      "max": 132.5999999999999
+    },
+    "cpuMs": {
+      "count": 1803,
+      "mean": 0.2999445365920572,
+      "p50": 0.2999999523162842,
+      "p95": 0.5,
+      "p99": 0.7000000476837158,
+      "max": 1.7000000476837158
+    },
+    "snapshotMs": {
+      "count": 301,
+      "mean": 1.7302325587732055,
+      "max": 3.5
+    },
+    "drawCalls": {
+      "mean": 5,
+      "max": 5
+    },
+    "triangles": {
+      "mean": 18532,
+      "max": 18532
+    },
+    "drawnSoldiers": {
+      "mean": 3186.6888519134777,
+      "max": 3200
+    },
+    "lodFrames": [
+      0,
+      0,
+      0,
+      1803
+    ],
+    "heapMB": {
+      "start": 16.307830810546875,
+      "end": 16.307830810546875
+    }
+  },
+  "notes": [
+    "Frame times come from this browser and GPU only; headless or software GL numbers are not representative.",
+    "cpuMs is main-thread time to update and submit a frame; it excludes GPU time.",
+    "snapshotMs stands in for the sim tick until the worker sim arrives in M2."
+  ]
+}

@@ -79,3 +79,11 @@ The product owner asked to deploy through Vercel and imported the repository the
 job still gates every PR. Vercel deploys come from its own Git integration, so CI no longer
 publishes anything. Docs 03 and 09 now name Vercel. The relative Vite `base` stays, so the
 build still works from any static host path.
+
+## 2026-11-28: L2 impostors start at 4 px
+
+Device runs showed a portrait phone at the Battle zoom stop (80 m across) renders a 5.3 px soldier,
+which the 6 px L2 floor turned into squad icons only. docs/04 says L2 impostors at default battle
+zoom on mobile, so the L2 floor is now 4 px (Standard and Mobile floor) and 3.5 px (High). Zoom
+stop definitions are unchanged. `/bench` gained `lod=0..3` to force a level for measurement.
+Decided by the Builder under the product owner's standing delegation (threshold tuning is part of M1-T6).
