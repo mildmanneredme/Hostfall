@@ -3,6 +3,24 @@
 Dated one-paragraph records of changes to design, architecture or budgets.
 Newest first. See [08-workflow.md](08-workflow.md) "Changing the plan".
 
+## 2026-11-28: Art target raised to high fidelity; AI-generated models
+
+The product owner reviewed the "living relief map" mockup and found it still
+too low-fidelity, asking for AAA-grade graphics, and chose AI-generated 3D
+models as the asset source. The art target (art doc section 1) becomes
+physically based and high fidelity: image-based lighting, a real-time sun
+shadow map, GTAO, bloom, SMAA, an instanced grass field, detail normal maps
+and material classes per unit vertex. The relief-map features (baked light
+texture, blob shadows, cloud-sea edge) stay as the Low and Medium path, and
+contour lines become an optional tactical overlay. The High preset may spend
+the full desktop budgets in docs/04; phones default to Medium or Low. The
+performance doc's shadow and post-processing rows change accordingly. The
+art track is renumbered A-T1 to A-T12, adding real-time shadows (A-T3) and a
+glTF import and bake path (A-T11) so generated models drop in as data. No
+text-to-3D service is connected yet; procedural high-detail recipes are the
+fallback until the product owner links one and approves its spend and
+licence.
+
 ## 2026-11-28: Art direction "living relief map" and a parallel art track
 
 The product owner judged the M1 view "horribly basic as a game" and asked
