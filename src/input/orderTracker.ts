@@ -1,0 +1,118 @@
+import { MAX_SQUADS, type SquadTable } from './squadTable';
+
+/**
+ * What the player has ordered each squad to do, tracked on the main thread so order lines and
+ * markers appear the moment an order is given, before it has round-tripped through the worker
+ * (docs/05 section 5). The sim stays the authority: this only drives drawing.
+ *
+ * The snapshot carries soldiers only, so arrival is inferred: an order is dropped when its
+ * squad reaches it, or has stood still for STILL_SNAPSHOTS snapshots (it stops short when a
+ * group order spreads the goals out, or the path is blocked).
+ */
+
+/** Order kinds the overlay colours differently. */
+export const OrderKind = { Move: 0, AttackMove: 1, Retreat: 2, Face: 3 } as const;
+export type OrderKindId = (typeof OrderKind)[keyof typeof OrderKind];
+
+/** The sim's order ring holds eight; a ninth queued order is refused there, so stop at eight. */
+export const MAX_TRACKED_ORDERS = 8;
+export const ARRIVE_M = 4;
+const STILL_SNAPSHOTS = 12;
+const STILL_M = 0.05;
+
+export interface OrderTracker {
+  /** Bumps whenever the tracked orders change, so the overlay knows to redraw. */
+  readonly version: number;
+  record(ids: readonly number[], kind: OrderKindId, x: number, z: number, queued: boolean): void;
+  /** Hold: the squad stands where it is. */
+  stop(ids: readonly number[]): void;
+  /** Number of orders tracked for the squad. */
+  length(id: number): number;
+  kind(id: number, i: number): OrderKindId;
+  x(id: number, i: number): number;
+  z(id: number, i: number): number;
+  /** Drops orders that are done and squads that are gone. Call once per snapshot. */
+  onSnapshot(table: SquadTable, tick: number): void;
+  clear(): void;
+}
+
+export function createOrderTracker(): OrderTracker {
+  const len = new Uint8Array(MAX_SQUADS);
+  const kinds = new Uint8Array(MAX_SQUADS * MAX_TRACKED_ORDERS);
+  const xs = new Float32Array(MAX_SQUADS * MAX_TRACKED_ORDERS);
+  const zs = new Float32Array(MAX_SQUADS * MAX_TRACKED_ORDERS);
+  const lastX = new Float32Array(MAX_SQUADS);
+  const lastZ = new Float32Array(MAX_SQUADS);
+  const still = new Uint8Array(MAX_SQUADS);
+  let version = 0;
+  let lastTick = -1;
+
+  function dropFront(id: number): void {
+    const n = len[id] as number;
+    const base = id * MAX_TRACKED_ORDERS;
+    for (let i = 1; i < n; i++) {
+      kinds[base + i - 1] = kinds[base + i] as number;
+      xs[base + i - 1] = xs[base + i] as number;
+      zs[base + i - 1] = zs[base + i] as number;
+    }
+    len[id] = n - 1;
+    still[id] = 0;
+    version++;
+  }
+
+  return {
+    get version() {
+      return version;
+    },
+    record(ids, kind, x, z, queued) {
+      for (const id of ids) {
+        if (id < 0 || id >= MAX_SQUADS) continue;
+        if (!queued) len[id] = 0;
+        const n = len[id] as number;
+        if (n >= MAX_TRACKED_ORDERS) continue;
+        const at = id * MAX_TRACKED_ORDERS + n;
+        kinds[at] = kind;
+        xs[at] = x;
+        zs[at] = z;
+        len[id] = n + 1;
+        still[id] = 0;
+      }
+      version++;
+    },
+    stop(ids) {
+      for (const id of ids) if (id >= 0 && id < MAX_SQUADS) len[id] = 0;
+      version++;
+    },
+    length: (id) => len[id] as number,
+    kind: (id, i) => kinds[id * MAX_TRACKED_ORDERS + i] as OrderKindId,
+    x: (id, i) => xs[id * MAX_TRACKED_ORDERS + i] as number,
+    z: (id, i) => zs[id * MAX_TRACKED_ORDERS + i] as number,
+    onSnapshot(table, tick) {
+      // A paused sim keeps sending snapshots of a standing squad; only advancing time counts as still.
+      const advanced = tick !== lastTick;
+      lastTick = tick;
+      for (let id = 0; id < MAX_SQUADS; id++) {
+        if (len[id] === 0) continue;
+        if (!table.has(id)) {
+          len[id] = 0;
+          version++;
+          continue;
+        }
+        const cx = table.centreX(id);
+        const cz = table.centreZ(id);
+        const moved = Math.hypot(cx - (lastX[id] as number), cz - (lastZ[id] as number));
+        lastX[id] = cx;
+        lastZ[id] = cz;
+        if (moved >= STILL_M) still[id] = 0;
+        else if (advanced) still[id] = Math.min(255, (still[id] as number) + 1);
+        const base = id * MAX_TRACKED_ORDERS;
+        const near = Math.hypot(cx - (xs[base] as number), cz - (zs[base] as number)) <= ARRIVE_M;
+        if (near || (still[id] as number) >= STILL_SNAPSHOTS) dropFront(id);
+      }
+    },
+    clear() {
+      len.fill(0);
+      version++;
+    },
+  };
+}

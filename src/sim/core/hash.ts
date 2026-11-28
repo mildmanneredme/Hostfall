@@ -64,6 +64,8 @@ export function hashWorld(w: World): number {
     h = mix(h, q.owner[id] as number);
     h = mix(h, q.formation[id] as number);
     h = mix(h, q.stance[id] as number);
+    h = mix(h, q.frontage[id] as number);
+    h = mix(h, q.vet[id] as number);
     h = mix(h, q.first[id] as number);
     h = mix(h, q.count[id] as number);
     h = mix(h, q.dead[id] as number);

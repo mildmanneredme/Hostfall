@@ -1,0 +1,53 @@
+import type { UnitDef, WeaponKind } from '../../data/units';
+
+/**
+ * Per-unit-type numbers the combat systems read, flattened into typed arrays indexed by a
+ * squad's `unitType` (the position of its definition in the list given to `createUnitTable`).
+ * Systems never touch the definition objects in the tick.
+ */
+export interface UnitTable {
+  readonly count: number;
+  /** Weapon reach and artillery minimum range, Q8. */
+  readonly range: Int32Array;
+  readonly minRange: Int32Array;
+  /** How far the squad looks for enemies, Q8 (the vision radius). */
+  readonly acquire: Int32Array;
+  readonly kind: Uint8Array;
+  /** Weapon: damage per soldier in contact per attack, ticks between attacks, DamageTypeId. */
+  readonly damage: Int32Array;
+  readonly cooldown: Int32Array;
+  readonly damageType: Uint8Array;
+  /** Defence: ArmourId of the unit's soldiers. */
+  readonly armour: Uint8Array;
+}
+
+export const DamageTypeId = { pierce: 0, crush: 1, burn: 2 } as const;
+export const ArmourId = { light: 0, plated: 1, massive: 2 } as const;
+export const WeaponKindId: Record<WeaponKind, number> = { melee: 0, ranged: 1, artillery: 2 };
+
+export function createUnitTable(defs: readonly UnitDef[]): UnitTable {
+  const n = defs.length;
+  const t = {
+    count: n,
+    range: new Int32Array(n),
+    minRange: new Int32Array(n),
+    acquire: new Int32Array(n),
+    kind: new Uint8Array(n),
+    damage: new Int32Array(n),
+    cooldown: new Int32Array(n),
+    damageType: new Uint8Array(n),
+    armour: new Uint8Array(n),
+  };
+  for (let i = 0; i < n; i++) {
+    const d = defs[i]!;
+    t.range[i] = d.weapon.range;
+    t.minRange[i] = d.weapon.minRange ?? 0;
+    t.acquire[i] = d.vision * 256;
+    t.kind[i] = WeaponKindId[d.weapon.kind];
+    t.damage[i] = d.weapon.damage;
+    t.cooldown[i] = d.weapon.cooldownTicks;
+    t.damageType[i] = DamageTypeId[d.weapon.type];
+    t.armour[i] = ArmourId[d.armour];
+  }
+  return t;
+}

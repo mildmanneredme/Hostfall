@@ -145,6 +145,26 @@ was about five times slower than usual (selection specs took over a minute each,
 suite has grown to 46 e2e specs. A healthy run takes 10 to 11 minutes, so 15 left no room for a slow runner.
 The limit is now 30 minutes. It is only a cap; it does not change what runs.
 
+## 2026-11-28: Order commands (M4-T4)
+
+**Decision.** The command set grows by four types: AttackMove (4), Stance (5), Formation (6) and Face (7,
+the face-drag). Face carries the dragged line's length as the squad's frontage in 2 m steps in bits 1 to 7
+of `flags` (bit 0 stays the queue flag), so `Command` keeps its shape and replays need no new field. The
+sim stores it per squad (`frontage`, hashed), caps the formation's room by it, and a plain move or a new
+formation clears it. Face takes its final facing on arrival, like every order whose `arg` is not 0xffff.
+Docs/05's face-drag reading is kept: move to the start of the drag, face along it, as wide as it is long.
+
+Player orders leave the main thread without a tick; the worker stamps them `tick + INPUT_DELAY_TICKS`
+(`stamp` on the command message). The main thread only knows the tick of the last snapshot, which can lag
+a busy sim, so stamping there would make orders late. Replays record the stamped command, so they still
+replay exactly.
+
+**Known limits.** A queued Face keeps the squad's current frontage rather than its own (frontage is
+per squad, not per order). Hold is terminal: orders queued behind it never run. Attack-move and Retreat
+walk like a move until M5 adds targeting. Order lines are tracked on the main thread from what was
+ordered (the snapshot carries no orders); an order is dropped when the squad reaches it or stands still
+for 12 ticks of sim time.
+
 ## 2026-11-28: Light bake at 2 m texels (load-time cost on phones)
 
 **Decision.** The baked light texture (art doc 1.4) is computed at 2 m per texel on every preset,
@@ -161,3 +181,47 @@ on Medium and High.
 unchanged at Theatre and Strategic. The phone number is still unmeasured: the product owner's
 run list in `docs/perf/art.md` records it. If a phone is still over, the next step is baking in
 a worker or at build time (M12-T1).
+
+## 2026-11-28: Desktop bindings, control groups and the temporary touch HUD (M4-T5)
+
+The docs' QWER stance row collides with WASD pan, so the defaults are: A attack-move (then click), H
+hold, Z X C V for the four stances, Shift+1 to 5 for the five formations, Ctrl (or Cmd) + 1 to 9 assigns a
+control group, 1 to 9 recalls it and a double tap jumps the camera to it, Space jumps to the last alert,
+Escape toggles pause. Pan is WASD or the arrows; zoom is +/- (also numpad and PageUp/PageDown). Chords match
+exactly, so Ctrl+1 and 1 never fire together. All of it lives in one table (`bindings.ts`) with remap
+overrides saved to localStorage; every storage access is guarded so a blocked store only loses persistence.
+
+The touch HUD is deliberately minimal and temporary (Select, Multi, Paint, Queue left; Attack, Hold,
+Deselect and the zoom rocker right; a settings fold-out). Buttons are at least 44 CSS px. Edge scroll and
+haptics are off by default and persist. The real touch HUD (army bar, minimap) comes with the UI track.
+Escape pausing is a dev convenience for now; it moves to a menu when the game has one.
+
+## 2026-11-28: Combat core: targeting, damage, height (M5-T1 to T3)
+
+Unit and weapon data live in `src/data/units.ts` with `validateUnitDefs` (one message per problem, naming
+unit and field). The four neutral test units are not any faction's roster.
+
+**Targeting** looks at each squad once every 4 ticks and keeps its target while it lives and is within
+1.5 times the acquire range (the vision radius). A holding squad looks only within weapon range plus 4 m
+(centre-based queries need a footprint allowance). Pursuit reuses the order queue: the system pushes one
+Move to the front of the ring and drops it when the squad is in range or the target is gone. It only does so
+when the player's queue is empty or its front order is an attack-move, so player orders always win.
+Aggressive closes to 80% of weapon range; Skirmish backs off to 75% when the enemy is inside 50%; Hold and
+Passive never move. Counter-value weighting is not built yet.
+
+**Damage** follows docs/01 section 5: a squad attacks once per cooldown (staggered by id) with
+`soldiersInContact x weaponDamage`, spent on target soldiers nearest the attacker first. Contact means
+within weapon range of a living target soldier; melee is limited to two attackers per defender.
+Modifiers in order: type versus armour, arc (flank +25%, rear +50%, rear counted as flank for blob and
+ring), cover (-40% for ranged, by the target centre's cell), high ground, veterancy. Rank thresholds are
+400, 1200 and 3000 damage dealt, +5% damage per rank (my numbers: docs/01 gives none). Cover protects against
+ranged weapons only. Faction state joins the chain in M7.
+
+**High ground.** docs/01 gives ranged squads +20% range against lower targets (2 m or more). I also give
++10% damage; the doc lists high ground among the damage modifiers without a number. Height in the sim is the
+map's hills only (`nav/heights.ts`, the renderer's smoothstep profile in integer maths); the renderer's
+noise is cosmetic and never read by rules. This supersedes the comment in `render/terrain/heightField.ts`
+that the sim never reads heights.
+
+**Known limits.** Targeting does not use the high-ground range bonus (damage does). Veterancy xp is held in
+the combat state, not the world; only the rank is hashed. Artillery is skipped until shells (M5-T4).

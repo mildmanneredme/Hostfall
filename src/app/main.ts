@@ -2,9 +2,19 @@ import { MAPS } from '../data/maps';
 import {
   Selection,
   SquadTable,
-  attachCameraKeys,
+  attachKeyboard,
+  browserStorage,
+  createBindings,
+  createControlGroups,
+  loadBindings,
+  loadSettings,
+  saveSettings,
+  type ActionId,
   createCameraControl,
   createInput,
+  createOrderControl,
+  createOrderTracker,
+  holdSelected,
   createPicker,
   createSelectionControl,
   type GroundView,
@@ -18,6 +28,10 @@ import {
   debugStats,
   fps,
   frameMs,
+  hudActions,
+  hudModes,
+  hudSelection,
+  hudSettings,
   mountOverlay,
   overlapChooser,
   simStats,
@@ -110,7 +124,10 @@ bridge.onSnapshot((reader, ui) => {
   stage.units.applySnapshot(reader, now / 1000);
   squadTable.update(reader);
   selectionControl.onSnapshot();
+  orderTracker.onSnapshot(squadTable, ui.tick);
+  groups.onSnapshot();
   syncRings();
+  syncOrderLines();
   lastSnapshotAt = now;
   if (stepWaiter) {
     const done = stepWaiter;
@@ -225,16 +242,152 @@ const input = createInput(
       cameraControl.setInputKind(kind);
       selectionControl.setInputKind(kind);
     },
+    onModes: (modes) => {
+      hudModes.value = { ...modes };
+    },
   },
 );
+
+// Settings, key bindings and control groups (M4-T5). Storage may be unavailable; defaults then apply.
+const storage = browserStorage();
+const settings = loadSettings(storage);
+cameraControl.setEdgeScroll(settings.edgeScroll);
+hudSettings.value = { ...settings };
+const bindings = createBindings();
+loadBindings(bindings, storage);
+const groups = createControlGroups(
+  selection,
+  squadTable,
+  () => LOCAL_PLAYER,
+  (x, z) => cameraControl.handle({ type: 'cameraJump', point: { x, y: z } }),
+);
+/** Short tick on an order where the Vibration API exists and the player turned haptics on. */
+function buzz(): void {
+  if (settings.haptics && typeof navigator.vibrate === 'function') navigator.vibrate(12);
+}
+const ORDER_INTENTS: ReadonlySet<string> = new Set([
+  'contextCommand',
+  'attackMove',
+  'faceDrag',
+  'paintPath',
+  'stance',
+  'formation',
+]);
+// Ids of the sim's stances and formations (sim/commands Stance, sim/nav/formation Formation).
+const STANCE_KEYS = [
+  'stanceAggressive',
+  'stanceHold',
+  'stanceSkirmish',
+  'stancePassive',
+] as const satisfies readonly ActionId[];
+const FORMATION_KEYS = [
+  'formationLine',
+  'formationColumn',
+  'formationWedge',
+  'formationBlob',
+  'formationRing',
+] as const satisfies readonly ActionId[];
+function togglePause(): void {
+  bridge.setPaused(!(bridge.latest()?.paused ?? false));
+}
+function onAction(action: ActionId): void {
+  const stance = (STANCE_KEYS as readonly ActionId[]).indexOf(action);
+  if (stance >= 0) return input.bus.emit({ type: 'stance', id: stance });
+  const formation = (FORMATION_KEYS as readonly ActionId[]).indexOf(action);
+  if (formation >= 0) return input.bus.emit({ type: 'formation', id: formation });
+  const group = /^group(Assign|Recall)([1-9])$/.exec(action);
+  if (group) {
+    const n = Number(group[2]);
+    return input.bus.emit({ type: 'group', n, op: group[1] === 'Assign' ? 'assign' : 'recall' });
+  }
+  switch (action) {
+    case 'attackMove':
+      input.mapper.armAttackMove();
+      break;
+    case 'hold':
+      holdSelected(orderContext);
+      buzz();
+      break;
+    case 'deselect':
+      selection.clear();
+      break;
+    case 'pause':
+      togglePause();
+      break;
+    default:
+      break; // jumpToAlert has no alerts to jump to yet.
+  }
+}
+hudActions.toggleMode = (name) => input.mapper.toggleMode(name);
+hudActions.deselect = () => selection.clear();
+hudActions.hold = () => onAction('hold');
+hudActions.zoom = (direction) => cameraControl.stepZoom(direction);
+hudActions.setSetting = (name, on) => {
+  settings[name] = on;
+  if (name === 'edgeScroll') cameraControl.setEdgeScroll(on);
+  saveSettings(settings, storage);
+  hudSettings.value = { ...settings };
+};
+// Orders (M4-T4): intents become sim commands for the selected squads. The tracker remembers what
+// was ordered so order lines and markers show at once, before the order round-trips.
+const orderTracker = createOrderTracker();
+const orderContext = {
+  selection,
+  tracker: orderTracker,
+  toWorld: (p: { x: number; y: number }, out: { x: number; z: number }) =>
+    groundView.toWorld(p.x, p.y, out),
+  hit: (p: { x: number; y: number }) => selectionControl.hit(p),
+  localPlayer: () => LOCAL_PLAYER,
+  mapSize: () => stage.terrain.size,
+  send: (command: Parameters<typeof bridge.order>[0]) => bridge.order(command),
+};
+const orderControl = createOrderControl(orderContext);
+let ordersSelectionVersion = -1;
+let ordersTrackerVersion = -1;
+function syncOrderLines(): void {
+  const lines = stage.orders;
+  lines.begin();
+  for (let s = 0; s < selection.size; s++) {
+    const id = selection.at(s);
+    const n = orderTracker.length(id);
+    let x = squadTable.centreX(id);
+    let z = squadTable.centreZ(id);
+    for (let i = 0; i < n; i++) {
+      const kind = orderTracker.kind(id, i);
+      const tx = orderTracker.x(id, i);
+      const tz = orderTracker.z(id, i);
+      lines.segment(kind, x, z, tx, tz);
+      lines.marker(kind, tx, tz);
+      x = tx;
+      z = tz;
+    }
+  }
+  lines.end();
+  ordersSelectionVersion = selection.version;
+  ordersTrackerVersion = orderTracker.version;
+}
 const intentLog: Intent[] = [];
 input.bus.subscribe((intent) => {
   if (intentLog.length >= 200) intentLog.shift();
   intentLog.push(intent);
   cameraControl.handle(intent);
   selectionControl.handle(intent);
+  if (intent.type === 'group') {
+    if (intent.op === 'assign') groups.assign(intent.n);
+    else if (intent.op === 'jump') groups.jump(intent.n);
+    else groups.press(intent.n, performance.now());
+    return;
+  }
+  const hadSelection = selection.size > 0;
+  orderControl.handle(intent);
+  if (hadSelection && ORDER_INTENTS.has(intent.type)) buzz();
 });
-attachCameraKeys(cameraControl);
+attachKeyboard({
+  bindings,
+  camera: cameraControl,
+  hasSelection: () => selection.size > 0,
+  onAction,
+});
 const syncInputViewport = (): void =>
   cameraControl.setViewport(inputTarget.clientWidth, inputTarget.clientHeight);
 new ResizeObserver(syncInputViewport).observe(inputTarget);
@@ -264,6 +417,24 @@ if (params.has('debug')) {
       intents: intentLog,
       mapper: input.mapper,
       camera: cameraControl,
+      emit: (intent: Intent) => input.bus.emit(intent),
+      groups: { size: (n: number) => groups.size(n) },
+      settings: () => ({ ...settings }),
+      bindings: { chords: (a: ActionId) => bindings.chords(a) },
+      hold: () => holdSelected(orderContext),
+      orders: {
+        segments: () => stage.orders.segments,
+        tracked: (id: number) => {
+          const out: { kind: number; x: number; z: number }[] = [];
+          for (let i = 0; i < orderTracker.length(id); i++)
+            out.push({
+              kind: orderTracker.kind(id, i),
+              x: orderTracker.x(id, i),
+              z: orderTracker.z(id, i),
+            });
+          return out;
+        },
+      },
       selection: {
         ids: () => Array.from({ length: selection.size }, (_, i) => selection.at(i)),
         squads: () =>
@@ -289,6 +460,9 @@ if (params.has('debug')) {
 function frame(now: number): void {
   cameraControl.update(now);
   if (selection.version !== ringsVersion) syncRings();
+  if (hudSelection.value !== selection.size) hudSelection.value = selection.size;
+  if (selection.version !== ordersSelectionVersion || orderTracker.version !== ordersTrackerVersion)
+    syncOrderLines();
   stage.selection.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.setTime(now / 1000);

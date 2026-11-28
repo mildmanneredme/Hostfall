@@ -6,3 +6,4 @@ export * from './pathfinder';
 export * from './formation';
 export * from './movement';
 export * from './flowField';
+export * from './heights';

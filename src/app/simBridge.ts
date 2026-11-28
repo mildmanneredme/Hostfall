@@ -27,6 +27,8 @@ export interface SimBridge {
   systemNames(): readonly string[];
   onSnapshot(listener: SnapshotListener): void;
   send(command: Command): void;
+  /** Sends a player order; the worker stamps its tick. */
+  order(command: Omit<Command, 'tick'>): void;
   setPaused(paused: boolean): void;
   setSpeed(speed: number): void;
   /** Latest HUD state from the worker, or null before the first snapshot. */
@@ -74,6 +76,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
     systemNames: () => systemNames,
     onSnapshot: (listener) => void listeners.push(listener),
     send: (command) => post({ type: 'command', command }),
+    order: (command) => post({ type: 'command', command: { ...command, tick: 0 }, stamp: true }),
     setPaused: (paused) => post({ type: 'pause', paused }),
     setSpeed: (speed) => post({ type: 'speed', speed }),
     latest: () => latest,
