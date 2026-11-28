@@ -1,3 +1,5 @@
+import type { MapDef } from '../../data/maps';
+
 /**
  * A square grid of ground heights in metres. Sample (i, j) sits at world
  * x = i * cellSize, z = j * cellSize, so the map spans [0, (samples - 1) * cellSize].
@@ -59,6 +61,40 @@ function valueNoise(x: number, y: number, seed: number): number {
   const c = hash01(xi, yi + 1, seed);
   const d = hash01(xi + 1, yi + 1, seed);
   return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
+}
+
+/**
+ * Height field for a shipped map: seeded value noise plus the map's hills. Render-side only;
+ * the sim never reads heights (the nav grid carries everything it needs).
+ */
+export function createMapField(map: MapDef): HeightField {
+  const samples = map.cells + 1;
+  const heights = new Float32Array(samples * samples);
+  for (let j = 0; j < samples; j++) {
+    for (let i = 0; i < samples; i++) {
+      const x = i * map.cellM;
+      const z = j * map.cellM;
+      const u = i / (samples - 1);
+      const v = j / (samples - 1);
+      let h = 0;
+      let amp = 1;
+      let freq = 3;
+      let norm = 0;
+      for (let o = 0; o < 4; o++) {
+        h += amp * valueNoise(u * freq + o * 17, v * freq + o * 31, map.seed + o);
+        norm += amp;
+        amp *= 0.5;
+        freq *= 2;
+      }
+      h = (h / norm) * map.noiseM + 2;
+      for (const hill of map.hills) {
+        const d = Math.sqrt((x - hill.x) ** 2 + (z - hill.z) ** 2) / hill.r;
+        if (d < 1) h += hill.h * (1 - smooth(d));
+      }
+      heights[j * samples + i] = h;
+    }
+  }
+  return { samples, cellSize: map.cellM, heights };
 }
 
 /**

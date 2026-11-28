@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "bench": "vitest run --config vitest.bench.config.ts",
     "preview": "vite preview",
     "e2e": "playwright test",
     "shots": "node scripts/shots.mjs",

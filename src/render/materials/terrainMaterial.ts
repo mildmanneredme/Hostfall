@@ -28,6 +28,8 @@ precision highp float;
 ${LIGHT_GLSL}
 ${CAMERA_GLSL}
 uniform float uMapSize;
+uniform sampler2D uMask;
+uniform float uMaskCells; // 0 when the map has no feature mask
 
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -73,6 +75,15 @@ void main() {
   vec3 albedo = mix(grass, dirt, wDirt * 0.8);
   albedo = mix(albedo, rock, wRock);
 
+  if (uMaskCells > 0.0) {
+    // Feature class per nav cell: 1 rough, 2 blocked, 3 cover. Cells are hard-edged on purpose
+    // so the nav grid reads at a glance.
+    float cls = floor(texture2D(uMask, vWorld.xz / uMapSize).r * 255.0 + 0.5);
+    if (cls > 2.5) albedo = mix(albedo, vec3(0.10, 0.34, 0.14), 0.75);
+    else if (cls > 1.5) albedo = mix(albedo, vec3(0.20, 0.16, 0.17), 0.88);
+    else if (cls > 0.5) albedo = mix(albedo, vec3(0.72, 0.58, 0.28), 0.8);
+  }
+
   Surface surface;
   surface.albedo = srgbToLinear(albedo);
   surface.normal = n;
@@ -91,6 +102,9 @@ export interface TerrainMaterialOptions {
   readonly heightTexture: DataTexture;
   readonly samples: number;
   readonly cellSize: number;
+  /** Per-cell feature classes (see createFeatureMask), when the map has them. */
+  readonly maskTexture?: DataTexture | undefined;
+  readonly maskCells?: number;
 }
 
 /** Terrain surface: vertex height from the heightmap texture, procedural splat shading. */
@@ -105,6 +119,8 @@ export function createTerrainMaterial(options: TerrainMaterialOptions): ShaderMa
       uCellSize: { value: options.cellSize },
       uMapSize: { value: mapSize },
       ...options.look.uniforms,
+      uMask: { value: options.maskTexture ?? options.heightTexture },
+      uMaskCells: { value: options.maskTexture ? (options.maskCells ?? 0) : 0 },
     },
   });
   options.look.bind(material);

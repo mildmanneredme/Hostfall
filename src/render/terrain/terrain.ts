@@ -7,10 +7,13 @@ import {
   HalfFloatType,
   LinearFilter,
   Mesh,
+  NearestFilter,
   RedFormat,
+  UnsignedByteType,
   type ShaderMaterial,
 } from 'three';
 import type { Look } from '../look/look';
+import type { MapDef } from '../../data/maps';
 import { createTerrainMaterial } from '../materials/terrainMaterial';
 import { fieldSize, type HeightField, sampleHeight } from './heightField';
 
@@ -80,13 +83,50 @@ function createHeightTexture(field: HeightField): DataTexture {
   return texture;
 }
 
+/** One byte per nav cell holding its class (open, rough, blocked, cover), for the terrain shader. */
+export function createFeatureMask(map: MapDef): DataTexture {
+  const cells = map.cells;
+  const data = new Uint8Array(cells * cells);
+  for (const f of map.features) {
+    for (let cz = 0; cz < cells; cz++) {
+      for (let cx = 0; cx < cells; cx++) {
+        if (featureCovers(f, cx, cz, map.cellM)) data[cz * cells + cx] = f.kind;
+      }
+    }
+  }
+  const texture = new DataTexture(data, cells, cells, RedFormat, UnsignedByteType);
+  texture.minFilter = NearestFilter;
+  texture.magFilter = NearestFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Same rule as the sim's nav grid (sim/nav/grid.ts); tests/ checks the two agree. */
+export function featureCovers(
+  f: MapDef['features'][number],
+  cx: number,
+  cz: number,
+  cellM: number,
+): boolean {
+  const x2 = (2 * cx + 1) * cellM;
+  const z2 = (2 * cz + 1) * cellM;
+  if (f.shape === 'rect') return x2 >= 2 * f.x0 && x2 < 2 * f.x1 && z2 >= 2 * f.z0 && z2 < 2 * f.z1;
+  const dx = x2 - 2 * f.x;
+  const dz = z2 - 2 * f.z;
+  return dx * dx + dz * dz <= 4 * f.r * f.r;
+}
+
 /** Builds the terrain: a 2 x 2 grid of chunk meshes sharing one splat material. */
-export function createTerrain(field: HeightField, look: Look): Terrain {
+export function createTerrain(field: HeightField, look: Look, map?: MapDef): Terrain {
   const size = fieldSize(field);
   const heightTexture = createHeightTexture(field);
+  const maskTexture = map ? createFeatureMask(map) : undefined;
   const material: ShaderMaterial = createTerrainMaterial({
     look,
     heightTexture,
+    maskTexture,
+    maskCells: map?.cells ?? 0,
     samples: field.samples,
     cellSize: field.cellSize,
   });
@@ -120,6 +160,7 @@ export function createTerrain(field: HeightField, look: Look): Terrain {
       for (const g of geometries) g.dispose();
       material.dispose();
       heightTexture.dispose();
+      maskTexture?.dispose();
     },
   };
 }

@@ -3,7 +3,8 @@ import { createLook, type Look } from './look/look';
 import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
-import { createTestField, fieldSize } from './terrain/heightField';
+import type { MapDef } from '../data/maps';
+import { createMapField, createTestField, fieldSize } from './terrain/heightField';
 import { createPostPipeline, type PostPipeline } from './post/postPipeline';
 import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
 
@@ -47,7 +48,8 @@ export interface Stage {
  * The three.js stage: a canvas that fills `container`, resizes with it and draws the
  * terrain through the orthographic game camera. M1 grows this into the full renderer.
  */
-export function createStage(container: HTMLElement): Stage {
+/** `map` swaps the placeholder test terrain for a shipped map, with its feature mask. */
+export function createStage(container: HTMLElement, map?: MapDef): Stage {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const canvas = renderer.domElement;
   canvas.id = 'game';
@@ -62,11 +64,10 @@ export function createStage(container: HTMLElement): Stage {
   renderer.toneMapping = ACESFilmicToneMapping;
   const scene = new Scene();
 
-  // Placeholder map until real maps arrive in M3-T1.
-  const field = createTestField();
+  const field = map ? createMapField(map) : createTestField();
   const look = createLook(fieldSize(field), { renderer });
   renderer.toneMappingExposure = look.preset.exposure;
-  const terrain = createTerrain(field, look);
+  const terrain = createTerrain(field, look, map);
   scene.add(terrain.group);
   const units = createUnitRenderer({
     look,
