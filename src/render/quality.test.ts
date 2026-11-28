@@ -14,6 +14,14 @@ describe('quality presets', () => {
     expect(QUALITY_PRESETS.high.lod.l2).toBeLessThan(QUALITY_PRESETS.medium.lod.l2);
   });
 
+  it('adds the post pass on Medium and High only, with more samples on High', () => {
+    expect(QUALITY_PRESETS.low.post).toBeNull();
+    expect(QUALITY_PRESETS.medium.post).not.toBeNull();
+    expect(QUALITY_PRESETS.high.post!.samples).toBeGreaterThan(
+      QUALITY_PRESETS.medium.post!.samples,
+    );
+  });
+
   it('recognises preset names', () => {
     expect(isQualityName('medium')).toBe(true);
     expect(isQualityName('ultra')).toBe(false);

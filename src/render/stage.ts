@@ -3,6 +3,7 @@ import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import { createTestField } from './terrain/heightField';
+import { createPostPipeline, type PostPipeline } from './post/postPipeline';
 import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
 
 export interface RenderStats {
@@ -25,6 +26,8 @@ export interface Stage {
   readonly camera: GameCamera;
   readonly terrain: Terrain;
   readonly units: UnitRenderer;
+  /** The post pass settings while Medium or High is active, else null (Low has none). */
+  post(): PostPipeline['settings'] | null;
   /** Draws one frame. The caller owns the frame loop. */
   render(): void;
   /** Draw calls and triangles of the last frame. */
@@ -68,6 +71,10 @@ export function createStage(container: HTMLElement): Stage {
   let viewportWidth = 1;
   let viewportHeight = 1;
   let quality: QualityName = 'medium';
+  const initialPost = QUALITY_PRESETS[quality].post;
+  let post: PostPipeline | null = initialPost
+    ? createPostPipeline(renderer, initialPost.samples)
+    : null;
   let pixelRatioCap: number | undefined;
   const view = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, pixelsPerMetre: 1 };
 
@@ -80,6 +87,7 @@ export function createStage(container: HTMLElement): Stage {
       effectivePixelRatio(window.devicePixelRatio, QUALITY_PRESETS[quality], pixelRatioCap),
     );
     renderer.setSize(w, h, false);
+    post?.resize();
     camera.setViewport(w, h);
   }
 
@@ -92,6 +100,8 @@ export function createStage(container: HTMLElement): Stage {
   resize(container.clientWidth, container.clientHeight);
   camera.setWidth(camera.zoomStops().Theatre);
 
+  // Counts cover the whole frame, scene pass and post pass, so reset by hand once per frame.
+  renderer.info.autoReset = false;
   const info = renderer.info;
   const frameStats = { calls: 0, triangles: 0 };
 
@@ -99,6 +109,7 @@ export function createStage(container: HTMLElement): Stage {
     camera,
     terrain,
     units,
+    post: () => post?.settings ?? null,
     render() {
       const halfW = camera.width / 2;
       const halfD = camera.groundDepth / 2;
@@ -108,7 +119,9 @@ export function createStage(container: HTMLElement): Stage {
       view.maxZ = camera.centreZ + halfD;
       view.pixelsPerMetre = viewportWidth / camera.width;
       units.setView(view);
-      renderer.render(scene, camera.camera);
+      info.reset();
+      if (post) post.render(scene, camera.camera);
+      else renderer.render(scene, camera.camera);
       frameStats.calls = info.render.calls;
       frameStats.triangles = info.render.triangles;
     },
@@ -117,6 +130,9 @@ export function createStage(container: HTMLElement): Stage {
       quality = name;
       pixelRatioCap = cap;
       units.setLodThresholds(QUALITY_PRESETS[name].lod);
+      const wanted = QUALITY_PRESETS[name].post;
+      post?.dispose();
+      post = wanted ? createPostPipeline(renderer, wanted.samples) : null;
       resize(viewportWidth, viewportHeight);
     },
     info() {
@@ -133,6 +149,7 @@ export function createStage(container: HTMLElement): Stage {
     },
     dispose() {
       observer.disconnect();
+      post?.dispose();
       units.dispose();
       terrain.dispose();
       renderer.dispose();
