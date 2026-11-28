@@ -235,3 +235,11 @@ export function canopyHeights(set: DecorSet, cellMetres = 2): (x: number, z: num
     return grid[j * n + i]!;
   };
 }
+
+/** The set thinned to `density` for every kind, e.g. the subset every quality preset draws. */
+export function thinSet(set: DecorSet, density: number): DecorSet {
+  const kinds = {} as Record<DecorKind, KindPlacements>;
+  for (const kind of DECOR_KINDS)
+    kinds[kind] = thinPlacements(set.kinds[kind], set.chunks, density);
+  return { size: set.size, chunks: set.chunks, kinds };
+}

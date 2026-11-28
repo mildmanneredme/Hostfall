@@ -74,7 +74,11 @@ export function bakeLight(
     const z = (j + 0.5) * texelMetres;
     for (let i = 0; i < size; i++) {
       const x = (i + 0.5) * texelMetres;
-      const h0 = height(x, z);
+      // The receiver is the ground itself: a texel under a crown is shaded by the crown above
+      // it (which is also part of `height` for the ray and probe samples), not lit as if it
+      // stood on top of it.
+      const h0 = sampleHeight(field, x, z);
+      const cover = extra ? extra(x, z) : 0;
 
       // Sun visibility: the deepest a ray from this texel towards the sun is buried.
       let buried = 0;
@@ -99,6 +103,8 @@ export function bakeLight(
         }
       }
       occlusion /= AO_DIRECTIONS * AO_RADII.length;
+      // Standing under a crown darkens the floor too.
+      occlusion += Math.min(1, cover / 4) * 0.6;
       const ao = Math.max(0, 1 - AO_STRENGTH * occlusion);
 
       const o = (j * size + i) * 4;

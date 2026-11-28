@@ -13,7 +13,7 @@ Shots are `npm run shots` on software GL (emulated; same pixels as a GPU up to f
 - `render/decor/decor.ts`: three instanced draws (one per kind, the LOD in use), placements sorted by 32 m chunk and compacted to the padded view rectangle, so only visible chunks upload. LOD0 at view widths up to 120 m (Close, Battle), LOD1 beyond and always on Low.
 - Grass: one draw, no instance data. Instance i is a cell of a window around the camera; the vertex shader jitters it, stands it on the terrain, thins it on slopes, in rocks and at the window edge, and bends it with the wind clock. Only at view widths up to 110 m. Medium 84 x 84 clumps, High 132 x 132, Low none. Three blades of three triangles per clump.
 - Wind sways crowns from `uHazeParams.w`, so `time=` freezes it.
-- The light bake takes the canopies as occluders (`canopyHeights`), so forests cast long baked shadows and the forest floor is darker. The bake uses the Medium density scatter.
+- The light bake takes the canopies as occluders (`canopyHeights`), so forests cast long baked shadows and the forest floor is darker. The bake uses the sparsest density any preset draws (Low's); every preset draws a superset, so there are no phantom shadows. The receiver is the ground, so the floor under a crown is shaded.
 
 ## Numbers (emulated, software GL, about 20% noise)
 | Scene | Calls | Triangles | Frame ms |

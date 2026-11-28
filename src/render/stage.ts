@@ -3,14 +3,19 @@ import { createLook, type Look } from './look/look';
 import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createDecor, type Decor } from './decor/decor';
-import { canopyHeights, scatterDecor } from './decor/scatter';
+import { canopyHeights, scatterDecor, thinSet } from './decor/scatter';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize, sampleHeight } from './terrain/heightField';
 import { bakeLight } from './terrain/lightBake';
 import { createPostPipeline, type PostPipeline } from './post/postPipeline';
 import { createSunShadow, type SunShadow } from './look/shadows';
-import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
+import {
+  LOWEST_DECOR_DENSITY,
+  QUALITY_PRESETS,
+  effectivePixelRatio,
+  type QualityName,
+} from './quality';
 
 export interface RenderStats {
   /** Draw calls issued by the last frame. */
@@ -85,8 +90,9 @@ export function createStage(
   renderer.toneMappingExposure = look.preset.exposure;
   const bakeStart = performance.now();
   // Scenery is scattered first so its canopies and rocks join the light bake (long baked
-  // shadows, darker forest floor). The bake uses the full Medium density; Low and High draw a
-  // thinner or thicker subset of the same scatter.
+  // shadows, darker forest floor). The bake uses the sparsest density any
+  // preset draws (Low's), and every preset draws a superset of it, so no shadow falls from a
+  // tree that is not there. Medium and High's extra trees have no baked shadow.
   const mapSize = fieldSize(field);
   const decorSet = scatterDecor({
     size: mapSize,
@@ -94,7 +100,9 @@ export function createStage(
     heightAt: (x, z) => sampleHeight(field, x, z),
   });
   look.setLightBake(
-    bakeLight(field, look.preset.sunDirection, { extraHeight: canopyHeights(decorSet) }),
+    bakeLight(field, look.preset.sunDirection, {
+      extraHeight: canopyHeights(thinSet(decorSet, LOWEST_DECOR_DENSITY)),
+    }),
   );
   const lightBakeMs = performance.now() - bakeStart;
   const terrain = createTerrain(field, look, map, options);

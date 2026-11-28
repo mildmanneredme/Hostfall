@@ -66,3 +66,8 @@ export function effectivePixelRatio(
   const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
   return Math.min(dpr, cap);
 }
+
+/** The sparsest scenery density of any preset: what the light bake assumes is standing. */
+export const LOWEST_DECOR_DENSITY = Math.min(
+  ...QUALITY_NAMES.map((name) => QUALITY_PRESETS[name].decor.density),
+);
