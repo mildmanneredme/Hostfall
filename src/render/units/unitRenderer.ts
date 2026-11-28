@@ -1,19 +1,20 @@
 import {
-  type BufferGeometry,
+  BufferAttribute,
+  type DataTexture,
   Group,
   InstancedBufferGeometry,
   InstancedInterleavedBuffer,
   InterleavedBufferAttribute,
   Mesh,
   type ShaderMaterial,
-  type DataTexture,
 } from 'three';
 import { FLAG_FRESH, MAX_SOLDIERS, type SnapshotReader } from '../../sim/snapshot';
 import { createUnitMaterial } from '../materials/unitMaterial';
-import { UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
+import { buildUnitAsset, UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
+import { clipTable, createVatTexture } from './vat';
 
-/** Floats per instance: prevX, prevZ, currX, currZ, prevHeading, currHeading, owner, seed. */
-const FLOATS = 8;
+/** Floats per instance: aPos (4), aMeta (4), aAnim (clip id, start time, 2 spare). */
+const FLOATS = 12;
 
 export interface UnitRendererStats {
   /** Snapshots written into the instance buffers since start. One write per snapshot. */
@@ -35,17 +36,20 @@ export interface UnitRenderer {
   readonly stats: UnitRendererStats;
   /** Upload version of each unit type's instance buffer; changes only when a snapshot is applied. */
   bufferVersions(): number[];
-  /** The 8-float instance data of a unit type (read it, never write it): for tests and debugging. */
+  /** The interleaved instance data of a unit type (read it, never write it): for tests and debugging. */
   instanceData(unitType: number): Float32Array;
   /**
    * Writes a snapshot into the instance buffers. Call once per snapshot (10 Hz): this and
    * nothing else touches the buffers. Soldiers are paired with their previous position by
    * uid (architecture doc 4.5), so a death or a soldier entering or leaving view affects
-   * only that soldier.
+   * only that soldier. `nowSeconds` stamps clips that start in this snapshot.
    */
-  applySnapshot(reader: SnapshotReader): void;
-  /** Sets how far the view is between the previous and current snapshot, 0 to 1. */
-  setAlpha(alpha: number): void;
+  applySnapshot(reader: SnapshotReader, nowSeconds: number): void;
+  /**
+   * Per-frame input: how far the view is between the previous and current snapshot (0 to 1)
+   * and the current time in seconds, on the same clock as `applySnapshot`.
+   */
+  setFrame(alpha: number, nowSeconds: number): void;
   dispose(): void;
 }
 
@@ -65,21 +69,23 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const capacity = options.capacity ?? MAX_SOLDIERS;
   const group = new Group();
   const batches: TypeBatch[] = [];
-  const geometries: BufferGeometry[] = [];
+  const textures: DataTexture[] = [];
   const materials: ShaderMaterial[] = [];
 
   for (const type of UNIT_TYPES) {
-    const source = type.createGeometry();
-    geometries.push(source);
+    const asset = buildUnitAsset(type);
+    const vat = createVatTexture(asset);
+    textures.push(vat);
     const geometry = new InstancedBufferGeometry();
-    geometry.index = source.index;
-    geometry.setAttribute('position', source.getAttribute('position'));
-    geometry.setAttribute('normal', source.getAttribute('normal'));
+    geometry.setIndex(new BufferAttribute(asset.indices, 1));
+    geometry.setAttribute('position', new BufferAttribute(asset.positions, 3));
+    geometry.setAttribute('normal', new BufferAttribute(asset.normals, 3));
 
     const data = new Float32Array(capacity * FLOATS);
     const buffer = new InstancedInterleavedBuffer(data, FLOATS, 1);
     geometry.setAttribute('aPos', new InterleavedBufferAttribute(buffer, 4, 0));
     geometry.setAttribute('aMeta', new InterleavedBufferAttribute(buffer, 4, 4));
+    geometry.setAttribute('aAnim', new InterleavedBufferAttribute(buffer, 4, 8));
     geometry.instanceCount = 0;
 
     const material = createUnitMaterial({
@@ -87,6 +93,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       samples: options.samples,
       cellSize: options.cellSize,
       baseColour: type.baseColour,
+      vat,
+      clips: clipTable(asset),
     });
     materials.push(material);
 
@@ -110,6 +118,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const prevZ = new Float32Array(MAX_SOLDIERS);
   const prevHeading = new Float32Array(MAX_SOLDIERS);
   const seenIn = new Uint32Array(MAX_SOLDIERS);
+  const animState = new Uint8Array(MAX_SOLDIERS);
+  const animStart = new Float32Array(MAX_SOLDIERS);
   let lastApplied = 0xffffffff; // tick + 1 of the previously applied snapshot; no match at start
 
   return {
@@ -117,7 +127,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     stats,
     bufferVersions: () => batches.map((b) => b.buffer.version),
     instanceData: (t) => batches[t]!.data,
-    applySnapshot(reader) {
+    applySnapshot(reader, nowSeconds) {
       const tickPlusOne = (reader.tick + 1) >>> 0;
       reader.typeRanges(starts, counts, UNIT_TYPE_COUNT);
       let total = 0;
@@ -143,6 +153,13 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
           data[o + 5] = heading;
           data[o + 6] = reader.owner(i);
           data[o + 7] = reader.animSeed(i);
+          // A clip's start time is when its state first appeared for this uid; an unchanged
+          // state keeps it, and a snap (new, returning or fresh soldier) restarts it.
+          const state = reader.animState(i);
+          if (!continuous || animState[uid] !== state) animStart[uid] = nowSeconds;
+          animState[uid] = state;
+          data[o + 8] = state;
+          data[o + 9] = animStart[uid]!;
           prevX[uid] = x;
           prevZ[uid] = z;
           prevHeading[uid] = heading;
@@ -162,13 +179,16 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       stats.soldiers = total;
       stats.snapshotWrites++;
     },
-    setAlpha(alpha) {
+    setFrame(alpha, nowSeconds) {
       const a = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha;
-      for (const m of materials) m.uniforms['uAlpha']!.value = a;
+      for (const m of materials) {
+        m.uniforms['uAlpha']!.value = a;
+        m.uniforms['uTime']!.value = nowSeconds;
+      }
     },
     dispose() {
       for (const b of batches) b.mesh.geometry.dispose();
-      for (const g of geometries) g.dispose();
+      for (const t of textures) t.dispose();
       for (const m of materials) m.dispose();
     },
   };

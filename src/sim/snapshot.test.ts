@@ -46,6 +46,15 @@ describe('snapshot layout', () => {
   });
 });
 
+describe('uid range', () => {
+  it('rejects a uid at or above MAX_SOLDIERS so sim bugs fail loudly', () => {
+    const w = new SnapshotWriter(createSnapshotBuffer(2));
+    w.begin(0);
+    expect(() => w.addSoldier(0, 0, 0, 0, 0, 0, 0, 0, 0, MAX_SOLDIERS)).toThrow(RangeError);
+    expect(w.addSoldier(0, 0, 0, 0, 0, 0, 0, 0, 0, MAX_SOLDIERS - 1)).toBe(true);
+  });
+});
+
 describe('snapshot round trip', () => {
   it('decodes every field exactly for thousands of soldiers', () => {
     const rand = lcg(42);

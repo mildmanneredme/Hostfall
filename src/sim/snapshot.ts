@@ -118,6 +118,7 @@ export class SnapshotWriter {
     uid: number,
   ): boolean {
     if (this.count >= this.capacity) return false;
+    if (uid >= MAX_SOLDIERS) throw new RangeError('Soldier uid out of range');
     if (unitType < this.lastType) {
       throw new RangeError('Soldiers must be written sorted by unit type');
     }

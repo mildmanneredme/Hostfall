@@ -1,43 +1,43 @@
-import { BoxGeometry, type BufferGeometry, ConeGeometry, CylinderGeometry, Vector3 } from 'three';
+import { Vector3 } from 'three';
+import { buildPlaceholderUnit, type PlaceholderRecipe } from './placeholder';
+import type { UnitAsset } from './vat';
 
 /**
- * Placeholder unit types for the M1 render spike: four silhouettes that differ in size
- * and shape so they can be told apart from above. M1-T3 replaces them with procedural
- * meshes and animation clips; the unit type ids are what the snapshot carries.
+ * The unit types of the M1 render spike. Each is a placeholder recipe (size, width, weapon
+ * prop) that {@link buildPlaceholderUnit} bakes into the same asset shape real models will
+ * use. The ids are what the snapshot's unit type field carries.
  */
 export interface PlaceholderUnitType {
   readonly name: string;
   readonly baseColour: Vector3;
-  /** Geometry with the origin at the feet, standing on y = 0, height up to 1 along y. */
-  createGeometry(): BufferGeometry;
-}
-
-function lifted(geometry: BufferGeometry, y: number): BufferGeometry {
-  geometry.translate(0, y, 0);
-  return geometry;
+  readonly recipe: PlaceholderRecipe;
 }
 
 export const UNIT_TYPES: readonly PlaceholderUnitType[] = [
   {
     name: 'rifle',
     baseColour: new Vector3(0.32, 0.3, 0.26),
-    createGeometry: () => lifted(new ConeGeometry(0.4, 1.8, 6), 0.9),
+    recipe: { scale: 1, width: 1, prop: 'rifle' },
   },
   {
     name: 'shield',
     baseColour: new Vector3(0.38, 0.36, 0.34),
-    createGeometry: () => lifted(new BoxGeometry(0.9, 1.7, 0.7), 0.85),
+    recipe: { scale: 1, width: 1.3, prop: 'shield' },
   },
   {
     name: 'skirmisher',
     baseColour: new Vector3(0.26, 0.3, 0.28),
-    createGeometry: () => lifted(new CylinderGeometry(0.22, 0.3, 1.8, 6), 0.9),
+    recipe: { scale: 0.95, width: 0.85, prop: 'blade' },
   },
   {
     name: 'crew',
     baseColour: new Vector3(0.4, 0.34, 0.28),
-    createGeometry: () => lifted(new BoxGeometry(1.8, 1.2, 1.8), 0.6),
+    recipe: { scale: 1.15, width: 1.2, prop: 'crate' },
   },
 ];
 
 export const UNIT_TYPE_COUNT = UNIT_TYPES.length;
+
+export function buildUnitAsset(type: PlaceholderUnitType): UnitAsset {
+  return buildPlaceholderUnit(type.recipe);
+}
