@@ -32,7 +32,7 @@ function fake() {
     },
   };
   const clock = { t: 1000 };
-  const control = createCameraControl(cam satisfies CameraLike, () => clock.t);
+  const control = createCameraControl(cam satisfies CameraLike);
   control.setViewport(1000, 500);
   return { cam, control, clock };
 }
@@ -74,10 +74,10 @@ describe('camera control', () => {
     r.control.update(r.clock.t);
     for (let i = 0; i < n; i++) {
       frame(r);
-      r.control.handle({ type: 'cameraPan', dx, dy: 0 });
+      r.control.handle({ type: 'cameraPan', dx, dy: 0, t: r.clock.t });
     }
     frame(r);
-    r.control.handle({ type: 'cameraPan', dx: 0, dy: 0, final: true });
+    r.control.handle({ type: 'cameraPan', dx: 0, dy: 0, final: true, t: r.clock.t });
   };
 
   it('touch flings coast and decay; mouse drags do not', () => {
@@ -121,11 +121,46 @@ describe('camera control', () => {
     r.control.update(r.clock.t);
     for (let i = 0; i < 4; i++) {
       frame(r);
-      r.control.handle({ type: 'cameraPan', dx: 30, dy: 0 });
+      r.control.handle({ type: 'cameraPan', dx: 30, dy: 0, t: r.clock.t });
     }
     for (let i = 0; i < 20; i++) frame(r);
-    r.control.handle({ type: 'cameraPan', dx: 0, dy: 0, final: true });
+    r.control.handle({ type: 'cameraPan', dx: 0, dy: 0, final: true, t: r.clock.t });
     expect(r.control.coasting).toBe(false);
+  });
+
+  it('a pan without an event time (a pinch moving) never flings', () => {
+    const r = fake();
+    r.control.setInputKind('touch');
+    r.control.update(r.clock.t);
+    for (let i = 0; i < 6; i++) {
+      frame(r);
+      r.control.handle({ type: 'cameraPan', dx: 20, dy: 0 });
+    }
+    frame(r);
+    r.control.handle({ type: 'cameraPan', dx: 0, dy: 0, final: true, t: r.clock.t });
+    expect(r.control.coasting).toBe(false);
+  });
+
+  it('a zoom stop key stops a fling', () => {
+    const r = fake();
+    r.control.setInputKind('touch');
+    drag(r, 5, 25);
+    expect(r.control.coasting).toBe(true);
+    r.control.stepZoom(-1);
+    expect(r.control.coasting).toBe(false);
+  });
+
+  it('a short flick still flings when the threshold crossing is the first pan', () => {
+    const r = fake();
+    r.control.setInputKind('touch');
+    // Press at 1000, first pan (the threshold crossing, carrying the crossing move's own time)
+    // at 1200, then two more moves and the lift: the press time must not matter.
+    r.clock.t = 1200;
+    r.control.update(r.clock.t);
+    r.control.handle({ type: 'cameraPan', dx: 20, dy: 0, t: 1200 });
+    r.control.handle({ type: 'cameraPan', dx: 20, dy: 0, t: 1216 });
+    r.control.handle({ type: 'cameraPan', dx: 0, dy: 0, final: true, t: 1232 });
+    expect(r.control.coasting).toBe(true);
   });
 
   it('a new touch stops a fling', () => {

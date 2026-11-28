@@ -5,6 +5,7 @@ import { createTerrain, type Terrain } from './terrain/terrain';
 import { createDecor, type Decor } from './decor/decor';
 import { createFx, type Fx } from './fx/fx';
 import { canopyHeights, scatterDecor, thinSet } from './decor/scatter';
+import { createSelectionRings, type SelectionRings } from './units/selectionRings';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize, sampleHeight } from './terrain/heightField';
@@ -42,6 +43,8 @@ export interface Stage {
   readonly camera: GameCamera;
   readonly terrain: Terrain;
   readonly units: UnitRenderer;
+  /** Rings under the selected squads (M4-T3). */
+  readonly selection: SelectionRings;
   readonly decor: Decor;
   /** Pooled particles: ambient motes, march dust, Skein spores, Kilnborn embers (art doc 1.8). */
   readonly fx: Fx;
@@ -137,6 +140,13 @@ export function createStage(
     renderer,
   });
   scene.add(units.group);
+  const selection = createSelectionRings({
+    look,
+    heightTexture: terrain.heightTexture,
+    samples: terrain.samples,
+    cellSize: terrain.cellSize,
+  });
+  scene.add(selection.mesh);
   const fx = createFx({
     look,
     heightTexture: terrain.heightTexture,
@@ -248,6 +258,7 @@ export function createStage(
     camera,
     terrain,
     units,
+    selection,
     decor,
     fx,
     look,
@@ -269,6 +280,7 @@ export function createStage(
       view.maxZ = camera.centreZ + halfD;
       view.pixelsPerMetre = viewportWidth / camera.width;
       units.setView(view);
+      selection.setPixelsPerMetre(view.pixelsPerMetre);
       decor.setView(view);
       fx.update(view, clock, units.squads);
       info.reset();
@@ -313,6 +325,7 @@ export function createStage(
       shadow?.dispose();
       post?.dispose();
       units.dispose();
+      selection.dispose();
       decor.dispose();
       fx.particles.dispose();
       look.dispose();

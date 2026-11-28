@@ -162,6 +162,16 @@ export class GameCamera {
     out.z = this.z - (ndcY * this.groundDepth) / 2;
   }
 
+  /**
+   * Normalised screen position (-1..1, y up) of a world point at height `y`. Exact for this
+   * camera: yaw is fixed and the projection orthographic, so no matrix is needed. Writes into `out`.
+   */
+  ndcOf(x: number, y: number, z: number, out: { x: number; y: number }): void {
+    const halfW = this.viewWidth / 2;
+    out.x = (x - this.x) / halfW;
+    out.y = (y * COS_PITCH - (z - this.z) * SIN_PITCH) / (halfW / this.aspect);
+  }
+
   private clampWidth(width: number): number {
     const max = this.maxViewWidth();
     return Math.min(max, Math.max(Math.min(MIN_VIEW_WIDTH, max), width));

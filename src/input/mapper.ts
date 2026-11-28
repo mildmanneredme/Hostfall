@@ -222,7 +222,7 @@ export function createMapper(
         extend(drag, g.p);
         // The drag threshold has already been crossed; pan by that distance so it does not lag.
         if (purpose === 'pan')
-          emit({ type: 'cameraPan', dx: g.p.x - g.from.x, dy: g.p.y - g.from.y, t: g.sample.t });
+          emit({ type: 'cameraPan', dx: g.p.x - g.from.x, dy: g.p.y - g.from.y, t: g.t });
         break;
       }
       case 'dragMove':
