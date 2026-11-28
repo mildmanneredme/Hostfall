@@ -41,7 +41,7 @@ function pushSnapshot(): void {
   mover.write(writers[slot]!, tick);
   const reader = readers[slot]!;
   reader.refresh();
-  stage.units.applySnapshot(reader);
+  stage.units.applySnapshot(reader, performance.now() / 1000);
   tick++;
 }
 
@@ -91,7 +91,7 @@ function frame(now: number): void {
     lastSnapshotAt = now - lastSnapshotAt > 3 * TICK_MS ? now : lastSnapshotAt + TICK_MS;
     pushSnapshot();
   }
-  stage.units.setAlpha((now - lastSnapshotAt) / TICK_MS);
+  stage.units.setFrame((now - lastSnapshotAt) / TICK_MS, now / 1000);
   meter(now);
   stage.render();
   requestAnimationFrame(frame);

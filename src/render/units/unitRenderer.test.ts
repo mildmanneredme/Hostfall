@@ -13,6 +13,7 @@ interface Soldier {
   x: number;
   z: number;
   fresh?: boolean;
+  anim?: number;
 }
 
 function setup() {
@@ -28,18 +29,23 @@ function setup() {
   const apply = (tick: number, soldiers: Soldier[]) => {
     writer.begin(tick);
     for (const s of soldiers) {
-      writer.addSoldier(s.x, s.z, 0, 0, 0, 1, 0, 0, s.fresh ? FLAG_FRESH : 0, s.uid);
+      writer.addSoldier(s.x, s.z, 0, 0, 0, s.anim ?? 1, 0, 0, s.fresh ? FLAG_FRESH : 0, s.uid);
     }
     writer.finish();
     reader.refresh();
-    renderer.applySnapshot(reader);
+    renderer.applySnapshot(reader, tick);
   };
   // Returns [prevX, currX] for instance j of unit type 0.
   const pair = (j: number): [number, number] => {
     const d = renderer.instanceData(0);
-    return [d[j * 8]!, d[j * 8 + 2]!];
+    return [d[j * 12]!, d[j * 12 + 2]!];
   };
-  return { apply, pair };
+  // Returns [clip id, clip start time] for instance j of unit type 0.
+  const anim = (j: number): [number, number] => {
+    const d = renderer.instanceData(0);
+    return [d[j * 12 + 8]!, d[j * 12 + 9]!];
+  };
+  return { apply, pair, anim };
 }
 
 describe('uid-paired interpolation', () => {
@@ -88,5 +94,27 @@ describe('uid-paired interpolation', () => {
     expect(pair(0)).toEqual([200, 200]);
     apply(3, [{ uid: 4, x: 201, z: 0 }]);
     expect(pair(0)).toEqual([200, 201]);
+  });
+});
+
+describe('uid-keyed animation', () => {
+  it('keeps a clip start time while the state is unchanged, even when slots shift', () => {
+    const { apply, anim } = setup();
+    apply(1, [
+      { uid: 1, x: 0, z: 0, anim: 1 },
+      { uid: 2, x: 0, z: 0, anim: 1 },
+    ]);
+    expect(anim(1)).toEqual([1, 1]);
+    apply(2, [{ uid: 2, x: 0, z: 0, anim: 1 }]); // uid 1 died; uid 2 moves to slot 0
+    expect(anim(0)).toEqual([1, 1]);
+    apply(3, [{ uid: 2, x: 0, z: 0, anim: 2 }]); // state change restarts the clip
+    expect(anim(0)).toEqual([2, 3]);
+  });
+
+  it('restarts the clip when a soldier snaps (fresh or returning)', () => {
+    const { apply, anim } = setup();
+    apply(1, [{ uid: 1, x: 0, z: 0 }]);
+    apply(5, [{ uid: 1, x: 0, z: 0, fresh: true }]);
+    expect(anim(0)).toEqual([1, 5]);
   });
 });

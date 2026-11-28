@@ -66,6 +66,9 @@ export function createPlaceholderMover(soldiers: number, mapSize: number): Place
           const c = Math.cos((heading / 65536) * 2 * Math.PI);
           const sn = Math.sin((heading / 65536) * 2 * Math.PI);
           const owner = s % TEAMS;
+          // Squads cycle through idle, attack and walk so every clip is exercised.
+          const phase = (Math.floor(t / 6) + s) % 4;
+          const anim = phase === 0 ? 0 : phase === 1 ? 2 : 1;
           for (let k = 0; k < SQUAD_SIZE; k++) {
             const gx = ((k % 10) - 4.5) * SPACING;
             const gz = (Math.floor(k / 10) - 4.5) * SPACING;
@@ -80,7 +83,7 @@ export function createPlaceholderMover(soldiers: number, mapSize: number): Place
               heading,
               type,
               s,
-              1,
+              anim,
               (k * 37) & 255,
               owner,
               tick === 0 ? FLAG_FRESH : 0,
