@@ -145,6 +145,26 @@ was about five times slower than usual (selection specs took over a minute each,
 suite has grown to 46 e2e specs. A healthy run takes 10 to 11 minutes, so 15 left no room for a slow runner.
 The limit is now 30 minutes. It is only a cap; it does not change what runs.
 
+## 2026-11-28: Order commands (M4-T4)
+
+**Decision.** The command set grows by four types: AttackMove (4), Stance (5), Formation (6) and Face (7,
+the face-drag). Face carries the dragged line's length as the squad's frontage in 2 m steps in bits 1 to 7
+of `flags` (bit 0 stays the queue flag), so `Command` keeps its shape and replays need no new field. The
+sim stores it per squad (`frontage`, hashed), caps the formation's room by it, and a plain move or a new
+formation clears it. Face takes its final facing on arrival, like every order whose `arg` is not 0xffff.
+Docs/05's face-drag reading is kept: move to the start of the drag, face along it, as wide as it is long.
+
+Player orders leave the main thread without a tick; the worker stamps them `tick + INPUT_DELAY_TICKS`
+(`stamp` on the command message). The main thread only knows the tick of the last snapshot, which can lag
+a busy sim, so stamping there would make orders late. Replays record the stamped command, so they still
+replay exactly.
+
+**Known limits.** A queued Face keeps the squad's current frontage rather than its own (frontage is
+per squad, not per order). Hold is terminal: orders queued behind it never run. Attack-move and Retreat
+walk like a move until M5 adds targeting. Order lines are tracked on the main thread from what was
+ordered (the snapshot carries no orders); an order is dropped when the squad reaches it or stands still
+for 12 ticks of sim time.
+
 ## 2026-11-28: Light bake at 2 m texels (load-time cost on phones)
 
 **Decision.** The baked light texture (art doc 1.4) is computed at 2 m per texel on every preset,

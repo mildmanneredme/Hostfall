@@ -5,6 +5,9 @@ import {
   attachCameraKeys,
   createCameraControl,
   createInput,
+  createOrderControl,
+  createOrderTracker,
+  holdSelected,
   createPicker,
   createSelectionControl,
   type GroundView,
@@ -110,7 +113,9 @@ bridge.onSnapshot((reader, ui) => {
   stage.units.applySnapshot(reader, now / 1000);
   squadTable.update(reader);
   selectionControl.onSnapshot();
+  orderTracker.onSnapshot(squadTable, ui.tick);
   syncRings();
+  syncOrderLines();
   lastSnapshotAt = now;
   if (stepWaiter) {
     const done = stepWaiter;
@@ -227,12 +232,51 @@ const input = createInput(
     },
   },
 );
+// Orders (M4-T4): intents become sim commands for the selected squads. The tracker remembers what
+// was ordered so order lines and markers show at once, before the order round-trips.
+const orderTracker = createOrderTracker();
+const orderContext = {
+  selection,
+  tracker: orderTracker,
+  toWorld: (p: { x: number; y: number }, out: { x: number; z: number }) =>
+    groundView.toWorld(p.x, p.y, out),
+  hit: (p: { x: number; y: number }) => selectionControl.hit(p),
+  localPlayer: () => LOCAL_PLAYER,
+  mapSize: () => stage.terrain.size,
+  send: (command: Parameters<typeof bridge.order>[0]) => bridge.order(command),
+};
+const orderControl = createOrderControl(orderContext);
+let ordersSelectionVersion = -1;
+let ordersTrackerVersion = -1;
+function syncOrderLines(): void {
+  const lines = stage.orders;
+  lines.begin();
+  for (let s = 0; s < selection.size; s++) {
+    const id = selection.at(s);
+    const n = orderTracker.length(id);
+    let x = squadTable.centreX(id);
+    let z = squadTable.centreZ(id);
+    for (let i = 0; i < n; i++) {
+      const kind = orderTracker.kind(id, i);
+      const tx = orderTracker.x(id, i);
+      const tz = orderTracker.z(id, i);
+      lines.segment(kind, x, z, tx, tz);
+      lines.marker(kind, tx, tz);
+      x = tx;
+      z = tz;
+    }
+  }
+  lines.end();
+  ordersSelectionVersion = selection.version;
+  ordersTrackerVersion = orderTracker.version;
+}
 const intentLog: Intent[] = [];
 input.bus.subscribe((intent) => {
   if (intentLog.length >= 200) intentLog.shift();
   intentLog.push(intent);
   cameraControl.handle(intent);
   selectionControl.handle(intent);
+  orderControl.handle(intent);
 });
 attachCameraKeys(cameraControl);
 const syncInputViewport = (): void =>
@@ -264,6 +308,21 @@ if (params.has('debug')) {
       intents: intentLog,
       mapper: input.mapper,
       camera: cameraControl,
+      emit: (intent: Intent) => input.bus.emit(intent),
+      hold: () => holdSelected(orderContext),
+      orders: {
+        segments: () => stage.orders.segments,
+        tracked: (id: number) => {
+          const out: { kind: number; x: number; z: number }[] = [];
+          for (let i = 0; i < orderTracker.length(id); i++)
+            out.push({
+              kind: orderTracker.kind(id, i),
+              x: orderTracker.x(id, i),
+              z: orderTracker.z(id, i),
+            });
+          return out;
+        },
+      },
       selection: {
         ids: () => Array.from({ length: selection.size }, (_, i) => selection.at(i)),
         squads: () =>
@@ -289,6 +348,8 @@ if (params.has('debug')) {
 function frame(now: number): void {
   cameraControl.update(now);
   if (selection.version !== ringsVersion) syncRings();
+  if (selection.version !== ordersSelectionVersion || orderTracker.version !== ordersTrackerVersion)
+    syncOrderLines();
   stage.selection.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.setTime(now / 1000);
