@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 interface Result {
   version: number;
-  params: { scene: string; quality: string; soldiers: number };
+  params: { scene: string; quality: string; soldiers: number; zoom: string };
   environment: { pixelRatioUsed: number; devicePixelRatio: number };
   measured: {
     frames: number;
@@ -40,6 +40,21 @@ test.describe('/bench', () => {
     // The camera frames the whole fight, so nearly every soldier is on screen.
     expect(r.measured.drawnSoldiers.max).toBeGreaterThan(8_000);
     expect(r.measured.drawCalls.max).toBeLessThanOrEqual(80); // mobile floor, doc 04 section 2
+    expect(r.measured.triangles.max).toBeLessThanOrEqual(300_000);
+  });
+
+  test('clash at battle zoom draws real soldier geometry inside the budget', async ({ page }) => {
+    // Framing the whole fight at 720p shrinks soldiers below the L2 threshold, so that run
+    // draws L3 icons only. Battle zoom holds the contact line at L0 to L2 so the triangle
+    // numbers include soldier meshes and impostors.
+    const r = await runBench(
+      page,
+      'scene=clash&soldiers=10000&quality=low&zoom=battle&seconds=1&warmup=0.5',
+    );
+    expect(r.params.zoom).toBe('battle');
+    expect(r.measured.lodFrames[3]).toBe(0);
+    expect(r.measured.drawnSoldiers.max).toBeGreaterThan(0);
+    expect(r.measured.drawCalls.max).toBeLessThanOrEqual(80);
     expect(r.measured.triangles.max).toBeLessThanOrEqual(300_000);
   });
 

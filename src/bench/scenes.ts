@@ -1,7 +1,7 @@
 import { createPlaceholderMover } from '../app/placeholderMover';
 import type { GameCamera } from '../render/camera';
 import { FLAG_FRESH, type SnapshotWriter } from '../sim/snapshot';
-import type { SceneName } from './params';
+import type { SceneName, ZoomMode } from './params';
 
 /**
  * Scripted bench scenes. They fill the same snapshot format the sim worker will produce
@@ -140,7 +140,12 @@ function panCamera(mapSize: number, elapsed: number, seconds: number, camera: Ga
   camera.panTo(mid + 60 * Math.sin(2 * Math.PI * p), mid + 90 * Math.sin(4 * Math.PI * p));
 }
 
-export function createScene(name: SceneName, soldiers: number, mapSize: number): BenchScene {
+export function createScene(
+  name: SceneName,
+  soldiers: number,
+  mapSize: number,
+  zoom: ZoomMode = 'fit',
+): BenchScene {
   if (name === 'march') {
     const mover = createPlaceholderMover(soldiers, mapSize);
     return {
@@ -160,10 +165,14 @@ export function createScene(name: SceneName, soldiers: number, mapSize: number):
       camera: (_elapsed, _seconds, camera) => {
         // Frame the whole fight: wide enough for the field's width, and for its depth at
         // this screen's aspect ratio (the zoom clamps at the whole map).
-        const aspect = camera.width / (camera.groundDepth * SIN_PITCH);
-        camera.setWidth(
-          Math.max(clash.fieldWidth, clash.fieldDepth * aspect * SIN_PITCH) + FRAME_MARGIN,
-        );
+        if (zoom === 'fit') {
+          const aspect = camera.width / (camera.groundDepth * SIN_PITCH);
+          camera.setWidth(
+            Math.max(clash.fieldWidth, clash.fieldDepth * aspect * SIN_PITCH) + FRAME_MARGIN,
+          );
+        } else {
+          camera.setWidth(camera.zoomStops()[zoom === 'battle' ? 'Battle' : 'Theatre']);
+        }
         camera.panTo(mapSize / 2, mapSize / 2);
       },
     };
