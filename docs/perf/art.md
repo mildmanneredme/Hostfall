@@ -83,6 +83,11 @@ Phone high-quality rows were not re-run: High is a desktop preset.
 | 390x844 | pan | Low | 8 / 31.6k | 15 / 60.4k | 300k |
 | 390x844 | pan | Medium | 8 / 31.6k | 16 / 178.9k | 600k |
 
+The 390x844 `battle` baselines in M1 (5 calls, 18.6k, L3 icons) predate #23; the pinned
+pre-art build (`da29d5f`) draws impostors there, so its true baseline is higher than the cell
+shows. Low has no shadow map, so the 2 m light bake is its only cast shadow; a Low Close pair
+with trees in frame was not captured (see [a-t13](art/a-t13/README.md)) and is on the device run list.
+
 Clash at 2,000 soldiers for comparison: Medium `battle` 91k, `fit` 53k; Low `battle` 25k, `fit`
 40k.
 

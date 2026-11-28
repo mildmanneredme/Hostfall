@@ -64,6 +64,54 @@ function setup() {
   return { apply, pair, anim, renderer };
 }
 
+describe('squad banners', () => {
+  /** The `aMeta` rows of the standards mesh: owner, health, phase, morale. */
+  const banners = (renderer: ReturnType<typeof setup>['renderer']): number[][] => {
+    const mesh = renderer.group.children.find((c) => c.name === 'standards') as unknown as {
+      geometry: {
+        instanceCount: number;
+        getAttribute(n: string): { data: { array: Float32Array; stride: number } };
+      };
+    };
+    const { array, stride } = mesh.geometry.getAttribute('aMeta').data;
+    const rows: number[][] = [];
+    for (let k = 0; k < mesh.geometry.instanceCount; k++) {
+      rows.push([
+        array[k * stride + 4]!,
+        array[k * stride + 5]!,
+        array[k * stride + 6]!,
+        array[k * stride + 7]!,
+      ]);
+    }
+    return rows;
+  };
+
+  it('shows the share of a squad still standing, relative to its largest strength', () => {
+    const { apply, renderer } = setup();
+    const four = [1, 2, 3, 4].map((uid) => ({ uid, x: uid, z: 0, squad: 3 }));
+    apply(1, four);
+    expect(banners(renderer)[0]![1]).toBe(1);
+    apply(2, four.slice(0, 2));
+    expect(banners(renderer)[0]![1]).toBeCloseTo(0.5, 5);
+    apply(3, four.slice(0, 1));
+    expect(banners(renderer)[0]![1]).toBeCloseTo(0.25, 5);
+    expect(banners(renderer)[0]![3]).toBe(1); // morale is steady until the snapshot carries it
+  });
+
+  it('starts a squad again when it was absent from the previous snapshot', () => {
+    const { apply, renderer } = setup();
+    apply(
+      1,
+      [1, 2, 3, 4].map((uid) => ({ uid, x: uid, z: 0, squad: 3 })),
+    );
+    apply(2, [{ uid: 9, x: 5, z: 5, squad: 7 }]);
+    apply(3, [{ uid: 10, x: 1, z: 0, squad: 3 }]);
+    const rows = banners(renderer);
+    expect(rows.length).toBe(1);
+    expect(rows[0]![1]).toBe(1); // squad 3 came back with 1 soldier: that is its new full strength
+  });
+});
+
 describe('uid-paired interpolation', () => {
   it('snaps every soldier in the first snapshot, then interpolates from the last one', () => {
     const { apply, pair } = setup();

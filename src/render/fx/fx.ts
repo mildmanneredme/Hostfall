@@ -45,6 +45,18 @@ export interface Fx {
    * particles to read. Allocates nothing.
    */
   update(view: FxView, nowSeconds: number, squads: SquadMotion): void;
+  /**
+   * A blow landing at ground position (x, z): a short spray of sparks thrown back along
+   * (dirX, dirZ) (the blow's direction, any length), plus a faction accent (Skein spores,
+   * Kilnborn embers). `faction` is 0 Compact, 1 Skein, 2 Kilnborn (the defender's). `now` is
+   * the stage clock. Allocates nothing; call it from combat events (M5-T5).
+   */
+  hit(x: number, z: number, dirX: number, dirZ: number, faction: number, now: number): void;
+  /**
+   * A soldier falling at (x, z): a puff of dust and a faction burst (Skein spores, Kilnborn
+   * embers, Compact sparks). Allocates nothing.
+   */
+  death(x: number, z: number, faction: number, now: number): void;
 }
 
 /** Snapshots arrive at 10 Hz: a squad's step per snapshot is a tenth of its speed. */
@@ -64,6 +76,14 @@ const STALE_SECONDS = 0.35;
  * because soldiers died or a squad id was recycled is not a march.
  */
 const MAX_CENTRE_SPEED = 8;
+
+/** Combat bursts: particles per hit and per death, and how long they live (seconds). */
+const HIT_SPARKS = 5;
+const HIT_ACCENT = 2;
+const HIT_LIFE = 0.55;
+const DEATH_PUFFS = 4;
+const DEATH_BURST = 4;
+const DEATH_LIFE = 1.4;
 
 const MOTE_LIFE = 6;
 const DUST_LIFE = 2.4;
@@ -252,6 +272,81 @@ export function createFx(options: FxOptions): Fx {
             now,
           );
         }
+      }
+    },
+    hit(x, z, dirX, dirZ, faction, now) {
+      if (budget === 0) return;
+      const len = Math.hypot(dirX, dirZ);
+      const nx = len > 1e-6 ? dirX / len : 0;
+      const nz = len > 1e-6 ? dirZ / len : 1;
+      for (let n = 0; n < HIT_SPARKS; n++) {
+        // A fan thrown along the blow, up and out, falling under the shader's gravity.
+        const spread = (rand() - 0.5) * 1.6;
+        const speed = 2.2 + rand() * 2.6;
+        particles.emit(
+          'spark',
+          x + (rand() - 0.5) * 0.3,
+          z + (rand() - 0.5) * 0.3,
+          0.9 + rand() * 0.5,
+          (nx - nz * spread) * speed,
+          1.6 + rand() * 1.8,
+          (nz + nx * spread) * speed,
+          HIT_LIFE * (0.7 + 0.6 * rand()),
+          0.09 + rand() * 0.06,
+          rand(),
+          now,
+        );
+      }
+      if (faction === 1 || faction === 2) {
+        for (let n = 0; n < HIT_ACCENT; n++) {
+          particles.emit(
+            faction === 1 ? 'spore' : 'ember',
+            x + (rand() - 0.5) * 0.6,
+            z + (rand() - 0.5) * 0.6,
+            1 + rand() * 0.6,
+            (rand() - 0.5) * 1.2,
+            0.6 + rand() * 0.8,
+            (rand() - 0.5) * 1.2,
+            faction === 1 ? 1.6 : 1.2,
+            faction === 1 ? 0.22 : 0.16,
+            rand(),
+            now,
+          );
+        }
+      }
+    },
+    death(x, z, faction, now) {
+      if (budget === 0) return;
+      for (let n = 0; n < DEATH_PUFFS; n++) {
+        particles.emit(
+          'puff',
+          x + (rand() - 0.5) * 0.8,
+          z + (rand() - 0.5) * 0.8,
+          0.2 + rand() * 0.4,
+          (rand() - 0.5) * 1.1,
+          0.3 + rand() * 0.5,
+          (rand() - 0.5) * 1.1,
+          DEATH_LIFE * (0.7 + 0.6 * rand()),
+          0.32 + rand() * 0.28,
+          rand(),
+          now,
+        );
+      }
+      const kind = faction === 1 ? 'spore' : faction === 2 ? 'ember' : 'spark';
+      for (let n = 0; n < DEATH_BURST; n++) {
+        particles.emit(
+          kind,
+          x + (rand() - 0.5) * 0.6,
+          z + (rand() - 0.5) * 0.6,
+          0.8 + rand() * 0.8,
+          (rand() - 0.5) * 2.4,
+          0.8 + rand() * 1.4,
+          (rand() - 0.5) * 2.4,
+          kind === 'spore' ? 2.4 : kind === 'ember' ? 1.8 : 0.7,
+          kind === 'spark' ? 0.1 : 0.2,
+          rand(),
+          now,
+        );
       }
     },
   };
