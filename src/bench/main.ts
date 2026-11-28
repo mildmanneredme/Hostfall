@@ -169,7 +169,9 @@ function run(): void {
 }
 
 if (params.autostart) {
-  run();
+  // High's post chain loads lazily; measure with it in place, not the interim Medium pass.
+  showStatus('loading…');
+  void stage.postReady().then(run);
 } else {
   showStatus('ready');
   const start = document.createElement('button');

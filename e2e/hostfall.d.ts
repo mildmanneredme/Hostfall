@@ -27,6 +27,8 @@ interface HostfallDebug {
     decor: { group: { children: { visible: boolean }[] } };
     fx: { particles: { group: { children: { visible: boolean }[] } } };
     stats(): { calls: number; triangles: number };
+    postPasses(): number;
+    postReady(): Promise<void>;
   };
   /** Stops applying worker snapshots (the sim keeps running); frames keep drawing. */
   pause(): void;
