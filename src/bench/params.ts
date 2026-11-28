@@ -1,0 +1,60 @@
+import { isQualityName, type QualityName } from '../render/quality';
+
+export const SCENE_NAMES = ['march', 'clash', 'pan'] as const;
+export type SceneName = (typeof SCENE_NAMES)[number];
+
+export interface BenchParams {
+  readonly scene: SceneName;
+  readonly soldiers: number;
+  readonly quality: QualityName;
+  /** Measured seconds, after the warm-up. */
+  readonly seconds: number;
+  /** Seconds drawn before measuring starts (shader compile, first uploads). */
+  readonly warmup: number;
+  /** Pixel-ratio cap override; undefined keeps the preset's cap. */
+  readonly dpr: number | undefined;
+  /** Start straight away; `autostart=0` waits for the Start button. */
+  readonly autostart: boolean;
+}
+
+export const DEFAULTS = {
+  scene: 'clash',
+  soldiers: 10_000,
+  quality: 'medium',
+  seconds: 10,
+  warmup: 1,
+} as const;
+
+const MAX_SOLDIERS = 16_300;
+const MAX_SECONDS = 600;
+
+function number(value: string | null, fallback: number): number {
+  if (value === null || value.trim() === '') return fallback;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/** Reads `/bench?scene=clash&soldiers=10000&quality=medium&seconds=30` style parameters. */
+export function parseBenchParams(search: string): BenchParams {
+  const q = new URLSearchParams(search);
+  const scene = q.get('scene');
+  const quality = q.get('quality');
+  const dpr = number(q.get('dpr'), 0);
+  return {
+    scene: (SCENE_NAMES as readonly string[]).includes(scene ?? '')
+      ? (scene as SceneName)
+      : DEFAULTS.scene,
+    // `n` is the same alias the game page uses.
+    soldiers: Math.round(
+      Math.min(
+        MAX_SOLDIERS,
+        Math.max(0, number(q.get('soldiers') ?? q.get('n'), DEFAULTS.soldiers)),
+      ),
+    ),
+    quality: isQualityName(quality) ? quality : DEFAULTS.quality,
+    seconds: Math.min(MAX_SECONDS, Math.max(0.5, number(q.get('seconds'), DEFAULTS.seconds))),
+    warmup: Math.min(30, Math.max(0, number(q.get('warmup'), DEFAULTS.warmup))),
+    dpr: dpr > 0 ? dpr : undefined,
+    autostart: q.get('autostart') !== '0',
+  };
+}

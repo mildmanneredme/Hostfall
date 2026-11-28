@@ -1,0 +1,99 @@
+import { expect, test, type Page } from '@playwright/test';
+
+interface Result {
+  version: number;
+  params: { scene: string; quality: string; soldiers: number };
+  environment: { pixelRatioUsed: number; devicePixelRatio: number };
+  measured: {
+    frames: number;
+    drawCalls: { max: number };
+    triangles: { max: number };
+    lodFrames: number[];
+    frameMs: { count: number; p99: number };
+  };
+}
+
+declare global {
+  interface Window {
+    hostfallBench?: { status: string; result?: Result };
+  }
+}
+
+async function runBench(page: Page, query: string): Promise<Result> {
+  await page.goto(`/bench/?${query}`);
+  await page.waitForFunction(() => window.hostfallBench?.status === 'done', undefined, {
+    timeout: 90_000,
+  });
+  return page.evaluate(() => window.hostfallBench!.result!);
+}
+
+// Headless frame times are not trusted and are not gated (performance doc section 5): these
+// tests check the render budget (counts) and that the report is well formed.
+test.describe('/bench', () => {
+  test('clash at 10,000 soldiers stays inside the render budget on Low', async ({ page }) => {
+    const r = await runBench(page, 'scene=clash&soldiers=10000&quality=low&seconds=1&warmup=0.5');
+    expect(r.version).toBe(1);
+    expect(r.params).toMatchObject({ scene: 'clash', quality: 'low' });
+    expect(r.params.soldiers).toBeGreaterThan(9_000);
+    expect(r.measured.frames).toBeGreaterThan(0);
+    expect(r.measured.drawCalls.max).toBeLessThanOrEqual(80); // mobile floor, doc 04 section 2
+    expect(r.measured.triangles.max).toBeLessThanOrEqual(300_000);
+  });
+
+  test('pan visits several levels of detail', async ({ page }) => {
+    const r = await runBench(page, 'scene=pan&soldiers=10000&quality=medium&seconds=4&warmup=0.5');
+    const levels = r.measured.lodFrames.filter((n) => n > 0).length;
+    expect(levels).toBeGreaterThanOrEqual(2);
+    expect(r.measured.triangles.max).toBeLessThanOrEqual(600_000);
+  });
+
+  test('march runs and reports frame statistics', async ({ page }) => {
+    const r = await runBench(page, 'scene=march&soldiers=3000&seconds=1&warmup=0.5');
+    expect(r.measured.frameMs.count).toBe(r.measured.frames);
+    expect(r.measured.frameMs.p99).toBeGreaterThan(0);
+  });
+
+  test('the quality preset caps the pixel ratio', async ({ browser }) => {
+    const context = await browser.newContext({ deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    const low = await runBench(page, 'scene=march&soldiers=500&quality=low&seconds=0.5&warmup=0');
+    expect(low.environment.devicePixelRatio).toBe(2);
+    expect(low.environment.pixelRatioUsed).toBe(1);
+    const high = await runBench(page, 'scene=march&soldiers=500&quality=high&seconds=0.5&warmup=0');
+    expect(high.environment.pixelRatioUsed).toBe(2);
+    const capped = await runBench(
+      page,
+      'scene=march&soldiers=500&quality=high&dpr=1.25&seconds=0.5&warmup=0',
+    );
+    expect(capped.environment.pixelRatioUsed).toBe(1.25);
+    await context.close();
+  });
+
+  test('the results show on screen and download as JSON', async ({ page }) => {
+    const r = await runBench(page, 'scene=march&soldiers=500&seconds=0.5&warmup=0');
+    await expect(page.getByTestId('bench-table')).toContainText('draw calls');
+    const download = page.waitForEvent('download');
+    await page.getByTestId('bench-download').click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/^hostfall-bench-march-medium-.*\.json$/);
+    const path = await file.path();
+    const { readFileSync } = await import('node:fs');
+    const saved = JSON.parse(readFileSync(path, 'utf8')) as Result;
+    expect(saved.measured.frames).toBe(r.measured.frames);
+    expect(saved.params.scene).toBe('march');
+  });
+
+  test('/bench without a trailing slash reaches the bench page', async ({ page }) => {
+    await page.goto('/bench?scene=march&soldiers=500&seconds=0.5&warmup=0&autostart=0');
+    await expect(page).toHaveURL(/\/bench\/\?scene=march/);
+    await expect(page.getByTestId('bench-status')).toHaveText('ready');
+  });
+
+  test('autostart=0 waits for the Start button', async ({ page }) => {
+    await page.goto('/bench/?scene=march&soldiers=500&seconds=0.5&warmup=0&autostart=0');
+    await expect(page.getByTestId('bench-status')).toHaveText('ready');
+    expect(await page.evaluate(() => window.hostfallBench?.status)).toBe('idle');
+    await page.getByTestId('bench-start').click();
+    await expect(page.getByTestId('bench-status')).toHaveText('done', { timeout: 60_000 });
+  });
+});
