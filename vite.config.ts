@@ -27,6 +27,9 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // three.js alone is about 530 kB minified (131 kB gzipped). The real gate is the 250 KB
+    // gzipped entry budget in docs/04; this keeps the warning for chunks that grow past three.
+    chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
         // Named so the bundle report and cache headers say what each chunk is: three.js,
@@ -34,7 +37,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'three', test: /node_modules[\\/]three/ },
-            { name: 'engine', test: /src[\\/](render|sim)[\\/]/ },
+            { name: 'engine', test: /src[\\/](render|sim)[\\/]|placeholderMover/ },
           ],
         },
       },

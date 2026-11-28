@@ -3,10 +3,16 @@ import { isQualityName, type QualityName } from '../render/quality';
 export const SCENE_NAMES = ['march', 'clash', 'pan'] as const;
 export type SceneName = (typeof SCENE_NAMES)[number];
 
+/** `fit` frames the whole fight (clash); `battle` and `theatre` hold a named zoom stop. */
+export const ZOOM_MODES = ['fit', 'battle', 'theatre'] as const;
+export type ZoomMode = (typeof ZOOM_MODES)[number];
+
 export interface BenchParams {
   readonly scene: SceneName;
   readonly soldiers: number;
   readonly quality: QualityName;
+  /** Clash framing; the other scenes ignore it. */
+  readonly zoom: ZoomMode;
   /** Measured seconds, after the warm-up. */
   readonly seconds: number;
   /** Seconds drawn before measuring starts (shader compile, first uploads). */
@@ -39,6 +45,7 @@ export function parseBenchParams(search: string): BenchParams {
   const q = new URLSearchParams(search);
   const scene = q.get('scene');
   const quality = q.get('quality');
+  const zoom = q.get('zoom');
   const dpr = number(q.get('dpr'), 0);
   return {
     scene: (SCENE_NAMES as readonly string[]).includes(scene ?? '')
@@ -52,6 +59,7 @@ export function parseBenchParams(search: string): BenchParams {
       ),
     ),
     quality: isQualityName(quality) ? quality : DEFAULTS.quality,
+    zoom: (ZOOM_MODES as readonly string[]).includes(zoom ?? '') ? (zoom as ZoomMode) : 'fit',
     seconds: Math.min(MAX_SECONDS, Math.max(0.5, number(q.get('seconds'), DEFAULTS.seconds))),
     warmup: Math.min(30, Math.max(0, number(q.get('warmup'), DEFAULTS.warmup))),
     dpr: dpr > 0 ? dpr : undefined,

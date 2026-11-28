@@ -20,7 +20,7 @@ if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in b
 
 const stage = createStage(stageRoot);
 stage.setQuality(params.quality, params.dpr);
-const scene = createScene(params.scene, params.soldiers, stage.terrain.size);
+const scene = createScene(params.scene, params.soldiers, stage.terrain.size, params.zoom);
 
 const panel = document.createElement('div');
 panel.className = 'bench-panel';
