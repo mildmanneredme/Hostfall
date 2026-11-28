@@ -323,6 +323,26 @@ describe('swapping the art of a unit type (imported models)', () => {
     // The soldiers are still there.
     expect(renderer.instanceData(0)[0]).toBeDefined();
     expect(() => renderer.setFrame(0.5, 3)).not.toThrow();
+    // The swapped meshes draw the type's current soldiers at once, without waiting for a snapshot.
+    const drawn = renderer.drawnCounts()[0]!;
+    expect(drawn).toBeGreaterThan(0);
+    const newVertices = buildUnitAsset(type, 0).vertexCount;
+    const swapped = renderer.group.children
+      .map(
+        (c) =>
+          (
+            c as unknown as {
+              geometry?: {
+                getAttribute(n: string): { count: number } | undefined;
+                instanceCount?: number;
+              };
+            }
+          ).geometry,
+      )
+      .filter((g) => g?.getAttribute('position')?.count === newVertices);
+    expect(swapped.length).toBeGreaterThan(0);
+    // (Another unit type may share the new art's vertex count and draw nothing.)
+    expect(swapped.some((g) => g!.instanceCount === drawn)).toBe(true);
   });
 
   it('rejects an unknown unit type', () => {
