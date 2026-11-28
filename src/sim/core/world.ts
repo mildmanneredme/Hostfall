@@ -83,6 +83,8 @@ export interface Squads {
   stance: Uint8Array;
   /** Frontage cap in steps of FRONTAGE_UNIT_Q8; 0 is the formation's natural width. */
   frontage: Uint8Array;
+  /** Veterancy rank 0 to 3, earned by damage dealt. */
+  vet: Uint8Array;
   /** First soldier index of the squad's range. */
   first: Uint16Array;
   /** Live soldiers: `[first, first + count)`. */
@@ -197,6 +199,7 @@ export function createWorld(seed: number): World {
       formation: new Uint8Array(n),
       stance: new Uint8Array(n),
       frontage: new Uint8Array(n),
+      vet: new Uint8Array(n),
       first: new Uint16Array(n),
       count: new Uint16Array(n),
       dead: new Uint16Array(n),
@@ -324,6 +327,7 @@ export function createSquad(w: World, spec: SquadSpec): number {
   q.formation[id] = spec.formation;
   q.stance[id] = spec.stance;
   q.frontage[id] = 0;
+  q.vet[id] = 0;
   q.first[id] = w.soldierCount;
   q.count[id] = n;
   q.dead[id] = 0;
