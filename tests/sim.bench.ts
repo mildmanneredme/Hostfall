@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { createRng, createSim, rngBelow, stepSim } from '../src/sim/core';
+import { CHOKE_POINTS } from '../src/data/maps';
+import { buildNavGrid } from '../src/sim/nav/grid';
+import {
+  createPathfinder,
+  pathStatus,
+  PathStatus,
+  releasePath,
+  requestPath,
+  stepPathfinder,
+} from '../src/sim/nav/pathfinder';
 import { createSpatialHash, queryRadius, rebuildSpatialHash } from '../src/sim/nav/spatialHash';
 import { setupStress, stressCommands } from '../src/sim/scenarios/stress';
 
@@ -110,5 +120,51 @@ describe('spatial hash benchmark (M3-T2)', () => {
     }
     gc();
     expect(process.memoryUsage().heapUsed - before).toBeLessThan(1_000_000);
+  });
+});
+
+describe('pathfinder benchmark (M3-T3)', () => {
+  it('200 simultaneous requests are spread over ticks, each tick within 4 ms', () => {
+    const grid = buildNavGrid(CHOKE_POINTS);
+    // Two warm-up rounds so the JIT has seen the search; the third round is measured.
+    for (let round = 0; round < 3; round++) runRound(round === 2);
+
+    function runRound(measure: boolean): void {
+      const t0 = performance.now();
+      const p = createPathfinder(grid);
+      const buildMs = performance.now() - t0;
+      const rng = createRng(77);
+      const handles: number[] = [];
+      for (let i = 0; i < 200; i++) {
+        handles.push(
+          requestPath(
+            p,
+            (20 + rngBelow(rng, 300)) * 256,
+            (20 + rngBelow(rng, 300)) * 256,
+            (450 + rngBelow(rng, 300)) * 256,
+            (450 + rngBelow(rng, 300)) * 256,
+            1 + (i % 3),
+          ),
+        );
+      }
+      let ticks = 0;
+      let worstMs = 0;
+      while (handles.some((h) => pathStatus(p, h) === PathStatus.Pending) && ticks < 1000) {
+        const a = performance.now();
+        stepPathfinder(p);
+        worstMs = Math.max(worstMs, performance.now() - a);
+        ticks++;
+      }
+      for (const h of handles) releasePath(p, h);
+      console.log(
+        `pathfinder: build ${buildMs.toFixed(1)} ms, 200 requests in ${ticks} ticks, ` +
+          `${p.totalExpanded} expansions, worst tick ${worstMs.toFixed(3)} ms`,
+      );
+      if (measure) {
+        expect(handles.every((h) => h >= 0)).toBe(true);
+        expect(ticks).toBeLessThan(1000);
+      }
+      if (measure) expect(worstMs).toBeLessThan(4);
+    }
   });
 });
