@@ -1,3 +1,4 @@
+import type { DecorQuality } from './decor/decor';
 import { MOBILE_FLOOR_LOD, STANDARD_LOD, type LodThresholds } from './units/lod';
 
 /**
@@ -20,16 +21,26 @@ export interface QualityPreset {
   readonly post: { readonly samples: number } | null;
   /** Sun shadow map side in texels (art doc 1.4). Null on Low: baked light and blob shadows only. */
   readonly shadow: { readonly size: number } | null;
+  /** Scenery density, LOD floor and grass window (art doc 1.10). */
+  readonly decor: DecorQuality;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
-  low: { name: 'low', pixelRatioCap: 1, lod: MOBILE_FLOOR_LOD, post: null, shadow: null },
+  low: {
+    name: 'low',
+    pixelRatioCap: 1,
+    lod: MOBILE_FLOOR_LOD,
+    post: null,
+    shadow: null,
+    decor: { density: 0.5, coarseOnly: true, grass: null },
+  },
   medium: {
     name: 'medium',
     pixelRatioCap: 1.5,
     lod: STANDARD_LOD,
     post: { samples: 2 },
     shadow: { size: 2048 },
+    decor: { density: 1, coarseOnly: false, grass: { spacing: 0.9, n: 84 } },
   },
   high: {
     name: 'high',
@@ -37,6 +48,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
     lod: { l0: 40, l1: 16, l2: 3.5 },
     post: { samples: 4 },
     shadow: { size: 4096 },
+    decor: { density: 1.5, coarseOnly: false, grass: { spacing: 0.55, n: 132 } },
   },
 };
 
@@ -54,3 +66,8 @@ export function effectivePixelRatio(
   const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
   return Math.min(dpr, cap);
 }
+
+/** The sparsest scenery density of any preset: what the light bake assumes is standing. */
+export const LOWEST_DECOR_DENSITY = Math.min(
+  ...QUALITY_NAMES.map((name) => QUALITY_PRESETS[name].decor.density),
+);

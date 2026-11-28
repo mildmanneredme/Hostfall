@@ -42,7 +42,7 @@ test.describe('level of detail and culling', () => {
     const stats = await read(page);
     expect(stats.lod).toBe(2);
     expect(stats.triangles).toBeLessThan(300_000);
-    expect(stats.calls).toBeLessThanOrEqual(9); // terrain 4, cloud sea 1, up to 4 unit types
+    expect(stats.calls).toBeLessThanOrEqual(13); // terrain 4, cloud sea 1, scenery 3, grass 1, up to 4 unit types
   });
 
   test('Strategic zoom draws squad icons instead of soldiers', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('level of detail and culling', () => {
     const stats = await read(page);
     expect(stats.lod).toBe(3);
     // Terrain (4), the cloud sea and one instanced icon draw.
-    expect(stats.calls).toBe(6);
+    expect(stats.calls).toBe(9); // terrain 4, cloud sea 1, scenery 3, icons 1
   });
 
   test('Close zoom uses real meshes (L0 or L1) and culls squads that are off screen', async ({

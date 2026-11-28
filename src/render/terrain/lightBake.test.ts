@@ -67,4 +67,18 @@ describe('light bake', () => {
     expect(sampleBake(bake, 48, 58).sun).toBeLessThan(0.5);
     expect(sampleBake(bake, 20, 64).sun).toBeGreaterThan(0.95);
   });
+
+  it('shades the ground under a tall canopy darker than open ground away from it', () => {
+    const flat = field(129, 1, () => 5);
+    // One 12 m crown, 3 m radius, at (64, 64).
+    const canopy = (x: number, z: number): number => (Math.hypot(x - 64, z - 64) < 3 ? 12 : 0);
+    const bake = bakeLight(flat, SUN, { extraHeight: canopy });
+    const under = sampleBake(bake, 64, 64);
+    // Open ground on the side away from the crown and out of its shadow (towards the sun).
+    const open = sampleBake(bake, 40, 64);
+    expect(open.sun).toBeGreaterThan(0.95);
+    expect(open.ao).toBeGreaterThan(0.95);
+    expect(under.sun).toBeLessThan(0.1);
+    expect(under.ao).toBeLessThan(open.ao);
+  });
 });
