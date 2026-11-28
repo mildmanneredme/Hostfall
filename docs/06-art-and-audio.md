@@ -33,6 +33,9 @@ structures and props (2026-11-28). The path:
 
 1. A text-to-3D service produces one `.glb` per unit type from a written
    brief (silhouette, materials, team-colour regions from section 1.6).
+   Prompts describe our own designs only and never name or describe an
+   existing game, its factions, units or art (CLAUDE.md "Original work
+   only").
    The service, its account and every paid run need the product owner's
    approval; its licence terms for commercial use are recorded in
    `docs/asset-licences.md` before any output is committed. At the time of
@@ -215,6 +218,17 @@ These sit inside the performance doc's budgets; they do not add to them.
 | Grass field | 1 | at most 300 k (High), 100 k (Medium), 0 (Low) | none beyond uniforms |
 | Post | High: about 6 full-screen passes (GTAO, bloom chain, output, SMAA); Medium: 2; Low: 0 | small | none |
 | Light bake at load | 0 | 0 | under 300 ms on the mobile reference for a Medium map, off the critical path where possible |
+
+**Medium is the phone default, so its total is a hard check:** on Medium,
+`clash` (`zoom=battle` and `zoom=fit`) and `pan` stay under 600 k triangles
+per frame *including the shadow pass*. If that fails, cut in this order:
+(1) decoration and terrain stop casting into the shadow map at Theatre zoom
+and beyond and rely on the light bake; (2) the shadow map covers Close and
+Battle zoom only; (3) grass density halves; (4) decoration density drops.
+
+The High post chain (EffectComposer, GTAO, bloom, SMAA) and the glTF loader
+are loaded with dynamic `import()` so the 250 KB gzipped entry budget is not
+spent on code phones never run.
 
 The High preset is allowed to spend the desktop reference's full budgets
 (docs/04 section 2) and is expected to be the default on desktop only;
