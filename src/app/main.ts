@@ -148,9 +148,11 @@ const groundView: GroundView = {
     const ndcY = 1 - (2 * py) / Math.max(1, inputTarget.clientHeight);
     stage.camera.groundAt(ndcX, ndcY, out);
   },
+  // Height-aware: squads and rings are drawn on the terrain, so they are picked where they appear.
   toScreen(x, z, out) {
-    out.x = inputTarget.clientWidth / 2 + (x - stage.camera.centreX) * this.pixelsPerMetreX;
-    out.y = inputTarget.clientHeight / 2 + (z - stage.camera.centreZ) * this.pixelsPerMetreZ;
+    stage.camera.ndcOf(x, stage.terrain.heightAt(x, z), z, out);
+    out.x = ((out.x + 1) / 2) * inputTarget.clientWidth;
+    out.y = ((1 - out.y) / 2) * inputTarget.clientHeight;
   },
 };
 const picker = createPicker(squadTable, groundView, selection, () => LOCAL_PLAYER);

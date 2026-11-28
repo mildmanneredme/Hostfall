@@ -338,3 +338,61 @@ describe('selection control', () => {
     expect(r.control.hasSelection()).toBe(false);
   });
 });
+
+describe('picking on high ground', () => {
+  /** A hill: ground at x >= 50 is drawn 80 px higher on screen (smaller y) than the flat plane. */
+  const lift = (x: number): number => (x >= 50 ? 80 : 0);
+  const hillView = (ppm: number): GroundView => ({
+    pixelsPerMetreX: ppm,
+    pixelsPerMetreZ: ppm,
+    toWorld(px, py, out) {
+      out.x = px / ppm;
+      out.z = py / ppm;
+    },
+    toScreen(x, z, out) {
+      out.x = x * ppm;
+      out.y = z * ppm - lift(x);
+    },
+  });
+
+  function hillRig() {
+    const table = tableOf([
+      { id: 1, owner: 0, type: 0, x: 60, z: 20, half: 2 },
+      { id: 2, owner: 0, type: 0, x: 20, z: 20, half: 2 },
+    ]);
+    const selection = new Selection();
+    const picker = createPicker(table, hillView(10), selection, () => 0);
+    return { table, selection, picker };
+  }
+
+  it('hits a squad where it is drawn, not where the flat ground plane would put it', () => {
+    const { picker } = hillRig();
+    // Drawn at (600, 120). The flat-plane position (600, 200) is 80 px away and must miss.
+    expect(picker.pick(600, 120, 'mouse')).toBe(1);
+    expect(picker.pick(600, 200, 'mouse')).toBe(-1);
+    // The squad on flat ground is unaffected.
+    expect(picker.pick(200, 200, 'mouse')).toBe(2);
+  });
+
+  it('box and lasso select by the projected centres', () => {
+    const { picker } = hillRig();
+    const out: number[] = [];
+    picker.inShape({ kind: 'rect', x0: 500, y0: 80, x1: 700, y1: 160 }, out);
+    expect(out).toEqual([1]);
+    out.length = 0;
+    picker.inShape({ kind: 'rect', x0: 500, y0: 160, x1: 700, y1: 240 }, out);
+    expect(out).toEqual([]);
+  });
+});
+
+describe('selecting in melee', () => {
+  it('a click picks the own squad even when an enemy centre is nearer the pointer', () => {
+    const { selection, control } = rig([
+      { id: 1, owner: 0, type: 0, x: 50, z: 50, half: 6 },
+      { id: 2, owner: 1, type: 0, x: 52, z: 50, half: 6 },
+    ]);
+    // 4 px from the enemy's centre and 16 px from the own squad's.
+    control.handle({ type: 'selectAt', point: { x: 524, y: 500 }, additive: false });
+    expect([...Array(selection.size).keys()].map((i) => selection.at(i))).toEqual([1]);
+  });
+});

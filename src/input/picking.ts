@@ -8,7 +8,12 @@ import type { HitKind, Point, PointerKind, Shape } from './types';
  * so there are no raycasts against unit meshes and it behaves the same at every zoom stop.
  */
 
-/** The camera as picking sees it: screen pixels to ground metres and back. */
+/**
+ * The camera as picking sees it. `toWorld` maps a screen point onto the flat ground plane (for
+ * orders, which name a ground position). `toScreen` is height-aware: it projects the point on the
+ * terrain, which is where squads are drawn. All picking and box selection is done in screen
+ * space against those projections, so a squad on a hill is hit where it is seen.
+ */
 export interface GroundView {
   toWorld(px: number, py: number, out: { x: number; z: number }): void;
   toScreen(x: number, z: number, out: { x: number; y: number }): void;
@@ -36,7 +41,7 @@ export interface Candidate {
 
 export interface Picker {
   /** The squad under the point, or -1. Candidates are filled nearest first. */
-  pick(px: number, py: number, kind: PointerKind): number;
+  pick(px: number, py: number, kind: PointerKind, ownOnly?: boolean): number;
   readonly candidates: readonly Candidate[];
   candidateCount: number;
   hitKind(px: number, py: number, kind: PointerKind): HitKind;
@@ -56,24 +61,26 @@ export function createPicker(
     x: 0,
     y: 0,
   }));
-  const w = { x: 0, z: 0 };
   const s = { x: 0, y: 0 };
 
-  function pick(px: number, py: number, kind: PointerKind): number {
-    view.toWorld(px, py, w);
+  function pick(px: number, py: number, kind: PointerKind, ownOnly = false): number {
     const half = MIN_HIT_HALF_PX[kind];
-    const padX = half / view.pixelsPerMetreX;
-    const padZ = half / view.pixelsPerMetreZ;
+    const me = localPlayer();
     let n = 0;
     for (let k = 0; k < table.present; k++) {
       const id = table.active[k]!;
-      // Half the squad's extent, or the minimum touch size when the squad is tiny on screen.
-      const ex = Math.max((table.maxX[id]! - table.minX[id]!) / 2 + HIT_MARGIN_M, padX);
-      const ez = Math.max((table.maxZ[id]! - table.minZ[id]!) / 2 + HIT_MARGIN_M, padZ);
-      const cx = table.centreX(id);
-      const cz = table.centreZ(id);
-      if (Math.abs(w.x - cx) > ex || Math.abs(w.z - cz) > ez) continue;
-      view.toScreen(cx, cz, s);
+      if (ownOnly && table.owner[id] !== me) continue;
+      // Half the squad's extent plus a margin, or the minimum touch size when it is tiny on screen.
+      const ex = Math.max(
+        ((table.maxX[id]! - table.minX[id]!) / 2 + HIT_MARGIN_M) * view.pixelsPerMetreX,
+        half,
+      );
+      const ez = Math.max(
+        ((table.maxZ[id]! - table.minZ[id]!) / 2 + HIT_MARGIN_M) * view.pixelsPerMetreZ,
+        half,
+      );
+      view.toScreen(table.centreX(id), table.centreZ(id), s);
+      if (Math.abs(s.x - px) > ex || Math.abs(s.y - py) > ez) continue;
       const d = Math.hypot(s.x - px, s.y - py);
       // Insert sorted by distance, keeping the nearest MAX_CANDIDATES.
       let at = n;
@@ -108,30 +115,18 @@ export function createPicker(
 
   function inShape(shape: Shape, out: number[]): void {
     const me = localPlayer();
-    let x0 = 0;
-    let x1 = 0;
-    let z0 = 0;
-    let z1 = 0;
-    if (shape.kind === 'rect') {
-      view.toWorld(Math.min(shape.x0, shape.x1), Math.min(shape.y0, shape.y1), w);
-      x0 = w.x;
-      z0 = w.z;
-      view.toWorld(Math.max(shape.x0, shape.x1), Math.max(shape.y0, shape.y1), w);
-      x1 = w.x;
-      z1 = w.z;
-    }
+    const x0 = shape.kind === 'rect' ? Math.min(shape.x0, shape.x1) : 0;
+    const x1 = shape.kind === 'rect' ? Math.max(shape.x0, shape.x1) : 0;
+    const y0 = shape.kind === 'rect' ? Math.min(shape.y0, shape.y1) : 0;
+    const y1 = shape.kind === 'rect' ? Math.max(shape.y0, shape.y1) : 0;
     for (let k = 0; k < table.present; k++) {
       const id = table.active[k]!;
       if (table.owner[id] !== me) continue;
-      const cx = table.centreX(id);
-      const cz = table.centreZ(id);
+      // Compare in screen space, where the box or lasso was drawn and the squad is seen.
+      view.toScreen(table.centreX(id), table.centreZ(id), s);
       if (shape.kind === 'rect') {
-        if (cx >= x0 && cx <= x1 && cz >= z0 && cz <= z1) out.push(id);
-      } else {
-        // Compare in screen space, where the lasso was drawn.
-        view.toScreen(cx, cz, s);
-        if (insidePolygon(s.x, s.y, shape.points)) out.push(id);
-      }
+        if (s.x >= x0 && s.x <= x1 && s.y >= y0 && s.y <= y1) out.push(id);
+      } else if (insidePolygon(s.x, s.y, shape.points)) out.push(id);
     }
   }
 

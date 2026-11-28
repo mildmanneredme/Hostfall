@@ -59,7 +59,8 @@ export function createSelectionControl(
 
   function selectAt(p: Point, additive: boolean): void {
     setChooser(null);
-    const id = picker.pick(p.x, p.y, kind);
+    // Own squads only: in melee an enemy centre nearer the pointer must not hide the squad.
+    const id = picker.pick(p.x, p.y, kind, true);
     if (!own(id)) {
       // Enemies and empty ground are not selectable: a plain click clears.
       if (!additive) selection.clear();
@@ -109,7 +110,7 @@ export function createSelectionControl(
         return;
       case 'selectSimilar': {
         setChooser(null);
-        const id = picker.pick(intent.point.x, intent.point.y, kind);
+        const id = picker.pick(intent.point.x, intent.point.y, kind, true);
         if (!own(id)) return;
         const type = table.unitType[id];
         scratch.length = 0;
