@@ -132,15 +132,20 @@ the squads. Layers toggle with buttons; `pause` freezes it.
   10,000 soldiers for 300 ticks. `march` and `swarm` at 10,000 soldiers each
   also run for 700 ticks and must average under the 12 ms ceiling with a p99
   under 30 ms. The time is divided by a fixed calibration loop, so the machine
-  mostly cancels out, and the PR fails if that ratio regresses more than 35%
-  against the committed baseline (`bench/baseline.json`) or the mean tick
-  exceeds the 12 ms ceiling. Vitest 5 has no `bench` function, so the
-  benchmark is an ordinary test under `vitest.bench.config.ts`. Baselines
-  are updated only in a PR that says why. The tolerance is 35% because the
-  ratio is not machine independent: GitHub runners of different CPU types
-  gave 4.1 to 4.2 on most runs and 5.1 to 5.2 on others (calibration is ALU
-  bound, the stress run is memory bound). A deliberately broken system still
-  fails clearly (an 8x extra loop gave 6.5).
+  mostly cancels out. In CI (`scripts/bench-ab.mjs`) the base commit's
+  benchmark is timed first, on the same runner, with the head's benchmark
+  file, and the PR fails if its ratio is more than **15%** above the base's
+  or the mean tick exceeds the 12 ms ceiling. This is machine independent
+  because both runs share the CPU: the committed ratio was not (GitHub
+  runners of different CPU types gave 4.1 to 4.2 on most runs and 5.1 to 5.2
+  on others, because calibration is ALU bound and the stress run is memory
+  bound). When the base cannot be timed (no `BASE_SHA`, a push to main, a
+  local run, or the base lacks an API the benchmark needs) the gate falls
+  back to the committed ratio in `bench/baseline.json` with its 35%
+  tolerance. Vitest 5 has no `bench` function, so the benchmark is an
+  ordinary test under `vitest.bench.config.ts`. The committed baseline is
+  updated only in a PR that says why. A deliberately broken system still
+  fails clearly (an 8x extra loop gave 6.5 against 4.1).
 - **Allocation check** (from M2): `tests/sim-gates.test.ts` runs 200
   stress ticks at 10,000 soldiers and asserts heap growth under 1 MB with
   garbage collection forced before and after.

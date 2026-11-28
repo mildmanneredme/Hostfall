@@ -120,3 +120,18 @@ the same gate now measures the code that matters: 3.2 ms per tick at 10,000 sold
 35% tolerance. The run is 300 ticks of 6 paired rounds to keep CI time down (about 19 s for the whole
 bench file). Separate `march` and `swarm` runs gate the absolute budget from docs/04: mean tick under
 12 ms and p99 under 30 ms at the 10,000-soldier desktop tier cap.
+
+## 2026-11-28: Sim benchmark compared with the base commit on the same runner (issue #34)
+
+**Decision.** In CI the stress benchmark is gated against the base commit timed on the same
+runner (`scripts/bench-ab.mjs`), with the original 15% tolerance restored. The committed
+baseline (`bench/baseline.json`, 35%) stays as the fallback when no base timing exists
+(pushes to main, local runs, or a base that lacks an API the benchmark uses).
+
+**Why.** The 35% tolerance (decision above) was an interim fix for runner CPU types shifting the
+ratio. Timing both commits on one machine removes the shift, so the gate can be tight again and
+also catches regressions that a loose committed ratio would miss. Recorded under the product
+owner's standing delegation; supersedes the tolerance part of the earlier entry.
+
+**Checked.** A deliberately low base ratio fails the gate; a real base passes; the workflow
+passes `BASE_SHA` from the pull request's base.

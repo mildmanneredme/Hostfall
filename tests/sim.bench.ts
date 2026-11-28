@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
@@ -102,16 +102,32 @@ function pairedRatio(): { ratio: number; stressMs: number; calibrationMs: number
   return best;
 }
 
+/** Tolerance when the base commit was timed on this same runner (scripts/bench-ab.mjs). */
+const AB_TOLERANCE = 0.15;
+
 describe('sim benchmark', () => {
   it('keeps the stress tick within the committed baseline', () => {
     const baseline = JSON.parse(readFileSync('bench/baseline.json', 'utf8')) as Baseline;
     const { ratio, stressMs, calibrationMs } = pairedRatio();
     const tickMs = stressMs / TICKS;
-    const limit = baseline.ratio * (1 + baseline.tolerance);
+    if (process.env.BENCH_OUT)
+      writeFileSync(process.env.BENCH_OUT, JSON.stringify({ ratio, tickMs }));
+    // A/B mode: compare with the base commit timed on this runner a moment ago, which cancels
+    // the CPU type; otherwise compare with the committed ratio, with a wider tolerance.
+    const baseFile = process.env.BENCH_BASE_JSON;
+    const base =
+      baseFile && existsSync(baseFile)
+        ? (JSON.parse(readFileSync(baseFile, 'utf8')) as { ratio: number })
+        : undefined;
+    const limit = base
+      ? base.ratio * (1 + AB_TOLERANCE)
+      : baseline.ratio * (1 + baseline.tolerance);
     console.log(
       `calibration ${calibrationMs.toFixed(2)} ms, stress ${stressMs.toFixed(1)} ms ` +
         `(${tickMs.toFixed(3)} ms/tick), ratio ${ratio.toFixed(4)} ` +
-        `(baseline ${baseline.ratio}, limit ${limit.toFixed(4)})`,
+        (base
+          ? `(base commit on this runner ${base.ratio.toFixed(4)}, limit ${limit.toFixed(4)})`
+          : `(committed baseline ${baseline.ratio}, limit ${limit.toFixed(4)})`),
     );
     expect(tickMs, 'absolute ceiling').toBeLessThan(baseline.ceilingTickMs);
     expect(ratio, 'cost against the baseline').toBeLessThan(limit);

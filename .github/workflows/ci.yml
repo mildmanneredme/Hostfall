@@ -28,7 +28,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: npm run bench
+      - run: node scripts/bench-ab.mjs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
       - run: npm run build
       - run: npm run bundle-size
       - id: playwright
