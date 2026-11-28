@@ -11,7 +11,7 @@ import { COST_BLOCKED, type NavGrid } from './grid';
 export const MAX_NEED = 4;
 /** Sector edge in cells for the coarse pass. */
 export const SECTOR = 16;
-/** Waypoints kept per path. Longer paths are thinned, always keeping the destination. */
+/** Waypoints kept per path. A longer path is cut here and flagged partial. */
 export const MAX_WAYPOINTS = 48;
 /** Path slots in the pool. */
 export const PATH_SLOTS = 256;
@@ -52,6 +52,11 @@ export interface Pathfinder {
   readonly sclosed: Uint32Array;
   readonly sheap: Int32Array;
   readonly sheapId: Int32Array;
+  sheapSize: number;
+  sStartX: number;
+  sStartZ: number;
+  sGoalX: number;
+  sGoalZ: number;
   readonly chain: Int32Array;
 
   // Active search.
@@ -81,6 +86,10 @@ export interface Pathfinder {
   readonly reqNeed: Uint8Array;
   readonly status: Uint8Array;
   readonly waypointCount: Uint8Array;
+  /** Index of the waypoint the follower is heading for. */
+  readonly cursor: Uint8Array;
+  /** 1 when the path was cut at MAX_WAYPOINTS and the goal was not reached. */
+  readonly partial: Uint8Array;
   /** `PATH_SLOTS * MAX_WAYPOINTS * 2` Q8 world coordinates (x, z per waypoint). */
   readonly waypoints: Int32Array;
   readonly freeSlots: Int32Array;
@@ -225,6 +234,11 @@ export function createPathfinder(grid: NavGrid): Pathfinder {
     sclosed: new Uint32Array(sectors * sectors),
     sheap: new Int32Array(sectors * sectors * 4 + 8),
     sheapId: new Int32Array(sectors * sectors * 4 + 8),
+    sheapSize: 0,
+    sStartX: 0,
+    sStartZ: 0,
+    sGoalX: 0,
+    sGoalZ: 0,
     chain: new Int32Array(cells),
     active: false,
     activeHandle: NONE,
@@ -249,6 +263,8 @@ export function createPathfinder(grid: NavGrid): Pathfinder {
     reqNeed: new Uint8Array(PATH_SLOTS),
     status: new Uint8Array(PATH_SLOTS),
     waypointCount: new Uint8Array(PATH_SLOTS),
+    cursor: new Uint8Array(PATH_SLOTS),
+    partial: new Uint8Array(PATH_SLOTS),
     waypoints: new Int32Array(PATH_SLOTS * MAX_WAYPOINTS * 2),
     freeSlots,
     freeCount: PATH_SLOTS,
@@ -284,13 +300,14 @@ function centreZ(p: Pathfinder, cell: number): number {
   return Math.floor(cell / p.grid.cells) * q + (q >> 1);
 }
 
+function cellFits(p: Pathfinder, c: number, need: number, wantComp: number): boolean {
+  return p.clearance[c]! >= need && (wantComp < 0 || p.comp[need - 1]![c] === wantComp);
+}
+
 /** Nearest cell (by squared distance, ties to the lower index) that fits `need` and, if wanted, `comp`. */
 function snapCell(p: Pathfinder, cell: number, need: number, wantComp: number): number {
   const n = p.grid.cells;
-  const labels = p.comp[need - 1]!;
-  const ok = (c: number): boolean =>
-    p.clearance[c]! >= need && (wantComp < 0 || labels[c] === wantComp);
-  if (ok(cell)) return cell;
+  if (cellFits(p, cell, need, wantComp)) return cell;
   const cx = cell % n;
   const cz = (cell - cx) / n;
   let best = NONE;
@@ -305,7 +322,7 @@ function snapCell(p: Pathfinder, cell: number, need: number, wantComp: number): 
         const x = cx + dx;
         if (x < 0 || x >= n) continue;
         const c = z * n + x;
-        if (!ok(c)) continue;
+        if (!cellFits(p, c, need, wantComp)) continue;
         const d = dx * dx + dz * dz;
         if (d < bestD) {
           bestD = d;
@@ -446,84 +463,98 @@ function lineCost(p: Pathfinder, a: number, b: number, need: number): number {
 
 // ---------- coarse sector pass ----------
 
-/** Marks the sectors on a coarse route (and their neighbours) as allowed for this search. */
-function buildCorridor(p: Pathfinder, startCell: number, goalCell: number): boolean {
+function sectorOfCell(p: Pathfinder, c: number): number {
   const n = p.grid.cells;
-  const S = p.sectors;
-  const sOf = (c: number): number => {
-    const x = c % n;
-    return Math.floor((c - x) / n / SECTOR) * S + Math.floor(x / SECTOR);
-  };
-  const s0 = sOf(startCell);
-  const s1 = sOf(goalCell);
-  p.sectorStamp++;
-  const stamp = p.sectorStamp;
-  const g1x = s1 % S;
-  const g1z = (s1 - g1x) / S;
-  const h = (s: number): number => {
-    const x = s % S;
-    const z = (s - x) / S;
-    return 10 * ((x > g1x ? x - g1x : g1x - x) + (z > g1z ? z - g1z : g1z - z));
-  };
-  // Lazy heap of (key, sector) pairs; key is f scaled up with a coarse off-the-line tie-break so
-  // equal-cost routes hug the straight line, which keeps the corridor around the direct path.
+  const x = c % n;
+  return Math.floor((c - x) / n / SECTOR) * p.sectors + Math.floor(x / SECTOR);
+}
+
+function sectorH(p: Pathfinder, s: number): number {
+  const x = s % p.sectors;
+  const z = (s - x) / p.sectors;
+  return (
+    10 *
+    ((x > p.sGoalX ? x - p.sGoalX : p.sGoalX - x) + (z > p.sGoalZ ? z - p.sGoalZ : p.sGoalZ - z))
+  );
+}
+
+/** Cross product of a sector against the start-goal line: how far off the straight route it is. */
+function sectorOffLine(p: Pathfinder, s: number): number {
+  const x = s % p.sectors;
+  const z = (s - x) / p.sectors;
+  const v = (x - p.sGoalX) * (p.sStartZ - p.sGoalZ) - (p.sStartX - p.sGoalX) * (z - p.sGoalZ);
+  return v < 0 ? -v : v;
+}
+
+/** f scaled up with a coarse off-the-line tie-break, so equal-cost routes hug the straight line. */
+function sectorKey(p: Pathfinder, f: number, s: number): number {
+  const off = sectorOffLine(p, s);
+  return f * 1024 + (off > 1023 ? 1023 : off);
+}
+
+function sheapPush(p: Pathfinder, key: number, id: number): void {
   const heap = p.sheap;
   const ids = p.sheapId;
-  const s0x = s0 % S;
-  const s0z = (s0 - s0x) / S;
-  const offLine = (s: number): number => {
-    const x = s % S;
-    const z = (s - x) / S;
-    const v = (x - g1x) * (s0z - g1z) - (s0x - g1x) * (z - g1z);
-    return v < 0 ? -v : v;
-  };
-  let size = 0;
-  const push = (key: number, id: number): void => {
-    let i = size++;
-    while (i > 0) {
-      const parent = (i - 1) >> 1;
-      if (heap[parent]! < key || (heap[parent]! === key && ids[parent]! <= id)) break;
-      heap[i] = heap[parent]!;
-      ids[i] = ids[parent]!;
-      i = parent;
+  let i = p.sheapSize++;
+  while (i > 0) {
+    const parent = (i - 1) >> 1;
+    if (heap[parent]! < key || (heap[parent]! === key && ids[parent]! <= id)) break;
+    heap[i] = heap[parent]!;
+    ids[i] = ids[parent]!;
+    i = parent;
+  }
+  heap[i] = key;
+  ids[i] = id;
+}
+
+function sheapPop(p: Pathfinder): number {
+  const heap = p.sheap;
+  const ids = p.sheapId;
+  const top = ids[0]!;
+  p.sheapSize--;
+  const size = p.sheapSize;
+  if (size > 0) {
+    const key = heap[size]!;
+    const id = ids[size]!;
+    let i = 0;
+    for (;;) {
+      let c = 2 * i + 1;
+      if (c >= size) break;
+      if (
+        c + 1 < size &&
+        (heap[c + 1]! < heap[c]! || (heap[c + 1]! === heap[c]! && ids[c + 1]! < ids[c]!))
+      )
+        c++;
+      if (heap[c]! > key || (heap[c]! === key && ids[c]! >= id)) break;
+      heap[i] = heap[c]!;
+      ids[i] = ids[c]!;
+      i = c;
     }
     heap[i] = key;
     ids[i] = id;
-  };
-  const popId = (): number => {
-    const top = ids[0]!;
-    size--;
-    if (size > 0) {
-      const key = heap[size]!;
-      const id = ids[size]!;
-      let i = 0;
-      for (;;) {
-        let c = 2 * i + 1;
-        if (c >= size) break;
-        if (
-          c + 1 < size &&
-          (heap[c + 1]! < heap[c]! || (heap[c + 1]! === heap[c]! && ids[c + 1]! < ids[c]!))
-        )
-          c++;
-        if (heap[c]! > key || (heap[c]! === key && ids[c]! >= id)) break;
-        heap[i] = heap[c]!;
-        ids[i] = ids[c]!;
-        i = c;
-      }
-      heap[i] = key;
-      ids[i] = id;
-    }
-    return top;
-  };
-  const keyOf = (f: number, s: number): number =>
-    f * 1024 + (offLine(s) > 1023 ? 1023 : offLine(s));
+  }
+  return top;
+}
+
+/** Marks the sectors on a coarse route (and their neighbours) as allowed for this search. */
+function buildCorridor(p: Pathfinder, startCell: number, goalCell: number): boolean {
+  const S = p.sectors;
+  const s0 = sectorOfCell(p, startCell);
+  const s1 = sectorOfCell(p, goalCell);
+  p.sectorStamp++;
+  const stamp = p.sectorStamp;
+  p.sStartX = s0 % S;
+  p.sStartZ = (s0 - p.sStartX) / S;
+  p.sGoalX = s1 % S;
+  p.sGoalZ = (s1 - p.sGoalX) / S;
+  p.sheapSize = 0;
   p.sg[s0] = 0;
   p.sparent[s0] = NONE;
   p.sseen[s0] = stamp;
-  push(keyOf(h(s0), s0), s0);
+  sheapPush(p, sectorKey(p, sectorH(p, s0), s0), s0);
   let found = false;
-  while (size > 0) {
-    const s = popId();
+  while (p.sheapSize > 0) {
+    const s = sheapPop(p);
     if (p.sclosed[s] === stamp) continue;
     p.sclosed[s] = stamp;
     if (s === s1) {
@@ -540,7 +571,7 @@ function buildCorridor(p: Pathfinder, startCell: number, goalCell: number): bool
         p.sseen[t] = stamp;
         p.sg[t] = ng;
         p.sparent[t] = s;
-        push(keyOf(ng + h(t), t), t);
+        sheapPush(p, sectorKey(p, ng + sectorH(p, t), t), t);
       }
     }
   }
@@ -591,6 +622,15 @@ function releaseSlot(p: Pathfinder, h: number): void {
   p.freeSlots[p.freeCount++] = h;
 }
 
+function sectorDistance(p: Pathfinder, a: number, b: number): number {
+  const n = p.grid.cells;
+  const ax = Math.floor((a % n) / SECTOR);
+  const bx = Math.floor((b % n) / SECTOR);
+  const az = Math.floor(a / n / SECTOR);
+  const bz = Math.floor(b / n / SECTOR);
+  return Math.max(ax > bx ? ax - bx : bx - ax, az > bz ? az - bz : bz - az);
+}
+
 function beginSearch(p: Pathfinder, h: number): void {
   const need = p.reqNeed[h]!;
   p.activeHandle = h;
@@ -618,15 +658,7 @@ function beginSearch(p: Pathfinder, h: number): void {
     p.chain[0] = goal;
     return finishPath(p, 1);
   }
-  const n = p.grid.cells;
-  const sd = (a: number, b: number): number => {
-    const ax = Math.floor((a % n) / SECTOR);
-    const bx = Math.floor((b % n) / SECTOR);
-    const az = Math.floor(a / n / SECTOR);
-    const bz = Math.floor(b / n / SECTOR);
-    return Math.max(ax > bx ? ax - bx : bx - ax, az > bz ? az - bz : bz - az);
-  };
-  p.restrictLevel = sd(start, goal) >= 2 && buildCorridor(p, start, goal) ? 2 : 0;
+  p.restrictLevel = sectorDistance(p, start, goal) >= 2 && buildCorridor(p, start, goal) ? 2 : 0;
   seedSearch(p, start);
 }
 
@@ -652,16 +684,20 @@ function finishPath(p: Pathfinder, length: number): void {
     anchor = j;
   }
   if (length === 1) p.chain[count++] = p.chain[0]!;
-  const base = h * MAX_WAYPOINTS * 2;
+  // A path longer than the pool keeps its first MAX_WAYPOINTS waypoints and is marked partial:
+  // the follower re-requests from the last one. Thinning would risk cutting through a wall.
   const keep = count > MAX_WAYPOINTS ? MAX_WAYPOINTS : count;
+  const base = h * MAX_WAYPOINTS * 2;
   for (let k = 0; k < keep; k++) {
-    const idx = count > MAX_WAYPOINTS ? Math.floor(((k + 1) * count) / MAX_WAYPOINTS) - 1 : k;
-    const cell = p.chain[idx]!;
+    const cell = p.chain[k]!;
     p.waypoints[base + 2 * k] = centreX(p, cell);
     p.waypoints[base + 2 * k + 1] = centreZ(p, cell);
   }
-  p.waypoints[base + 2 * (keep - 1)] = p.activeGoalX;
-  p.waypoints[base + 2 * (keep - 1) + 1] = p.activeGoalZ;
+  p.partial[h] = count > MAX_WAYPOINTS ? 1 : 0;
+  if (count <= MAX_WAYPOINTS) {
+    p.waypoints[base + 2 * (keep - 1)] = p.activeGoalX;
+    p.waypoints[base + 2 * (keep - 1) + 1] = p.activeGoalZ;
+  }
   p.waypointCount[h] = keep;
   if (p.status[h] === PathStatus.Cancelled) releaseSlot(p, h);
   else p.status[h] = PathStatus.Ready;
@@ -761,6 +797,8 @@ export function requestPath(
   p.reqGoalZ[h] = goalZ;
   p.reqNeed[h] = need < 1 ? 1 : need > MAX_NEED ? MAX_NEED : need;
   p.waypointCount[h] = 0;
+  p.partial[h] = 0;
+  p.cursor[h] = 0;
   p.qHandle[p.qTail % QUEUE_CAPACITY] = h;
   p.qTail++;
   return h;
@@ -768,6 +806,11 @@ export function requestPath(
 
 export function pathStatus(p: Pathfinder, handle: number): PathStatus {
   return p.status[handle] as PathStatus;
+}
+
+/** True when the path stops short of the goal (re-request from its last waypoint). */
+export function pathPartial(p: Pathfinder, handle: number): boolean {
+  return p.partial[handle] === 1;
 }
 
 export function pathLength(p: Pathfinder, handle: number): number {
