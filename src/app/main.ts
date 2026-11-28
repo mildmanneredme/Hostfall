@@ -95,6 +95,7 @@ function frame(now: number): void {
     pushSnapshot();
   }
   stage.units.setFrame((now - lastSnapshotAt) / TICK_MS, now / 1000);
+  stage.setTime(now / 1000);
   meter(now);
   stage.render();
   requestAnimationFrame(frame);

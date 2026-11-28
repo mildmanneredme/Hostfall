@@ -205,6 +205,7 @@ export function startBench(
       params.time !== undefined ? 0 : (now - lastSnapshotAt) / TICK_MS,
       params.time ?? now / 1000,
     );
+    stage.setTime(params.time ?? now / 1000);
     stage.render();
     const cpu = performance.now() - cpuStart;
 

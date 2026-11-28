@@ -1,8 +1,9 @@
-import { Color, Scene, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, Scene, WebGLRenderer } from 'three';
+import { createLook, type Look } from './look/look';
 import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
-import { createTestField } from './terrain/heightField';
+import { createTestField, fieldSize } from './terrain/heightField';
 import { createPostPipeline, type PostPipeline } from './post/postPipeline';
 import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
 
@@ -26,6 +27,9 @@ export interface Stage {
   readonly camera: GameCamera;
   readonly terrain: Terrain;
   readonly units: UnitRenderer;
+  readonly look: Look;
+  /** Sets the clock that drives drifting cloud shadows (seconds). */
+  setTime(seconds: number): void;
   /** The post pass settings while Medium or High is active, else null (Low has none). */
   post(): PostPipeline['settings'] | null;
   /** Draws one frame. The caller owns the frame loop. */
@@ -53,13 +57,19 @@ export function createStage(container: HTMLElement): Stage {
   canvas.style.touchAction = 'none';
   container.appendChild(canvas);
 
+  // Physically based output: ACES filmic tone mapping on Low (drawing straight to the canvas);
+  // Medium and High tone-map in the post pass instead, and the renderer skips it for targets.
+  renderer.toneMapping = ACESFilmicToneMapping;
   const scene = new Scene();
-  scene.background = new Color(0x10151c);
 
   // Placeholder map until real maps arrive in M3-T1.
-  const terrain = createTerrain(createTestField());
+  const field = createTestField();
+  const look = createLook(fieldSize(field), { renderer });
+  renderer.toneMappingExposure = look.preset.exposure;
+  const terrain = createTerrain(field, look);
   scene.add(terrain.group);
   const units = createUnitRenderer({
+    look,
     heightTexture: terrain.heightTexture,
     samples: terrain.samples,
     cellSize: terrain.cellSize,
@@ -68,13 +78,24 @@ export function createStage(container: HTMLElement): Stage {
   scene.add(units.group);
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
+  /** Post pass on: the scene is drawn linear into a target and the pass tone-maps; else the canvas. */
+  function applyPost(next: PostPipeline | null): void {
+    post?.dispose();
+    post = next;
+    if (post) {
+      post.settings.toneMap = true;
+      post.settings.encodeOutput = true;
+      post.settings.exposure = look.preset.exposure;
+    }
+    scene.background = post ? look.hazeLinear : look.hazeDisplay;
+  }
+
   let viewportWidth = 1;
   let viewportHeight = 1;
   let quality: QualityName = 'medium';
   const initialPost = QUALITY_PRESETS[quality].post;
-  let post: PostPipeline | null = initialPost
-    ? createPostPipeline(renderer, initialPost.samples)
-    : null;
+  let post: PostPipeline | null = null;
+  applyPost(initialPost ? createPostPipeline(renderer, initialPost.samples) : null);
   let pixelRatioCap: number | undefined;
   const view = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, pixelsPerMetre: 1 };
 
@@ -109,6 +130,8 @@ export function createStage(container: HTMLElement): Stage {
     camera,
     terrain,
     units,
+    look,
+    setTime: (seconds) => look.setTime(seconds),
     post: () => post?.settings ?? null,
     render() {
       const halfW = camera.width / 2;
@@ -131,8 +154,7 @@ export function createStage(container: HTMLElement): Stage {
       pixelRatioCap = cap;
       units.setLodThresholds(QUALITY_PRESETS[name].lod);
       const wanted = QUALITY_PRESETS[name].post;
-      post?.dispose();
-      post = wanted ? createPostPipeline(renderer, wanted.samples) : null;
+      applyPost(wanted ? createPostPipeline(renderer, wanted.samples) : null);
       resize(viewportWidth, viewportHeight);
     },
     info() {
@@ -151,6 +173,7 @@ export function createStage(container: HTMLElement): Stage {
       observer.disconnect();
       post?.dispose();
       units.dispose();
+      look.dispose();
       terrain.dispose();
       renderer.dispose();
       canvas.remove();

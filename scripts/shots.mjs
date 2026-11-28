@@ -18,7 +18,7 @@ const flag = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 const out = resolve(flag('out', 'shots'));
-const qualities = flag('quality', 'low,high').split(',');
+const qualities = flag('quality', 'low,medium,high').split(',');
 const zooms = flag('zoom', 'close,battle,theatre,strategic').split(',');
 const width = Number(flag('width', 1280));
 const height = Number(flag('height', 720));

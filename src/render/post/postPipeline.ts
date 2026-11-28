@@ -64,9 +64,32 @@ uniform float uVignette;
 uniform float uEncode;
 varying vec2 vUv;
 
-vec3 aces(vec3 x) {
-  x *= uExposure;
-  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+// The same curve as three.js's ACESFilmicToneMapping, so Low (materials) and Medium and
+// High (this pass) look alike.
+vec3 rrtOdtFit(vec3 v) {
+  vec3 a = v * (v + 0.0245786) - 0.000090537;
+  vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081;
+  return a / b;
+}
+
+vec3 aces(vec3 color) {
+  const mat3 inputMat = mat3(
+    vec3(0.59719, 0.07600, 0.02840),
+    vec3(0.35458, 0.90834, 0.13383),
+    vec3(0.04823, 0.01566, 0.83777));
+  const mat3 outputMat = mat3(
+    vec3(1.60475, -0.10208, -0.00327),
+    vec3(-0.53108, 1.10813, -0.07276),
+    vec3(-0.07367, -0.00605, 1.07602));
+  color *= uExposure / 0.6;
+  color = inputMat * color;
+  color = rrtOdtFit(color);
+  color = outputMat * color;
+  return clamp(color, 0.0, 1.0);
+}
+
+vec3 linearToSrgb(vec3 c) {
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
 }
 
 void main() {
@@ -78,7 +101,7 @@ void main() {
   c = mix(vec3(l), c, uSaturation);
   vec2 q = vUv - 0.5;
   c *= 1.0 - dot(q, q) * uVignette;
-  c = mix(c, pow(max(c, 0.0), vec3(1.0 / 2.2)), uEncode);
+  c = mix(c, linearToSrgb(max(c, 0.0)), uEncode);
   gl_FragColor = vec4(c, 1.0);
 }
 `;

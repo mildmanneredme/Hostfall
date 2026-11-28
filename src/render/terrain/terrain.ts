@@ -10,6 +10,7 @@ import {
   RedFormat,
   type ShaderMaterial,
 } from 'three';
+import type { Look } from '../look/look';
 import { createTerrainMaterial } from '../materials/terrainMaterial';
 import { fieldSize, type HeightField, sampleHeight } from './heightField';
 
@@ -80,10 +81,11 @@ function createHeightTexture(field: HeightField): DataTexture {
 }
 
 /** Builds the terrain: a 2 x 2 grid of chunk meshes sharing one splat material. */
-export function createTerrain(field: HeightField): Terrain {
+export function createTerrain(field: HeightField, look: Look): Terrain {
   const size = fieldSize(field);
   const heightTexture = createHeightTexture(field);
   const material: ShaderMaterial = createTerrainMaterial({
+    look,
     heightTexture,
     samples: field.samples,
     cellSize: field.cellSize,

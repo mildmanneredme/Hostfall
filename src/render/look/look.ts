@@ -1,24 +1,36 @@
-import { Color, type IUniform, Vector3, Vector4 } from 'three';
+import {
+  Color,
+  type CubeTexture,
+  type IUniform,
+  Vector3,
+  Vector4,
+  type WebGLRenderer,
+} from 'three';
 import { GOLDEN_AFTERNOON, type LightPreset } from './presets';
+import { bakeSkyEnvironment } from './sky';
 
 /** Uniform objects shared by every lit material; each material references these, never copies. */
 export interface LookUniforms {
   readonly uSun: IUniform<Vector3>;
   readonly uSunCol: IUniform<Vector3>;
-  readonly uSky: IUniform<Vector3>;
-  readonly uBounce: IUniform<Vector3>;
   readonly uHaze: IUniform<Vector3>;
-  readonly uLightParams: IUniform<Vector4>;
+  /** x: haze floor, y: haze ceiling, z: map size, w: cloud drift time (s). */
   readonly uHazeParams: IUniform<Vector4>;
+  /** x: far haze share, y: cloud shadow strength, z: environment intensity, w: max env mip. */
+  readonly uLookParams: IUniform<Vector4>;
+  readonly uEnv: IUniform<CubeTexture | null>;
 }
 
 export interface Look {
   readonly preset: LightPreset;
   readonly uniforms: LookUniforms;
-  /** The haze colour as a display (sRGB) colour after tone mapping: the scene background. */
-  readonly background: Color;
+  /** Linear haze colour, for a background drawn into a linear target. */
+  readonly hazeLinear: Color;
+  /** The haze colour as it appears on screen after tone mapping: the background on Low. */
+  readonly hazeDisplay: Color;
   /** Sets the time that drives drifting cloud shadows. No allocation. */
   setTime(seconds: number): void;
+  dispose(): void;
 }
 
 function v3(c: readonly [number, number, number]): Vector3 {
@@ -47,34 +59,47 @@ export function displayColour(linear: readonly [number, number, number], exposur
   const fr = acesRrt(ir);
   const fg = acesRrt(ig);
   const fb = acesRrt(ib);
-  const or = 1.60475 * fr - 0.53108 * fg - 0.07367 * fb;
-  const og = -0.10208 * fr + 1.10813 * fg - 0.00605 * fb;
-  const ob = -0.00327 * fr - 0.07276 * fg + 1.07602 * fb;
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
-  // setRGB takes linear values, and the renderer converts a background colour to sRGB.
-  return new Color().setRGB(clamp(or), clamp(og), clamp(ob));
+  return new Color().setRGB(
+    clamp(1.60475 * fr - 0.53108 * fg - 0.07367 * fb),
+    clamp(-0.10208 * fr + 1.10813 * fg - 0.00605 * fb),
+    clamp(-0.00327 * fr - 0.07276 * fg + 1.07602 * fb),
+  );
+}
+
+export interface LookOptions {
+  readonly preset?: LightPreset;
+  /** Bakes the sky environment at load. Without it (unit tests) the environment is empty. */
+  readonly renderer?: WebGLRenderer;
 }
 
 /** Builds the shared light uniforms for a preset. `mapSize` scales the aerial perspective. */
-export function createLook(mapSize: number, preset: LightPreset = GOLDEN_AFTERNOON): Look {
+export function createLook(mapSize: number, options: LookOptions = {}): Look {
+  const preset = options.preset ?? GOLDEN_AFTERNOON;
+  const target = options.renderer ? bakeSkyEnvironment(options.renderer, preset) : null;
+  // A PMREM cube has a mip per power of two from its face size down to 1 px.
+  const maxMip = target ? Math.log2(target.width) : 0;
   const uniforms: LookUniforms = {
     uSun: { value: v3(preset.sunDirection) },
     uSunCol: { value: v3(preset.sunColour) },
-    uSky: { value: v3(preset.skyColour) },
-    uBounce: { value: v3(preset.bounceColour) },
     uHaze: { value: v3(preset.hazeColour) },
-    uLightParams: {
-      value: new Vector4(preset.wrap, preset.rim, preset.cloudShadow, preset.farHaze),
-    },
     uHazeParams: { value: new Vector4(preset.hazeFloor, preset.hazeCeiling, mapSize, 0) },
+    uLookParams: {
+      value: new Vector4(preset.farHaze, preset.cloudShadow, preset.envIntensity, maxMip),
+    },
+    uEnv: { value: (target?.texture as CubeTexture | undefined) ?? null },
   };
   const hazeParams = uniforms.uHazeParams.value;
   return {
     preset,
     uniforms,
-    background: displayColour(preset.hazeColour, preset.exposure),
+    hazeLinear: new Color().setRGB(...preset.hazeColour),
+    hazeDisplay: displayColour(preset.hazeColour, preset.exposure),
     setTime(seconds) {
       hazeParams.w = seconds;
+    },
+    dispose() {
+      target?.dispose();
     },
   };
 }

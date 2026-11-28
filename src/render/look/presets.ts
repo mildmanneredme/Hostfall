@@ -7,24 +7,28 @@ export interface LightPreset {
   readonly name: string;
   /** Unit vector towards the sun. */
   readonly sunDirection: readonly [number, number, number];
-  /** Sun colour times its intensity, before tone mapping. */
+  /**
+   * Sun radiance as the shaders use it: a surface facing the sun with albedo 1 reflects
+   * exactly this colour (so it is the sun's irradiance divided by pi).
+   */
   readonly sunColour: readonly [number, number, number];
-  /** Hemisphere colour straight up. */
-  readonly skyColour: readonly [number, number, number];
-  /** Hemisphere colour straight down: the warm bounce off the ground. */
-  readonly bounceColour: readonly [number, number, number];
+  /** Procedural sky, baked once to the image-based-lighting environment. */
+  readonly skyZenith: readonly [number, number, number];
+  readonly skyHorizon: readonly [number, number, number];
+  /** What the lower hemisphere shows: the warm bounce off the ground. */
+  readonly skyGround: readonly [number, number, number];
+  /** Radiance of the soft glow around the sun in the sky (the sun itself is a light). */
+  readonly skyGlow: readonly [number, number, number];
+  /** Scales the environment's diffuse and specular contribution. */
+  readonly envIntensity: number;
   /** Colour distant and low things fade to; the scene background matches it. */
   readonly hazeColour: readonly [number, number, number];
-  /** Share of ndotl that wraps round the terminator (0 to 1). */
-  readonly wrap: number;
-  /** Strength of the rim light on units and banners. */
-  readonly rim: number;
   /** Height fog: full haze at or below `hazeFloor`, none at or above `hazeCeiling` (metres). */
   readonly hazeFloor: number;
   readonly hazeCeiling: number;
   /** Aerial perspective towards the top of the screen: share of haze at the far map edge. */
   readonly farHaze: number;
-  /** How much a cloud shadow darkens the light it covers (0 to 1). */
+  /** How much a cloud shadow darkens the direct light it covers (0 to 1). */
   readonly cloudShadow: number;
   /** Renderer tone-mapping exposure. */
   readonly exposure: number;
@@ -39,20 +43,18 @@ function unit(v: readonly [number, number, number]): readonly [number, number, n
 export const GOLDEN_AFTERNOON: LightPreset = {
   name: 'Golden afternoon',
   sunDirection: unit([-0.62, 0.58, 0.42]),
-  // (1.0, 0.84, 0.62) x 2.0
   sunColour: [2.0, 1.68, 1.24],
-  // Sky blue x 0.9, earth bounce x 0.6: together about 0.75 of the sun's strength once the
-  // hemisphere weight in the shader is applied.
-  skyColour: [0.45, 0.576, 0.756],
-  bounceColour: [0.27, 0.216, 0.144],
+  skyZenith: [0.14, 0.28, 0.62],
+  skyHorizon: [0.8, 0.83, 0.84],
+  skyGround: [0.3, 0.24, 0.16],
+  skyGlow: [1.2, 0.8, 0.45],
+  envIntensity: 0.8,
   hazeColour: [0.8, 0.83, 0.84],
-  wrap: 0.2,
-  rim: 1,
   hazeFloor: -28,
   hazeCeiling: 2,
-  farHaze: 0.25,
+  farHaze: 0.15,
   cloudShadow: 0.25,
-  exposure: 0.95,
+  exposure: 0.58,
 };
 
 export const LIGHT_PRESETS: Readonly<Record<string, LightPreset>> = {

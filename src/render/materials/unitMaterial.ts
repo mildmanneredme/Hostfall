@@ -1,10 +1,16 @@
-import { type DataTexture, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { Color, type DataTexture, ShaderMaterial, Vector2, Vector3 } from 'three';
+import type { Look } from '../look/look';
 import { ANIM_GLSL, clipUniform } from './animationGlsl';
 import { HEIGHT_GLSL } from './heightSampling';
-import { SUN_DIRECTION } from './terrainMaterial';
+import { CAMERA_GLSL, LIGHT_GLSL, LOOK_OUTPUT_GLSL } from './lightingGlsl';
 
-/** Team colours by owner index (placeholder palette; owner 0 is the local player). */
-export const TEAM_COLOURS: readonly Vector3[] = [
+/** Converts an authored sRGB colour to the linear values the shaders work in. */
+export function linearColour(srgb: Vector3): Vector3 {
+  const c = new Color(srgb.x, srgb.y, srgb.z).convertSRGBToLinear();
+  return new Vector3(c.r, c.g, c.b);
+}
+
+const TEAM_SRGB: readonly Vector3[] = [
   new Vector3(0.25, 0.55, 0.95),
   new Vector3(0.9, 0.3, 0.25),
   new Vector3(0.95, 0.8, 0.25),
@@ -14,6 +20,9 @@ export const TEAM_COLOURS: readonly Vector3[] = [
   new Vector3(0.85, 0.85, 0.85),
   new Vector3(0.3, 0.3, 0.35),
 ];
+
+/** Team colours by owner index, linear (placeholder palette; owner 0 is the local player). */
+export const TEAM_COLOURS: readonly Vector3[] = TEAM_SRGB.map(linearColour);
 
 /**
  * Per-instance data, 12 floats: aPos (prevX, prevZ, currX, currZ), aMeta (prevHeading,
@@ -33,9 +42,11 @@ uniform float uAlpha;
 uniform highp sampler2D uVat;
 uniform vec3 uTeam[8];
 uniform vec3 uBase;
-uniform vec3 uSun;
 
-varying vec3 vColour;
+varying vec3 vAlbedo;
+varying vec3 vNormal;
+varying vec3 vWorld;
+varying float vLocalY;
 
 void main() {
   vec2 xz = mix(aPos.xy, aPos.zw, uAlpha);
@@ -64,25 +75,46 @@ void main() {
   int owner = int(aMeta.z + 0.5);
   vec3 team = uTeam[owner];
   // Team colour on the upper body, unit base colour below, so the team reads from above.
-  vec3 albedo = mix(uBase, team, smoothstep(0.55, 0.95, local.y));
-  float diffuse = max(dot(normalize(nrm), normalize(uSun)), 0.0);
-  vColour = albedo * (0.4 + 0.9 * diffuse);
+  vAlbedo = mix(uBase, team, smoothstep(0.55, 0.95, local.y));
+  vNormal = nrm;
+  vWorld = world;
+  vLocalY = local.y;
 }
 `;
 
 const fragmentShader = /* glsl */ `
 precision highp float;
-varying vec3 vColour;
+${LIGHT_GLSL}
+${CAMERA_GLSL}
+uniform vec2 uSurface; // roughness, metalness (per-vertex material classes arrive with A-T5)
+varying vec3 vAlbedo;
+varying vec3 vNormal;
+varying vec3 vWorld;
+varying float vLocalY;
 void main() {
-  gl_FragColor = vec4(vColour, 1.0);
+  Surface surface;
+  surface.albedo = vAlbedo;
+  surface.normal = normalize(vNormal);
+  surface.roughness = uSurface.x;
+  surface.metalness = uSurface.y;
+  // Feet darker: a cheap stand-in for baked ambient occlusion until the light bake lands.
+  surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0));
+  surface.sunVis = 1.0;
+  surface.emissive = vec3(0.0);
+  gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);
+${LOOK_OUTPUT_GLSL}
 }
 `;
 
 export interface UnitMaterialOptions {
+  readonly look: Look;
   readonly heightTexture: DataTexture;
   readonly samples: number;
   readonly cellSize: number;
+  /** Authored sRGB base colour; converted to linear here. */
   readonly baseColour: Vector3;
+  /** Perceptual roughness and metalness until per-vertex material classes arrive (A-T5). */
+  readonly surface?: Vector2;
   /** Vertex animation texture and clip table from the unit asset. */
   readonly vat: DataTexture;
   readonly clips: Float32Array;
@@ -105,8 +137,9 @@ export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial
       uClips: { value: clipUniform(options.clips) },
       uFrameStep: { value: options.frameStep ?? 1 },
       uTeam: { value: TEAM_COLOURS },
-      uBase: { value: options.baseColour },
-      uSun: { value: SUN_DIRECTION },
+      uBase: { value: linearColour(options.baseColour) },
+      uSurface: { value: options.surface ?? new Vector2(0.55, 0) },
+      ...options.look.uniforms,
     },
   });
 }
