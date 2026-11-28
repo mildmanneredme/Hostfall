@@ -131,12 +131,12 @@ function createClash(soldiers: number, mapSize: number, frozenAt?: number): Clas
 }
 
 /** Sweeps zoom from the whole map down to Close and back, panning along the front. */
-function panCamera(elapsed: number, seconds: number, camera: GameCamera): void {
+function panCamera(mapSize: number, elapsed: number, seconds: number, camera: GameCamera): void {
   const p = seconds > 0 ? elapsed / seconds : 0;
   const stops = camera.zoomStops();
   const k = (1 - Math.cos(2 * Math.PI * p)) / 2; // 0 at the ends, 1 in the middle
   camera.setWidth(stops.Strategic + (stops.Close - stops.Strategic) * k);
-  const mid = stops.Strategic / 2;
+  const mid = mapSize / 2;
   camera.panTo(mid + 60 * Math.sin(2 * Math.PI * p), mid + 90 * Math.sin(4 * Math.PI * p));
 }
 
@@ -168,5 +168,10 @@ export function createScene(name: SceneName, soldiers: number, mapSize: number):
       },
     };
   }
-  return { name, soldiers: total, write, camera: panCamera };
+  return {
+    name,
+    soldiers: total,
+    write,
+    camera: (elapsed, seconds, camera) => panCamera(mapSize, elapsed, seconds, camera),
+  };
 }

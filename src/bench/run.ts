@@ -100,6 +100,7 @@ export function startBench(
   let measureFrom = 0; // time the measured part began
   let lastFrame = 0;
   let heapStart: number | null = null;
+  let heapTried = false;
   let measuredFrames = 0;
   let cancelled = false;
   let lastProgress = 0;
@@ -183,7 +184,10 @@ export function startBench(
     const sinceStart = (now - startedAt) / 1000;
     const measuring = now >= measureFrom;
     const elapsedMeasured = measuring ? (now - measureFrom) / 1000 : 0;
-    if (measuring && heapStart === null) heapStart = heapMB() ?? 0;
+    if (measuring && !heapTried) {
+      heapTried = true;
+      heapStart = heapMB();
+    }
 
     if (lastSnapshotAt === 0) {
       lastSnapshotAt = now;
