@@ -197,7 +197,8 @@ export function createRecogniser(
     advance(now) {
       if (tracks.size !== 1 || pinching) return;
       const t = tracks.values().next().value as Track;
-      if (t.dragging || t.consumed || t.longPressed) return;
+      // A held mouse button is just a slow click; only touch has a long press.
+      if (t.sample.kind !== 'touch' || t.dragging || t.consumed || t.longPressed) return;
       if (now - t.sample.t < LONG_PRESS_MS) return;
       t.longPressed = true;
       emit({ type: 'longPress', p: pt(t.sample.x, t.sample.y), sample: t.sample });

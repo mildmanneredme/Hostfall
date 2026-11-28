@@ -194,7 +194,10 @@ export function createMapper(
       case 'doubleTap': {
         const hit = ctx.hit(g.p);
         if (g.sample.kind === 'mouse') {
+          // The first click of a left double click already selected; the second selects the type.
+          // Other buttons (two quick right-click orders) are ordinary clicks.
           if (g.sample.button === 0) emit({ type: 'selectSimilar', point: g.p });
+          else tap(g.p, g.sample);
         } else if (hit === 'squad' || hit === 'selectedSquad') {
           emit({ type: 'selectSimilar', point: g.p });
         }

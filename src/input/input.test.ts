@@ -91,6 +91,14 @@ describe('recogniser', () => {
     expect(types(gestures)).toEqual(['longPress', 'dragStart', 'dragEnd']);
   });
 
+  it('a held mouse button is a slow click, not a long press', () => {
+    const { rec, gestures } = rig();
+    rec.down(sample('mouse', 1, 100, 100, 0));
+    rec.advance(500);
+    rec.up(sample('mouse', 1, 100, 100, 600));
+    expect(types(gestures)).toEqual(['tap']);
+  });
+
   it('a long press released in place is not also a tap', () => {
     const { rec, gestures } = rig();
     rec.down(sample('touch', 1, 100, 100, 0));
@@ -168,6 +176,19 @@ describe('mapper: mouse', () => {
     rec.down(sample('mouse', 2, 5, 5, 120));
     rec.up(sample('mouse', 2, 5, 5, 160));
     expect(intents.map((i) => i.type)).toEqual(['selectAt', 'selectSimilar']);
+  });
+
+  it('two quick right-click orders both go through, with the second target and shift state', () => {
+    const { rec, intents, state } = rig();
+    state.selected = true;
+    rec.down(sample('mouse', 1, 10, 10, 0, { button: 2 }));
+    rec.up(sample('mouse', 1, 10, 10, 30, { button: 2 }));
+    rec.down(sample('mouse', 2, 15, 10, 120, { button: 2, shift: true }));
+    rec.up(sample('mouse', 2, 15, 10, 150, { button: 2, shift: true }));
+    expect(intents).toEqual([
+      { type: 'contextCommand', point: { x: 10, y: 10 }, queued: false },
+      { type: 'contextCommand', point: { x: 15, y: 10 }, queued: true },
+    ]);
   });
 
   it('left drag is a box select, shift adds', () => {
