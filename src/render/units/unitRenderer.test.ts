@@ -202,3 +202,83 @@ describe('level of detail', () => {
     expect(renderer.stats.lod).toBe(1);
   });
 });
+
+describe('grounding and standards', () => {
+  const squadsAt = (renderer: ReturnType<typeof setup>['renderer']) => {
+    const blobs = renderer.group.getObjectByName('blob-shadows')!;
+    const standards = renderer.group.getObjectByName('standards')!;
+    return { blobs, standards };
+  };
+  const view = (pixelsPerMetre: number) => ({
+    minX: 0,
+    maxX: 100,
+    minZ: 0,
+    maxZ: 100,
+    pixelsPerMetre,
+  });
+
+  it('draws one blob per drawn soldier and one standard per surviving squad', () => {
+    const { apply, renderer } = setup();
+    renderer.setView(view(8)); // L2
+    apply(1, [
+      { uid: 1, x: 50, z: 50, squad: 1 },
+      { uid: 2, x: 55, z: 50, squad: 1 },
+      { uid: 3, x: 5000, z: 50, squad: 2 }, // culled squad: no blob, no standard
+    ]);
+    const { blobs, standards } = squadsAt(renderer);
+    expect(renderer.stats.blobs).toBe(2);
+    expect(renderer.stats.standards).toBe(1);
+    expect(blobs.visible).toBe(true);
+    expect(standards.visible).toBe(true);
+  });
+
+  it('hides both under L3 icons, and blobs under L0 and L1 once a sun shadow map is on', () => {
+    const { apply, renderer } = setup();
+    renderer.setView(view(2)); // L3
+    apply(1, [{ uid: 1, x: 50, z: 50, squad: 1 }]);
+    const { blobs, standards } = squadsAt(renderer);
+    expect(blobs.visible).toBe(false);
+    expect(standards.visible).toBe(false);
+
+    renderer.setView(view(60)); // L0 without a shadow map (Low): blobs stay
+    expect(blobs.visible).toBe(true);
+    expect(standards.visible).toBe(true);
+    renderer.setShadowCasting(true); // Medium and High: the map shadows L0, blobs go
+    expect(blobs.visible).toBe(false);
+    expect(standards.visible).toBe(true);
+    renderer.setView(view(8)); // L2 impostors never cast: blobs on every tier
+    expect(blobs.visible).toBe(true);
+  });
+
+  it('writes the blob and standard buffers only on a snapshot or a re-cull, with previous positions', () => {
+    const { apply, renderer } = setup();
+    renderer.setView(view(8));
+    apply(1, [{ uid: 1, x: 40, z: 50, squad: 1 }]);
+    apply(2, [{ uid: 1, x: 44, z: 50, squad: 1 }]);
+    const { blobs, standards } = squadsAt(renderer) as unknown as {
+      blobs: {
+        geometry: { getAttribute(n: string): { data: { array: Float32Array; version: number } } };
+      };
+      standards: {
+        geometry: { getAttribute(n: string): { data: { array: Float32Array; version: number } } };
+      };
+    };
+    const blob = blobs.geometry.getAttribute('aBlob').data;
+    const stand = standards.geometry.getAttribute('aStand').data;
+    expect(Array.from(blob.array.subarray(0, 4))).toEqual([40, 50, 44, 50]);
+    expect(Array.from(stand.array.subarray(0, 4))).toEqual([40, 50, 44, 50]);
+    const versions = [blob.version, stand.version];
+    for (let i = 0; i < 5; i++) {
+      renderer.setFrame(i / 5, i);
+      renderer.setView(view(8));
+    }
+    expect([blob.version, stand.version]).toEqual(versions);
+  });
+
+  it('adds at most 2 draw calls (blobs and standards; the standards depth twin only in the shadow pass)', () => {
+    const { renderer } = setup();
+    const names = renderer.group.children.map((c) => c.name);
+    expect(names.filter((n) => n === 'blob-shadows').length).toBe(1);
+    expect(names.filter((n) => n === 'standards').length).toBe(1);
+  });
+});

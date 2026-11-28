@@ -17,10 +17,14 @@ interface HostfallDebug {
         squads: number;
         culledSquads: number;
         lod: number;
+        blobs: number;
+        standards: number;
       };
+      group: { getObjectByName(name: string): { visible: boolean } | undefined };
       bufferVersions(): number[];
       drawnCounts(): number[];
     };
+    decor: { group: { children: { visible: boolean }[] } };
     stats(): { calls: number; triangles: number };
   };
   /** Stops applying worker snapshots (the sim keeps running); frames keep drawing. */
