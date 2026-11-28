@@ -25,6 +25,8 @@ export interface UnitAsset {
   readonly indices: Uint16Array;
   /** Animated positions, `frameCount` frames of xyz per vertex, clips back to back. */
   readonly frames: Float32Array;
+  /** Animated unit normals, same layout as `frames`, so animated limbs and falls light correctly. */
+  readonly frameNormals: Float32Array;
   readonly frameCount: number;
   readonly clips: readonly ClipInfo[];
 }
@@ -38,19 +40,27 @@ export const CLIP_COUNT = 4;
 
 /**
  * Packs the frames into an RGBA half-float texture: one texel per vertex per frame
- * (x = vertex index, y = frame), so the vertex shader reads a position with a single fetch.
+ * (x = vertex index). Rows alternate: row `2 * frame` holds the position and row
+ * `2 * frame + 1` the normal, so the vertex shader reads each with a single fetch.
  */
 export function createVatTexture(asset: UnitAsset): DataTexture {
   const { vertexCount, frameCount } = asset;
-  const texels = vertexCount * frameCount;
-  const half = new Uint16Array(texels * 4);
-  for (let i = 0; i < texels; i++) {
-    half[i * 4] = DataUtils.toHalfFloat(asset.frames[i * 3] ?? 0);
-    half[i * 4 + 1] = DataUtils.toHalfFloat(asset.frames[i * 3 + 1] ?? 0);
-    half[i * 4 + 2] = DataUtils.toHalfFloat(asset.frames[i * 3 + 2] ?? 0);
-    half[i * 4 + 3] = DataUtils.toHalfFloat(1);
+  const rows = frameCount * 2;
+  const half = new Uint16Array(vertexCount * rows * 4);
+  for (let frame = 0; frame < frameCount; frame++) {
+    for (let v = 0; v < vertexCount; v++) {
+      const src = (frame * vertexCount + v) * 3;
+      const pos = (2 * frame * vertexCount + v) * 4;
+      const nrm = ((2 * frame + 1) * vertexCount + v) * 4;
+      for (let c = 0; c < 3; c++) {
+        half[pos + c] = DataUtils.toHalfFloat(asset.frames[src + c] ?? 0);
+        half[nrm + c] = DataUtils.toHalfFloat(asset.frameNormals[src + c] ?? 0);
+      }
+      half[pos + 3] = DataUtils.toHalfFloat(1);
+      half[nrm + 3] = DataUtils.toHalfFloat(1);
+    }
   }
-  const texture = new DataTexture(half, vertexCount, frameCount, RGBAFormat, HalfFloatType);
+  const texture = new DataTexture(half, vertexCount, rows, RGBAFormat, HalfFloatType);
   texture.minFilter = NearestFilter;
   texture.magFilter = NearestFilter;
   texture.generateMipmaps = false;
