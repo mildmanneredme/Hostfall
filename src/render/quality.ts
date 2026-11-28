@@ -23,6 +23,8 @@ export interface QualityPreset {
   readonly shadow: { readonly size: number } | null;
   /** Scenery density, LOD floor and grass window (art doc 1.10). */
   readonly decor: DecorQuality;
+  /** Live particles (art doc section 4: 500, 1,500 and 4,000). */
+  readonly particles: number;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
@@ -33,6 +35,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
     post: null,
     shadow: null,
     decor: { density: 0.5, coarseOnly: true, grass: null },
+    particles: 500,
   },
   medium: {
     name: 'medium',
@@ -41,6 +44,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
     post: { samples: 2 },
     shadow: { size: 2048 },
     decor: { density: 1, coarseOnly: false, grass: { spacing: 0.9, n: 84 } },
+    particles: 1500,
   },
   high: {
     name: 'high',
@@ -49,6 +53,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
     post: { samples: 4 },
     shadow: { size: 4096 },
     decor: { density: 1.5, coarseOnly: false, grass: { spacing: 0.55, n: 132 } },
+    particles: 4000,
   },
 };
 

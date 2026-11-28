@@ -25,6 +25,7 @@ interface HostfallDebug {
       drawnCounts(): number[];
     };
     decor: { group: { children: { visible: boolean }[] } };
+    fx: { particles: { group: { children: { visible: boolean }[] } } };
     stats(): { calls: number; triangles: number };
   };
   /** Stops applying worker snapshots (the sim keeps running); frames keep drawing. */
