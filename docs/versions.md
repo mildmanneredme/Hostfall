@@ -22,7 +22,7 @@ for the pinned three.js version. Do not rely on memory.**
 | typescript-eslint | 8.74.0 | TypeScript lint rules | |
 | prettier | 3.10.1 | Formatting | |
 | @types/node | 22.20.7 | Node types for tooling and tests | Matches the Node major |
-| @playwright/test | not yet added | Smoke and input tests | Added in M0-T2 |
+| @playwright/test | 1.65.1 | Smoke and input tests | Chromium installed in CI with `npx playwright install chromium` |
 
 ## Notes
 
