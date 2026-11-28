@@ -89,8 +89,9 @@ void main() {
   surface.normal = n;
   surface.roughness = mix(0.88, 0.97, n2);
   surface.metalness = 0.0;
-  surface.ao = 1.0;
-  surface.sunVis = 1.0;
+  vec2 baked = bakedLight(vWorld.xz);
+  surface.ao = baked.y;
+  surface.sunVis = baked.x;
   surface.emissive = vec3(0.0);
   gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);
 ${LOOK_OUTPUT_GLSL}

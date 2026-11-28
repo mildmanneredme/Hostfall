@@ -98,8 +98,9 @@ void main() {
   surface.roughness = uSurface.x;
   surface.metalness = uSurface.y;
   // Feet darker: a cheap stand-in for baked ambient occlusion until the light bake lands.
-  surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0));
-  surface.sunVis = 1.0;
+  vec2 baked = bakedLight(vWorld.xz);
+  surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0)) * mix(0.7, 1.0, baked.y);
+  surface.sunVis = mix(1.0, baked.x, 0.85);
   surface.emissive = vec3(0.0);
   gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);
 ${LOOK_OUTPUT_GLSL}

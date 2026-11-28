@@ -1,12 +1,17 @@
 import {
   Color,
   type CubeTexture,
+  DataTexture,
   type IUniform,
+  LinearFilter,
+  RGBAFormat,
   type ShaderMaterial,
+  UnsignedByteType,
   Vector3,
   Vector4,
   type WebGLRenderer,
 } from 'three';
+import type { LightBake } from '../terrain/lightBake';
 import { GOLDEN_AFTERNOON, type LightPreset } from './presets';
 import { bakeSkyEnvironment } from './sky';
 
@@ -23,6 +28,8 @@ export interface LookUniforms {
   /** Hemisphere ambient for the Low path: sky colour above, ground bounce below. */
   readonly uSky: IUniform<Vector3>;
   readonly uBounce: IUniform<Vector3>;
+  /** Baked sun visibility (r) and ambient occlusion (g) over the whole map. */
+  readonly uLightTex: IUniform<DataTexture>;
 }
 
 export interface Look {
@@ -40,6 +47,8 @@ export interface Look {
   /** Low path (art doc 1.3): cheap wrap lighting and hemisphere ambient, no cubemap or GGX. */
   setLowPath(on: boolean): void;
   readonly lowPath: boolean;
+  /** Replaces the baked light texture (the default is fully lit and unoccluded). */
+  setLightBake(bake: LightBake): void;
   /** Sets the time that drives drifting cloud shadows. No allocation. */
   setTime(seconds: number): void;
   dispose(): void;
@@ -79,6 +88,15 @@ export function displayColour(linear: readonly [number, number, number], exposur
   );
 }
 
+function lightTexture(size: number, data: Uint8Array): DataTexture {
+  const texture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
+  texture.minFilter = LinearFilter;
+  texture.magFilter = LinearFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export interface LookOptions {
   readonly preset?: LightPreset;
   /** Bakes the sky environment at load. Without it (unit tests) the environment is empty. */
@@ -110,6 +128,7 @@ export function createLook(mapSize: number, options: LookOptions = {}): Look {
       ),
     },
     uBounce: { value: v3(preset.skyGround) },
+    uLightTex: { value: lightTexture(1, new Uint8Array([255, 255, 0, 255])) },
   };
   const defines: Record<string, string> = {};
   const bound = new Set<ShaderMaterial>();
@@ -132,11 +151,16 @@ export function createLook(mapSize: number, options: LookOptions = {}): Look {
     },
     hazeLinear: new Color().setRGB(...preset.hazeColour),
     hazeDisplay: displayColour(preset.hazeColour, preset.exposure),
+    setLightBake(bake) {
+      uniforms.uLightTex.value.dispose();
+      uniforms.uLightTex.value = lightTexture(bake.size, bake.data);
+    },
     setTime(seconds) {
       hazeParams.w = seconds;
     },
     dispose() {
       target?.dispose();
+      uniforms.uLightTex.value.dispose();
     },
   };
 }
