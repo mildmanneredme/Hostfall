@@ -8,7 +8,6 @@ import {
   UnsignedIntType,
   DepthFormat,
   Vector2,
-  Vector3,
   WebGLRenderTarget,
   type WebGLRenderer,
 } from 'three';
@@ -112,8 +111,8 @@ export function createHighChain(
         tScene: { value: null },
         uToneMap: { value: 0 },
         uExposure: { value: 1 },
-        uShadowTint: { value: new Vector3(1, 1, 1) },
-        uHighlightTint: { value: new Vector3(1, 1, 1) },
+        uShadowTint: { value: settings.shadowTint },
+        uHighlightTint: { value: settings.highlightTint },
         uSaturation: { value: 1 },
         uVignette: { value: 0 },
         uEncode: { value: 0 },
@@ -129,7 +128,13 @@ export function createHighChain(
   // The pass allocated its own normal target in the constructor; free it, it is never drawn.
   (gtao as unknown as { normalRenderTarget: WebGLRenderTarget }).normalRenderTarget.dispose();
   gtao.output = GTAOPass.OUTPUT.Default;
-  gtao.updateGtaoMaterial({ radius: 1.2, distanceExponent: 1.5, thickness: 1.5, scale: 1.2, samples: 12 });
+  gtao.updateGtaoMaterial({
+    radius: 1.2,
+    distanceExponent: 1.5,
+    thickness: 1.5,
+    scale: 1.2,
+    samples: 12,
+  });
   gtao.blendIntensity = 0.85;
 
   composer.addPass(renderPass);

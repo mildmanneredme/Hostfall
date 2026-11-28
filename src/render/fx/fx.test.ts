@@ -210,3 +210,29 @@ describe('particle upload', () => {
     expect(particles.capacityFloats).toBeGreaterThan(24 * 100);
   });
 });
+
+describe('per-squad emission', () => {
+  it('gives every standing Skein squad its own spore rate, not the first few in the table', () => {
+    const fx = createFx(options());
+    fx.setBudget(4000);
+    const list = [0, 1, 2, 3, 4].map((i) => ({ x: 110 + i * 8, z: 120, faction: 1 }));
+    const table = squads(list);
+    const counts: number[] = [];
+    // Count by squad: spores spawn within SQUAD_HALF of their squad's centre.
+    run(fx, table, 20);
+    const group = fx.particles.group.children[0] as unknown as {
+      geometry: { getAttribute(n: string): { data: { array: Float32Array } } };
+    };
+    const data = group.geometry.getAttribute('aA').data.array;
+    const kindOf = (o: number): number => data[o + 9]!;
+    for (const s of list) {
+      let n = 0;
+      for (let o = 0; o < data.length; o += 12) {
+        if (kindOf(o) === 2 && Math.abs(data[o]! - s.x) <= 9 + 1e-3 && data[o + 3]! > 0) n++;
+      }
+      counts.push(n);
+    }
+    expect(Math.min(...counts)).toBeGreaterThan(0);
+    expect(Math.max(...counts)).toBeLessThan(Math.min(...counts) * 3);
+  });
+});
