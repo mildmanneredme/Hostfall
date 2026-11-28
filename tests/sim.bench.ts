@@ -16,7 +16,9 @@ import {
 import { createSpatialHash, queryRadius, rebuildSpatialHash } from '../src/sim/nav/spatialHash';
 import { OPEN_FIELD } from '../src/data/maps';
 import { createMovement, registerMovement } from '../src/sim/nav/movement';
-import { setupMarch } from '../src/sim/scenarios/march';
+import { CommandType } from '../src/sim/commands';
+import { giveOrder } from '../src/sim/core/commandQueue';
+import { setupMarch, spawnGrid } from '../src/sim/scenarios/march';
 import { setupSwarm } from '../src/sim/scenarios/swarm';
 import { setupStress, stressCommands } from '../src/sim/scenarios/stress';
 
@@ -242,5 +244,42 @@ describe('tier-cap tick budgets (M3-T6)', () => {
     expect(r.soldiers).toBe(10_000);
     expect(r.mean, 'mean tick').toBeLessThan(baseline.ceilingTickMs);
     expect(r.p99, 'p99 tick against the 30 ms worst-case budget').toBeLessThan(30);
+  });
+});
+
+describe('order spike (M3-T6)', () => {
+  // The whole army ordered to one point in a single tick is the worst case for goal spreading
+  // and field building. Review measured 339 ms for 1,000 squads with the O(k^2) spread.
+  it('every squad ordered to one point at the 163-squad cap stays under 30 ms', () => {
+    const measure = (): number => {
+      const sim = createSim({ seed: 1, mapX: 768 * 256, mapZ: 768 * 256 });
+      const mv = createMovement(OPEN_GRID, 16384);
+      registerMovement(sim, mv);
+      spawnGrid(sim, mv, 16_300, 768);
+      for (let t = 0; t < 5; t++) stepSim(sim);
+      const w = sim.world;
+      for (let n = 0; n < w.squadOrderLen; n++) {
+        giveOrder(
+          w,
+          w.squadOrder[n] as number,
+          CommandType.Move,
+          384 * 256,
+          600 * 256,
+          0xffff,
+          false,
+        );
+      }
+      let worst = 0;
+      for (let t = 0; t < 10; t++) {
+        const a = performance.now();
+        stepSim(sim);
+        worst = Math.max(worst, performance.now() - a);
+      }
+      return worst;
+    };
+    measure(); // warm-up
+    const worst = measure();
+    console.log(`order spike: worst tick ${worst.toFixed(2)} ms for 163 squads to one point`);
+    expect(worst).toBeLessThan(30);
   });
 });

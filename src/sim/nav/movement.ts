@@ -1,5 +1,5 @@
 import { CommandType } from '../commands';
-import { angleDiff, cos, headingOf, hypot, idiv, sin } from '../core/fixed';
+import { angleDiff, clamp, cos, headingOf, hypot, idiv, sin } from '../core/fixed';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
 import { slotOffset, roomForWidth } from './formation';
@@ -73,7 +73,7 @@ const LOOKAHEAD = 4;
 const GROUP_RADIUS = 30720;
 /** Squads of one group keep at least this far apart at their goals (28 m, Q8). */
 const GOAL_SPACING = 7168;
-const SPREAD_PASSES = 40;
+const SPREAD_PASSES = 12;
 const MODE_NONE = 0;
 const MODE_PATH = 1;
 const MODE_FIELD = 2;
@@ -96,6 +96,11 @@ export interface Movement {
   readonly fieldSlot: Uint8Array;
   /** Scratch: the squads of the group being assigned. */
   readonly groupFirst: Int32Array;
+  readonly bucketStart: Int32Array;
+  readonly bucketCursor: Int32Array;
+  readonly bucketItems: Int32Array;
+  readonly bucketOf: Int32Array;
+  readonly mapQ8: number;
   readonly hash: SpatialHash;
   readonly slot: Int32Array;
   readonly near: Int32Array;
@@ -106,6 +111,8 @@ export interface Movement {
 export function createMovement(grid: NavGrid, capacity: number): Movement {
   const mapQ8 = grid.cells * grid.cellM * 256;
   const pathfinder = createPathfinder(grid);
+  const goalCols = Math.floor(mapQ8 / GOAL_SPACING) + 1;
+  const goalBuckets = goalCols * goalCols;
   return {
     grid,
     pathfinder,
@@ -119,6 +126,11 @@ export function createMovement(grid: NavGrid, capacity: number): Movement {
     mode: new Uint8Array(MAX_SQUADS),
     fieldSlot: new Uint8Array(MAX_SQUADS).fill(255),
     groupFirst: new Int32Array(MAX_SQUADS),
+    bucketStart: new Int32Array(goalBuckets + 1),
+    bucketCursor: new Int32Array(goalBuckets),
+    bucketItems: new Int32Array(MAX_SQUADS),
+    bucketOf: new Int32Array(MAX_SQUADS),
+    mapQ8,
     hash: createSpatialHash(mapQ8, mapQ8, capacity),
     slot: new Int32Array(2),
     near: new Int32Array(NEIGHBOURS),
@@ -241,37 +253,78 @@ function assignGoals(w: World, mv: Movement): void {
       mv.mode[j] = MODE_NONE;
       if (k < first.length) first[k++] = j;
     }
-    spreadGoals(mv, k);
+    spreadGoals(mv, k, mv.mapQ8);
   }
 }
 
-/** Pushes the goals of the first `n` squads in `groupFirst` apart until none is closer than GOAL_SPACING. */
-function spreadGoals(mv: Movement, n: number): void {
+/**
+ * Pushes the goals of the first `n` squads in `groupFirst` apart until none is closer than
+ * GOAL_SPACING. Goals are bucketed into a grid of GOAL_SPACING cells each pass, so a pass looks
+ * only at the nine buckets around a goal (O(n) per pass, not O(n^2)); goals are kept inside the
+ * map so the grid always covers them.
+ */
+function spreadGoals(mv: Movement, n: number, mapQ8: number): void {
   const ids = mv.groupFirst;
+  const cols = Math.floor(mapQ8 / GOAL_SPACING) + 1;
+  const buckets = cols * cols;
+  const start = mv.bucketStart;
+  const items = mv.bucketItems;
+  const of = mv.bucketOf;
+  const lo = GOAL_SPACING >> 1;
+  const hi = mapQ8 - lo;
   for (let pass = 0; pass < SPREAD_PASSES; pass++) {
+    start.fill(0, 0, buckets + 1);
+    for (let a = 0; a < n; a++) {
+      const i = ids[a] as number;
+      const gx = clamp(mv.goalX[i] as number, lo, hi);
+      const gz = clamp(mv.goalZ[i] as number, lo, hi);
+      mv.goalX[i] = gx;
+      mv.goalZ[i] = gz;
+      const bkt = Math.floor(gz / GOAL_SPACING) * cols + Math.floor(gx / GOAL_SPACING);
+      of[a] = bkt;
+      start[bkt + 1]!++;
+    }
+    for (let k = 0; k < buckets; k++)
+      start[k + 1] = (start[k + 1] as number) + (start[k] as number);
+    // `items` is filled with positions in `ids`, in ascending order within a bucket.
+    const cursor = mv.bucketCursor;
+    for (let k = 0; k < buckets; k++) cursor[k] = start[k] as number;
+    for (let a = 0; a < n; a++) items[(cursor[of[a] as number] as number)++] = a;
     let moved = false;
     for (let a = 0; a < n; a++) {
-      for (let b = a + 1; b < n; b++) {
-        const i = ids[a] as number;
-        const j = ids[b] as number;
-        let dx = (mv.goalX[j] as number) - (mv.goalX[i] as number);
-        let dz = (mv.goalZ[j] as number) - (mv.goalZ[i] as number);
-        const d = hypot(dx, dz);
-        if (d >= GOAL_SPACING) continue;
-        if (d === 0) {
-          // Same point: separate along a direction derived from the pair, deterministically.
-          dx = a < b ? 1 : -1;
-          dz = (a + b) & 1 ? 1 : -1;
+      const i = ids[a] as number;
+      const bx = (of[a] as number) % cols;
+      const bz = ((of[a] as number) - bx) / cols;
+      for (let nz = bz - 1; nz <= bz + 1; nz++) {
+        if (nz < 0 || nz >= cols) continue;
+        for (let nx = bx - 1; nx <= bx + 1; nx++) {
+          if (nx < 0 || nx >= cols) continue;
+          const cell = nz * cols + nx;
+          for (let k = start[cell] as number; k < (start[cell + 1] as number); k++) {
+            const b = items[k] as number;
+            if (b <= a) continue; // each pair once
+            const j = ids[b] as number;
+            let dx = (mv.goalX[j] as number) - (mv.goalX[i] as number);
+            let dz = (mv.goalZ[j] as number) - (mv.goalZ[i] as number);
+            if (dx * dx + dz * dz >= GOAL_SPACING * GOAL_SPACING) continue;
+            const d = hypot(dx, dz);
+            if (d >= GOAL_SPACING) continue;
+            if (d === 0) {
+              // Same point: separate along a direction derived from the pair, deterministically.
+              dx = 1;
+              dz = (a + b) & 1 ? 1 : -1;
+            }
+            const dd = d === 0 ? hypot(dx, dz) : d;
+            const push = (GOAL_SPACING - d) >> 1;
+            const px = idiv(dx * push, dd);
+            const pz = idiv(dz * push, dd);
+            mv.goalX[i] = (mv.goalX[i] as number) - px;
+            mv.goalZ[i] = (mv.goalZ[i] as number) - pz;
+            mv.goalX[j] = (mv.goalX[j] as number) + px;
+            mv.goalZ[j] = (mv.goalZ[j] as number) + pz;
+            moved = true;
+          }
         }
-        const dd = d === 0 ? hypot(dx, dz) : d;
-        const push = (GOAL_SPACING - d) >> 1;
-        const px = idiv(dx * push, dd);
-        const pz = idiv(dz * push, dd);
-        mv.goalX[i] = (mv.goalX[i] as number) - px;
-        mv.goalZ[i] = (mv.goalZ[i] as number) - pz;
-        mv.goalX[j] = (mv.goalX[j] as number) + px;
-        mv.goalZ[j] = (mv.goalZ[j] as number) + pz;
-        moved = true;
       }
     }
     if (!moved) break;

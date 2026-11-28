@@ -11,7 +11,7 @@ import { type Pathfinder } from './pathfinder';
 
 export const FIELD_SLOTS = 8;
 /** Node expansions per `stepFlowFields` call. */
-export const FIELD_BUDGET = 6000;
+export const FIELD_BUDGET = 3000;
 /** Requesting cells remembered per build: building stops when all are settled. */
 const MAX_REQUIRED = 64;
 /** Extra reach beyond the farthest requester, as cost units (20 open cells). */
@@ -60,6 +60,8 @@ export interface FlowFields {
   heapSize: number;
   stamp: number;
   readonly required: Int32Array;
+  /** Per cell: equals `stamp` when the cell is one of the active build's required cells. */
+  readonly reqMark: Uint32Array;
   requiredCount: number;
   /** Required cells not yet settled. */
   requiredLeft: number;
@@ -96,6 +98,7 @@ export function createFlowFields(pf: Pathfinder): FlowFields {
     heapSize: 0,
     stamp: 0,
     required: new Int32Array(MAX_REQUIRED),
+    reqMark: new Uint32Array(cells),
     requiredCount: 0,
     requiredLeft: 0,
     limit: 0x7fffffff,
@@ -208,7 +211,8 @@ export function acquireField(
 /** Remembers a requester so the active build reaches it. */
 function addRequired(f: FlowFields, cell: number): void {
   if (f.building < 0 || f.requiredCount >= MAX_REQUIRED) return;
-  for (let i = 0; i < f.requiredCount; i++) if (f.required[i] === cell) return;
+  if (f.reqMark[cell] === f.stamp) return;
+  f.reqMark[cell] = f.stamp;
   f.required[f.requiredCount++] = cell;
   if (f.closed[cell] !== f.stamp) {
     f.requiredLeft++;
@@ -281,8 +285,7 @@ function finishBuild(f: FlowFields): void {
 }
 
 function isRequired(f: FlowFields, cell: number): boolean {
-  for (let i = 0; i < f.requiredCount; i++) if (f.required[i] === cell) return true;
-  return false;
+  return f.reqMark[cell] === f.stamp;
 }
 
 /** One tick of field building: up to FIELD_BUDGET node expansions. */
