@@ -16,7 +16,37 @@ export {
   type DragPreview,
 } from './mapper';
 export { createCameraControl, type CameraControl, type CameraLike } from './cameraControl';
-export { attachCameraKeys, CAMERA_KEYS } from './keyboard';
+export { attachKeyboard, type KeyboardOptions } from './keyboard';
+export {
+  createBindings,
+  chordOf,
+  normaliseChord,
+  DEFAULT_BINDINGS,
+  GROUP_NUMBERS,
+  NEEDS_SELECTION,
+  type ActionId,
+  type Bindings,
+  type BindingTable,
+  type BindingOverrides,
+} from './bindings';
+export {
+  createControlGroups,
+  GROUP_COUNT,
+  GROUP_DOUBLE_TAP_MS,
+  type ControlGroups,
+} from './controlGroups';
+export {
+  BINDINGS_KEY,
+  browserStorage,
+  SETTINGS_KEY,
+  DEFAULT_SETTINGS,
+  loadBindings,
+  loadSettings,
+  saveBindings,
+  saveSettings,
+  type InputSettings,
+  type KeyValueStorage,
+} from './settings';
 export { SquadTable, MAX_SQUADS } from './squadTable';
 export { Selection } from './selection';
 export {
@@ -32,6 +62,16 @@ export {
   type ChooserEntry,
   type SelectionControl,
 } from './selectionControl';
+export {
+  createOrderControl,
+  holdSelected,
+  bradsOf,
+  MAX_PATH_WAYPOINTS,
+  type OrderCommand,
+  type OrderContext,
+  type OrderControl,
+} from './orderControl';
+export { createOrderTracker, OrderKind, type OrderKindId, type OrderTracker } from './orderTracker';
 export { attachPointerInput, type DomAdapter } from './domAdapter';
 
 export interface InputSystem {

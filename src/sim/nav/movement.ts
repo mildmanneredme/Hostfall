@@ -1,4 +1,4 @@
-import { CommandType } from '../commands';
+import { CommandType, FRONTAGE_UNIT_Q8 } from '../commands';
 import { angleDiff, clamp, cos, headingOf, hypot, idiv, sin } from '../core/fixed';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
@@ -150,7 +150,13 @@ function frontMove(w: World, id: number): number {
   const q = w.squads;
   if ((q.orderLen[id] as number) === 0) return -1;
   const at = id * ORDER_RING + (q.orderHead[id] as number);
-  return q.orderKind[at] === CommandType.Move ? at : -1;
+  const kind = q.orderKind[at];
+  return kind === CommandType.Move ||
+    kind === CommandType.AttackMove ||
+    kind === CommandType.Retreat ||
+    kind === CommandType.Face
+    ? at
+    : -1;
 }
 
 function popOrder(w: World, id: number): void {
@@ -418,7 +424,12 @@ function stepToward(w: World, id: number, wx: number, wz: number): boolean {
 
 function arrived(w: World, mv: Movement, id: number): void {
   resetTravel(w, mv, id);
-  if (frontMove(w, id) >= 0) popOrder(w, id);
+  const at = frontMove(w, id);
+  if (at < 0) return;
+  // A final facing (anything but 0xffff) is taken on arrival; soldiers then steer to the new line.
+  const facing = w.squads.orderArg[at] as number;
+  if (facing !== 0xffff) w.squads.facing[id] = facing;
+  popOrder(w, id);
 }
 
 function squadMoveSystem(w: World, mv: Movement): void {
@@ -565,7 +576,9 @@ function steerSystem(w: World, mv: Movement): void {
     const sn = sin(facing);
     const cx = q.centreX[id] as number;
     const cz = q.centreZ[id] as number;
-    const room = roomAt(g, clearance, cx, cz);
+    let room = roomAt(g, clearance, cx, cz);
+    const frontage = q.frontage[id] as number;
+    if (frontage > 0) room = Math.min(room, roomForWidth(frontage * FRONTAGE_UNIT_Q8));
     const formation = q.formation[id] as number;
     for (let i = first; i < first + count; i++) {
       slotOffset(formation, count, room, s.slot[i] as number, mv.slot);

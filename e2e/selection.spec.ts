@@ -156,6 +156,8 @@ test.describe('phone', () => {
   test('a tap on overlapping squads opens the chooser, and its buttons are finger sized', async ({
     page,
   }) => {
+    // Software GL on a loaded CI runner can take most of the default 90 s just to open the page.
+    test.slow();
     await open(page);
     const box = await canvasBox(page);
     // Zoom out until squads crowd together, then look for two own squads under 40 px apart.
@@ -179,6 +181,8 @@ test.describe('phone', () => {
       return best;
     });
     test.skip(pair === null, 'no two own squads overlap at Strategic zoom in the default scene');
+    // Let a frame draw at the new zoom before tapping.
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
     await page.touchscreen.tap(box.x + pair!.mx, box.y + pair!.my);
     const chooser = page.getByTestId('overlap-chooser');
     await expect(chooser).toBeVisible();

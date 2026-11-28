@@ -115,3 +115,76 @@ body {
   font-size: 10px;
   opacity: 0.8;
 }
+
+/* Temporary touch HUD (M4-T5): sticky mode buttons bottom-left, orders and zoom bottom-right. */
+.hud-cluster {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + var(--hf-gap));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hf-gap);
+  max-width: 46vw;
+  pointer-events: auto;
+}
+
+.hud-left {
+  left: calc(env(safe-area-inset-left) + var(--hf-gap));
+}
+
+.hud-right {
+  right: calc(env(safe-area-inset-right) + var(--hf-gap));
+  justify-content: flex-end;
+}
+
+.hud-button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hud-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hud-rocker {
+  display: flex;
+  gap: 2px;
+}
+
+.hud-settings {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--hf-gap));
+  right: calc(env(safe-area-inset-right) + var(--hf-gap));
+  pointer-events: auto;
+  text-align: right;
+}
+
+.hud-settings summary {
+  list-style: none;
+}
+
+.hud-settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.hud-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--hf-touch);
+  padding: 0 12px;
+  margin-top: 4px;
+  border: var(--hf-edge) solid var(--hf-brass-dim);
+  border-radius: var(--hf-radius);
+  background: var(--hf-panel-raised);
+  color: var(--hf-parchment);
+  font-size: 14px;
+}
+
+.hud-check input {
+  width: var(--hf-touch);
+  height: var(--hf-touch);
+  flex: none;
+  margin: 0 0 0 -12px;
+}

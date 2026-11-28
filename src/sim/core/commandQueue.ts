@@ -1,6 +1,8 @@
 import {
   CMD_QUEUE,
   CommandType,
+  FRONTAGE_FLAG_SHIFT,
+  STANCE_COUNT,
   MAX_COMMAND_SQUADS,
   MAX_COMMAND_TYPE,
   MAX_PLAYERS,
@@ -8,6 +10,7 @@ import {
   type Command,
   type RejectReason,
 } from '../commands';
+import { FORMATION_COUNT } from '../nav/formation';
 import { ORDER_RING, MAX_SQUADS, type World } from './world';
 
 /**
@@ -179,7 +182,9 @@ export function applyCommands(q: CommandQueue, w: World, mapX: number, mapZ: num
 }
 
 function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: number): void {
-  const needsTarget = q.type[e] !== CommandType.Hold;
+  const type = q.type[e] as number;
+  const needsTarget =
+    type !== CommandType.Hold && type !== CommandType.Stance && type !== CommandType.Formation;
   const x = q.x[e] as number;
   const z = q.z[e] as number;
   if (needsTarget && (x < 0 || z < 0 || x > mapX || z > mapZ)) {
@@ -195,6 +200,30 @@ function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: 
       bump(q, Reject.NotOwner);
       continue;
     }
-    if (giveOrder(w, id, q.type[e] as number, x, z, q.arg[e] as number, queue)) q.applied++;
+    const arg = q.arg[e] as number;
+    const sq = w.squads;
+    switch (type) {
+      case CommandType.Stance:
+        if (arg >= STANCE_COUNT) bump(q, Reject.BadType);
+        else {
+          sq.stance[id] = arg;
+          q.applied++;
+        }
+        break;
+      case CommandType.Formation:
+        if (arg >= FORMATION_COUNT) bump(q, Reject.BadType);
+        else {
+          sq.formation[id] = arg;
+          sq.frontage[id] = 0;
+          q.applied++;
+        }
+        break;
+      default:
+        if (!queue) {
+          sq.frontage[id] =
+            type === CommandType.Face ? ((q.flags[e] as number) >> FRONTAGE_FLAG_SHIFT) & 0x7f : 0;
+        }
+        if (giveOrder(w, id, type, x, z, arg, queue)) q.applied++;
+    }
   }
 }

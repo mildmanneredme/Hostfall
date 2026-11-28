@@ -8,6 +8,7 @@ import {
   submit,
   writeWorldSnapshot,
 } from './core';
+import { INPUT_DELAY_TICKS } from './commands';
 import { MAPS } from '../data/maps';
 import { buildNavGrid } from './nav/grid';
 import { createMovement, registerMovement } from './nav/movement';
@@ -94,7 +95,12 @@ export class SimHost {
         break;
       }
       case 'command':
-        if (this.sim) submit(this.sim, message.command);
+        if (this.sim) {
+          const cmd = message.stamp
+            ? { ...message.command, tick: this.sim.world.tick + INPUT_DELAY_TICKS }
+            : message.command;
+          submit(this.sim, cmd);
+        }
         break;
       case 'pause':
         this.paused = message.paused;

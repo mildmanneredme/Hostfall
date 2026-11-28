@@ -6,6 +6,7 @@ import { createDecor, type Decor } from './decor/decor';
 import { createFx, type Fx } from './fx/fx';
 import { canopyHeights, scatterDecor, thinSet } from './decor/scatter';
 import { createSelectionRings, type SelectionRings } from './units/selectionRings';
+import { createOrderLines, type OrderLines } from './units/orderLines';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize, sampleHeight } from './terrain/heightField';
@@ -45,6 +46,8 @@ export interface Stage {
   readonly units: UnitRenderer;
   /** Rings under the selected squads (M4-T3). */
   readonly selection: SelectionRings;
+  /** Order lines and destination markers for the selected squads (M4-T4). */
+  readonly orders: OrderLines;
   readonly decor: Decor;
   /** Pooled particles: ambient motes, march dust, Skein spores, Kilnborn embers (art doc 1.8). */
   readonly fx: Fx;
@@ -154,6 +157,8 @@ export function createStage(
     cellSize: terrain.cellSize,
   });
   scene.add(fx.particles.group);
+  const orders = createOrderLines((x, z) => terrain.heightAt(x, z));
+  scene.add(orders.object);
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
   /** Post pass on: the scene is drawn linear into a target and the pass tone-maps; else the canvas. */
@@ -259,6 +264,7 @@ export function createStage(
     terrain,
     units,
     selection,
+    orders,
     decor,
     fx,
     look,
@@ -326,6 +332,7 @@ export function createStage(
       post?.dispose();
       units.dispose();
       selection.dispose();
+      orders.dispose();
       decor.dispose();
       fx.particles.dispose();
       look.dispose();

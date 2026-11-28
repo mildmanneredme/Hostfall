@@ -8,8 +8,10 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   // Software-GL runners draw 10,000 soldiers at a few frames per second, and the look work
-  // (PBR, shadows) costs more fragment time on the CPU, so waits are generous.
-  timeout: 90_000,
+  // (PBR, shadows) costs more fragment time on the CPU, so waits are generous. A loaded GitHub
+  // runner took 18 minutes for the whole suite and timed out single tests that take 20 s locally,
+  // so CI gets twice the per-test time. Local runs keep the tighter limit.
+  timeout: process.env['CI'] ? 180_000 : 90_000,
   expect: { timeout: 30_000 },
   forbidOnly: !!process.env['CI'],
   retries: 0,
