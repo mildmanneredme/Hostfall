@@ -96,6 +96,10 @@ export function createFx(options: FxOptions): Fx {
   // Fractional particles carried between frames, so low rates still emit at the right pace.
   const carry = new Float64Array(4);
 
+  // The same, per squad and family (dust, spores, embers), so every squad gets its own rate
+  // instead of the first few squads in the table drawing all the whole particles.
+  let squadCarry = new Float64Array(0);
+
   const rand = (): number => hash01(counter++);
 
   /** Adds `wanted` (fractional) to a family's carry and returns how many whole particles are due. */
@@ -103,6 +107,14 @@ export function createFx(options: FxOptions): Fx {
     const total = carry[family]! + wanted;
     const whole = Math.floor(total);
     carry[family] = total - whole;
+    return whole;
+  }
+
+  function takeFor(squad: number, family: number, wanted: number): number {
+    const i = squad * 4 + family;
+    const total = squadCarry[i]! + wanted;
+    const whole = Math.floor(total);
+    squadCarry[i] = total - whole;
     return whole;
   }
 
@@ -124,6 +136,10 @@ export function createFx(options: FxOptions): Fx {
       }
       const fresh = now - serialAt <= STALE_SECONDS;
       if (dt === 0 || budget === 0 || width > MAX_VIEW_WIDTH) return;
+
+      // The table is allocated once at capacity, so this grows the carry once, not per frame.
+      if (squadCarry.length < squads.x.length * 4)
+        squadCarry = new Float64Array(squads.x.length * 4);
 
       // Squads on screen, by what they emit.
       let moving = 0;
@@ -162,7 +178,7 @@ export function createFx(options: FxOptions): Fx {
         if (fresh && speed > DUST_SPEED && speed < MAX_CENTRE_SPEED) {
           const nx = sx / speed;
           const nz = sz / speed;
-          for (let n = take(1, dustRate * dt); n > 0; n--) {
+          for (let n = takeFor(k, 1, dustRate * dt); n > 0; n--) {
             // Kicked up behind the squad's trailing half, drifting back and up.
             const back = SQUAD_HALF * (0.2 + 0.9 * rand());
             const side = (rand() - 0.5) * 2 * SQUAD_HALF;
@@ -184,7 +200,7 @@ export function createFx(options: FxOptions): Fx {
           }
         }
         if (f === 1) {
-          for (let n = take(2, sporeRate * dt); n > 0; n--) {
+          for (let n = takeFor(k, 2, sporeRate * dt); n > 0; n--) {
             particles.emit(
               'spore',
               x + (rand() - 0.5) * 2 * SQUAD_HALF,
@@ -200,7 +216,7 @@ export function createFx(options: FxOptions): Fx {
             );
           }
         } else if (f === 2) {
-          for (let n = take(3, emberRate * dt); n > 0; n--) {
+          for (let n = takeFor(k, 3, emberRate * dt); n > 0; n--) {
             particles.emit(
               'ember',
               x + (rand() - 0.5) * 2 * SQUAD_HALF,

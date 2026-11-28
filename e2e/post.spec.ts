@@ -32,3 +32,16 @@ test('High chain is a separate chunk that Low and Medium never request', async (
   await page.evaluate(() => window.hostfall!.stage.postReady());
   expect(requested.some((u) => /highChain/.test(u))).toBe(true);
 });
+
+test("High: GTAO samples the scene's depth on every frame (buffer swaps stay even)", async ({
+  page,
+}) => {
+  await page.goto('/?debug&n=50&quality=high');
+  await page.waitForFunction(() => window.hostfall !== undefined);
+  await page.evaluate(() => window.hostfall!.stage.postReady());
+  // Several frames through the final chain.
+  await page.waitForFunction(() => window.hostfall!.stage.postPasses() >= 8);
+  await page.waitForTimeout(3000);
+  const mismatched = await page.evaluate(() => window.hostfall!.stage.postMismatchedFrames());
+  expect(mismatched).toBe(0);
+});

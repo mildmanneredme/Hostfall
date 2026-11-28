@@ -51,6 +51,8 @@ export interface Stage {
   post(): PostPipeline['settings'] | null;
   /** Full-screen passes the last frame spent in post (0 on Low): the debug counter for art doc 1.7. */
   postPasses(): number;
+  /** Debug: frames the High chain's AO sampled a stale depth buffer (must stay 0). */
+  postMismatchedFrames(): number;
   /** Resolves once the post path for the current quality is built (High's chain loads lazily). */
   postReady(): Promise<void>;
   /** Draws one frame. The caller owns the frame loop. */
@@ -251,6 +253,7 @@ export function createStage(
     },
     post: () => post?.settings ?? null,
     postPasses: () => post?.passes ?? 0,
+    postMismatchedFrames: () => post?.mismatchedFrames ?? 0,
     postReady: () => postReady,
     render() {
       const halfW = camera.width / 2;
