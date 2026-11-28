@@ -37,6 +37,7 @@ interface HostfallDebug {
     camera: {
       setEdgeScroll(enabled: boolean): void;
       readonly coasting: boolean;
+      update(now: number): void;
     };
   };
   bridge: {

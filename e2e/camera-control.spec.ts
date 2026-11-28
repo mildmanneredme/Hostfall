@@ -115,9 +115,14 @@ test.describe('phone', () => {
     expect(lifted.x).toBeGreaterThan(start.x + 5);
     // Inertia keeps the camera moving after the finger lifts, then it settles.
     await expect.poll(async () => (await cam(page)).x).toBeGreaterThan(lifted.x + 1);
-    await expect
-      .poll(() => page.evaluate(() => window.hostfall!.input.camera.coasting), { timeout: 8000 })
-      .toBe(false);
+    // A slow frame advances the fling by at most 100 ms, and software GL on CI draws only a few
+    // frames a second, so waiting in real time is flaky. Step the control on a synthetic clock.
+    await page.evaluate(() => {
+      const c = window.hostfall!.input.camera;
+      let t = performance.now();
+      for (let i = 0; i < 400 && c.coasting; i++) c.update((t += 16));
+    });
+    expect(await page.evaluate(() => window.hostfall!.input.camera.coasting)).toBe(false);
 
     const w0 = (await cam(page)).width;
     await touches('touchStart', [
