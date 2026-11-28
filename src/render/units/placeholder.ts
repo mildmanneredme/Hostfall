@@ -169,6 +169,7 @@ export function buildPlaceholderUnit(recipe: PlaceholderRecipe, detail: 0 | 1 = 
   if (clips.length !== CLIP_COUNT) throw new Error('Clip table out of sync with CLIP_COUNT');
 
   const frames = new Float32Array(frameCount * vertexCount * 3);
+  const frameNormals = new Float32Array(frameCount * vertexCount * 3);
   let row = 0;
   clips.forEach((clip, clipId) => {
     for (let f = 0; f < clip.frames; f++) {
@@ -198,6 +199,17 @@ export function buildPlaceholderUnit(recipe: PlaceholderRecipe, detail: 0 | 1 = 
         frames[o] = x;
         frames[o + 1] = ty + pz.bob * recipe.scale;
         frames[o + 2] = tz - pz.lunge * recipe.scale;
+        // The normal turns with the same limb swing and body tip (no translation).
+        const nx = normals[v * 3] as number;
+        let ny = normals[v * 3 + 1] as number;
+        let nz = normals[v * 3 + 2] as number;
+        const sy = ny * Math.cos(a) - nz * Math.sin(a);
+        const sz = ny * Math.sin(a) + nz * Math.cos(a);
+        ny = sy * cosT - sz * sinT;
+        nz = sy * sinT + sz * cosT;
+        frameNormals[o] = nx;
+        frameNormals[o + 1] = ny;
+        frameNormals[o + 2] = nz;
       }
       row++;
     }
@@ -209,6 +221,7 @@ export function buildPlaceholderUnit(recipe: PlaceholderRecipe, detail: 0 | 1 = 
     normals: Float32Array.from(normals),
     indices: Uint16Array.from(indices),
     frames,
+    frameNormals,
     frameCount,
     clips,
   };
