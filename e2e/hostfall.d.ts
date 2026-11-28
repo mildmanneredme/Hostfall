@@ -46,6 +46,12 @@ interface HostfallDebug {
       readonly coasting: boolean;
       update(now: number): void;
     };
+    emit(intent: { type: string; [key: string]: unknown }): void;
+    hold(): void;
+    orders: {
+      segments(): number;
+      tracked(id: number): { kind: number; x: number; z: number }[];
+    };
     selection: {
       ids(): number[];
       squads(): { id: number; owner: number; type: number; count: number; x: number; z: number }[];

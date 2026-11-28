@@ -21,14 +21,42 @@ export const CommandType = {
   Hold: 2,
   /** Fall back to (x, z) ignoring enemies. */
   Retreat: 3,
+  /** Move to (x, z), fighting anything met on the way. `arg` as for Move. */
+  AttackMove: 4,
+  /** Set the stance named by `arg` (a {@link Stance}). Takes effect at once; x and z are ignored. */
+  Stance: 5,
+  /** Set the formation named by `arg`. Takes effect at once; x and z are ignored. */
+  Formation: 6,
+  /**
+   * Face-drag: move to (x, z), the middle of the dragged line, and finish facing `arg` brads.
+   * Frontage (the line's length in {@link FRONTAGE_UNIT_Q8} steps, 0 for the natural width) is
+   * carried in bits 1 to 7 of `flags`; see {@link frontageFlags}.
+   */
+  Face: 7,
 } as const;
 export type CommandTypeId = (typeof CommandType)[keyof typeof CommandType];
 
 /** Highest command type id the sim knows; M4 and the faction commands extend this. */
-export const MAX_COMMAND_TYPE = 3;
+export const MAX_COMMAND_TYPE = 7;
 
 /** Bit 0 of `flags`: append to the squad's order queue instead of replacing it. */
 export const CMD_QUEUE = 1;
+
+/** Stances (docs/01 section 3). Aggressive chases, Hold fights in place, Skirmish kites. */
+export const Stance = { Aggressive: 0, Hold: 1, Skirmish: 2, Passive: 3 } as const;
+export type StanceId = (typeof Stance)[keyof typeof Stance];
+export const STANCE_COUNT = 4;
+
+/** Frontage is stored in steps of 2 m (Q8), in bits 1 to 7 of `flags`: 0 to 254 m. */
+export const FRONTAGE_UNIT_Q8 = 512;
+export const FRONTAGE_MAX_STEPS = 127;
+export const FRONTAGE_FLAG_SHIFT = 1;
+
+/** The `flags` bits for a frontage of `metres` (clamped; 0 means the formation's natural width). */
+export function frontageFlags(metres: number): number {
+  const steps = Math.max(0, Math.min(FRONTAGE_MAX_STEPS, Math.round(metres / 2)));
+  return steps << FRONTAGE_FLAG_SHIFT;
+}
 
 export interface Command {
   /** Tick on which the command executes. */

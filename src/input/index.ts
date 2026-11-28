@@ -32,6 +32,16 @@ export {
   type ChooserEntry,
   type SelectionControl,
 } from './selectionControl';
+export {
+  createOrderControl,
+  holdSelected,
+  bradsOf,
+  MAX_PATH_WAYPOINTS,
+  type OrderCommand,
+  type OrderContext,
+  type OrderControl,
+} from './orderControl';
+export { createOrderTracker, OrderKind, type OrderKindId, type OrderTracker } from './orderTracker';
 export { attachPointerInput, type DomAdapter } from './domAdapter';
 
 export interface InputSystem {

@@ -22,7 +22,12 @@ export interface InitMessage {
 
 export type ToWorker =
   | InitMessage
-  | { readonly type: 'command'; readonly command: Command }
+  /**
+   * `stamp` asks the worker to set the tick itself (its current tick plus INPUT_DELAY_TICKS),
+   * which is what the player's orders use: the main thread only knows the tick of the last
+   * snapshot, which can be far behind a busy sim.
+   */
+  | { readonly type: 'command'; readonly command: Command; readonly stamp?: boolean }
   | { readonly type: 'pause'; readonly paused: boolean }
   | { readonly type: 'speed'; readonly speed: number }
   | { readonly type: 'recycle'; readonly buffer: ArrayBuffer };
