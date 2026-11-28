@@ -181,3 +181,17 @@ on Medium and High.
 unchanged at Theatre and Strategic. The phone number is still unmeasured: the product owner's
 run list in `docs/perf/art.md` records it. If a phone is still over, the next step is baking in
 a worker or at build time (M12-T1).
+
+## 2026-11-28: Desktop bindings, control groups and the temporary touch HUD (M4-T5)
+
+The docs' QWER stance row collides with WASD pan, so the defaults are: A attack-move (then click), H
+hold, Z X C V for the four stances, Shift+1 to 5 for the five formations, Ctrl (or Cmd) + 1 to 9 assigns a
+control group, 1 to 9 recalls it and a double tap jumps the camera to it, Space jumps to the last alert,
+Escape toggles pause. Pan is WASD or the arrows; zoom is +/- (also numpad and PageUp/PageDown). Chords match
+exactly, so Ctrl+1 and 1 never fire together. All of it lives in one table (`bindings.ts`) with remap
+overrides saved to localStorage; every storage access is guarded so a blocked store only loses persistence.
+
+The touch HUD is deliberately minimal and temporary (Select, Multi, Paint, Queue left; Attack, Hold,
+Deselect and the zoom rocker right; a settings fold-out). Buttons are at least 44 CSS px. Edge scroll and
+haptics are off by default and persist. The real touch HUD (army bar, minimap) comes with the UI track.
+Escape pausing is a dev convenience for now; it moves to a menu when the game has one.
