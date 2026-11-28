@@ -10,6 +10,7 @@ import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize, sampleHeight } from './terrain/heightField';
 import { bakeLight } from './terrain/lightBake';
 import { createPostPipeline, type PostPipeline } from './post/postPipeline';
+import { loadUnitModels, type UnitModelReport } from './units/manifest';
 import { createSunShadow, type SunShadow } from './look/shadows';
 import {
   LOWEST_DECOR_DENSITY,
@@ -51,6 +52,8 @@ export interface Stage {
   post(): PostPipeline['settings'] | null;
   /** Full-screen passes the last frame spent in post (0 on Low): the debug counter for art doc 1.7. */
   postPasses(): number;
+  /** Swaps in the imported unit models listed by the manifest at `url` (procedural units stay otherwise). */
+  loadModels(url: string): Promise<UnitModelReport>;
   /** Debug: frames the High chain's AO sampled a stale depth buffer (must stay 0). */
   postMismatchedFrames(): number;
   /** Resolves once the post path for the current quality is built (High's chain loads lazily). */
@@ -253,6 +256,7 @@ export function createStage(
     },
     post: () => post?.settings ?? null,
     postPasses: () => post?.passes ?? 0,
+    loadModels: (url) => loadUnitModels(units, url),
     postMismatchedFrames: () => post?.mismatchedFrames ?? 0,
     postReady: () => postReady,
     render() {

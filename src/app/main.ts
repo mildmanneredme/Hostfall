@@ -24,6 +24,23 @@ mountOverlay(overlayRoot);
 const qualityParam = params.get('quality');
 if (isQualityName(qualityParam)) stage.setQuality(qualityParam);
 
+// Imported unit models (A-T11): the manifest lists the unit types that replace their procedural
+// recipe; a missing manifest or a failed model leaves the recipe in place. `?models=sample`
+// loads the sample manifest, `?models=off` skips loading.
+const modelsParam = params.get('models');
+if (modelsParam !== 'off') {
+  const manifest =
+    modelsParam === 'sample'
+      ? './assets/units/sample-manifest.json'
+      : './assets/units/manifest.json';
+  void stage
+    .loadModels(manifest)
+    .then((report) => {
+      for (const f of report.failed) console.warn(`Unit model ${f.name} not loaded: ${f.error}`);
+    })
+    .catch((error: unknown) => console.warn('Unit models not loaded:', error));
+}
+
 // The sim runs in a worker (M2-T4): `?n=` sets the soldier count, `?slowSim=<ms>` makes every
 // tick busy-wait that long (a test hook showing the main thread stays responsive).
 const requested = Number(params.get('n') ?? 10_000);

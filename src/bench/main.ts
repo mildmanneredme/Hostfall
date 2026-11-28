@@ -37,6 +37,11 @@ const stage = createStage(
   params.water === undefined ? {} : { waterLevel: params.water },
 );
 stage.setQuality(params.quality, params.dpr);
+// `models=sample` loads the sample unit manifest before the run starts (see `ready`).
+const modelsReady =
+  params.models === 'sample'
+    ? stage.loadModels('../assets/units/sample-manifest.json')
+    : Promise.resolve(undefined);
 if (params.lod !== undefined) stage.units.setLodThresholds(forceLodThresholds(params.lod));
 const scene = createScene(
   params.scene,
@@ -174,7 +179,7 @@ function run(): void {
 if (params.autostart) {
   // High's post chain loads lazily; measure with it in place, not the interim Medium pass.
   showStatus('loading…');
-  void stage.postReady().then(run);
+  void Promise.all([stage.postReady(), modelsReady]).then(run);
 } else {
   showStatus('ready');
   const start = document.createElement('button');

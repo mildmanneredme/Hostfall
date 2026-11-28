@@ -9,6 +9,7 @@ import {
 import { MOBILE_FLOOR_LOD } from './lod';
 import { createLook } from '../look/look';
 import { createUnitRenderer } from './unitRenderer';
+import { buildShadowAsset, buildUnitAsset, UNIT_TYPES } from './unitTypes';
 
 interface Soldier {
   uid: number;
@@ -280,5 +281,59 @@ describe('grounding and standards', () => {
     const names = renderer.group.children.map((c) => c.name);
     expect(names.filter((n) => n === 'blob-shadows').length).toBe(1);
     expect(names.filter((n) => n === 'standards').length).toBe(1);
+  });
+});
+
+describe('swapping the art of a unit type (imported models)', () => {
+  const meshFor = (renderer: ReturnType<typeof setup>['renderer'], level: number) =>
+    renderer.group.children.filter((c) => (c as { isMesh?: boolean }).isMesh)[level] as unknown as {
+      geometry: { getAttribute(n: string): { count: number } };
+    };
+
+  it('replaces the meshes of the type, keeps its soldiers and frees the old geometry', () => {
+    const { apply, renderer } = setup();
+    apply(1, [
+      { uid: 1, x: 10, z: 0 },
+      { uid: 2, x: 12, z: 0 },
+    ]);
+    const before = renderer.group.children.length;
+    const old = meshFor(renderer, 0) as unknown as {
+      geometry: { addEventListener(type: string, listener: () => void): void };
+    };
+    let disposed = false;
+    old.geometry.addEventListener('dispose', () => (disposed = true));
+    // Unit type 0 takes the skein-crew art, a different mesh.
+    const type = UNIT_TYPES.find((t) => t.name === 'skein-crew')!;
+    renderer.setUnitAssets(0, {
+      l0: buildUnitAsset(type, 0),
+      l1: buildUnitAsset(type, 1),
+      proxy: buildShadowAsset(type),
+    });
+    expect(disposed).toBe(true);
+    // The same number of meshes and casters as before: nothing leaks or duplicates.
+    expect(renderer.group.children.length).toBe(before);
+    // A mesh with the new art's vertex count is now in the group (new meshes are appended).
+    const counts = renderer.group.children.map(
+      (c) =>
+        (
+          c as unknown as { geometry?: { getAttribute(n: string): { count: number } | undefined } }
+        ).geometry?.getAttribute('position')?.count,
+    );
+    expect(counts).toContain(buildUnitAsset(type, 0).vertexCount);
+    // The soldiers are still there.
+    expect(renderer.instanceData(0)[0]).toBeDefined();
+    expect(() => renderer.setFrame(0.5, 3)).not.toThrow();
+  });
+
+  it('rejects an unknown unit type', () => {
+    const { renderer } = setup();
+    const type = UNIT_TYPES[0]!;
+    expect(() =>
+      renderer.setUnitAssets(999, {
+        l0: buildUnitAsset(type, 0),
+        l1: buildUnitAsset(type, 1),
+        proxy: buildShadowAsset(type),
+      }),
+    ).toThrow();
   });
 });
