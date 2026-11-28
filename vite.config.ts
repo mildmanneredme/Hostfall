@@ -27,7 +27,17 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
-    rollupOptions: {
+    rolldownOptions: {
+      output: {
+        // Named so the bundle report and cache headers say what each chunk is: three.js,
+        // and the engine code that the game and the bench page share.
+        codeSplitting: {
+          groups: [
+            { name: 'three', test: /node_modules[\\/]three/ },
+            { name: 'engine', test: /src[\\/](render|sim)[\\/]/ },
+          ],
+        },
+      },
       // The game at / and the benchmark page at /bench/ are separate entries.
       input: {
         main: resolve(import.meta.dirname, 'index.html'),

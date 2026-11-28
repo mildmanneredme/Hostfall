@@ -64,13 +64,13 @@ describe('clash scene', () => {
   };
 
   it('walks, then fights, then soldiers fall', () => {
-    const early = states(10); // 1 s in: marching
+    const early = states(0); // a run opens two seconds before contact: still marching
     expect(early[1]).toBeGreaterThan(9_000);
     expect(early[3]).toBe(0);
-    const fighting = states(200); // 20 s in: past contact
+    const fighting = states(100); // 10 s on: in the fight, casualties still growing
     expect(fighting[2]).toBeGreaterThan(0);
     expect(fighting[3]).toBeGreaterThan(0);
-    const late = states(500);
+    const late = states(500); // casualties have reached their cap
     expect(late[3]).toBeGreaterThan(fighting[3]!);
   });
 

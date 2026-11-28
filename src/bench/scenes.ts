@@ -37,6 +37,9 @@ const MAX_CASUALTIES = 0.6;
 /** The `pan` scene freezes the clash at this time, mid-fight. */
 const FROZEN_AT = 20;
 
+const SIN_PITCH = Math.sin((55 * Math.PI) / 180);
+const FRAME_MARGIN = 16; // metres of ground around the fight when framing it
+
 const WALK = 1;
 const IDLE = 0;
 const ATTACK = 2;
@@ -51,13 +54,15 @@ function unit(uid: number): number {
   return (h >>> 0) / 4294967296;
 }
 
-function createClash(
-  soldiers: number,
-  mapSize: number,
-  frozenAt?: number,
-): BenchScene['write'] & {
+interface Clash {
+  write: BenchScene['write'];
   total: number;
-} {
+  /** Ground metres across and along the field once the armies are in contact. */
+  fieldWidth: number;
+  fieldDepth: number;
+}
+
+function createClash(soldiers: number, mapSize: number, frozenAt?: number): Clash {
   const perArmy = Math.floor(soldiers / (2 * SQUAD_SIZE));
   const rows = Math.max(1, Math.ceil(perArmy / COLS));
   // Centre-to-centre distance of the two front ranks at the start, and how far each army
@@ -65,8 +70,11 @@ function createClash(
   const separation = mapSize - 2 * MARGIN - PITCH - 2 * (COLS - 1) * PITCH;
   const travel = Math.max(0, (separation - (CONTACT_GAP + SQUAD_WIDTH)) / 2);
   const engageAt = travel / SPEED;
+  // A run starts two seconds before contact, so the measured seconds are the fight (the
+  // approach is what `march` covers) and both armies are on screen together.
+  const startAt = Math.max(0, engageAt - 2);
   const write = (writer: SnapshotWriter, tick: number): void => {
-    const t = frozenAt !== undefined ? frozenAt : tick * TICK_SECONDS;
+    const t = frozenAt !== undefined ? frozenAt : startAt + tick * TICK_SECONDS;
     const advance = Math.min(SPEED * t, travel);
     const fightT = Math.max(0, t - engageAt);
     const casualties = Math.min(MAX_CASUALTIES, fightT / FIGHT_RAMP);
@@ -114,16 +122,21 @@ function createClash(
     }
     writer.finish();
   };
-  return Object.assign(write, { total: 2 * perArmy * SQUAD_SIZE });
+  return {
+    write,
+    total: 2 * perArmy * SQUAD_SIZE,
+    fieldWidth: mapSize - 2 * MARGIN - 2 * travel,
+    fieldDepth: rows * PITCH,
+  };
 }
 
 /** Sweeps zoom from the whole map down to Close and back, panning along the front. */
-function panCamera(elapsed: number, seconds: number, camera: GameCamera): void {
+function panCamera(mapSize: number, elapsed: number, seconds: number, camera: GameCamera): void {
   const p = seconds > 0 ? elapsed / seconds : 0;
   const stops = camera.zoomStops();
   const k = (1 - Math.cos(2 * Math.PI * p)) / 2; // 0 at the ends, 1 in the middle
   camera.setWidth(stops.Strategic + (stops.Close - stops.Strategic) * k);
-  const mid = stops.Strategic / 2;
+  const mid = mapSize / 2;
   camera.panTo(mid + 60 * Math.sin(2 * Math.PI * p), mid + 90 * Math.sin(4 * Math.PI * p));
 }
 
@@ -137,17 +150,28 @@ export function createScene(name: SceneName, soldiers: number, mapSize: number):
       camera: (_elapsed, _seconds, camera) => camera.setWidth(camera.zoomStops().Theatre),
     };
   }
-  const write = createClash(soldiers, mapSize, name === 'pan' ? FROZEN_AT : undefined);
+  const clash = createClash(soldiers, mapSize, name === 'pan' ? FROZEN_AT : undefined);
+  const { write, total } = clash;
   if (name === 'clash') {
     return {
       name,
-      soldiers: write.total,
+      soldiers: total,
       write,
       camera: (_elapsed, _seconds, camera) => {
-        camera.setWidth(camera.zoomStops().Battle);
+        // Frame the whole fight: wide enough for the field's width, and for its depth at
+        // this screen's aspect ratio (the zoom clamps at the whole map).
+        const aspect = camera.width / (camera.groundDepth * SIN_PITCH);
+        camera.setWidth(
+          Math.max(clash.fieldWidth, clash.fieldDepth * aspect * SIN_PITCH) + FRAME_MARGIN,
+        );
         camera.panTo(mapSize / 2, mapSize / 2);
       },
     };
   }
-  return { name, soldiers: write.total, write, camera: panCamera };
+  return {
+    name,
+    soldiers: total,
+    write,
+    camera: (elapsed, seconds, camera) => panCamera(mapSize, elapsed, seconds, camera),
+  };
 }
