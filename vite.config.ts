@@ -1,12 +1,38 @@
 import preact from '@preact/preset-vite';
-import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
+import { defineConfig, type Connect, type Plugin } from 'vite';
+
+/** `/bench?scene=clash` works like on GitHub Pages: it redirects to the `/bench/` page. */
+function benchRedirect(): Plugin {
+  const middleware: Connect.NextHandleFunction = (req, res, next) => {
+    if (req.url && /^\/bench(\?|$)/.test(req.url)) {
+      res.statusCode = 302;
+      res.setHeader('Location', req.url.replace('/bench', '/bench/'));
+      res.end();
+      return;
+    }
+    next();
+  };
+  return {
+    name: 'bench-redirect',
+    configureServer: (server) => void server.middlewares.use(middleware),
+    configurePreviewServer: (server) => void server.middlewares.use(middleware),
+  };
+}
 
 export default defineConfig({
-  plugins: [preact()],
+  plugins: [preact(), benchRedirect()],
   // Relative base so the build works from any static host path (GitHub Pages).
   base: './',
   build: {
     target: 'es2022',
     sourcemap: true,
+    rollupOptions: {
+      // The game at / and the benchmark page at /bench/ are separate entries.
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        bench: resolve(import.meta.dirname, 'bench/index.html'),
+      },
+    },
   },
 });
