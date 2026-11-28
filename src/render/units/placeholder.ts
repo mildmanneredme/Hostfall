@@ -35,6 +35,13 @@ const BODY: readonly Part[] = [
   { role: 'armR', size: [0.14, 0.65, 0.14], centre: [0.34, 1.12, 0] },
 ];
 
+/** Reduced body for L1: arms are dropped and both legs become one box, so 4 boxes in all. */
+const LOW_BODY: readonly Part[] = [
+  { role: 'torso', size: [0.5, 0.7, 0.3], centre: [0, 1.15, 0] },
+  { role: 'head', size: [0.28, 0.28, 0.28], centre: [0, 1.67, 0] },
+  { role: 'torso', size: [0.46, 0.8, 0.22], centre: [0, 0.4, 0] },
+];
+
 const PROPS: Record<PropKind, { role: Role; part: Part }> = {
   rifle: {
     role: 'armR',
@@ -117,10 +124,14 @@ const CLIPS: readonly Omit<ClipInfo, 'start'>[] = [
   { name: 'die', frames: 12, fps: 12, loop: false },
 ];
 
-/** Builds a placeholder unit: rest mesh plus baked frames for idle, walk, attack and die. */
-export function buildPlaceholderUnit(recipe: PlaceholderRecipe): UnitAsset {
+/**
+ * Builds a placeholder unit: rest mesh plus baked frames for idle, walk, attack and die.
+ * `detail` 0 is the full mesh (7 boxes, 84 triangles), 1 the reduced L1 mesh (4 boxes,
+ * 48 triangles) with the same clips.
+ */
+export function buildPlaceholderUnit(recipe: PlaceholderRecipe, detail: 0 | 1 = 0): UnitAsset {
   const prop = PROPS[recipe.prop];
-  const parts: readonly Part[] = [...BODY, prop.part];
+  const parts: readonly Part[] = [...(detail === 0 ? BODY : LOW_BODY), prop.part];
 
   // Gather unit-scale box geometry for every part into one indexed mesh.
   const positions: number[] = [];

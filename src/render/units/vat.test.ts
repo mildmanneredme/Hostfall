@@ -40,6 +40,17 @@ describe('placeholder unit asset', () => {
   });
 });
 
+describe('L1 placeholder asset', () => {
+  const low = buildPlaceholderUnit({ scale: 1, width: 1, prop: 'rifle' }, 1);
+
+  it('is a reduced mesh with the same clip layout', () => {
+    expect(low.indices.length / 3).toBe(48);
+    expect(asset.indices.length / 3).toBe(84);
+    expect(low.clips).toEqual(asset.clips);
+    expect(low.frames.length).toBe(low.vertexCount * low.frameCount * 3);
+  });
+});
+
 describe('vertex animation texture', () => {
   it('stores one texel per vertex per frame with x = vertex and y = frame', () => {
     const texture = createVatTexture(asset);

@@ -46,12 +46,17 @@ export function createStage(container: HTMLElement): Stage {
     heightTexture: terrain.heightTexture,
     samples: terrain.samples,
     cellSize: terrain.cellSize,
+    renderer,
   });
   scene.add(units.group);
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
+  let viewportWidth = 1;
+  const view = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, pixelsPerMetre: 1 };
+
   function resize(width: number, height: number): void {
     const w = Math.max(1, Math.floor(width));
+    viewportWidth = w;
     const h = Math.max(1, Math.floor(height));
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
@@ -74,6 +79,14 @@ export function createStage(container: HTMLElement): Stage {
     terrain,
     units,
     render() {
+      const halfW = camera.width / 2;
+      const halfD = camera.groundDepth / 2;
+      view.minX = camera.centreX - halfW;
+      view.maxX = camera.centreX + halfW;
+      view.minZ = camera.centreZ - halfD;
+      view.maxZ = camera.centreZ + halfD;
+      view.pixelsPerMetre = viewportWidth / camera.width;
+      units.setView(view);
       renderer.render(scene, camera.camera);
       frameStats.calls = info.render.calls;
       frameStats.triangles = info.render.triangles;

@@ -5,7 +5,7 @@ test('10,000 soldiers render in one draw call per unit type', async ({ page }) =
   const stage = page.locator('#stage');
   await expect(stage).toHaveAttribute('data-draw-calls', /^[1-9]\d*$/);
   await expect(page.getByTestId('debug-stats')).toContainText('10000 soldiers');
-  // Terrain (4) plus one call per unit type (4).
+  // Terrain (4) plus one call per unit type (4): the default Theatre zoom draws L2 impostors.
   expect(Number(await stage.getAttribute('data-draw-calls'))).toBe(8);
   await expect(page.getByTestId('debug-writes')).toContainText(/instance writes \(\d+\.\d\/s\)/);
 });
@@ -20,7 +20,11 @@ test('instance buffers change only when a snapshot is applied, never per frame',
   const read = () =>
     page.evaluate(() => {
       const units = window.hostfall!.stage.units;
-      return { writes: units.stats.snapshotWrites, versions: units.bufferVersions() };
+      return {
+        writes: units.stats.snapshotWrites,
+        versions: units.bufferVersions(),
+        drawn: units.drawnCounts(),
+      };
     });
 
   const before = await read();
@@ -37,12 +41,12 @@ test('instance buffers change only when a snapshot is applied, never per frame',
   );
   expect(await read()).toEqual(before);
 
-  // Exactly one snapshot: the write counter goes up by one and every type's buffer
-  // uploads exactly once.
+  // Exactly one snapshot: the write counter goes up by one and every type that draws
+  // anything uploads its buffer exactly once (a type culled to nothing uploads nothing).
   await page.evaluate(() => window.hostfall?.step());
   const after = await read();
   expect(after.writes).toBe(before.writes + 1);
-  expect(after.versions).toEqual(before.versions.map((v) => v + 1));
+  expect(after.versions).toEqual(before.versions.map((v, t) => v + (after.drawn[t]! > 0 ? 1 : 0)));
 });
 
 test('soldier count follows the n parameter and is capped', async ({ page }) => {

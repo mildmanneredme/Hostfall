@@ -7,42 +7,101 @@ import {
   InterleavedBufferAttribute,
   Mesh,
   type ShaderMaterial,
+  type WebGLRenderer,
 } from 'three';
 import { FLAG_FRESH, MAX_SOLDIERS, type SnapshotReader } from '../../sim/snapshot';
 import { createUnitMaterial } from '../materials/unitMaterial';
+import {
+  MAX_SQUADS,
+  SquadBounds,
+  createRect,
+  expandRect,
+  rectContains,
+  type Rect,
+} from './culling';
+import {
+  bakeImpostorAtlas,
+  createIconMaterial,
+  createImpostorMaterial,
+  createQuadGeometry,
+  type ImpostorBake,
+} from './impostor';
+import {
+  LOD_L0,
+  LOD_L1,
+  LOD_L2,
+  LOD_L3,
+  STANDARD_LOD,
+  pickLod,
+  soldierHeightPx,
+  type Lod,
+  type LodThresholds,
+} from './lod';
 import { buildUnitAsset, UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
 import { clipTable, createVatTexture } from './vat';
 
 /** Floats per instance: aPos (4), aMeta (4), aAnim (clip id, start time, 2 spare). */
 const FLOATS = 12;
+const UID_MASK = MAX_SOLDIERS - 1;
+
+/** Culling margin beyond the view: this fraction of the view width, plus a fixed allowance. */
+const CULL_PAD_FRACTION = 0.25;
+/** Soldiers move at most this far between snapshots (metres), and a squad's bounds lag it. */
+const MOVE_ALLOWANCE = 6;
+/** Terrain relief shifts a soldier on screen by up to about this many ground metres along z. */
+const ELEVATION_ALLOWANCE = 20;
+/** Squad icon half-size in CSS pixels (L3). */
+const ICON_HALF_PX = 7;
 
 export interface UnitRendererStats {
   /** Snapshots written into the instance buffers since start. One write per snapshot. */
   snapshotWrites: number;
   /** Soldiers in the last snapshot. */
   soldiers: number;
+  /** Soldiers in squads that survived culling (what the GPU holds). */
+  drawn: number;
+  /** Squads in the last snapshot. */
+  squads: number;
+  /** Squads that were culled. */
+  culledSquads: number;
+  /** Current level of detail, 0 to 3. */
+  lod: Lod;
+}
+
+/** The visible ground rectangle and zoom, supplied every frame by the stage. */
+export interface UnitView extends Rect {
+  /** CSS pixels per ground metre across the screen width. */
+  readonly pixelsPerMetre: number;
 }
 
 interface TypeBatch {
-  readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
+  /** Full per-soldier instance data of the last snapshot, never uploaded directly. */
+  readonly master: Float32Array;
+  readonly masterSquad: Uint16Array;
+  total: number;
+  /** The culled, compacted data that the GPU draws. Shared by all LODs of the type. */
   readonly buffer: InstancedInterleavedBuffer;
   readonly data: Float32Array;
-  count: number;
+  drawn: number;
+  /** Meshes for L0, L1 and L2; L2 is absent when no WebGL renderer was supplied. */
+  readonly meshes: (Mesh<InstancedBufferGeometry, ShaderMaterial> | undefined)[];
 }
 
 export interface UnitRenderer {
-  /** Add to the scene: one mesh, so one draw call, per unit type. */
+  /** Add to the scene. One draw call per unit type for the active LOD, plus icons at L3. */
   readonly group: Group;
   readonly stats: UnitRendererStats;
-  /** Upload version of each unit type's instance buffer; changes only when a snapshot is applied. */
+  /** Upload version of each unit type's instance buffer; changes only when it is rewritten. */
   bufferVersions(): number[];
+  /** Soldiers each unit type draws after culling. */
+  drawnCounts(): number[];
   /** The interleaved instance data of a unit type (read it, never write it): for tests and debugging. */
   instanceData(unitType: number): Float32Array;
   /**
    * Writes a snapshot into the instance buffers. Call once per snapshot (10 Hz): this and
-   * nothing else touches the buffers. Soldiers are paired with their previous position by
-   * uid (architecture doc 4.5), so a death or a soldier entering or leaving view affects
-   * only that soldier. `nowSeconds` stamps clips that start in this snapshot.
+   * culling are the only things that touch the buffers. Soldiers are paired with their
+   * previous position by uid (architecture doc 4.5), so a death or a soldier entering or
+   * leaving view affects only that soldier. `nowSeconds` stamps clips that start here.
    */
   applySnapshot(reader: SnapshotReader, nowSeconds: number): void;
   /**
@@ -50,6 +109,13 @@ export interface UnitRenderer {
    * and the current time in seconds, on the same clock as `applySnapshot`.
    */
   setFrame(alpha: number, nowSeconds: number): void;
+  /**
+   * Per-frame view: picks the level of detail and, when the view leaves the padded culling
+   * rectangle, re-culls. Buffers are rewritten only in that case or on a snapshot.
+   */
+  setView(view: UnitView): void;
+  /** Replaces the LOD thresholds, for quality presets and the governor. */
+  setLodThresholds(thresholds: LodThresholds): void;
   dispose(): void;
 }
 
@@ -58,62 +124,143 @@ export interface UnitRendererOptions {
   readonly samples: number;
   readonly cellSize: number;
   readonly capacity?: number;
+  /** Needed to bake L2 impostor atlases at load; without it L2 falls back to the L1 mesh. */
+  readonly renderer?: WebGLRenderer;
+}
+
+function createInstancedGeometry(
+  positions: Float32Array,
+  normals: Float32Array | undefined,
+  indices: Uint16Array,
+  buffer: InstancedInterleavedBuffer,
+): InstancedBufferGeometry {
+  const geometry = new InstancedBufferGeometry();
+  geometry.setIndex(new BufferAttribute(indices, 1));
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  if (normals) geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+  geometry.setAttribute('aPos', new InterleavedBufferAttribute(buffer, 4, 0));
+  geometry.setAttribute('aMeta', new InterleavedBufferAttribute(buffer, 4, 4));
+  geometry.setAttribute('aAnim', new InterleavedBufferAttribute(buffer, 4, 8));
+  geometry.instanceCount = 0;
+  return geometry;
 }
 
 /**
- * Instanced soldier renderer: one draw call per unit type. All motion is interpolated in
- * the vertex shader between the two most recent snapshots, so the CPU does no per-soldier
- * work in the frame loop; instance buffers change only inside {@link UnitRenderer.applySnapshot}.
+ * Instanced soldier renderer: one draw call per unit type for the active LOD. All motion is
+ * interpolated in the vertex shader between the two most recent snapshots, so the CPU does
+ * no per-soldier work in the frame loop; instance buffers change only inside
+ * {@link UnitRenderer.applySnapshot} and when the view leaves the padded culling rectangle.
  */
 export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const capacity = options.capacity ?? MAX_SOLDIERS;
   const group = new Group();
   const batches: TypeBatch[] = [];
   const textures: DataTexture[] = [];
+  const geometries: InstancedBufferGeometry[] = [];
   const materials: ShaderMaterial[] = [];
+  const bakes: ImpostorBake[] = [];
+  const quad = createQuadGeometry();
+
+  const common = {
+    heightTexture: options.heightTexture,
+    samples: options.samples,
+    cellSize: options.cellSize,
+  };
 
   for (const type of UNIT_TYPES) {
-    const asset = buildUnitAsset(type);
-    const vat = createVatTexture(asset);
-    textures.push(vat);
-    const geometry = new InstancedBufferGeometry();
-    geometry.setIndex(new BufferAttribute(asset.indices, 1));
-    geometry.setAttribute('position', new BufferAttribute(asset.positions, 3));
-    geometry.setAttribute('normal', new BufferAttribute(asset.normals, 3));
-
     const data = new Float32Array(capacity * FLOATS);
     const buffer = new InstancedInterleavedBuffer(data, FLOATS, 1);
-    geometry.setAttribute('aPos', new InterleavedBufferAttribute(buffer, 4, 0));
-    geometry.setAttribute('aMeta', new InterleavedBufferAttribute(buffer, 4, 4));
-    geometry.setAttribute('aAnim', new InterleavedBufferAttribute(buffer, 4, 8));
-    geometry.instanceCount = 0;
+    const meshes: TypeBatch['meshes'] = [];
 
-    const material = createUnitMaterial({
-      heightTexture: options.heightTexture,
-      samples: options.samples,
-      cellSize: options.cellSize,
-      baseColour: type.baseColour,
-      vat,
-      clips: clipTable(asset),
+    // L0 and L1: baked meshes with vertex animation textures; L1 at half frame rate.
+    for (const detail of [0, 1] as const) {
+      const asset = buildUnitAsset(type, detail);
+      const vat = createVatTexture(asset);
+      textures.push(vat);
+      const geometry = createInstancedGeometry(
+        asset.positions,
+        asset.normals,
+        asset.indices,
+        buffer,
+      );
+      geometries.push(geometry);
+      const material = createUnitMaterial({
+        ...common,
+        baseColour: type.baseColour,
+        vat,
+        clips: clipTable(asset),
+        fpsScale: detail === 0 ? 1 : 0.5,
+      });
+      materials.push(material);
+      const mesh = new Mesh(geometry, material);
+      mesh.frustumCulled = false; // instance positions live in the buffer
+      mesh.visible = false;
+      group.add(mesh);
+      meshes.push(mesh);
+
+      // L2: baked from the L1 mesh, so reuse its asset and texture while they are in hand.
+      if (detail === 1 && options.renderer) {
+        const bake = bakeImpostorAtlas(options.renderer, asset, vat, type.baseColour);
+        bakes.push(bake);
+        const impostorGeometry = createInstancedGeometry(
+          quad.positions,
+          undefined,
+          quad.indices,
+          buffer,
+        );
+        geometries.push(impostorGeometry);
+        const impostorMaterial = createImpostorMaterial({
+          ...common,
+          atlas: bake.target.texture as unknown as DataTexture,
+          clips: clipTable(asset),
+        });
+        materials.push(impostorMaterial);
+        const impostor = new Mesh(impostorGeometry, impostorMaterial);
+        impostor.frustumCulled = false;
+        impostor.visible = false;
+        group.add(impostor);
+        meshes.push(impostor);
+      }
+    }
+
+    batches.push({
+      master: new Float32Array(capacity * FLOATS),
+      masterSquad: new Uint16Array(capacity),
+      total: 0,
+      buffer,
+      data,
+      drawn: 0,
+      meshes,
     });
-    materials.push(material);
-
-    const mesh = new Mesh(geometry, material);
-    // Instance positions live in the buffer, so CPU bounds are meaningless; M1-T4 adds
-    // per-squad culling against a padded view rectangle.
-    mesh.frustumCulled = false;
-    mesh.visible = false;
-    group.add(mesh);
-    batches.push({ mesh, buffer, data, count: 0 });
   }
+
+  // L3 squad icons: one instanced diamond per squad, written once per snapshot.
+  const iconData = new Float32Array(MAX_SQUADS * 4);
+  const iconBuffer = new InstancedInterleavedBuffer(iconData, 4, 1);
+  const iconGeometry = new InstancedBufferGeometry();
+  iconGeometry.setIndex(new BufferAttribute(quad.indices, 1));
+  iconGeometry.setAttribute('position', new BufferAttribute(quad.positions, 3));
+  iconGeometry.setAttribute('aIcon', new InterleavedBufferAttribute(iconBuffer, 4, 0));
+  iconGeometry.instanceCount = 0;
+  const iconMaterial = createIconMaterial(common);
+  const iconMesh = new Mesh(iconGeometry, iconMaterial);
+  iconMesh.frustumCulled = false;
+  iconMesh.visible = false;
+  group.add(iconMesh);
 
   const starts = new Int32Array(UNIT_TYPE_COUNT);
   const counts = new Int32Array(UNIT_TYPE_COUNT);
-  const stats: UnitRendererStats = { snapshotWrites: 0, soldiers: 0 };
+  const stats: UnitRendererStats = {
+    snapshotWrites: 0,
+    soldiers: 0,
+    drawn: 0,
+    squads: 0,
+    culledSquads: 0,
+    lod: LOD_L2,
+  };
 
   // Per-uid previous state, allocated once. seenIn holds tick + 1 of the last applied
   // snapshot containing the uid (0 = never seen).
-  const uidMask = MAX_SOLDIERS - 1;
   const prevX = new Float32Array(MAX_SOLDIERS);
   const prevZ = new Float32Array(MAX_SOLDIERS);
   const prevHeading = new Float32Array(MAX_SOLDIERS);
@@ -122,28 +269,108 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const animStart = new Float32Array(MAX_SOLDIERS);
   let lastApplied = 0xffffffff; // tick + 1 of the previously applied snapshot; no match at start
 
+  // Culling and LOD state.
+  const bounds = new SquadBounds();
+  const squadVisible = new Uint8Array(MAX_SQUADS);
+  const viewRect = createRect();
+  const cullRect = createRect();
+  let culling = false; // false until the first setView: everything is drawn
+  let haveSnapshot = false;
+  let lod: Lod = LOD_L2;
+  let thresholds = STANDARD_LOD;
+
+  /** Shows the mesh for the current LOD where something is drawn. */
+  function applyLodVisibility(): void {
+    for (const batch of batches) {
+      const [l0, l1, l2] = batch.meshes;
+      const coarse = l2 ?? l1; // no impostors: L2 uses the L1 mesh
+      const active =
+        lod === LOD_L0 ? l0 : lod === LOD_L1 ? l1 : lod === LOD_L2 ? coarse : undefined;
+      for (const mesh of batch.meshes) {
+        if (mesh) mesh.visible = mesh === active && batch.drawn > 0;
+      }
+    }
+    iconMesh.visible = lod === LOD_L3 && iconGeometry.instanceCount > 0;
+  }
+
+  /** Compacts the soldiers of visible squads into the GPU buffers. One upload per type. */
+  function cull(): void {
+    let drawnTotal = 0;
+    let culledSquads = 0;
+    for (let k = 0; k < bounds.present; k++) {
+      const s = bounds.active[k]!;
+      const visible = !culling || bounds.visible(s, cullRect);
+      squadVisible[s] = visible ? 1 : 0;
+      if (!visible) culledSquads++;
+    }
+    for (const batch of batches) {
+      const { master, masterSquad, data } = batch;
+      let n = 0;
+      for (let j = 0; j < batch.total; j++) {
+        if (squadVisible[masterSquad[j]! & (MAX_SQUADS - 1)] === 0) continue;
+        const from = j * FLOATS;
+        const to = n * FLOATS;
+        for (let f = 0; f < FLOATS; f++) data[to + f] = master[from + f]!;
+        n++;
+      }
+      batch.drawn = n;
+      for (const mesh of batch.meshes) if (mesh) mesh.geometry.instanceCount = n;
+      batch.buffer.clearUpdateRanges();
+      if (n > 0) {
+        batch.buffer.addUpdateRange(0, n * FLOATS);
+        batch.buffer.needsUpdate = true;
+      }
+      drawnTotal += n;
+    }
+    stats.drawn = drawnTotal;
+    stats.culledSquads = culledSquads;
+    applyLodVisibility();
+  }
+
+  function writeIcons(): void {
+    const n = bounds.present;
+    for (let k = 0; k < n; k++) {
+      const s = bounds.active[k]!;
+      const o = k * 4;
+      iconData[o] = (bounds.minX[s]! + bounds.maxX[s]!) / 2;
+      iconData[o + 1] = (bounds.minZ[s]! + bounds.maxZ[s]!) / 2;
+      iconData[o + 2] = bounds.owner[s]!;
+      iconData[o + 3] = bounds.count[s]!;
+    }
+    iconGeometry.instanceCount = n;
+    iconBuffer.clearUpdateRanges();
+    if (n > 0) {
+      iconBuffer.addUpdateRange(0, n * 4);
+      iconBuffer.needsUpdate = true;
+    }
+  }
+
   return {
     group,
     stats,
     bufferVersions: () => batches.map((b) => b.buffer.version),
+    drawnCounts: () => batches.map((b) => b.drawn),
     instanceData: (t) => batches[t]!.data,
     applySnapshot(reader, nowSeconds) {
       const tickPlusOne = (reader.tick + 1) >>> 0;
       reader.typeRanges(starts, counts, UNIT_TYPE_COUNT);
+      bounds.reset();
       let total = 0;
       for (let t = 0; t < UNIT_TYPE_COUNT; t++) {
         const batch = batches[t];
         if (!batch) continue;
         const n = Math.min(counts[t] ?? 0, capacity);
         const first = starts[t] ?? 0;
-        const data = batch.data;
+        const data = batch.master;
         for (let j = 0; j < n; j++) {
           const i = first + j;
           const o = j * FLOATS;
-          const uid = reader.uid(i) & uidMask;
+          const uid = reader.uid(i) & UID_MASK;
           const x = reader.x(i);
           const z = reader.z(i);
           const heading = reader.heading(i);
+          const owner = reader.owner(i);
+          const squad = reader.squadId(i);
           const continuous = seenIn[uid] === lastApplied && (reader.flags(i) & FLAG_FRESH) === 0;
           data[o] = continuous ? prevX[uid]! : x;
           data[o + 1] = continuous ? prevZ[uid]! : z;
@@ -151,7 +378,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
           data[o + 2] = x;
           data[o + 3] = z;
           data[o + 5] = heading;
-          data[o + 6] = reader.owner(i);
+          data[o + 6] = owner;
           data[o + 7] = reader.animSeed(i);
           // A clip's start time is when its state first appeared for this uid; an unchanged
           // state keeps it, and a snap (new, returning or fresh soldier) restarts it.
@@ -164,19 +391,18 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
           prevZ[uid] = z;
           prevHeading[uid] = heading;
           seenIn[uid] = tickPlusOne;
+          batch.masterSquad[j] = squad;
+          bounds.add(squad, x, z, owner);
         }
-        batch.count = n;
-        batch.mesh.geometry.instanceCount = n;
-        batch.mesh.visible = n > 0;
-        batch.buffer.clearUpdateRanges();
-        if (n > 0) {
-          batch.buffer.addUpdateRange(0, n * FLOATS);
-          batch.buffer.needsUpdate = true;
-        }
+        batch.total = n;
         total += n;
       }
       lastApplied = tickPlusOne;
+      haveSnapshot = true;
       stats.soldiers = total;
+      stats.squads = bounds.present;
+      writeIcons();
+      cull();
       stats.snapshotWrites++;
     },
     setFrame(alpha, nowSeconds) {
@@ -186,10 +412,43 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         m.uniforms['uTime']!.value = nowSeconds;
       }
     },
+    setView(view) {
+      viewRect.minX = view.minX;
+      viewRect.maxX = view.maxX;
+      viewRect.minZ = view.minZ;
+      viewRect.maxZ = view.maxZ;
+
+      const heightPx = soldierHeightPx(view.pixelsPerMetre, 1);
+      const next = pickLod(heightPx, thresholds, lod);
+      if (next !== lod) {
+        lod = next;
+        stats.lod = lod;
+        applyLodVisibility();
+      }
+      iconMaterial.uniforms['uIconSize']!.value =
+        ICON_HALF_PX / Math.max(1e-6, view.pixelsPerMetre);
+
+      // Re-cull when the view leaves the padded rectangle, or has shrunk so far inside it
+      // (zooming in) that most of what is uploaded is wasted.
+      const pad = (view.maxX - view.minX) * CULL_PAD_FRACTION + MOVE_ALLOWANCE;
+      const idealWidth = view.maxX - view.minX + 2 * pad;
+      const stale = cullRect.maxX - cullRect.minX > 2 * idealWidth;
+      if (!culling || stale || !rectContains(cullRect, viewRect)) {
+        expandRect(viewRect, pad, pad + ELEVATION_ALLOWANCE, cullRect);
+        culling = true;
+        if (haveSnapshot) cull();
+      }
+    },
+    setLodThresholds(next) {
+      thresholds = next;
+    },
     dispose() {
-      for (const b of batches) b.mesh.geometry.dispose();
-      for (const t of textures) t.dispose();
+      for (const g of geometries) g.dispose();
+      iconGeometry.dispose();
       for (const m of materials) m.dispose();
+      iconMaterial.dispose();
+      for (const t of textures) t.dispose();
+      for (const b of bakes) b.dispose();
     },
   };
 }

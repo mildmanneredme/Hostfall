@@ -10,4 +10,6 @@ export const debugStats = signal({
   writesPerSecond: 0,
   drawCalls: 0,
   triangles: 0,
+  drawn: 0,
+  lod: 2,
 });
