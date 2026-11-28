@@ -1,4 +1,5 @@
 import { MAPS } from '../data/maps';
+import { createInput, type Intent } from '../input';
 import { MAX_SOLDIERS } from '../sim/snapshot';
 import { isQualityName } from '../render/quality';
 import { createStage } from '../render/stage';
@@ -104,6 +105,16 @@ const meter = createFpsMeter((value, ms) => {
   stageRoot.dataset['triangles'] = String(triangles);
 });
 
+// Input (M4-T1): pointer events become intents on a bus. Picking (T3) and the camera and
+// command handlers (T2, T4) subscribe to it; until then the intents are only logged for `?debug`.
+const inputTarget = stageRoot.querySelector<HTMLElement>('canvas#game') ?? stageRoot;
+const input = createInput(inputTarget, { hit: () => 'none', hasSelection: () => false });
+const intentLog: Intent[] = [];
+input.bus.subscribe((intent) => {
+  if (intentLog.length >= 200) intentLog.shift();
+  intentLog.push(intent);
+});
+
 // `?debug` exposes the camera for tests and manual poking from the console.
 if (params.has('debug')) {
   (window as unknown as { hostfall: unknown }).hostfall = {
@@ -118,6 +129,7 @@ if (params.has('debug')) {
         stepWaiter = resolve;
       }),
     bridge,
+    input: { intents: intentLog, mapper: input.mapper },
   };
 }
 
