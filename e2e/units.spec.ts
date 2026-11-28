@@ -7,7 +7,7 @@ test('10,000 soldiers render in one draw call per unit type', async ({ page }) =
   await expect(page.getByTestId('debug-stats')).toContainText('10000 soldiers');
   // Terrain (4) plus one call per unit type (4): the default Theatre zoom draws L2 impostors.
   // The first frames can draw terrain only, until the worker's first snapshot arrives.
-  await expect(stage).toHaveAttribute('data-draw-calls', '8');
+  await expect(stage).toHaveAttribute('data-draw-calls', '9');
   await expect(page.getByTestId('debug-writes')).toContainText(/instance writes \(\d+\.\d\/s\)/);
 });
 

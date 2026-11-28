@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-test('terrain renders in 4 or fewer draw calls', async ({ page }) => {
+test('terrain renders in 4 chunk draws plus one for the cloud sea', async ({ page }) => {
   // No soldiers, so the count is terrain only.
   await page.goto('/?debug&n=0');
   const stage = page.locator('#stage');
   await expect(stage).toHaveAttribute('data-draw-calls', /^[1-9]\d*$/);
   const calls = Number(await stage.getAttribute('data-draw-calls'));
   const triangles = Number(await stage.getAttribute('data-triangles'));
-  expect(calls).toBeLessThanOrEqual(4);
+  // 2 x 2 chunks (walls included), plus the cloud sea; water would be a sixth, none on this map.
+  expect(calls).toBeLessThanOrEqual(5);
   expect(triangles).toBeGreaterThan(10_000);
 });
 

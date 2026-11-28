@@ -12,7 +12,9 @@ import {
   UnsignedByteType,
   type ShaderMaterial,
 } from 'three';
+import { createCloudSea } from './cloudSea';
 import { createDetailTexture } from './detailMaps';
+import { createWater } from './water';
 import type { Look } from '../look/look';
 import type { MapDef } from '../../data/maps';
 import { createTerrainMaterial } from '../materials/terrainMaterial';
@@ -40,10 +42,36 @@ export interface Terrain {
   dispose(): void;
 }
 
-/** Flat grid of `cells x cells` quads from (x0, z0), `step` metres apart. Height is added in the shader. */
-function createChunkGeometry(x0: number, z0: number, cells: number, step: number): BufferGeometry {
+/** Which sides of a chunk lie on the map border and get a cliff wall. */
+interface ChunkEdges {
+  readonly west: boolean;
+  readonly east: boolean;
+  readonly north: boolean;
+  readonly south: boolean;
+}
+
+/**
+ * Flat grid of `cells x cells` quads from (x0, z0), `step` metres apart. Height is added in the
+ * shader. Sides on the map border add a wall (art doc 1.4, map edge): one strip of quads whose
+ * vertices carry `position.y` = 0 at the ground and 1 at the foot, plus an outward `normal`.
+ * The shader turns that into a cliff dropping to the cloud sea, so the walls cost no draw call.
+ */
+function createChunkGeometry(
+  x0: number,
+  z0: number,
+  cells: number,
+  step: number,
+  edges: ChunkEdges,
+): BufferGeometry {
   const verts = cells + 1;
-  const positions = new Float32Array(verts * verts * 3);
+  const wallSides: (readonly [number, number])[] = [];
+  if (edges.west) wallSides.push([-1, 0]);
+  if (edges.east) wallSides.push([1, 0]);
+  if (edges.north) wallSides.push([0, -1]);
+  if (edges.south) wallSides.push([0, 1]);
+  const total = verts * verts + wallSides.length * verts * 2;
+  const positions = new Float32Array(total * 3);
+  const normals = new Float32Array(total * 3);
   let p = 0;
   for (let j = 0; j < verts; j++) {
     for (let i = 0; i < verts; i++) {
@@ -52,7 +80,7 @@ function createChunkGeometry(x0: number, z0: number, cells: number, step: number
       positions[p++] = z0 + j * step;
     }
   }
-  const indices = new Uint32Array(cells * cells * 6);
+  const indices = new Uint32Array(cells * cells * 6 + wallSides.length * cells * 6);
   let k = 0;
   for (let j = 0; j < cells; j++) {
     for (let i = 0; i < cells; i++) {
@@ -69,8 +97,52 @@ function createChunkGeometry(x0: number, z0: number, cells: number, step: number
       indices[k++] = d;
     }
   }
+  // Walls: for each border side, a row of top vertices then a row of foot vertices.
+  let base = verts * verts;
+  for (const [nx, nz] of wallSides) {
+    const alongX = nz !== 0; // north and south walls run along x
+    const fixed = alongX ? (nz < 0 ? z0 : z0 + cells * step) : nx < 0 ? x0 : x0 + cells * step;
+    for (let row = 0; row < 2; row++) {
+      for (let i = 0; i < verts; i++) {
+        const v = base + row * verts + i;
+        const along = (alongX ? x0 : z0) + i * step;
+        positions[v * 3] = alongX ? along : fixed;
+        positions[v * 3 + 1] = row; // 0 ground, 1 foot
+        positions[v * 3 + 2] = alongX ? fixed : along;
+        normals[v * 3] = nx;
+        normals[v * 3 + 2] = nz;
+      }
+    }
+    for (let i = 0; i < cells; i++) {
+      const a = base + i; // top, here
+      const b = base + i + 1; // top, next
+      const c = base + verts + i; // foot, here
+      const d = base + verts + i + 1; // foot, next
+      // Wind so the face looks outward. With the foot below the top, (b - a) x (c - a) points
+      // along +/- the wall's outward direction depending on the axis; pick by that sign.
+      const outwardIsPositive = (alongX ? nz : nx) > 0;
+      const flip = alongX ? !outwardIsPositive : outwardIsPositive;
+      if (flip) {
+        indices[k++] = a;
+        indices[k++] = b;
+        indices[k++] = c;
+        indices[k++] = b;
+        indices[k++] = d;
+        indices[k++] = c;
+      } else {
+        indices[k++] = a;
+        indices[k++] = c;
+        indices[k++] = b;
+        indices[k++] = b;
+        indices[k++] = c;
+        indices[k++] = d;
+      }
+    }
+    base += verts * 2;
+  }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3));
   geometry.setIndex(new BufferAttribute(indices, 1));
   return geometry;
 }
@@ -121,7 +193,17 @@ export function featureCovers(
 }
 
 /** Builds the terrain: a 2 x 2 grid of chunk meshes sharing one splat material. */
-export function createTerrain(field: HeightField, look: Look, map?: MapDef): Terrain {
+export interface TerrainOptions {
+  /** World y of a water plane over the map; omit for a dry map. */
+  readonly waterLevel?: number;
+}
+
+export function createTerrain(
+  field: HeightField,
+  look: Look,
+  map?: MapDef,
+  options: TerrainOptions = {},
+): Terrain {
   const size = fieldSize(field);
   const heightTexture = createHeightTexture(field);
   const maskTexture = map ? createFeatureMask(map) : undefined;
@@ -144,14 +226,39 @@ export function createTerrain(field: HeightField, look: Look, map?: MapDef): Ter
   const geometries: BufferGeometry[] = [];
   for (let cz = 0; cz < CHUNKS_PER_SIDE; cz++) {
     for (let cx = 0; cx < CHUNKS_PER_SIDE; cx++) {
-      const geometry = createChunkGeometry(cx * chunkSize, cz * chunkSize, cells, step);
+      const geometry = createChunkGeometry(cx * chunkSize, cz * chunkSize, cells, step, {
+        west: cx === 0,
+        east: cx === CHUNKS_PER_SIDE - 1,
+        north: cz === 0,
+        south: cz === CHUNKS_PER_SIDE - 1,
+      });
       geometries.push(geometry);
       const mesh = new Mesh(geometry, material);
+      mesh.name = 'terrain-chunk';
       // Heights are applied in the shader, so CPU bounds are flat; skip culling until
       // M1-T4 adds padded bounds (the whole terrain is 4 calls, and mostly on screen).
       mesh.frustumCulled = false;
       group.add(mesh);
     }
+  }
+
+  // Cloud sea under the map (one draw call) and optional water over it (one more).
+  const cloudSea = createCloudSea(size, look);
+  cloudSea.mesh.name = 'cloud-sea';
+  group.add(cloudSea.mesh);
+  const water =
+    options.waterLevel === undefined
+      ? null
+      : createWater({
+          look,
+          heightTexture,
+          samples: field.samples,
+          cellSize: field.cellSize,
+          level: options.waterLevel,
+        });
+  if (water) {
+    water.mesh.name = 'water';
+    group.add(water.mesh);
   }
 
   return {
@@ -166,6 +273,8 @@ export function createTerrain(field: HeightField, look: Look, map?: MapDef): Ter
     },
     dispose() {
       for (const g of geometries) g.dispose();
+      cloudSea.dispose();
+      water?.dispose();
       material.dispose();
       detail.dispose();
       heightTexture.dispose();

@@ -1,24 +1,35 @@
 import { type DataTexture, ShaderMaterial, type Texture, Vector2 } from 'three';
 import type { Look } from '../look/look';
+import { CLOUD_SEA_Y } from '../terrain/cloudSea';
 import { HEIGHT_GLSL } from './heightSampling';
 import { CAMERA_GLSL, LIGHT_GLSL, LOOK_OUTPUT_GLSL } from './lightingGlsl';
 
 const vertexShader = /* glsl */ `
 ${HEIGHT_GLSL}
 uniform float uCellSize; // metres between samples
+uniform float uSkirtFoot; // world y at the foot of the border cliffs
 
 varying vec3 vWorld;
 varying vec3 vNormal;
 
 void main() {
-  // The chunk geometry is a flat grid whose vertices already carry world x and z.
+  // The chunk geometry is a flat grid whose vertices already carry world x and z. Border walls
+  // reuse it: position.y is 0 at the ground and 1 at the foot, and the normal attribute points outward.
   vec2 xz = position.xz;
+  float drop = position.y;
   float h = heightAt(xz);
   float e = uCellSize;
   float hx = heightAt(xz + vec2(e, 0.0)) - heightAt(xz - vec2(e, 0.0));
   float hz = heightAt(xz + vec2(0.0, e)) - heightAt(xz - vec2(0.0, e));
   vNormal = normalize(vec3(-hx, 2.0 * e, -hz));
-  vWorld = vec3(xz.x, h, xz.y);
+  vec3 world = vec3(xz.x, h, xz.y);
+  if (drop > 0.0 || dot(normal, normal) > 0.5) {
+    // A talus that leans out and wavers along the wall, so the edge reads as broken rock.
+    float lean = drop * (3.0 + 2.5 * sin(xz.x * 0.21 + xz.y * 0.17 + h * 0.9));
+    world = vec3(xz.x + normal.x * lean, mix(h, uSkirtFoot, drop), xz.y + normal.z * lean);
+    vNormal = normalize(normal + vec3(0.0, 0.25, 0.0));
+  }
+  vWorld = world;
   gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
 }
 `;
@@ -159,6 +170,7 @@ export function createTerrainMaterial(options: TerrainMaterialOptions): ShaderMa
       uHeight: { value: options.heightTexture },
       uSamples: { value: new Vector2(options.samples, options.samples) },
       uCellSize: { value: options.cellSize },
+      uSkirtFoot: { value: CLOUD_SEA_Y - 25 },
       uMapSize: { value: mapSize },
       uDetail: { value: options.detail ?? null },
       uContours: { value: 0 },
