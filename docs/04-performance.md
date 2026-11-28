@@ -119,14 +119,23 @@ Standard scenes:
 
 ### Automated gates
 
-- **Sim benchmark in CI** (from M2): Vitest bench runs `clash` and `swarm`
-  headless at 10,000 soldiers for 600 ticks and fails the PR if the average
-  tick regresses more than 15% against the committed baseline
-  (`bench/baseline.json`), or exceeds an absolute ceiling. Baselines are
-  updated only in a PR that says why.
-- **Allocation check** (from M2): a test runs 200 ticks and asserts that heap
-  growth is under a small threshold with garbage collection exposed.
-- **Determinism check** (from M2): see architecture doc 4.1.
+- **Sim benchmark in CI** (from M2): `npm run bench` runs the `stress`
+  scenario (march plus casualties, reinforcements and commands; `clash` and
+  `swarm` join when combat exists) headless at 10,000 soldiers for 600
+  ticks. The time is divided by a fixed calibration loop, so the machine
+  mostly cancels out, and the PR fails if that ratio regresses more than 15%
+  against the committed baseline (`bench/baseline.json`) or the mean tick
+  exceeds the 12 ms ceiling. Vitest 5 has no `bench` function, so the
+  benchmark is an ordinary test under `vitest.bench.config.ts`. Baselines
+  are updated only in a PR that says why.
+- **Allocation check** (from M2): `tests/sim-gates.test.ts` runs 200
+  stress ticks at 10,000 soldiers and asserts heap growth under 1 MB with
+  garbage collection forced before and after.
+- **Determinism check** (from M2): the same file runs a 3,000-tick stress
+  battle twice and compares the state hash every 50 ticks, restores a
+  `structuredClone` of the world and command queue at tick 1,500 and checks
+  the second half reaches the same hashes, and checks that profiling changes
+  nothing. See architecture doc 4.1.
 - **Render budget smoke** (from M1): Playwright loads `/bench?scene=clash`
   headless and asserts draw calls and triangle counts are within budget.
   Headless frame times are not trusted and are not gated.

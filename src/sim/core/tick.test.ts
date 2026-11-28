@@ -6,9 +6,11 @@ import {
   CHECKPOINT_TICKS,
   Phase,
   createSim,
+  enableProfiler,
   killSoldier,
   playReplay,
   registerSystem,
+  resetProfilerMax,
   simHash,
   startRecording,
   stepSim,
@@ -65,6 +67,25 @@ describe('system registry', () => {
     stepSim(sim);
     expect(log).toEqual(['ai', 'orders:1', 'move-b', 'move-a', 'damage']);
     expect(sim.world.tick).toBe(1);
+  });
+});
+
+describe('profiler', () => {
+  it('times commands, each system in order and compaction with the injected clock', () => {
+    const sim = newSim();
+    let clock = 0;
+    const p = enableProfiler(sim, () => clock);
+    registerSystem(sim, 'late', Phase.Damage, () => void (clock += 5));
+    registerSystem(sim, 'early', Phase.Movement, () => void (clock += 2));
+    expect(p.names).toEqual(['commands', 'early', 'late', 'compact']);
+    stepSim(sim);
+    expect(p.last).toEqual([0, 2, 5, 0]);
+    expect(p.tickLast).toBe(7);
+    stepSim(sim);
+    expect(p.mean[2]).toBeCloseTo(0.5 * 0.9 + 0.5, 9); // alpha 0.1, starting from 0
+    expect(p.tickMax).toBe(7);
+    resetProfilerMax(p);
+    expect(p.max.every((v) => v === 0)).toBe(true);
   });
 });
 
