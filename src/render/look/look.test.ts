@@ -78,3 +78,34 @@ describe('materials read their light from the preset', () => {
     );
   });
 });
+
+describe('Low path', () => {
+  it('toggles one shared define on every bound lit material', () => {
+    const look = createLook(MAP);
+    const texture = new DataTexture(new Uint16Array(4), 2, 2);
+    const terrain = createTerrainMaterial({
+      look,
+      heightTexture: texture,
+      samples: 2,
+      cellSize: 1,
+    });
+    const unit = createUnitMaterial({
+      look,
+      heightTexture: texture,
+      samples: 2,
+      cellSize: 1,
+      baseColour: new Vector3(0.3, 0.3, 0.3),
+      vat: texture,
+      clips: new Float32Array(16),
+    });
+    expect(terrain.defines).toBe(unit.defines);
+    expect(terrain.defines?.['LOOK_LOW']).toBeUndefined();
+    const before = terrain.version;
+    look.setLowPath(true);
+    expect(look.lowPath).toBe(true);
+    expect(terrain.defines?.['LOOK_LOW']).toBe('');
+    expect(terrain.version).toBeGreaterThan(before);
+    look.setLowPath(false);
+    expect(unit.defines?.['LOOK_LOW']).toBeUndefined();
+  });
+});

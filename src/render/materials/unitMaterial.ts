@@ -124,7 +124,7 @@ export interface UnitMaterialOptions {
 
 /** Instanced soldier material. `uniforms.uAlpha.value` is the only per-frame input. */
 export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial {
-  return new ShaderMaterial({
+  const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
     uniforms: {
@@ -142,4 +142,6 @@ export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial
       ...options.look.uniforms,
     },
   });
+  options.look.bind(material);
+  return material;
 }

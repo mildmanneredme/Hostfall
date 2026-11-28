@@ -2,6 +2,7 @@ import {
   Color,
   type CubeTexture,
   type IUniform,
+  type ShaderMaterial,
   Vector3,
   Vector4,
   type WebGLRenderer,
@@ -19,6 +20,9 @@ export interface LookUniforms {
   /** x: far haze share, y: cloud shadow strength, z: environment intensity, w: max env mip. */
   readonly uLookParams: IUniform<Vector4>;
   readonly uEnv: IUniform<CubeTexture | null>;
+  /** Hemisphere ambient for the Low path: sky colour above, ground bounce below. */
+  readonly uSky: IUniform<Vector3>;
+  readonly uBounce: IUniform<Vector3>;
 }
 
 export interface Look {
@@ -28,6 +32,14 @@ export interface Look {
   readonly hazeLinear: Color;
   /** The haze colour as it appears on screen after tone mapping: the background on Low. */
   readonly hazeDisplay: Color;
+  /**
+   * Registers a lit material: it shares the look's shader defines, so switching the Low path
+   * recompiles it. Every material that includes the lighting chunk must be bound.
+   */
+  bind(material: ShaderMaterial): void;
+  /** Low path (art doc 1.3): cheap wrap lighting and hemisphere ambient, no cubemap or GGX. */
+  setLowPath(on: boolean): void;
+  readonly lowPath: boolean;
   /** Sets the time that drives drifting cloud shadows. No allocation. */
   setTime(seconds: number): void;
   dispose(): void;
@@ -88,11 +100,36 @@ export function createLook(mapSize: number, options: LookOptions = {}): Look {
       value: new Vector4(preset.farHaze, preset.cloudShadow, preset.envIntensity, maxMip),
     },
     uEnv: { value: (target?.texture as CubeTexture | undefined) ?? null },
+    // Half sky, half horizon for the upper hemisphere (the sky dome's average as seen from a
+    // surface), the ground colour below.
+    uSky: {
+      value: new Vector3(
+        (preset.skyZenith[0] + preset.skyHorizon[0]) / 2,
+        (preset.skyZenith[1] + preset.skyHorizon[1]) / 2,
+        (preset.skyZenith[2] + preset.skyHorizon[2]) / 2,
+      ),
+    },
+    uBounce: { value: v3(preset.skyGround) },
   };
+  const defines: Record<string, string> = {};
+  const bound = new Set<ShaderMaterial>();
   const hazeParams = uniforms.uHazeParams.value;
   return {
     preset,
     uniforms,
+    lowPath: false,
+    bind(material) {
+      material.defines = defines;
+      bound.add(material);
+      material.addEventListener('dispose', () => bound.delete(material));
+    },
+    setLowPath(on) {
+      if (on === (this as { lowPath: boolean }).lowPath) return;
+      (this as { lowPath: boolean }).lowPath = on;
+      if (on) defines['LOOK_LOW'] = '';
+      else delete defines['LOOK_LOW'];
+      for (const m of bound) m.needsUpdate = true;
+    },
     hazeLinear: new Color().setRGB(...preset.hazeColour),
     hazeDisplay: displayColour(preset.hazeColour, preset.exposure),
     setTime(seconds) {

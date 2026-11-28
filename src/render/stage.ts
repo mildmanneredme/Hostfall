@@ -153,6 +153,7 @@ export function createStage(container: HTMLElement): Stage {
       quality = name;
       pixelRatioCap = cap;
       units.setLodThresholds(QUALITY_PRESETS[name].lod);
+      look.setLowPath(name === 'low');
       const wanted = QUALITY_PRESETS[name].post;
       applyPost(wanted ? createPostPipeline(renderer, wanted.samples) : null);
       resize(viewportWidth, viewportHeight);

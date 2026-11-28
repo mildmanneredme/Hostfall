@@ -18,11 +18,14 @@ uniform vec4 uHazeParams;
 // x: far haze share, y: cloud shadow strength, z: environment intensity, w: max env mip
 uniform vec4 uLookParams;
 uniform samplerCube uEnv;
+uniform vec3 uSky;
+uniform vec3 uBounce;
 
 const float PI = 3.14159265359;
 
+// Polynomial fit of the sRGB decode (max error under 1 percent): no pow per fragment.
 vec3 srgbToLinear(vec3 c) {
-  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+  return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878);
 }
 
 // Slow drifting shadows from a cheap analytic pattern.
@@ -87,6 +90,25 @@ struct Surface {
 
 // Lit colour of a surface at world position 'world' seen from direction 'viewDir' (towards
 // the camera). shadePbr also applies haze; shadePbrUnhazed is for baking.
+#ifdef LOOK_LOW
+// Low path: wrap Lambert, hemisphere ambient from two colours, one Blinn-Phong highlight. No
+// cubemap lookups and no GGX, so the phone floor pays a few multiplies per fragment.
+vec3 shadePbrUnhazed(Surface s, vec3 viewDir, vec3 world) {
+  vec3 n = s.normal;
+  float ndl = dot(n, uSun);
+  float wrap = max((ndl + 0.2) / 1.2, 0.0);
+  float vis = s.sunVis * cloudShadow(world.xz);
+  vec3 hemi = mix(uBounce, uSky, n.y * 0.5 + 0.5);
+  vec3 diffuseColour = s.albedo * (1.0 - s.metalness);
+  vec3 c = diffuseColour * (uSunCol * wrap * vis + hemi * s.ao * 0.75 * uLookParams.z);
+  float gloss = 1.0 - s.roughness;
+  vec3 H = normalize(uSun + viewDir);
+  float spec = pow(max(dot(n, H), 0.0), 8.0 + 120.0 * gloss * gloss) * gloss * gloss;
+  vec3 f0 = mix(vec3(0.04), s.albedo, s.metalness);
+  c += f0 * spec * uSunCol * vis * step(0.0, ndl);
+  return c + s.emissive;
+}
+#else
 vec3 shadePbrUnhazed(Surface s, vec3 viewDir, vec3 world) {
   vec3 n = s.normal;
   float rough = clamp(s.roughness, 0.06, 1.0);
@@ -113,6 +135,7 @@ vec3 shadePbrUnhazed(Surface s, vec3 viewDir, vec3 world) {
 
   return direct + ambient + s.emissive;
 }
+#endif
 
 vec3 shadePbr(Surface s, vec3 viewDir, vec3 world) {
   return applyHaze(shadePbrUnhazed(s, viewDir, world), world);

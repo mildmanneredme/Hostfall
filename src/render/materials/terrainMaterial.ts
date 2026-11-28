@@ -96,7 +96,7 @@ export interface TerrainMaterialOptions {
 /** Terrain surface: vertex height from the heightmap texture, procedural splat shading. */
 export function createTerrainMaterial(options: TerrainMaterialOptions): ShaderMaterial {
   const mapSize = (options.samples - 1) * options.cellSize;
-  return new ShaderMaterial({
+  const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
     uniforms: {
@@ -107,4 +107,6 @@ export function createTerrainMaterial(options: TerrainMaterialOptions): ShaderMa
       ...options.look.uniforms,
     },
   });
+  options.look.bind(material);
+  return material;
 }
