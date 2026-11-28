@@ -28,7 +28,8 @@ export const CommandType = {
   /** Set the formation named by `arg`. Takes effect at once; x and z are ignored. */
   Formation: 6,
   /**
-   * Face-drag: move to (x, z), the middle of the dragged line, and finish facing `arg` brads.
+   * Face-drag: move to (x, z), the start of the drag, and finish facing `arg` brads (the front
+   * runs across the drag).
    * Frontage (the line's length in {@link FRONTAGE_UNIT_Q8} steps, 0 for the natural width) is
    * carried in bits 1 to 7 of `flags`; see {@link frontageFlags}.
    */

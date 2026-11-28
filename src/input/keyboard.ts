@@ -1,66 +1,73 @@
+import type { ActionId, Bindings } from './bindings';
 import type { CameraControl } from './cameraControl';
 
 /**
- * Keyboard camera keys. These are the defaults until the bindings file lands (M4-T5), which owns
- * remapping; only the codes live here, so T5 can replace the table without touching the logic.
+ * Keyboard input (docs/05 section 2). Which key does what is the bindings table's business
+ * (bindings.ts); this wires key events to it. Camera keys are handled here (held-key pan and the
+ * zoom-stop keys); every other action is passed to `onAction`.
  */
-export const CAMERA_KEYS = {
-  left: ['KeyA', 'ArrowLeft'],
-  right: ['KeyD', 'ArrowRight'],
-  up: ['KeyW', 'ArrowUp'],
-  down: ['KeyS', 'ArrowDown'],
-  zoomIn: ['Equal', 'NumpadAdd', 'PageUp'],
-  zoomOut: ['Minus', 'NumpadSubtract', 'PageDown'],
-} as const;
 
-const ALL_CODES: ReadonlySet<string> = new Set([
-  ...CAMERA_KEYS.left,
-  ...CAMERA_KEYS.right,
-  ...CAMERA_KEYS.up,
-  ...CAMERA_KEYS.down,
-  ...CAMERA_KEYS.zoomIn,
-  ...CAMERA_KEYS.zoomOut,
-]);
+export interface KeyboardOptions {
+  readonly bindings: Bindings;
+  readonly camera: CameraControl;
+  hasSelection(): boolean;
+  /** A resolved action other than pan and zoom. */
+  onAction(action: ActionId): void;
+}
 
-/** Wires held-key pan and zoom-stop keys to a camera control. Returns a disposer. */
-export function attachCameraKeys(control: CameraControl, target: Window = window): () => void {
-  // Only the mapped camera keys are tracked, per attachment.
+function typing(e: KeyboardEvent): boolean {
+  const el = e.target as HTMLElement | null;
+  return (
+    el !== null && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
+  );
+}
+
+/** Wires the keyboard to the bindings table. Returns a disposer. */
+export function attachKeyboard(options: KeyboardOptions, target: Window = window): () => void {
+  const { bindings, camera } = options;
+  // Held pan keys by code, tracked per attachment and only for codes a pan action uses.
   const held = new Set<string>();
-  const axis = (neg: readonly string[], pos: readonly string[]): number =>
-    (pos.some((c) => held.has(c)) ? 1 : 0) - (neg.some((c) => held.has(c)) ? 1 : 0);
+  const axis = (neg: ActionId, pos: ActionId): number => {
+    const down = (a: ActionId): boolean => bindings.codes(a).some((c) => held.has(c));
+    return (down(pos) ? 1 : 0) - (down(neg) ? 1 : 0);
+  };
   const sync = (): void => {
-    control.setKeyPan(
-      axis(CAMERA_KEYS.left, CAMERA_KEYS.right),
-      axis(CAMERA_KEYS.up, CAMERA_KEYS.down),
-    );
+    camera.setKeyPan(axis('panLeft', 'panRight'), axis('panUp', 'panDown'));
   };
-  const typing = (e: KeyboardEvent): boolean => {
-    const el = e.target as HTMLElement | null;
-    return (
-      el !== null && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
-    );
-  };
+
   const onDown = (e: KeyboardEvent): void => {
-    if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-    if ((CAMERA_KEYS.zoomIn as readonly string[]).includes(e.code)) {
-      if (!e.repeat) control.stepZoom(-1);
-      e.preventDefault();
-      return;
+    if (typing(e)) return;
+    const actions = bindings.resolve(e, options.hasSelection());
+    if (actions.length === 0) return;
+    let handled = false;
+    for (const action of actions) {
+      switch (action) {
+        case 'panLeft':
+        case 'panRight':
+        case 'panUp':
+        case 'panDown':
+          held.add(e.code);
+          sync();
+          handled = true;
+          break;
+        case 'zoomIn':
+          if (!e.repeat) camera.stepZoom(-1);
+          handled = true;
+          break;
+        case 'zoomOut':
+          if (!e.repeat) camera.stepZoom(1);
+          handled = true;
+          break;
+        default:
+          if (!e.repeat) options.onAction(action);
+          handled = true;
+      }
     }
-    if ((CAMERA_KEYS.zoomOut as readonly string[]).includes(e.code)) {
-      if (!e.repeat) control.stepZoom(1);
-      e.preventDefault();
-      return;
-    }
-    if (!ALL_CODES.has(e.code)) return;
-    held.add(e.code);
-    sync();
-    // Arrow and page keys must not also scroll the page.
-    e.preventDefault();
+    // Arrow, page and space keys must not also scroll the page.
+    if (handled) e.preventDefault();
   };
   const onUp = (e: KeyboardEvent): void => {
-    held.delete(e.code);
-    sync();
+    if (held.delete(e.code)) sync();
   };
   const onBlur = (): void => {
     held.clear();
@@ -74,6 +81,6 @@ export function attachCameraKeys(control: CameraControl, target: Window = window
     target.removeEventListener('keyup', onUp);
     target.removeEventListener('blur', onBlur);
     held.clear();
-    control.setKeyPan(0, 0);
+    camera.setKeyPan(0, 0);
   };
 }
