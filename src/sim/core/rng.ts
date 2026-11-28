@@ -9,22 +9,26 @@ export type RngState = Uint32Array;
 
 export const RNG_WORDS = 4;
 
-/** SplitMix32 step: expands a seed into well-mixed words. Returns the next output. */
-function splitmix(state: Uint32Array): number {
-  state[0] = (state[0] as number) + 0x9e3779b9;
-  let z = state[0] as number;
+/** One SplitMix32 step: advances `x` by the golden-ratio increment and mixes it. */
+function mix(x: number): number {
+  let z = x;
   z = Math.imul(z ^ (z >>> 16), 0x85ebca6b);
   z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35);
   return (z ^ (z >>> 16)) >>> 0;
 }
 
-/** Seeds `state` in place from a 32-bit integer seed. The same seed always gives the same stream. */
+/**
+ * Seeds `state` in place from a 32-bit integer seed (SplitMix32 expansion, no allocation).
+ * The same seed always gives the same stream.
+ */
 export function rngSeed(state: RngState, seed: number): void {
-  const s = new Uint32Array(1);
-  s[0] = seed >>> 0;
-  state[0] = splitmix(s);
-  state[1] = splitmix(s);
-  state[2] = splitmix(s);
+  let x = seed | 0;
+  x = (x + 0x9e3779b9) | 0;
+  state[0] = mix(x);
+  x = (x + 0x9e3779b9) | 0;
+  state[1] = mix(x);
+  x = (x + 0x9e3779b9) | 0;
+  state[2] = mix(x);
   state[3] = 1; // the counter word
   // Discard the first outputs so low-entropy seeds decorrelate.
   for (let i = 0; i < 12; i++) rngNext(state);

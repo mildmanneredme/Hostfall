@@ -118,8 +118,11 @@ describe('clamp and hypot', () => {
 
 describe('lookup tables', () => {
   it('match a regeneration with Math (the only place Math.sin and atan appear)', () => {
-    expect(SIN_QUARTER).toHaveLength(257);
-    expect(ATAN_OCTANT).toHaveLength(257);
+    // 257 real entries plus one repeated sentinel so interpolation at the top stays in range.
+    expect(SIN_QUARTER).toHaveLength(258);
+    expect(ATAN_OCTANT).toHaveLength(258);
+    expect(SIN_QUARTER[257]).toBe(SIN_QUARTER[256]);
+    expect(ATAN_OCTANT[257]).toBe(ATAN_OCTANT[256]);
     for (let i = 0; i <= 256; i++) {
       expect(SIN_QUARTER[i]).toBe(Math.round(Math.sin((i * Math.PI) / 512) * 65536));
       expect(ATAN_OCTANT[i]).toBe(Math.round((Math.atan(i / 256) * 65536) / (2 * Math.PI)));
@@ -154,6 +157,17 @@ describe('sin and cos', () => {
       expect(Math.abs(s)).toBeLessThanOrEqual(TRIG_ONE);
     }
     expect(worst).toBeLessThanOrEqual(2);
+  });
+
+  it('never read outside the tables, including the top of each range', () => {
+    // sin at exactly 90 degrees and atan2 at exactly 45 degrees index the last real entry.
+    expect(sin(16_384)).toBe(TRIG_ONE);
+    expect(Number.isInteger(sin(16_383))).toBe(true);
+    expect(atan2(7, 7)).toBe(8_192);
+    for (let a = 0; a < 65_536; a++) {
+      expect(Number.isInteger(sin(a))).toBe(true);
+      expect(Object.is(sin(a), -0)).toBe(false);
+    }
   });
 
   it('are symmetric, periodic and accept any integer angle', () => {
@@ -210,6 +224,13 @@ describe('atan2 and headings', () => {
     }
     expect(headingX(16_384)).toBe(TRIG_ONE);
     expect(headingZ(0)).toBe(-TRIG_ONE);
+    // Zero must be +0 so plain-number comparisons and hashes agree.
+    expect(Object.is(headingZ(16_384), 0)).toBe(true);
+    expect(Object.is(headingZ(49_152), 0)).toBe(true);
+    for (let h = 0; h < 65_536; h += 97) {
+      expect(Object.is(headingX(h), -0)).toBe(false);
+      expect(Object.is(headingZ(h), -0)).toBe(false);
+    }
   });
 });
 

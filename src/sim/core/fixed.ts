@@ -106,7 +106,7 @@ export function sin(brads: number): number {
   const idx = q >> 6;
   const frac = q & 63;
   const lo = SIN_QUARTER[idx] as number;
-  const hi = SIN_QUARTER[idx + 1] as number;
+  const hi = SIN_QUARTER[idx + 1] as number; // idx + 1 is 257 at the top: the sentinel
   const v = lo + (((hi - lo) * frac + 32) >> 6);
   return a < HALF ? v : 0 - v; // 0 - v keeps zero positive (-0 would break equality and hashing)
 }
@@ -155,7 +155,7 @@ export function headingX(heading: number): number {
 
 /** z component of the unit vector for a heading, Q16: -cos(heading). */
 export function headingZ(heading: number): number {
-  return -cos(heading);
+  return 0 - cos(heading); // not -cos: that gives -0 at 16,384 and 49,152
 }
 
 /** Smallest signed difference `to - from` in brads, in [-32768, 32767]. */
