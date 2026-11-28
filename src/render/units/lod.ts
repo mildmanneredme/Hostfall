@@ -17,10 +17,19 @@ export interface LodThresholds {
   readonly l2: number;
 }
 
-/** Starting values from performance doc section 3. */
-export const STANDARD_LOD: LodThresholds = { l0: 48, l1: 20, l2: 6 };
+/**
+ * Performance doc section 3 values. L2 starts at 4 px, not 6: at the Battle stop (80 m across)
+ * a portrait phone 411 px wide shows a 5.3 px soldier, which must be an impostor, not an icon.
+ */
+export const STANDARD_LOD: LodThresholds = { l0: 48, l1: 20, l2: 4 };
 /** Mobile floor tier: L0 disabled, L1 from 32 px. */
-export const MOBILE_FLOOR_LOD: LodThresholds = { l0: Number.POSITIVE_INFINITY, l1: 32, l2: 6 };
+export const MOBILE_FLOOR_LOD: LodThresholds = { l0: Number.POSITIVE_INFINITY, l1: 32, l2: 4 };
+
+/** Thresholds under which every soldier height lands in `level`; for benchmarks. */
+export function forceLodThresholds(level: Lod): LodThresholds {
+  const off = Number.POSITIVE_INFINITY;
+  return { l0: level === 0 ? 0 : off, l1: level <= 1 ? 0 : off, l2: level <= 2 ? 0 : off };
+}
 
 /** Height of the placeholder soldier in metres (scale 1). */
 export const SOLDIER_HEIGHT_M = 1.8;

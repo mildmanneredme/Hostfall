@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 interface Result {
   version: number;
-  params: { scene: string; quality: string; soldiers: number; zoom: string };
+  params: { scene: string; quality: string; soldiers: number; zoom: string; lod: number | null };
   environment: { pixelRatioUsed: number; devicePixelRatio: number };
   measured: {
     frames: number;
@@ -56,6 +56,28 @@ test.describe('/bench', () => {
     expect(r.measured.drawnSoldiers.max).toBeGreaterThan(0);
     expect(r.measured.drawCalls.max).toBeLessThanOrEqual(80);
     expect(r.measured.triangles.max).toBeLessThanOrEqual(300_000);
+  });
+
+  test('a phone-sized portrait viewport draws impostors at battle zoom', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 411, height: 813 } });
+    const page = await context.newPage();
+    const r = await runBench(
+      page,
+      'scene=clash&soldiers=5000&quality=medium&zoom=battle&seconds=1&warmup=0.5',
+    );
+    await context.close();
+    // Was 100% L3 icons on a real phone before the L2 threshold dropped to 4 px.
+    expect(r.measured.lodFrames[3]).toBe(0);
+    expect(r.measured.lodFrames[2]).toBeGreaterThan(0);
+  });
+
+  test('lod=1 forces the reduced mesh for the whole run', async ({ page }) => {
+    const r = await runBench(
+      page,
+      'scene=clash&soldiers=3000&quality=medium&zoom=battle&lod=1&seconds=1&warmup=0.5',
+    );
+    expect(r.params.lod).toBe(1);
+    expect(r.measured.lodFrames[1]).toBe(r.measured.frames);
   });
 
   test('pan visits several levels of detail', async ({ page }) => {
