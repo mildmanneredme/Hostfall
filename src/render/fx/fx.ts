@@ -54,7 +54,7 @@ const MAX_VIEW_WIDTH = 220;
 /** Ambient motes only where the view is small enough to see them drift. */
 const MOTE_VIEW_WIDTH = 120;
 /** Longest gap one update may cover; a pause or a seek does not emit a burst. */
-const MAX_DT = 0.1;
+const MAX_DT = 0.25;
 
 const MOTE_LIFE = 6;
 const DUST_LIFE = 2.4;
@@ -161,7 +161,7 @@ export function createFx(options: FxOptions): Fx {
               0.35 + rand() * 0.5,
               -nz * 0.5 + (rand() - 0.5) * 0.4,
               DUST_LIFE * (0.7 + 0.6 * rand()),
-              0.8 + rand() * 0.9,
+              1.2 + rand() * 1.2,
               rand(),
               now,
             );
@@ -178,7 +178,7 @@ export function createFx(options: FxOptions): Fx {
               0.25 + rand() * 0.35,
               (rand() - 0.5) * 0.3,
               SPORE_LIFE * (0.7 + 0.6 * rand()),
-              0.22 + rand() * 0.2,
+              0.3 + rand() * 0.25,
               rand(),
               now,
             );
@@ -194,7 +194,7 @@ export function createFx(options: FxOptions): Fx {
               0.5 + rand() * 0.8,
               (rand() - 0.5) * 0.5,
               EMBER_LIFE * (0.6 + 0.8 * rand()),
-              0.14 + rand() * 0.12,
+              0.22 + rand() * 0.16,
               rand(),
               now,
             );

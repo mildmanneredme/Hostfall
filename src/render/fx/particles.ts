@@ -48,11 +48,11 @@ varying vec4 vColour;
 // Per kind: base colour (linear, may exceed 1 for glow), opacity, vertical acceleration, growth.
 const vec3 COLOURS[4] = vec3[4](
   vec3(1.0, 0.95, 0.75),   // mote: warm sunlit pollen
-  vec3(0.46, 0.38, 0.27),  // dust: dry earth
+  vec3(0.7, 0.58, 0.42),   // dust: dry earth, lit
   vec3(0.35, 1.1, 0.7),    // spore: cold green glow
   vec3(3.2, 1.1, 0.25)     // ember: emissive
 );
-const float OPACITY[4] = float[4](0.7, 0.34, 0.8, 1.0);
+const float OPACITY[4] = float[4](0.7, 0.55, 0.85, 1.0);
 const float LIFT[4] = float[4](0.0, -0.25, 0.1, 0.9);
 const float GROWTH[4] = float[4](0.0, 1.8, 0.2, -0.5);
 
