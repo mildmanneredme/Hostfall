@@ -94,8 +94,11 @@ interface Merged {
   colours: Float32Array;
   surf: Float32Array;
   indices: Uint32Array;
-  /** The skinned mesh each vertex came from and its index inside it (-1 for static meshes). */
+  /** Every mesh of the scene, in merge order. */
+  meshes: Mesh[];
+  /** The skinned meshes among `meshes` (their skeletons are updated per animation frame). */
   skinned: SkinnedMesh[];
+  /** The mesh each vertex came from (an index into `meshes`) and its index inside that mesh. */
   sourceMesh: Int16Array;
   sourceVertex: Uint32Array;
   materials: Record<string, string>;
@@ -128,6 +131,7 @@ export function mergeScene(root: Object3D): Merged {
     colours: new Float32Array(vertexCount * 3),
     surf: new Float32Array(vertexCount * 2),
     indices: new Uint32Array(indexCount),
+    meshes,
     skinned: [],
     sourceMesh: new Int16Array(vertexCount).fill(-1),
     sourceVertex: new Uint32Array(vertexCount),
@@ -142,7 +146,8 @@ export function mergeScene(root: Object3D): Merged {
     const nrm = geo.getAttribute('normal');
     const col = geo.getAttribute('color');
     const isSkinned = (mesh as SkinnedMesh).isSkinnedMesh === true;
-    const skinnedIndex = isSkinned ? out.skinned.push(mesh as SkinnedMesh) - 1 : -1;
+    if (isSkinned) out.skinned.push(mesh as SkinnedMesh);
+    const meshIndex = meshes.indexOf(mesh);
     // Rest pose for skinned meshes: the bind matrix puts the geometry where the bones expect it.
     const world = mesh.matrixWorld;
     normalMatrix.getNormalMatrix(world);
@@ -210,7 +215,7 @@ export function mergeScene(root: Object3D): Merged {
       out.colours[o + 2] = cb;
       out.surf[(vBase + i) * 2] = vertexSurf[i * 2]!;
       out.surf[(vBase + i) * 2 + 1] = vertexSurf[i * 2 + 1]!;
-      out.sourceMesh[vBase + i] = skinnedIndex;
+      out.sourceMesh[vBase + i] = meshIndex;
       out.sourceVertex[vBase + i] = i;
     }
     for (let i = 0; i < triCount; i++) {
@@ -521,6 +526,7 @@ export function bakeAuthored(
   needed: Uint32Array,
   n: Normalisation,
   normals: Float32Array,
+  root: Object3D,
 ): { frames: Float32Array; frameNormals: Float32Array; frameCount: number; clips: ClipInfo[] } {
   const clipsFound = findClips(animations);
   if (!clipsFound) throw new Error('Authored clips need idle, walk, attack and die');
@@ -535,12 +541,12 @@ export function bakeAuthored(
 
   const frames = new Float32Array(frameCount * count * 3);
   const frameNormals = new Float32Array(frameCount * count * 3);
-  // Which skinned mesh and local vertex each needed vertex reads.
+  // The mixer runs on the imported scene root, so it binds every animated node whatever the
+  // nesting (a skinned mesh inside a group while its armature is a sibling, rigid attachments
+  // on bones) and one matrix update refreshes all of them.
   const skel = merged.skinned;
-  const root = skel[0]?.parent ?? null;
-  const mixerRoot = root ?? skel[0];
-  if (!mixerRoot) throw new Error('Authored clips need a skinned mesh');
-  const mixer = new AnimationMixer(mixerRoot);
+  if (skel.length === 0) throw new Error('Authored clips need a skinned mesh');
+  const mixer = new AnimationMixer(root);
   const v = new Vector3();
   let row = 0;
   clips.forEach((info, clipId) => {
@@ -552,23 +558,20 @@ export function bakeAuthored(
       mixer.setTime(0);
       action.time = p * clipsFound[clipId]!.duration;
       mixer.update(0);
-      mixerRoot.updateMatrixWorld(true);
+      root.updateMatrixWorld(true);
       for (const mesh of skel) mesh.skeleton.update();
       for (let i = 0; i < count; i++) {
         const src = needed[i]!;
-        const meshIndex = merged.sourceMesh[src]!;
+        const mesh = merged.meshes[merged.sourceMesh[src]!]!;
         const o = (row * count + i) * 3;
-        if (meshIndex < 0) {
-          v.set(
-            merged.positions[src * 3]!,
-            merged.positions[src * 3 + 1]!,
-            merged.positions[src * 3 + 2]!,
-          );
+        if ((mesh as SkinnedMesh).isSkinnedMesh) {
+          (mesh as SkinnedMesh).getVertexPosition(merged.sourceVertex[src]!, v);
         } else {
-          const mesh = skel[meshIndex]!;
-          mesh.getVertexPosition(merged.sourceVertex[src]!, v);
-          v.applyMatrix4(mesh.matrixWorld);
+          // A rigid mesh (a weapon or helmet on a bone) moves with its node: use the node's
+          // current world matrix, not the rest position.
+          v.fromBufferAttribute(mesh.geometry.getAttribute('position'), merged.sourceVertex[src]!);
         }
+        v.applyMatrix4(mesh.matrixWorld);
         applyNormalisation(n, v);
         frames[o] = v.x;
         frames[o + 1] = v.y;
@@ -628,7 +631,7 @@ export async function buildUnitSetFromScene(
   const assets = flats.map((flat, level): UnitAsset => {
     let baked;
     if (authored) {
-      baked = bakeAuthored(merged, animations, flat.source, n, flat.normals);
+      baked = bakeAuthored(merged, animations, flat.source, n, flat.normals, scene);
     } else {
       const roles = level === 0 ? roles0 : assignRoles(flat.positions, height);
       const p =

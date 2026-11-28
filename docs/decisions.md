@@ -144,3 +144,20 @@ The `check` job was cancelled at the 15 minute limit on #47 with every e2e test 
 was about five times slower than usual (selection specs took over a minute each, locally 12 seconds), and the
 suite has grown to 46 e2e specs. A healthy run takes 10 to 11 minutes, so 15 left no room for a slow runner.
 The limit is now 30 minutes. It is only a cap; it does not change what runs.
+
+## 2026-11-28: Light bake at 2 m texels (load-time cost on phones)
+
+**Decision.** The baked light texture (art doc 1.4) is computed at 2 m per texel on every preset,
+not 1 m (Low, Medium) and 0.5 m (High) as the art doc says. The constant is
+`GAME_TEXEL_METRES` in `render/terrain/lightBake.ts`.
+
+**Why.** The bake is main-thread JavaScript before the first frame. On a software-GL cloud
+container it took 1.1 to 1.2 s (art report section 4) against the 300 ms phone target in art
+doc 1.10. The source data is 2 m (terrain cells and canopy cells), so finer texels only
+interpolate it; 2 m texels cost a quarter of the CPU. The sun shadow map covers close-up detail
+on Medium and High.
+
+**Checked.** Bake time before and after is in the A-T13 README; shots show the baked shadows are
+unchanged at Theatre and Strategic. The phone number is still unmeasured: the product owner's
+run list in `docs/perf/art.md` records it. If a phone is still over, the next step is baking in
+a worker or at build time (M12-T1).
