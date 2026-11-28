@@ -40,6 +40,7 @@ import {
 import type { Look } from '../look/look';
 import { buildUnitAsset, UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
 import { clipTable, createVatTexture } from './vat';
+import { STANDARD_FLOATS, createBlobShadows, createStandards } from './grounding';
 
 /** Camera layer of the shadow casters: the sun's camera sees only this layer. */
 export const SHADOW_LAYER = 2;
@@ -70,6 +71,10 @@ export interface UnitRendererStats {
   culledSquads: number;
   /** Current level of detail, 0 to 3. */
   lod: Lod;
+  /** Blob shadow quads drawn (one per drawn soldier while blobs are shown). */
+  blobs: number;
+  /** Squad standards drawn (squads that survived culling). */
+  standards: number;
 }
 
 /** The visible ground rectangle and zoom, supplied every frame by the stage. */
@@ -275,6 +280,24 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   iconMesh.visible = false;
   group.add(iconMesh);
 
+  // Grounding (A-T6): blob shadows for Low and L2, squad standards at L0 to L2.
+  const blobs = createBlobShadows(common, capacity);
+  group.add(blobs.mesh);
+  const standards = createStandards(common, MAX_SQUADS);
+  group.add(standards.mesh);
+  standards.caster.layers.set(SHADOW_LAYER);
+  group.add(standards.caster);
+  materials.push(blobs.material, standards.material);
+  let blobCount = 0;
+  let standardCount = 0;
+  // Per-squad standard state: where the centre was and is, and the last snapshot that held it.
+  const standMaster = new Float32Array(MAX_SQUADS * STANDARD_FLOATS);
+  const standSquad = new Uint16Array(MAX_SQUADS);
+  const standCurX = new Float32Array(MAX_SQUADS);
+  const standCurZ = new Float32Array(MAX_SQUADS);
+  const standSeen = new Uint32Array(MAX_SQUADS);
+  let standTotal = 0;
+
   const starts = new Int32Array(UNIT_TYPE_COUNT);
   const counts = new Int32Array(UNIT_TYPE_COUNT);
   const stats: UnitRendererStats = {
@@ -284,6 +307,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     squads: 0,
     culledSquads: 0,
     lod: LOD_L2,
+    blobs: 0,
+    standards: 0,
   };
 
   // Per-uid previous state, allocated once. seenIn holds tick + 1 of the last applied
@@ -322,6 +347,13 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       batch.casters[1]!.visible = shadowCasting && active === l1 && batch.drawn > 0;
     }
     iconMesh.visible = lod === LOD_L3 && iconGeometry.instanceCount > 0;
+    // Blob shadows: under every L2 impostor, and under L0/L1 soldiers where there is no sun
+    // shadow map (Low); never under L3 icons. Standards stand at L0 to L2 and cast with the map.
+    blobs.mesh.visible =
+      blobCount > 0 && (lod === LOD_L2 || ((lod === LOD_L0 || lod === LOD_L1) && !shadowCasting));
+    standards.mesh.visible = standardCount > 0 && lod !== LOD_L3;
+    standards.caster.visible =
+      shadowCasting && standardCount > 0 && (lod === LOD_L0 || lod === LOD_L1);
   }
 
   /** Compacts the soldiers of visible squads into the GPU buffers. One upload per type. */
@@ -334,6 +366,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       squadVisible[s] = visible ? 1 : 0;
       if (!visible) culledSquads++;
     }
+    let nb = 0;
+    const blobData = blobs.data;
     for (const batch of batches) {
       const { master, masterSquad, data } = batch;
       let n = 0;
@@ -342,6 +376,13 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         const from = j * FLOATS;
         const to = n * FLOATS;
         for (let f = 0; f < FLOATS; f++) data[to + f] = master[from + f]!;
+        // Blob: the same previous and current positions (the first four floats).
+        const b = nb * 4;
+        blobData[b] = master[from]!;
+        blobData[b + 1] = master[from + 1]!;
+        blobData[b + 2] = master[from + 2]!;
+        blobData[b + 3] = master[from + 3]!;
+        nb++;
         n++;
       }
       batch.drawn = n;
@@ -353,6 +394,31 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       }
       drawnTotal += n;
     }
+    blobCount = nb;
+    blobs.mesh.geometry.instanceCount = nb;
+    blobs.buffer.clearUpdateRanges();
+    if (nb > 0) {
+      blobs.buffer.addUpdateRange(0, nb * 4);
+      blobs.buffer.needsUpdate = true;
+    }
+    // Standards of the squads that survived culling.
+    let ns = 0;
+    for (let k = 0; k < standTotal; k++) {
+      if (squadVisible[standSquad[k]!] === 0) continue;
+      const from = k * STANDARD_FLOATS;
+      const to = ns * STANDARD_FLOATS;
+      for (let f = 0; f < STANDARD_FLOATS; f++) standards.data[to + f] = standMaster[from + f]!;
+      ns++;
+    }
+    standardCount = ns;
+    standards.mesh.geometry.instanceCount = ns;
+    standards.buffer.clearUpdateRanges();
+    if (ns > 0) {
+      standards.buffer.addUpdateRange(0, ns * STANDARD_FLOATS);
+      standards.buffer.needsUpdate = true;
+    }
+    stats.blobs = nb;
+    stats.standards = ns;
     stats.drawn = drawnTotal;
     stats.culledSquads = culledSquads;
     applyLodVisibility();
@@ -428,6 +494,28 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         batch.total = n;
         total += n;
       }
+      // Standards: one per squad at the middle of its bounds, paired with where it stood in the
+      // previous snapshot so the banner glides like the soldiers do.
+      standTotal = bounds.present;
+      for (let k = 0; k < standTotal; k++) {
+        const sq = bounds.active[k]!;
+        const cx = (bounds.minX[sq]! + bounds.maxX[sq]!) / 2;
+        const cz = (bounds.minZ[sq]! + bounds.maxZ[sq]!) / 2;
+        const continuous = standSeen[sq] === lastApplied;
+        const o = k * STANDARD_FLOATS;
+        standMaster[o] = continuous ? standCurX[sq]! : cx;
+        standMaster[o + 1] = continuous ? standCurZ[sq]! : cz;
+        standMaster[o + 2] = cx;
+        standMaster[o + 3] = cz;
+        standMaster[o + 4] = bounds.owner[sq]!;
+        standMaster[o + 5] = 0;
+        standMaster[o + 6] = (sq * 0.6180339887) % 1; // sway phase, fixed per squad
+        standMaster[o + 7] = 0;
+        standSquad[k] = sq;
+        standCurX[sq] = cx;
+        standCurZ[sq] = cz;
+        standSeen[sq] = tickPlusOne;
+      }
       lastApplied = tickPlusOne;
       haveSnapshot = true;
       stats.soldiers = total;
@@ -476,7 +564,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     hasShadowCasters() {
       if (!shadowCasting) return false;
       for (const b of batches) if (b.casters[0]!.visible || b.casters[1]!.visible) return true;
-      return false;
+      return standards.caster.visible;
     },
     setShadowCasting(on) {
       if (on === shadowCasting) return;
@@ -486,6 +574,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     dispose() {
       for (const g of geometries) g.dispose();
       iconGeometry.dispose();
+      blobs.dispose();
+      standards.dispose();
       for (const m of materials) m.dispose();
       iconMaterial.dispose();
       for (const t of textures) t.dispose();
