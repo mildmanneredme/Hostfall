@@ -91,7 +91,10 @@ docs/
 - `sim/**` imports only from `sim/**` and `data/**`. Never `three`, never DOM
   types, never `render`, `ui`, `input` or `app`.
 - `render/**`, `input/**` and `ui/**` never import from `sim/**` except the
-  type-only contracts in `sim/commands.ts` and `sim/snapshot.ts`.
+  contracts in `sim/commands.ts` and `sim/snapshot.ts`. These two files hold
+  types, constants and the dependency-free encode and decode of the binary
+  formats; they import nothing, so nothing else of the sim reaches the main
+  thread through them.
 - `data/**` imports nothing but types.
 - `app/**` may import anything; it is the only wiring layer.
 
@@ -133,22 +136,30 @@ objects, no allocation during a tick.
 
 ```
 Soldiers (capacity 16,384)          Squads (capacity 1,024)
-  posX, posZ      Int32Array          centreX, centreZ   Int32Array
-  velX, velZ      Int16Array          facing             Uint16Array
-  heading         Uint16Array         unitType           Uint16Array
-  hp              Int16Array          owner              Uint8Array
-  squad           Uint16Array         formation, stance  Uint8Array
-  slot            Uint8Array          firstSoldier,count Uint16Array (dense ranges)
-  animState       Uint8Array          order queue        fixed-size ring per squad
-  flags           Uint8Array          target             Uint16Array
-                                      stateMeter         Int16Array (morale/wither/heat)
-                                      path handle        Uint16Array
+  uid             Uint16Array         centreX, centreZ   Int32Array
+  posX, posZ      Int32Array          facing             Uint16Array
+  velX, velZ      Int16Array          unitType           Uint16Array
+  heading         Uint16Array         owner              Uint8Array
+  hp              Int16Array          formation, stance  Uint8Array
+  squad           Uint16Array         firstSoldier,count Uint16Array (dense ranges)
+  slot            Uint8Array          order queue        fixed-size ring per squad
+  animState       Uint8Array          target             Uint16Array
+  flags           Uint8Array          stateMeter         Int16Array (morale/wither/heat)
+  freeUids        Uint16Array (FIFO)  path handle        Uint16Array
 Structures (capacity 512), Shells (capacity 256), Wellsprings (capacity 32)
 ```
 
 Soldiers of a squad occupy a contiguous index range; dead soldiers are
 swapped to the end of the range. Squad ids are stable for a match and are
 what commands and the UI refer to.
+
+A soldier's **index** changes whenever swap-remove moves it, so every soldier
+also carries a **uid** that never changes while it lives. Uids come from a
+FIFO ring (`freeUids`) holding all 16,384 values at match start: spawning
+takes from the head, death returns to the tail, so a freed uid is reused as
+late as possible. The uid is only for the renderer and debugging: gameplay
+never looks soldiers up by uid, and commands never name soldiers. The ring is
+part of world state and of the state hash.
 
 ### 4.3 Tick
 
@@ -206,8 +217,8 @@ soldiers: per soldier, 20 bytes
             unitType: Uint16
             squadId: Uint16
             animState: Uint8, animSeed: Uint8
-            owner: Uint8, flags: Uint8    (flags: selected-squad, hit flash, dim, brittle...)
-            pad: Uint16
+            owner: Uint8, flags: Uint8    (flags: fresh, selected-squad, hit flash, dim, brittle...)
+            uid: Uint16                   (stable soldier id, see 4.2)
 squads:   per squad, 24 bytes: centre, facing, strength, stateMeter, flags, banner anchor
 structures, fx events (shots fired, deaths, shell impacts) for effects and audio
 fog:      sent only when changed, as a separate transferable Uint8Array
@@ -220,6 +231,23 @@ returns used buffers to the worker for reuse (a pool of 3).
 Only soldiers that the local player can currently see are written. This keeps
 fog honest and reduces work.
 
+**Interpolation identity.** Because of fog and swap-remove, a soldier's
+position in the snapshot says nothing about where it was in the previous one.
+The renderer pairs the two snapshots by **uid**, never by index. It keeps
+per-uid tables, all sized 16,384 and allocated once: `prevX`, `prevZ`,
+`prevHeading` (Float32Array); `animState` (Uint8Array) and `animStart`
+(Float32Array, the time the current clip started), so a swap-remove never
+restarts or mis-times a clip; and `seenIn` (Uint32Array) holding **tick + 1**
+of the last applied snapshot that contained the uid, with 0 meaning never
+seen. For each soldier in a new snapshot it interpolates from the stored
+values only if `seenIn[uid]` equals the previously applied snapshot's tick
++ 1 and the `fresh` flag is clear; otherwise it snaps (previous equals
+current) and restarts the clip. `fresh` is **bit 0** of the soldier `flags`
+byte. The sim sets `fresh` in the first snapshot after a soldier
+spawns, which covers a uid freed and reused between two consecutive
+snapshots. A soldier that dies, or enters or leaves view, affects only
+itself.
+
 ## 5. Rendering
 
 Details and budgets are in [04-performance.md](04-performance.md). The shape:
@@ -229,7 +257,8 @@ Details and budgets are in [04-performance.md](04-performance.md). The shape:
   projection is orthographic, every soldier on screen is the same pixel size,
   so **level of detail is chosen once per frame from zoom, not per object.**
 - **Units.** One instanced draw per (unit type, LOD). Per-instance attributes
-  hold previous position, current position, previous and current heading,
+  hold previous position (looked up by soldier uid, see 4.5), current
+  position, previous and current heading,
   animation state and team colour index. The vertex shader interpolates
   between previous and current using one uniform `alpha`, so **instance
   buffers are uploaded once per sim tick (10 Hz), not once per frame.**
