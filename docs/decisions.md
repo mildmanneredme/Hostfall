@@ -124,14 +124,16 @@ bench file). Separate `march` and `swarm` runs gate the absolute budget from doc
 ## 2026-11-28: Sim benchmark compared with the base commit on the same runner (issue #34)
 
 **Decision.** In CI the stress benchmark is gated against the base commit timed on the same
-runner (`scripts/bench-ab.mjs`), with the original 15% tolerance restored. The committed
+runner (`scripts/bench-ab.mjs`), with a 20% tolerance on the median of three processes per side. The committed
 baseline (`bench/baseline.json`, 35%) stays as the fallback when no base timing exists
 (pushes to main, local runs, or a base that lacks an API the benchmark uses).
 
 **Why.** The 35% tolerance (decision above) was an interim fix for runner CPU types shifting the
-ratio. Timing both commits on one machine removes the shift, so the gate can be tight again and
+ratio. Timing both commits on one machine removes the shift, so the gate can be tighter and
 also catches regressions that a loose committed ratio would miss. Recorded under the product
 owner's standing delegation; supersedes the tolerance part of the earlier entry.
+
+**Why 20% and median of 3.** One process of identical code ranged 58 to 68 (once 44), so a 15% single-run gate failed spuriously. The committed 35% check still runs alongside so a series of small regressions cannot all pass.
 
 **Checked.** A deliberately low base ratio fails the gate; a real base passes; the workflow
 passes `BASE_SHA` from the pull request's base.
