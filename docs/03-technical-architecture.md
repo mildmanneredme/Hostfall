@@ -331,11 +331,14 @@ range). Balance changes are data-only PRs.
 
 ## 8. Maps
 
-A map is a JSON file plus two PNGs: heightmap and passability/feature mask
-(open, rough, impassable, cover). JSON lists size, Wellspring positions,
-start positions and decoration seed. A Node script validates maps (start
-positions reachable from each other, Wellsprings reachable, symmetric
-resource distances within tolerance).
+A map is typed constant data under `src/data/maps/` (see the 2026-11-28 entry in
+`decisions.md`): size in nav cells, a seed, hills for the render height field, an ordered list
+of rect and circle features (open, rough, blocked, cover) in whole metres, start positions and
+Wellspring positions. The sim rasterizes the features into the nav grid with integer maths; the
+renderer builds its height field from the seed and hills and paints the same features into a
+mask texture. A Vitest test (`src/sim/nav/nav.test.ts`) validates every shipped map: starts and
+Wellsprings on passable ground, starts reachable from each other, Wellsprings reachable, and
+walking distances to Wellsprings symmetric within 15%.
 
 ## 9. Replays, saves and debugging
 
