@@ -40,10 +40,11 @@ void main() {
   float c = cos(a);
   float s = sin(a);
 
-  // Rotate about y; heading 0 faces -z (north).
+  // Rotate about y; heading 0 faces -z (north), brads increase clockwise seen from above,
+  // so heading 90 degrees faces +x (east).
   vec3 local = position;
-  vec3 rotated = vec3(c * local.x + s * local.z, local.y, -s * local.x + c * local.z);
-  vec3 nrm = vec3(c * normal.x + s * normal.z, normal.y, -s * normal.x + c * normal.z);
+  vec3 rotated = vec3(c * local.x - s * local.z, local.y, s * local.x + c * local.z);
+  vec3 nrm = vec3(c * normal.x - s * normal.z, normal.y, s * normal.x + c * normal.z);
 
   vec3 world = vec3(xz.x, heightAt(xz), xz.y) + rotated;
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
