@@ -2,7 +2,8 @@ import { Color, Scene, WebGLRenderer } from 'three';
 import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
-import { createTestField } from './terrain/heightField';
+import type { MapDef } from '../data/maps';
+import { createMapField, createTestField } from './terrain/heightField';
 import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
 
 export interface RenderStats {
@@ -40,7 +41,8 @@ export interface Stage {
  * The three.js stage: a canvas that fills `container`, resizes with it and draws the
  * terrain through the orthographic game camera. M1 grows this into the full renderer.
  */
-export function createStage(container: HTMLElement): Stage {
+/** `map` swaps the placeholder test terrain for a shipped map, with its feature mask. */
+export function createStage(container: HTMLElement, map?: MapDef): Stage {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const canvas = renderer.domElement;
   canvas.id = 'game';
@@ -53,8 +55,7 @@ export function createStage(container: HTMLElement): Stage {
   const scene = new Scene();
   scene.background = new Color(0x10151c);
 
-  // Placeholder map until real maps arrive in M3-T1.
-  const terrain = createTerrain(createTestField());
+  const terrain = map ? createTerrain(createMapField(map), map) : createTerrain(createTestField());
   scene.add(terrain.group);
   const units = createUnitRenderer({
     heightTexture: terrain.heightTexture,

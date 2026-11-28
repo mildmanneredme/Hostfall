@@ -1,3 +1,4 @@
+import { MAPS } from '../data/maps';
 import { MAX_SOLDIERS } from '../sim/snapshot';
 import { createStage } from '../render/stage';
 import { debugStats, fps, frameMs, mountOverlay, simStats } from '../ui';
@@ -11,7 +12,8 @@ const stageRoot = document.getElementById('stage');
 const overlayRoot = document.getElementById('overlay');
 if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in index.html');
 
-const stage = createStage(stageRoot);
+const mapDef = MAPS.find((m) => m.id === params.get('map'));
+const stage = createStage(stageRoot, mapDef);
 mountOverlay(overlayRoot);
 
 // The sim runs in a worker (M2-T4): `?n=` sets the soldier count, `?slowSim=<ms>` makes every
