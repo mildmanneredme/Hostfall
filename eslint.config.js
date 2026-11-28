@@ -7,25 +7,23 @@ import tseslint from 'typescript-eslint';
 const SIM_FILES = ['src/sim/**/*.ts'];
 const SIM_TEST_FILES = ['src/sim/**/*.test.ts', 'src/sim/**/*.bench.ts'];
 
-/** Modules the simulation must never import. */
-const SIM_BANNED_IMPORTS = {
-  paths: [
-    { name: 'three', message: 'src/sim must not import three.js.' },
-    { name: 'preact', message: 'src/sim must not import UI libraries.' },
-    { name: '@preact/signals', message: 'src/sim must not import UI libraries.' },
-  ],
+/** Path segments that name a layer other than sim. */
+const NON_SIM_LAYERS = '(render|ui|input|app|bench)';
+
+/**
+ * src/sim imports only from src/sim and src/data (docs/03 section 3): no bare
+ * package or Node built-in specifiers, and no relative path through another layer.
+ */
+const SIM_IMPORT_RULE = {
   patterns: [
     {
-      group: ['three/*', 'preact/*'],
-      message: 'src/sim must not import three.js or UI libraries.',
+      regex: '^[^.]',
+      message:
+        'src/sim imports only from src/sim and src/data: no packages, no Node built-ins, no absolute paths.',
     },
     {
-      group: ['**/render', '**/render/**', '**/ui', '**/ui/**', '**/input', '**/input/**'],
-      message: 'src/sim must not import render, ui or input.',
-    },
-    {
-      group: ['**/app', '**/app/**', '**/bench', '**/bench/**'],
-      message: 'src/sim must not import app or bench.',
+      regex: `(^|/)${NON_SIM_LAYERS}(/|$)`,
+      message: 'src/sim must not import render, ui, input, app or bench.',
     },
   ],
 };
@@ -36,6 +34,24 @@ const SIM_CONTRACT_PATTERN = {
   regex: '(^|/)sim(/(?!(commands|snapshot)(\\.ts)?$).*)?$',
   message:
     'render, input and ui may import only sim/commands and sim/snapshot (the type contracts).',
+};
+
+/** Same boundaries for dynamic import(). A non-literal source cannot be checked, so it is banned. */
+const SIM_CONTRACT_REGEX_SOURCE = '(^|\\x2f)sim(\\x2f(?!(commands|snapshot)(\\.ts)?$).*)?$';
+const NON_SIM_DYNAMIC_IMPORT_BANS = [
+  {
+    selector: `ImportExpression[source.value=/${SIM_CONTRACT_REGEX_SOURCE}/]`,
+    message:
+      'render, input and ui may import only sim/commands and sim/snapshot (the type contracts).',
+  },
+  {
+    selector: "ImportExpression:not([source.type='Literal'])",
+    message: 'Dynamic import() needs a string literal so boundaries can be checked.',
+  },
+];
+const SIM_DYNAMIC_IMPORT_BAN = {
+  selector: 'ImportExpression',
+  message: 'No dynamic import() in src/sim: it is async and bypasses the import boundaries.',
 };
 
 const NON_SIM_BANNED_IMPORTS = {
@@ -110,6 +126,8 @@ const SIM_GLOBAL_BANS = [
   ['localStorage', 'src/sim must not touch the DOM.'],
   ['Float32Array', 'No floats in sim state: use integer typed arrays.'],
   ['Float64Array', 'No floats in sim state: use integer typed arrays.'],
+  ['globalThis', 'Reach no globals through globalThis in src/sim (only worker.ts may).'],
+  ['self', 'Reach no globals through self in src/sim (only worker.ts may).'],
 ].map(([name, message]) => ({ name: /** @type {string} */ (name), message }));
 
 const SIM_SYNTAX_BANS = [
@@ -133,6 +151,7 @@ const SIM_SYNTAX_BANS = [
     selector: ':function[async=true]',
     message: 'No async in src/sim.',
   },
+  SIM_DYNAMIC_IMPORT_BAN,
 ];
 
 export default tseslint.config(
@@ -150,14 +169,21 @@ export default tseslint.config(
   // Import boundaries.
   {
     files: ['src/sim/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', SIM_BANNED_IMPORTS] },
+    rules: {
+      'no-restricted-imports': ['error', SIM_IMPORT_RULE],
+      // Determinism block below replaces this with the full list for non-test files.
+      'no-restricted-syntax': ['error', SIM_DYNAMIC_IMPORT_BAN],
+    },
   },
   {
     files: ['src/render/**/*.ts', 'src/input/**/*.ts', 'src/ui/**/*.ts', 'src/ui/**/*.tsx'],
-    rules: { 'no-restricted-imports': ['error', NON_SIM_BANNED_IMPORTS] },
+    rules: {
+      'no-restricted-imports': ['error', NON_SIM_BANNED_IMPORTS],
+      'no-restricted-syntax': ['error', ...NON_SIM_DYNAMIC_IMPORT_BANS],
+    },
   },
   {
-    // data imports nothing but types.
+    // data imports only types from other layers; value imports stay inside data.
     files: ['src/data/**/*.ts'],
     rules: {
       'no-restricted-imports': [
@@ -165,10 +191,15 @@ export default tseslint.config(
         {
           patterns: [
             {
-              regex: '^(?!\\./)',
+              regex: '^[^.]',
+              allowTypeImports: true,
+              message: 'src/data imports nothing but types: no packages. Data has no logic.',
+            },
+            {
+              regex: `(^|/)(sim|${NON_SIM_LAYERS.slice(1)}(/|$)`,
               allowTypeImports: true,
               message:
-                'src/data imports nothing but types (and sibling data files). Data has no logic.',
+                'src/data imports nothing but types: no runtime imports from other layers. Data has no logic.',
             },
           ],
         },
@@ -184,6 +215,17 @@ export default tseslint.config(
       'no-restricted-globals': ['error', ...SIM_GLOBAL_BANS],
       'no-restricted-properties': ['error', ...FORBIDDEN_MATH, ...SIM_ORDERING_AND_TIME],
       'no-restricted-syntax': ['error', ...SIM_SYNTAX_BANS],
+    },
+  },
+
+  // worker.ts is the message loop: it alone may use `self`.
+  {
+    files: ['src/sim/worker.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...SIM_GLOBAL_BANS.filter((g) => g.name !== 'self' && g.name !== 'globalThis'),
+      ],
     },
   },
 );
