@@ -15,6 +15,8 @@ export {
   type ModeName,
   type DragPreview,
 } from './mapper';
+export { createCameraControl, type CameraControl, type CameraLike } from './cameraControl';
+export { attachCameraKeys, CAMERA_KEYS } from './keyboard';
 export { attachPointerInput, type DomAdapter } from './domAdapter';
 
 export interface InputSystem {

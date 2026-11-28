@@ -56,8 +56,10 @@ export type Gesture =
       readonly p: Point;
       readonly dx: number;
       readonly dy: number;
+      /** The pointer sample's own time, so batched events keep their real spacing. */
+      readonly t: number;
     }
-  | { readonly type: 'dragEnd'; readonly from: Point; readonly p: Point }
+  | { readonly type: 'dragEnd'; readonly from: Point; readonly p: Point; readonly t: number }
   | { readonly type: 'dragCancel' }
   | {
       readonly type: 'pinch';
@@ -93,8 +95,17 @@ export type Intent =
       readonly queued: boolean;
     }
   | { readonly type: 'paintPath'; readonly points: readonly Point[]; readonly queued: boolean }
-  | { readonly type: 'cameraPan'; readonly dx: number; readonly dy: number }
+  /** Screen pixels the ground should follow the pointer by. `final` marks the end of a pan drag. */
+  | {
+      readonly type: 'cameraPan';
+      readonly dx: number;
+      readonly dy: number;
+      readonly final?: boolean;
+      /** The pointer's own event time in ms, for fling velocity. */
+      readonly t?: number;
+    }
   | { readonly type: 'cameraZoom'; readonly factor: number; readonly focus: Point }
+  /** `point` is a world position (x, z in metres), as the minimap supplies it, not a screen point. */
   | { readonly type: 'cameraJump'; readonly point: Point }
   | { readonly type: 'ability'; readonly id: number; readonly target?: Point }
   | { readonly type: 'stance'; readonly id: number }

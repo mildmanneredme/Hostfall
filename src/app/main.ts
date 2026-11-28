@@ -1,5 +1,5 @@
 import { MAPS } from '../data/maps';
-import { createInput, type Intent } from '../input';
+import { attachCameraKeys, createCameraControl, createInput, type Intent } from '../input';
 import { MAX_SOLDIERS } from '../sim/snapshot';
 import { isQualityName } from '../render/quality';
 import { createStage } from '../render/stage';
@@ -108,12 +108,29 @@ const meter = createFpsMeter((value, ms) => {
 // Input (M4-T1): pointer events become intents on a bus. Picking (T3) and the camera and
 // command handlers (T2, T4) subscribe to it; until then the intents are only logged for `?debug`.
 const inputTarget = stageRoot.querySelector<HTMLElement>('canvas#game') ?? stageRoot;
-const input = createInput(inputTarget, { hit: () => 'none', hasSelection: () => false });
+const cameraControl = createCameraControl(stage.camera);
+const input = createInput(
+  inputTarget,
+  { hit: () => 'none', hasSelection: () => false },
+  { onKind: (kind) => cameraControl.setInputKind(kind) },
+);
 const intentLog: Intent[] = [];
 input.bus.subscribe((intent) => {
   if (intentLog.length >= 200) intentLog.shift();
   intentLog.push(intent);
+  cameraControl.handle(intent);
 });
+attachCameraKeys(cameraControl);
+const syncInputViewport = (): void =>
+  cameraControl.setViewport(inputTarget.clientWidth, inputTarget.clientHeight);
+new ResizeObserver(syncInputViewport).observe(inputTarget);
+syncInputViewport();
+// Edge scroll needs the pointer position; it is off until Settings turns it on.
+inputTarget.addEventListener('pointermove', (e) => {
+  const r = inputTarget.getBoundingClientRect();
+  cameraControl.setPointer(e.clientX - r.left, e.clientY - r.top);
+});
+inputTarget.addEventListener('pointerleave', () => cameraControl.clearPointer());
 
 // `?debug` exposes the camera for tests and manual poking from the console.
 if (params.has('debug')) {
@@ -129,11 +146,12 @@ if (params.has('debug')) {
         stepWaiter = resolve;
       }),
     bridge,
-    input: { intents: intentLog, mapper: input.mapper },
+    input: { intents: intentLog, mapper: input.mapper, camera: cameraControl },
   };
 }
 
 function frame(now: number): void {
+  cameraControl.update(now);
   stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.setTime(now / 1000);
   meter(now);
