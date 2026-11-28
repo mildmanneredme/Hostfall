@@ -100,6 +100,8 @@ export interface Movement {
   readonly bucketCursor: Int32Array;
   readonly bucketItems: Int32Array;
   readonly bucketOf: Int32Array;
+  /** Per squad: the squad stands still while the tick is below this (set by combat on contact). */
+  readonly haltUntil: Int32Array;
   readonly mapQ8: number;
   readonly hash: SpatialHash;
   readonly slot: Int32Array;
@@ -130,6 +132,7 @@ export function createMovement(grid: NavGrid, capacity: number): Movement {
     bucketCursor: new Int32Array(goalBuckets),
     bucketItems: new Int32Array(MAX_SQUADS),
     bucketOf: new Int32Array(MAX_SQUADS),
+    haltUntil: new Int32Array(MAX_SQUADS),
     mapQ8,
     hash: createSpatialHash(mapQ8, mapQ8, capacity),
     slot: new Int32Array(2),
@@ -439,6 +442,7 @@ function squadMoveSystem(w: World, mv: Movement): void {
   for (let n = 0; n < w.squadOrderLen; n++) {
     const id = w.squadOrder[n] as number;
     if (mv.assigned[id] === 0) continue;
+    if (w.tick < (mv.haltUntil[id] as number)) continue; // fighting: stand and fight
     if (mv.mode[id] === MODE_FIELD) {
       followField(w, mv, id);
       continue;
@@ -650,6 +654,7 @@ function steerSystem(w: World, mv: Movement): void {
  * creating a squad so it starts formed instead of walking out from its centre.
  */
 export function placeSquad(w: World, mv: Movement, id: number): void {
+  mv.haltUntil[id] = 0;
   const q = w.squads;
   const s = w.soldiers;
   const count = q.count[id] as number;

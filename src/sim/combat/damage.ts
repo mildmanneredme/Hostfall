@@ -1,7 +1,15 @@
+import { CommandType, Stance } from '../commands';
 import { Formation } from '../nav/formation';
 import { CellClass } from '../../data/maps';
 import { angleDiff, headingOf, isqrt } from '../core/fixed';
-import { compactSoldiers, destroySquad, killSoldier, NONE, type World } from '../core/world';
+import {
+  compactSoldiers,
+  destroySquad,
+  killSoldier,
+  NONE,
+  ORDER_RING,
+  type World,
+} from '../core/world';
 import { heightAt } from '../nav';
 import type { Combat } from './targeting';
 import { WeaponKindId } from './units';
@@ -138,6 +146,16 @@ export function damageSystem(w: World, c: Combat): void {
       }
     }
     if (contacts === 0) continue;
+    // In contact: stand and fight, unless the squad is kiting, retreating or following a player move.
+    const len = q.orderLen[id] as number;
+    const front =
+      len > 0 ? (q.orderKind[id * ORDER_RING + (q.orderHead[id] as number)] as number) : -1;
+    if (
+      q.stance[id] !== Stance.Skirmish &&
+      (len === 0 || front === CommandType.AttackMove || c.pursuing[id] === 1)
+    ) {
+      c.mv.haltUntil[id] = w.tick + cd + 2;
+    }
     if (!ranged && contacts > tc * MELEE_PER_DEFENDER) contacts = tc * MELEE_PER_DEFENDER;
 
     const cover = ranged && inCover(c, tx, tz);

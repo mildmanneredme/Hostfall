@@ -81,8 +81,10 @@ const soldierTarget = Math.min(
   Math.max(0, Number.isFinite(requested) ? requested : 0),
 );
 const slowSim = Number(params.get('slowSim') ?? 0);
+const scenarioParam = params.get('scenario');
 const bridge = createSimBridge({
   seed: 1,
+  scenario: scenarioParam === 'battle' || scenarioParam === 'swarm' ? scenarioParam : 'march',
   soldiers: soldierTarget,
   mapId: mapDef?.id ?? '',
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
@@ -117,6 +119,7 @@ bridge.onSnapshot((reader, ui) => {
     paused: ui.paused,
     speed: ui.speed,
     systems: systemLine(ui.systemMs),
+    winner: ui.winner,
   };
   tickMs = 100 / ui.speed;
   if (feedHeld && !stepWaiter) return;
