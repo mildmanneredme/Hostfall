@@ -7,6 +7,7 @@ import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize } from './terrain/heightField';
 import { bakeLight } from './terrain/lightBake';
 import { createPostPipeline, type PostPipeline } from './post/postPipeline';
+import { createSunShadow, type SunShadow } from './look/shadows';
 import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
 
 export interface RenderStats {
@@ -101,12 +102,21 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
     else camera.camera.layers.enable(1);
   }
 
+  let shadow: SunShadow | null = null;
+  function applyShadow(size: number | null): void {
+    if (shadow && shadow.size === size) return;
+    shadow?.dispose();
+    shadow = size === null ? null : createSunShadow(renderer, look, size);
+    units.setShadowCasting(shadow !== null);
+  }
+
   let viewportWidth = 1;
   let viewportHeight = 1;
   let quality: QualityName = 'medium';
   const initialPost = QUALITY_PRESETS[quality].post;
   let post: PostPipeline | null = null;
   applyPost(initialPost ? createPostPipeline(renderer, initialPost.samples) : null);
+  applyShadow(QUALITY_PRESETS[quality].shadow?.size ?? null);
   let pixelRatioCap: number | undefined;
   const view = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, pixelsPerMetre: 1 };
 
@@ -154,6 +164,10 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
       view.pixelsPerMetre = viewportWidth / camera.width;
       units.setView(view);
       info.reset();
+      if (shadow) {
+        if (units.hasShadowCasters()) shadow.render(scene, view);
+        else shadow.idle();
+      }
       if (post) post.render(scene, camera.camera);
       else renderer.render(scene, camera.camera);
       // The post pass is one full-screen triangle and is counted apart (`post`), so the scene
@@ -169,6 +183,7 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
       look.setLowPath(name === 'low');
       const wanted = QUALITY_PRESETS[name].post;
       applyPost(wanted ? createPostPipeline(renderer, wanted.samples) : null);
+      applyShadow(QUALITY_PRESETS[name].shadow?.size ?? null);
       resize(viewportWidth, viewportHeight);
     },
     info() {
@@ -186,6 +201,7 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
     },
     dispose() {
       observer.disconnect();
+      shadow?.dispose();
       post?.dispose();
       units.dispose();
       look.dispose();

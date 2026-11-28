@@ -18,12 +18,26 @@ export interface QualityPreset {
    * `samples` is the MSAA sample count of the scene render target.
    */
   readonly post: { readonly samples: number } | null;
+  /** Sun shadow map side in texels (art doc 1.4). Null on Low: baked light and blob shadows only. */
+  readonly shadow: { readonly size: number } | null;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
-  low: { name: 'low', pixelRatioCap: 1, lod: MOBILE_FLOOR_LOD, post: null },
-  medium: { name: 'medium', pixelRatioCap: 1.5, lod: STANDARD_LOD, post: { samples: 2 } },
-  high: { name: 'high', pixelRatioCap: 2, lod: { l0: 40, l1: 16, l2: 3.5 }, post: { samples: 4 } },
+  low: { name: 'low', pixelRatioCap: 1, lod: MOBILE_FLOOR_LOD, post: null, shadow: null },
+  medium: {
+    name: 'medium',
+    pixelRatioCap: 1.5,
+    lod: STANDARD_LOD,
+    post: { samples: 2 },
+    shadow: { size: 2048 },
+  },
+  high: {
+    name: 'high',
+    pixelRatioCap: 2,
+    lod: { l0: 40, l1: 16, l2: 3.5 },
+    post: { samples: 4 },
+    shadow: { size: 4096 },
+  },
 };
 
 export function isQualityName(value: string | null | undefined): value is QualityName {

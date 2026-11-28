@@ -115,6 +115,18 @@ test.describe('/bench', () => {
     });
   }
 
+  for (const zoom of ['battle', 'fit']) {
+    test(`Medium clash at ${zoom} zoom stays under 600k triangles including the shadow pass`, async ({
+      page,
+    }) => {
+      const r = await runBench(
+        page,
+        `scene=clash&soldiers=10000&quality=medium&zoom=${zoom}&seconds=2&warmup=0.5&dpr=0.5`,
+      );
+      expect(r.measured.triangles.max).toBeLessThanOrEqual(600_000);
+    });
+  }
+
   test('march runs and reports frame statistics', async ({ page }) => {
     const r = await runBench(page, 'scene=march&soldiers=3000&quality=low&seconds=4&warmup=1');
     expect(r.measured.frameMs.count).toBe(r.measured.frames);

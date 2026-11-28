@@ -10,7 +10,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { FLAG_FRESH, MAX_SOLDIERS, type SnapshotReader } from '../../sim/snapshot';
-import { createUnitMaterial } from '../materials/unitMaterial';
+import { createUnitDepthMaterial, createUnitMaterial } from '../materials/unitMaterial';
 import {
   MAX_SQUADS,
   SquadBounds,
@@ -40,6 +40,9 @@ import {
 import type { Look } from '../look/look';
 import { buildUnitAsset, UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
 import { clipTable, createVatTexture } from './vat';
+
+/** Camera layer of the shadow casters: the sun's camera sees only this layer. */
+export const SHADOW_LAYER = 2;
 
 /** Floats per instance: aPos (4), aMeta (4), aAnim (clip id, start time, 2 spare). */
 const FLOATS = 12;
@@ -86,6 +89,8 @@ interface TypeBatch {
   drawn: number;
   /** Meshes for L0, L1 and L2; L2 is absent when no WebGL renderer was supplied. */
   readonly meshes: (Mesh<InstancedBufferGeometry, ShaderMaterial> | undefined)[];
+  /** Depth-only twins of the L0 and L1 meshes for the sun shadow pass (layer {@link SHADOW_LAYER}). */
+  readonly casters: Mesh<InstancedBufferGeometry, ShaderMaterial>[];
 }
 
 export interface UnitRenderer {
@@ -117,6 +122,10 @@ export interface UnitRenderer {
   setView(view: UnitView): void;
   /** Replaces the LOD thresholds, for quality presets and the governor. */
   setLodThresholds(thresholds: LodThresholds): void;
+  /** Whether L0 and L1 soldiers cast into the sun shadow map (the stage turns this on with it). */
+  setShadowCasting(on: boolean): void;
+  /** True while at least one L0 or L1 soldier is drawn (so the shadow pass has work). */
+  hasShadowCasters(): boolean;
   dispose(): void;
 }
 
@@ -174,6 +183,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     const data = new Float32Array(capacity * FLOATS);
     const buffer = new InstancedInterleavedBuffer(data, FLOATS, 1);
     const meshes: TypeBatch['meshes'] = [];
+    const casters: TypeBatch['casters'] = [];
 
     // L0 and L1: baked meshes with vertex animation textures; L1 at half frame rate.
     for (const detail of [0, 1] as const) {
@@ -200,6 +210,16 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       mesh.visible = false;
       group.add(mesh);
       meshes.push(mesh);
+
+      // The shadow twin shares geometry (so instance counts follow) and uniforms.
+      const depthMaterial = createUnitDepthMaterial(material);
+      materials.push(depthMaterial);
+      const caster = new Mesh(geometry, depthMaterial);
+      caster.frustumCulled = false;
+      caster.visible = false;
+      caster.layers.set(SHADOW_LAYER);
+      group.add(caster);
+      casters.push(caster);
 
       // L2: baked from the L1 mesh, so reuse its asset and texture while they are in hand.
       if (detail === 1 && options.renderer) {
@@ -234,6 +254,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       data,
       drawn: 0,
       meshes,
+      casters,
     });
   }
 
@@ -284,6 +305,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   let haveSnapshot = false;
   let lod: Lod = LOD_L2;
   let thresholds = STANDARD_LOD;
+  let shadowCasting = false;
 
   /** Shows the mesh for the current LOD where something is drawn. */
   function applyLodVisibility(): void {
@@ -295,6 +317,9 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       for (const mesh of batch.meshes) {
         if (mesh) mesh.visible = mesh === active && batch.drawn > 0;
       }
+      // Casters are L0 and L1 only: L2 impostors and L3 icons keep blob shadows (A-T6).
+      batch.casters[0]!.visible = shadowCasting && active === l0 && batch.drawn > 0;
+      batch.casters[1]!.visible = shadowCasting && active === l1 && batch.drawn > 0;
     }
     iconMesh.visible = lod === LOD_L3 && iconGeometry.instanceCount > 0;
   }
@@ -447,6 +472,13 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     },
     setLodThresholds(next) {
       thresholds = next;
+    },
+    hasShadowCasters: () =>
+      shadowCasting && batches.some((b) => b.casters[0]!.visible || b.casters[1]!.visible),
+    setShadowCasting(on) {
+      if (on === shadowCasting) return;
+      shadowCasting = on;
+      applyLodVisibility();
     },
     dispose() {
       for (const g of geometries) g.dispose();

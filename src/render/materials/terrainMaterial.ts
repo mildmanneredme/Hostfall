@@ -121,7 +121,7 @@ void main() {
   surface.metalness = 0.0;
   vec2 baked = bakedLight(vWorld.xz);
   surface.ao = baked.y;
-  surface.sunVis = baked.x;
+  surface.sunVis = baked.x * shadowVis(vWorld, n);
   surface.emissive = vec3(0.0);
   vec3 lit = shadePbr(surface, cameraDirection(), vWorld);
 
