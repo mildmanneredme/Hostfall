@@ -692,6 +692,10 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         if (m.uniforms['uAlpha']) m.uniforms['uAlpha'].value = lastAlpha;
         if (m.uniforms['uTime']) m.uniforms['uTime'].value = lastTime;
       }
+      // New geometry starts at zero instances: carry the current count so the type stays
+      // visible until the next snapshot (and while paused).
+      for (const mesh of batch.meshes) if (mesh) mesh.geometry.instanceCount = batch.drawn;
+      for (const caster of batch.casters) caster.geometry.instanceCount = batch.drawn;
       applyLodVisibility();
     },
     dispose() {
