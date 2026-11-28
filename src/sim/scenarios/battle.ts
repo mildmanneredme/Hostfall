@@ -86,9 +86,11 @@ export function setupBattle(
 
   const aimX = new Int32Array(2);
   const aimZ = new Int32Array(2);
+  let aimed = false;
   registerSystem(sim, 'battle-script', Phase.Orders, (world, tick) => {
     const q = world.squads;
-    if (tick % REORDER_TICKS === 1) {
+    if (!aimed || tick % REORDER_TICKS === 1) {
+      aimed = true;
       // Aim each side at the centroid of the other.
       const sx = [0, 0];
       const sz = [0, 0];

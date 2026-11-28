@@ -155,6 +155,10 @@ export function damageSystem(w: World, c: Combat): void {
       (len === 0 || front === CommandType.AttackMove || c.pursuing[id] === 1)
     ) {
       c.mv.haltUntil[id] = w.tick + cd + 2;
+      const at = id * ORDER_RING + (q.orderHead[id] as number);
+      c.mv.haltKind[id] = len > 0 ? front : 255;
+      c.mv.haltX[id] = len > 0 ? (q.orderX[at] as number) : 0;
+      c.mv.haltZ[id] = len > 0 ? (q.orderZ[at] as number) : 0;
     }
     if (!ranged && contacts > tc * MELEE_PER_DEFENDER) contacts = tc * MELEE_PER_DEFENDER;
 

@@ -21,6 +21,23 @@ const run = (sim: ReturnType<typeof build>['sim'], ticks: number): void => {
 };
 
 describe('battle scenario', () => {
+  it('points the scripted side at the player from the very first order', () => {
+    const { sim } = build(600);
+    run(sim, 2);
+    const w = sim.world;
+    let checked = 0;
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      if (w.squads.owner[id] !== 1 || (w.squads.orderLen[id] as number) === 0) continue;
+      const at = id * 8 + (w.squads.orderHead[id] as number);
+      // Not the (0, 0) corner: the target is the middle of the player's army.
+      expect(w.squads.orderX[at]).toBeGreaterThan(256 * 10);
+      expect(w.squads.orderZ[at]).toBeGreaterThan(256 * 10);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   it('two armies meet and soldiers die on both sides, with the world staying consistent', () => {
     const { sim, info } = build(2000);
     expect(info.soldiers).toBeGreaterThan(1900);

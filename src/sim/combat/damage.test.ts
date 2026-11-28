@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CellClass, type MapDef } from '../../data/maps';
 import { TEST_UNITS } from '../../data/units';
-import { Stance } from '../commands';
+import { CommandType, Stance } from '../commands';
 import { createSim, stepSim, type Sim } from '../core/tick';
+import { giveOrder } from '../core/commandQueue';
 import { checkWorld, createSquad } from '../core/world';
 import { Formation } from '../nav/formation';
 import { buildHeightGrid, heightAt } from '../nav/heights';
@@ -251,6 +252,24 @@ describe('damage resolution', () => {
     run(r, 400);
     expect(r.combat.xp[a]).toBeGreaterThan(VET_THRESHOLDS[1]);
     expect(r.sim.world.squads.vet[a]).toBeGreaterThanOrEqual(1);
+  });
+
+  it('a Retreat ordered during a fight overrides the combat halt at once', () => {
+    const r = rig();
+    const a = r.add(0, GUARD, 80, 100, Stance.Aggressive, 12);
+    r.add(1, GUARD, 80, 98, Stance.Aggressive, 12);
+    const q = r.sim.world.squads;
+    // Fight until the first blows land and the halt is set.
+    for (let t = 0; t < 200 && (r.combat.mv.haltUntil[a] as number) <= r.sim.world.tick; t++)
+      stepSim(r.sim);
+    expect(r.combat.mv.haltUntil[a]).toBeGreaterThan(r.sim.world.tick);
+    const x0 = q.centreX[a] as number;
+    const z0 = q.centreZ[a] as number;
+    giveOrder(r.sim.world, a, CommandType.Retreat, 80 * Q, 140 * Q, 0xffff, false);
+    run(r, 3);
+    expect(
+      Math.hypot((q.centreX[a] as number) - x0, (q.centreZ[a] as number) - z0),
+    ).toBeGreaterThan(40);
   });
 
   it('is deterministic', () => {

@@ -1,4 +1,4 @@
-import { CommandType, FRONTAGE_UNIT_Q8 } from '../commands';
+import { CommandType, FRONTAGE_UNIT_Q8, Stance } from '../commands';
 import { angleDiff, clamp, cos, headingOf, hypot, idiv, sin } from '../core/fixed';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
@@ -102,6 +102,11 @@ export interface Movement {
   readonly bucketOf: Int32Array;
   /** Per squad: the squad stands still while the tick is below this (set by combat on contact). */
   readonly haltUntil: Int32Array;
+  /** The front order (kind, or 255 for none, and its point) when the halt was set: a different
+   * front order means the player or the squad's own pursuit has moved on, so the halt is void. */
+  readonly haltKind: Uint8Array;
+  readonly haltX: Int32Array;
+  readonly haltZ: Int32Array;
   readonly mapQ8: number;
   readonly hash: SpatialHash;
   readonly slot: Int32Array;
@@ -133,6 +138,9 @@ export function createMovement(grid: NavGrid, capacity: number): Movement {
     bucketItems: new Int32Array(MAX_SQUADS),
     bucketOf: new Int32Array(MAX_SQUADS),
     haltUntil: new Int32Array(MAX_SQUADS),
+    haltKind: new Uint8Array(MAX_SQUADS),
+    haltX: new Int32Array(MAX_SQUADS),
+    haltZ: new Int32Array(MAX_SQUADS),
     mapQ8,
     hash: createSpatialHash(mapQ8, mapQ8, capacity),
     slot: new Int32Array(2),
@@ -435,6 +443,19 @@ function arrived(w: World, mv: Movement, id: number): void {
   popOrder(w, id);
 }
 
+/** True while the squad's halt still matches the order it was set under (and it is not kiting). */
+function haltHolds(w: World, mv: Movement, id: number): boolean {
+  const q = w.squads;
+  if (q.stance[id] === Stance.Skirmish) return false;
+  if ((q.orderLen[id] as number) === 0) return mv.haltKind[id] === 255;
+  const at = id * ORDER_RING + (q.orderHead[id] as number);
+  return (
+    q.orderKind[at] === mv.haltKind[id] &&
+    q.orderX[at] === mv.haltX[id] &&
+    q.orderZ[at] === mv.haltZ[id]
+  );
+}
+
 function squadMoveSystem(w: World, mv: Movement): void {
   const q = w.squads;
   const pf = mv.pathfinder;
@@ -442,7 +463,7 @@ function squadMoveSystem(w: World, mv: Movement): void {
   for (let n = 0; n < w.squadOrderLen; n++) {
     const id = w.squadOrder[n] as number;
     if (mv.assigned[id] === 0) continue;
-    if (w.tick < (mv.haltUntil[id] as number)) continue; // fighting: stand and fight
+    if (w.tick < (mv.haltUntil[id] as number) && haltHolds(w, mv, id)) continue; // fighting
     if (mv.mode[id] === MODE_FIELD) {
       followField(w, mv, id);
       continue;
