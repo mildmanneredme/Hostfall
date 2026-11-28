@@ -14,13 +14,20 @@ async function smallestTarget(
     ).filter((el) => {
       const r = el.getBoundingClientRect();
       const style = getComputedStyle(el);
-      return r.width > 0 && r.height > 0 && style.visibility !== 'hidden' && el.tagName !== 'CANVAS';
+      return (
+        r.width > 0 && r.height > 0 && style.visibility !== 'hidden' && el.tagName !== 'CANVAS'
+      );
     });
     let worst: { tag: string; text: string; w: number; h: number } | null = null;
     for (const el of els) {
       const r = el.getBoundingClientRect();
       if (!worst || Math.min(r.width, r.height) < Math.min(worst.w, worst.h)) {
-        worst = { tag: el.tagName, text: (el.textContent ?? '').slice(0, 20), w: r.width, h: r.height };
+        worst = {
+          tag: el.tagName,
+          text: (el.textContent ?? '').slice(0, 20),
+          w: r.width,
+          h: r.height,
+        };
       }
     }
     return { count: els.length, worst };
