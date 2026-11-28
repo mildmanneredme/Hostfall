@@ -8,5 +8,11 @@ test('built app loads and has a canvas', async ({ page }) => {
   });
   await page.goto('/');
   await expect(page.locator('canvas#game')).toBeAttached();
+  // The renderer is live: a WebGL2 context exists and the canvas has a real size.
+  const live = await page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>('canvas#game');
+    return !!c && c.width > 0 && c.height > 0 && c.getContext('webgl2') !== null;
+  });
+  expect(live).toBe(true);
   expect(errors).toEqual([]);
 });
