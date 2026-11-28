@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createSim, stepSim } from '../src/sim/core';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
+import { createRng, createSim, rngBelow, stepSim } from '../src/sim/core';
+import { createSpatialHash, queryRadius, rebuildSpatialHash } from '../src/sim/nav/spatialHash';
 import { setupStress, stressCommands } from '../src/sim/scenarios/stress';
 
 /**
@@ -70,5 +73,42 @@ describe('sim benchmark', () => {
     );
     expect(tickMs, 'absolute ceiling').toBeLessThan(baseline.ceilingTickMs);
     expect(ratio, 'cost against the baseline').toBeLessThan(limit);
+  });
+});
+
+describe('spatial hash benchmark (M3-T2)', () => {
+  const MAP = 768 * 256;
+  const N = 10_000;
+  const x = new Int32Array(N);
+  const z = new Int32Array(N);
+  const rng = createRng(4);
+  for (let i = 0; i < N; i++) {
+    x[i] = rngBelow(rng, MAP);
+    z[i] = rngBelow(rng, MAP);
+  }
+  const hash = createSpatialHash(MAP, MAP, N);
+
+  it('rebuilds 10,000 soldiers in under 1 ms', () => {
+    const ms = timeMs(() => {
+      for (let i = 0; i < 20; i++) rebuildSpatialHash(hash, x, z, N);
+    });
+    const perRebuild = ms / 20;
+    console.log(`spatial hash rebuild ${perRebuild.toFixed(3)} ms for ${N} soldiers`);
+    expect(perRebuild).toBeLessThan(1);
+  });
+
+  it('rebuilding and querying allocate nothing', () => {
+    setFlagsFromString('--expose-gc');
+    const gc = runInNewContext('gc') as () => void;
+    const out = new Int32Array(256);
+    for (let i = 0; i < 20; i++) rebuildSpatialHash(hash, x, z, N);
+    gc();
+    const before = process.memoryUsage().heapUsed;
+    for (let i = 0; i < 300; i++) {
+      rebuildSpatialHash(hash, x, z, N);
+      queryRadius(hash, x, z, x[i]!, z[i]!, 2048, out);
+    }
+    gc();
+    expect(process.memoryUsage().heapUsed - before).toBeLessThan(1_000_000);
   });
 });
