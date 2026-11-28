@@ -23,6 +23,13 @@ export interface UnitAsset {
   readonly positions: Float32Array;
   readonly normals: Float32Array;
   readonly indices: Uint16Array;
+  /** Authored sRGB albedo per vertex, rgb. */
+  readonly colours: Float32Array;
+  /**
+   * Per vertex, two floats: the team mask (0 keeps the colour, 1 is fully the owner's team
+   * colour) and the material class ({@link MATERIAL_CLOTH} to {@link MATERIAL_GLOW}).
+   */
+  readonly surf: Float32Array;
   /** Animated positions, `frameCount` frames of xyz per vertex, clips back to back. */
   readonly frames: Float32Array;
   /** Animated unit normals, same layout as `frames`, so animated limbs and falls light correctly. */
@@ -30,6 +37,12 @@ export interface UnitAsset {
   readonly frameCount: number;
   readonly clips: readonly ClipInfo[];
 }
+
+/** Material classes carried per vertex; the unit shaders turn them into roughness, metalness and glow. */
+export const MATERIAL_CLOTH = 0;
+export const MATERIAL_METAL = 1;
+export const MATERIAL_GLAZE = 2;
+export const MATERIAL_GLOW = 3;
 
 /** Clip ids carried in the snapshot's animState byte. */
 export const CLIP_IDLE = 0;

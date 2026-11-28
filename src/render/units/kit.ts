@@ -1,0 +1,310 @@
+import { bakeClips, type Pivots, type Role } from './placeholder';
+import {
+  MATERIAL_CLOTH,
+  MATERIAL_GLAZE,
+  MATERIAL_GLOW,
+  MATERIAL_METAL,
+  type UnitAsset,
+} from './vat';
+
+/**
+ * Procedural soldier kit (art doc 1.6): lathed, displaced and faceted primitives that carry a
+ * colour, a team mask and a material class per vertex. A {@link Rig} collects parts, each
+ * bound to one animation {@link Role}, and bakes them through the same clip evaluation the
+ * placeholder units use, so the output is an ordinary {@link UnitAsset}.
+ * Facing is -z, +x is the soldier's right, feet at y = 0.
+ */
+export { MATERIAL_CLOTH, MATERIAL_GLAZE, MATERIAL_GLOW, MATERIAL_METAL };
+
+export type Rgb = readonly [number, number, number];
+export type Vec3 = readonly [number, number, number];
+
+/**
+ * How the team mask is chosen: a number is the same on the whole part, `up` follows how much
+ * the surface faces the sky (dorsal plates and crests, which are what a top-down camera sees).
+ */
+export type MaskSpec = number | 'up';
+
+export interface Style {
+  readonly colour: Rgb;
+  /** Colour towards the top of the part, for a vertical gradient; defaults to `colour`. */
+  readonly top?: Rgb;
+  readonly mask?: MaskSpec;
+  readonly material?: number;
+}
+
+export interface Placement {
+  readonly role: Role;
+  readonly at: Vec3;
+  /** Radians about x, then z, applied to the part about its own origin before `at`. */
+  readonly pitch?: number;
+  readonly roll?: number;
+}
+
+/** Hash noise in [-1, 1) for displacement, stable per rounded position (no Math.random). */
+function noise(x: number, y: number, z: number, seed: number): number {
+  let h =
+    Math.imul(Math.round(x * 37) + 101, 0x27d4eb2d) ^
+    Math.imul(Math.round(y * 37) + 211, 0x165667b1) ^
+    Math.imul(Math.round(z * 37) + 307, 0x9e3779b1) ^
+    Math.imul(seed + 1, 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  h ^= h >>> 16;
+  return ((h >>> 0) / 4294967296) * 2 - 1;
+}
+
+export class Rig {
+  readonly positions: number[] = [];
+  readonly normals: number[] = [];
+  readonly colours: number[] = [];
+  readonly surf: number[] = [];
+  readonly indices: number[] = [];
+  readonly roles: Role[] = [];
+
+  get triangles(): number {
+    return this.indices.length / 3;
+  }
+
+  /** Adds one vertex (part space already transformed by `place`). */
+  private push(p: Vec3, n: Vec3, place: Placement, style: Style, t: number): number {
+    const [px, py, pz] = rotate(p, place);
+    const [nx, ny, nz] = rotate(n, place);
+    const len = Math.hypot(nx, ny, nz) || 1;
+    const k = this.positions.length / 3;
+    this.positions.push(px + place.at[0], py + place.at[1], pz + place.at[2]);
+    this.normals.push(nx / len, ny / len, nz / len);
+    const a = style.colour;
+    const b = style.top ?? a;
+    this.colours.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+    const m = style.mask ?? 0;
+    const ny01 = ny / len;
+    const mask = m === 'up' ? clamp01(ny01 * 1.7 - 0.05) : m;
+    this.surf.push(mask, style.material ?? MATERIAL_CLOTH);
+    this.roles.push(place.role);
+    return k;
+  }
+
+  /**
+   * Surface of revolution about the part's y axis. `profile` is (radius, height) pairs from
+   * the bottom up; `sx` and `sz` stretch it into an ellipse; `bulge` displaces rings by
+   * deterministic noise (0 to 0.3 reads as lumpy). Closed ends (radius 0) become single triangles.
+   */
+  lathe(
+    profile: readonly (readonly [number, number])[],
+    segments: number,
+    place: Placement,
+    style: Style,
+    options: { sx?: number; sz?: number; bulge?: number; seed?: number } = {},
+  ): void {
+    const sx = options.sx ?? 1;
+    const sz = options.sz ?? 1;
+    const bulge = options.bulge ?? 0;
+    const seed = options.seed ?? 0;
+    const rings = profile.length;
+    const yMin = profile[0]![1];
+    const yMax = profile[rings - 1]![1];
+    const base: number[] = [];
+    for (let r = 0; r < rings; r++) {
+      const [radius, y] = profile[r]!;
+      // Profile tangent for the normal: outwards plus the slope's up component.
+      const prev = profile[Math.max(0, r - 1)]!;
+      const next = profile[Math.min(rings - 1, r + 1)]!;
+      const dr = next[0] - prev[0];
+      const dy = next[1] - prev[1];
+      const t = yMax > yMin ? (y - yMin) / (yMax - yMin) : 0;
+      const pole = radius < 1e-6;
+      const count = pole ? 1 : segments;
+      const first = this.positions.length / 3;
+      for (let i = 0; i < count; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const jitter = pole ? 1 : 1 + bulge * noise(ca, y, sa, seed);
+        const rr = radius * jitter;
+        // Outward normal of a profile curve (r(y)): (dy, -dr) rotated into the ring.
+        const nOut = pole ? 0 : dy;
+        const nUp = pole ? (y >= (yMin + yMax) / 2 ? 1 : -1) : -dr;
+        this.push(
+          [rr * ca * sx, y, rr * sa * sz],
+          [(nOut * ca) / Math.max(sx, 1e-3), nUp, (nOut * sa) / Math.max(sz, 1e-3)],
+          place,
+          style,
+          t,
+        );
+      }
+      base.push(first);
+    }
+    for (let r = 0; r + 1 < rings; r++) {
+      const lowPole = profile[r]![0] < 1e-6;
+      const highPole = profile[r + 1]![0] < 1e-6;
+      for (let i = 0; i < segments; i++) {
+        const j = (i + 1) % segments;
+        const l0 = base[r]! + (lowPole ? 0 : i);
+        const l1 = base[r]! + (lowPole ? 0 : j);
+        const h0 = base[r + 1]! + (highPole ? 0 : i);
+        const h1 = base[r + 1]! + (highPole ? 0 : j);
+        // Counter-clockwise seen from outside: angle runs +x towards +z, so up the ring is
+        // (l0, h0, l1) / (l1, h0, h1).
+        if (!lowPole && !highPole) {
+          this.indices.push(l0, h0, l1, l1, h0, h1);
+        } else if (lowPole) {
+          this.indices.push(l0, h0, h1);
+        } else {
+          this.indices.push(l0, h0, l1);
+        }
+      }
+    }
+  }
+
+  /** Ellipsoid from radii; `rings` includes both poles. */
+  ellipsoid(
+    radii: Vec3,
+    segments: number,
+    rings: number,
+    place: Placement,
+    style: Style,
+    options: { bulge?: number; seed?: number } = {},
+  ): void {
+    const profile: [number, number][] = [];
+    for (let r = 0; r < rings; r++) {
+      const phi = -Math.PI / 2 + (r / (rings - 1)) * Math.PI;
+      profile.push([r === 0 || r === rings - 1 ? 0 : Math.cos(phi), Math.sin(phi) * radii[1]]);
+    }
+    this.lathe(profile, segments, place, style, { ...options, sx: radii[0], sz: radii[2] });
+  }
+
+  /**
+   * Tapered tube with optional rounded ends (a capsule when both are on): bottom radius `r0`
+   * at y0, top radius `r1` at y1.
+   */
+  tube(
+    y0: number,
+    y1: number,
+    r0: number,
+    r1: number,
+    segments: number,
+    place: Placement,
+    style: Style,
+    options: { capBottom?: number; capTop?: number; sx?: number; sz?: number } = {},
+  ): void {
+    const profile: [number, number][] = [];
+    if (options.capBottom) profile.push([0, y0 - options.capBottom]);
+    profile.push([r0, y0], [r1, y1]);
+    if (options.capTop) profile.push([0, y1 + options.capTop]);
+    this.lathe(profile, segments, place, style, options);
+  }
+
+  /** Cone: a tube that closes to a point. */
+  cone(
+    y0: number,
+    height: number,
+    radius: number,
+    segments: number,
+    place: Placement,
+    style: Style,
+    options: { sx?: number; sz?: number } = {},
+  ): void {
+    this.lathe(
+      [
+        [radius, y0],
+        [0, y0 + height],
+      ],
+      segments,
+      place,
+      style,
+      options,
+    );
+  }
+
+  /**
+   * Faceted box with a flat shaded face per side. `top` scales the top face's x and z
+   * (a wedge when below 1), `lean` shifts it along z (negative leans forward).
+   */
+  box(
+    size: Vec3,
+    place: Placement,
+    style: Style,
+    options: { top?: number; lean?: number; topDepth?: number } = {},
+  ): void {
+    const [w, h, d] = size;
+    const topX = options.top ?? 1;
+    const topZ = options.topDepth ?? topX;
+    const lean = options.lean ?? 0;
+    // Corners: bottom (y = -h/2) and top (y = +h/2), indexed by sx, sz in {-1, 1}.
+    const corner = (top: boolean, ux: number, uz: number): Vec3 => [
+      (ux * w * (top ? topX : 1)) / 2,
+      top ? h / 2 : -h / 2,
+      (uz * d * (top ? topZ : 1)) / 2 + (top ? lean : 0),
+    ];
+    const face = (a: Vec3, b: Vec3, c: Vec3, d4: Vec3): void => {
+      const e1: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const e2: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      // The corners are listed clockwise seen from outside, so the outward normal is the
+      // negated cross product and the indices below run (a, c, b).
+      const n: Vec3 = [
+        e1[2] * e2[1] - e1[1] * e2[2],
+        e1[0] * e2[2] - e1[2] * e2[0],
+        e1[1] * e2[0] - e1[0] * e2[1],
+      ];
+      const t = (p: Vec3): number => (h > 0 ? (p[1] + h / 2) / h : 0);
+      const ia = this.push(a, n, place, style, t(a));
+      const ib = this.push(b, n, place, style, t(b));
+      const ic = this.push(c, n, place, style, t(c));
+      const id = this.push(d4, n, place, style, t(d4));
+      this.indices.push(ia, ic, ib, ia, id, ic);
+    };
+    const b00 = corner(false, -1, -1);
+    const b10 = corner(false, 1, -1);
+    const b11 = corner(false, 1, 1);
+    const b01 = corner(false, -1, 1);
+    const t00 = corner(true, -1, -1);
+    const t10 = corner(true, 1, -1);
+    const t11 = corner(true, 1, 1);
+    const t01 = corner(true, -1, 1);
+    face(b10, b11, t11, t10); // +x
+    face(b01, b00, t00, t01); // -x
+    face(b11, b01, t01, t11); // +z
+    face(b00, b10, t10, t00); // -z
+    face(t00, t10, t11, t01); // top
+    face(b01, b11, b10, b00); // bottom
+  }
+
+  /** Bakes the rig into a unit asset. `scale` is the recipe's uniform body scale. */
+  bake(scale: number, pivots: Pivots): UnitAsset {
+    const vertexCount = this.positions.length / 3;
+    if (vertexCount > 65535) throw new Error('Too many vertices for 16-bit indices');
+    const s = scale;
+    const positions = Float32Array.from(this.positions, (v) => v * s);
+    const normals = Float32Array.from(this.normals);
+    const baked = bakeClips(positions, normals, this.roles, s, pivots);
+    return {
+      vertexCount,
+      positions,
+      normals,
+      indices: Uint16Array.from(this.indices),
+      colours: Float32Array.from(this.colours),
+      surf: Float32Array.from(this.surf),
+      ...baked,
+    };
+  }
+}
+
+function clamp01(x: number): number {
+  return Math.min(1, Math.max(0, x));
+}
+
+function rotate(p: Vec3, place: Placement): Vec3 {
+  let [x, y, z] = p;
+  if (place.pitch) {
+    const c = Math.cos(place.pitch);
+    const s = Math.sin(place.pitch);
+    [y, z] = [y * c - z * s, y * s + z * c];
+  }
+  if (place.roll) {
+    const c = Math.cos(place.roll);
+    const s = Math.sin(place.roll);
+    [x, y] = [x * c - y * s, x * s + y * c];
+  }
+  return [x, y, z];
+}

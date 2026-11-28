@@ -38,7 +38,7 @@ import {
   type LodThresholds,
 } from './lod';
 import type { Look } from '../look/look';
-import { buildUnitAsset, UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
+import { buildShadowAsset, buildUnitAsset, UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
 import { clipTable, createVatTexture } from './vat';
 import { STANDARD_FLOATS, createBlobShadows, createStandards } from './grounding';
 
@@ -51,6 +51,8 @@ const UID_MASK = MAX_SOLDIERS - 1;
 
 /** Culling margin beyond the view: this fraction of the view width, plus a fixed allowance. */
 const CULL_PAD_FRACTION = 0.25;
+/** At L0 every extra soldier costs a detailed mesh twice (colour and shadow), so the margin is tighter. */
+const CULL_PAD_FRACTION_L0 = 0.08;
 /** Soldiers move at most this far between snapshots (metres), and a squad's bounds lag it. */
 const MOVE_ALLOWANCE = 6;
 /** Terrain relief shifts a soldier on screen by up to about this many ground metres along z. */
@@ -149,11 +151,16 @@ function createInstancedGeometry(
   normals: Float32Array | undefined,
   indices: Uint16Array,
   buffer: InstancedInterleavedBuffer,
+  surface?: { colours: Float32Array; surf: Float32Array },
 ): InstancedBufferGeometry {
   const geometry = new InstancedBufferGeometry();
   geometry.setIndex(new BufferAttribute(indices, 1));
   geometry.setAttribute('position', new BufferAttribute(positions, 3));
   if (normals) geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+  if (surface) {
+    geometry.setAttribute('aColour', new BufferAttribute(surface.colours, 3));
+    geometry.setAttribute('aSurf', new BufferAttribute(surface.surf, 2));
+  }
   geometry.setAttribute('aPos', new InterleavedBufferAttribute(buffer, 4, 0));
   geometry.setAttribute('aMeta', new InterleavedBufferAttribute(buffer, 4, 4));
   geometry.setAttribute('aAnim', new InterleavedBufferAttribute(buffer, 4, 8));
@@ -200,11 +207,11 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         asset.normals,
         asset.indices,
         buffer,
+        asset,
       );
       geometries.push(geometry);
       const material = createUnitMaterial({
         ...common,
-        baseColour: type.baseColour,
         vat,
         clips: clipTable(asset),
         frameStep: detail === 0 ? 1 : 2,
@@ -216,19 +223,40 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       group.add(mesh);
       meshes.push(mesh);
 
-      // The shadow twin shares geometry (so instance counts follow) and uniforms.
-      const depthMaterial = createUnitDepthMaterial(material);
-      materials.push(depthMaterial);
-      const caster = new Mesh(geometry, depthMaterial);
-      caster.frustumCulled = false;
-      caster.visible = false;
-      caster.layers.set(SHADOW_LAYER);
-      group.add(caster);
-      casters.push(caster);
+      // Shadow twins share the instance buffer and the time and blend uniforms. L0 soldiers
+      // cast from the L1 mesh at full frame rate: at shadow-map resolution its silhouette is the
+      // same and it costs a third of the triangles. L1 soldiers cast from a body-and-legs proxy
+      // of a few dozen triangles, which keeps the shadow pass cheap across a whole army.
+      if (detail === 1) {
+        const proxy = buildShadowAsset(type);
+        const proxyVat = createVatTexture(proxy);
+        textures.push(proxyVat);
+        const proxyGeometry = createInstancedGeometry(
+          proxy.positions,
+          proxy.normals,
+          proxy.indices,
+          buffer,
+        );
+        geometries.push(proxyGeometry);
+        const twins = [
+          { geometry, overrides: { frameStep: 1 } },
+          { geometry: proxyGeometry, overrides: { frameStep: 2, vat: proxyVat } },
+        ];
+        for (const twin of twins) {
+          const depthMaterial = createUnitDepthMaterial(material, twin.overrides);
+          materials.push(depthMaterial);
+          const caster = new Mesh(twin.geometry, depthMaterial);
+          caster.frustumCulled = false;
+          caster.visible = false;
+          caster.layers.set(SHADOW_LAYER);
+          group.add(caster);
+          casters.push(caster);
+        }
+      }
 
       // L2: baked from the L1 mesh, so reuse its asset and texture while they are in hand.
       if (detail === 1 && options.renderer) {
-        const bake = bakeImpostorAtlas(options.renderer, options.look, asset, vat, type.baseColour);
+        const bake = bakeImpostorAtlas(options.renderer, options.look, asset, vat);
         bakes.push(bake);
         const impostorGeometry = createInstancedGeometry(
           quad.positions,
@@ -327,6 +355,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const viewRect = createRect();
   const cullRect = createRect();
   let culling = false; // false until the first setView: everything is drawn
+  let culledPad = CULL_PAD_FRACTION; // pad fraction of the current culling rectangle
   let haveSnapshot = false;
   let lod: Lod = LOD_L2;
   let thresholds = STANDARD_LOD;
@@ -387,6 +416,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       }
       batch.drawn = n;
       for (const mesh of batch.meshes) if (mesh) mesh.geometry.instanceCount = n;
+      for (const caster of batch.casters) caster.geometry.instanceCount = n;
       batch.buffer.clearUpdateRanges();
       if (n > 0) {
         batch.buffer.addUpdateRange(0, n * FLOATS);
@@ -549,10 +579,12 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
 
       // Re-cull when the view leaves the padded rectangle, or has shrunk so far inside it
       // (zooming in) that most of what is uploaded is wasted.
-      const pad = (view.maxX - view.minX) * CULL_PAD_FRACTION + MOVE_ALLOWANCE;
+      const padFraction = lod === LOD_L0 ? CULL_PAD_FRACTION_L0 : CULL_PAD_FRACTION;
+      const pad = (view.maxX - view.minX) * padFraction + MOVE_ALLOWANCE;
       const idealWidth = view.maxX - view.minX + 2 * pad;
-      const stale = cullRect.maxX - cullRect.minX > 2 * idealWidth;
+      const stale = cullRect.maxX - cullRect.minX > 2 * idealWidth || padFraction !== culledPad;
       if (!culling || stale || !rectContains(cullRect, viewRect)) {
+        culledPad = padFraction;
         expandRect(viewRect, pad, pad + ELEVATION_ALLOWANCE, cullRect);
         culling = true;
         if (haveSnapshot) cull();

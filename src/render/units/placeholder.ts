@@ -18,7 +18,7 @@ export interface PlaceholderRecipe {
   readonly prop: PropKind;
 }
 
-type Role = 'torso' | 'head' | 'legL' | 'legR' | 'armL' | 'armR';
+export type Role = 'torso' | 'head' | 'legL' | 'legR' | 'armL' | 'armR';
 
 interface Part {
   readonly role: Role;
@@ -62,7 +62,9 @@ const PROPS: Record<PropKind, { role: Role; part: Part }> = {
 };
 
 /** Joint pivots (hip and shoulder heights); other roles pivot at the origin. */
-const PIVOT: Record<Role, readonly [number, number, number]> = {
+export type Pivots = Record<Role, readonly [number, number, number]>;
+
+const PIVOT: Pivots = {
   torso: [0, 0, 0],
   head: [0, 0, 0],
   legL: [-0.13, 0.8, 0],
@@ -82,7 +84,7 @@ interface Pose {
   readonly lunge: number;
 }
 
-function pose(clip: number, p: number): Pose {
+export function pose(clip: number, p: number): Pose {
   const s = Math.sin(TAU * p);
   const swing: Record<Role, number> = { torso: 0, head: 0, legL: 0, legR: 0, armL: 0, armR: 0 };
   switch (clip) {
@@ -117,7 +119,7 @@ function pose(clip: number, p: number): Pose {
   }
 }
 
-const CLIPS: readonly Omit<ClipInfo, 'start'>[] = [
+export const CLIPS: readonly Omit<ClipInfo, 'start'>[] = [
   { name: 'idle', frames: 16, fps: 6, loop: true },
   { name: 'walk', frames: 16, fps: 12, loop: true },
   { name: 'attack', frames: 16, fps: 12, loop: true },
@@ -160,6 +162,41 @@ export function buildPlaceholderUnit(recipe: PlaceholderRecipe, detail: 0 | 1 = 
   const vertexCount = positions.length / 3;
   if (vertexCount > 65535) throw new Error('Too many vertices for 16-bit indices');
 
+  const baked = bakeClips(positions, normals, partOfVertex, recipe.scale, PIVOT);
+  const colours = new Float32Array(vertexCount * 3).fill(0.4);
+  const surf = new Float32Array(vertexCount * 2);
+  for (let v = 0; v < vertexCount; v++) surf[v * 2] = positions[v * 3 + 1]! > 1.0 ? 1 : 0;
+
+  return {
+    vertexCount,
+    positions: Float32Array.from(positions),
+    normals: Float32Array.from(normals),
+    indices: Uint16Array.from(indices),
+    colours,
+    surf,
+    ...baked,
+  };
+}
+
+export interface BakedClips {
+  readonly frames: Float32Array;
+  readonly frameNormals: Float32Array;
+  readonly frameCount: number;
+  readonly clips: readonly ClipInfo[];
+}
+
+/**
+ * Evaluates the four clips for a rest mesh whose vertices each belong to a {@link Role}.
+ * `scale` scales the pivots and the bob and lunge distances (a recipe's uniform scale).
+ */
+export function bakeClips(
+  positions: ArrayLike<number>,
+  normals: ArrayLike<number>,
+  partOfVertex: readonly Role[],
+  scale: number,
+  pivots: Pivots,
+): BakedClips {
+  const vertexCount = positions.length / 3;
   const clips: ClipInfo[] = [];
   let frameCount = 0;
   for (const clip of CLIPS) {
@@ -180,9 +217,9 @@ export function buildPlaceholderUnit(recipe: PlaceholderRecipe, detail: 0 | 1 = 
       const sinT = Math.sin(pz.tip);
       for (let v = 0; v < vertexCount; v++) {
         const role = partOfVertex[v] as Role;
-        const pivot = PIVOT[role];
-        const py = pivot[1] * recipe.scale;
-        const pzv = pivot[2] * recipe.scale;
+        const pivot = pivots[role];
+        const py = pivot[1] * scale;
+        const pzv = pivot[2] * scale;
         const x = positions[v * 3] as number;
         let y = positions[v * 3 + 1] as number;
         let z = positions[v * 3 + 2] as number;
@@ -197,8 +234,8 @@ export function buildPlaceholderUnit(recipe: PlaceholderRecipe, detail: 0 | 1 = 
         const tz = y * sinT + z * cosT;
         const o = (row * vertexCount + v) * 3;
         frames[o] = x;
-        frames[o + 1] = ty + pz.bob * recipe.scale;
-        frames[o + 2] = tz - pz.lunge * recipe.scale;
+        frames[o + 1] = ty + pz.bob * scale;
+        frames[o + 2] = tz - pz.lunge * scale;
         // The normal turns with the same limb swing and body tip (no translation).
         const nx = normals[v * 3] as number;
         let ny = normals[v * 3 + 1] as number;
@@ -215,14 +252,5 @@ export function buildPlaceholderUnit(recipe: PlaceholderRecipe, detail: 0 | 1 = 
     }
   });
 
-  return {
-    vertexCount,
-    positions: Float32Array.from(positions),
-    normals: Float32Array.from(normals),
-    indices: Uint16Array.from(indices),
-    frames,
-    frameNormals,
-    frameCount,
-    clips,
-  };
+  return { frames, frameNormals, frameCount, clips };
 }

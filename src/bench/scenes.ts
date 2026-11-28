@@ -1,5 +1,6 @@
 import { marchSoldiers } from '../sim/scenarios/march';
 import type { GameCamera } from '../render/camera';
+import { FACTIONS, type Faction } from '../render/units/recipes';
 import { FLAG_FRESH, type SnapshotWriter } from '../sim/snapshot';
 import type { SceneName, ZoomMode } from './params';
 
@@ -22,7 +23,8 @@ export interface BenchScene {
 }
 
 const SQUAD_SIZE = 100;
-const UNIT_TYPES = 4;
+/** Roles per faction: a squad's type is its faction's base type plus its role. */
+const ROLES = 4;
 const TICK_SECONDS = 0.1;
 const SPACING = 1.8;
 
@@ -64,7 +66,13 @@ interface Clash {
   fieldDepth: number;
 }
 
-function createClash(soldiers: number, mapSize: number, frozenAt?: number): Clash {
+function createClash(
+  soldiers: number,
+  mapSize: number,
+  factions: readonly [Faction, Faction],
+  frozenAt?: number,
+): Clash {
+  const base = [FACTIONS.indexOf(factions[0]) * ROLES, FACTIONS.indexOf(factions[1]) * ROLES];
   const perArmy = Math.floor(soldiers / (2 * SQUAD_SIZE));
   const rows = Math.max(1, Math.ceil(perArmy / COLS));
   // Centre-to-centre distance of the two front ranks at the start, and how far each army
@@ -81,9 +89,12 @@ function createClash(soldiers: number, mapSize: number, frozenAt?: number): Clas
     const fightT = Math.max(0, t - engageAt);
     const casualties = Math.min(MAX_CASUALTIES, fightT / FIGHT_RAMP);
     writer.begin(tick);
-    for (let type = 0; type < UNIT_TYPES; type++) {
-      for (let g = type; g < 2 * perArmy; g += UNIT_TYPES) {
+    // Snapshots list soldiers in ascending unit type, so walk the types in order and take the
+    // squads whose faction and role make that type.
+    for (let type = 0; type < FACTIONS.length * ROLES; type++) {
+      for (let g = 0; g < 2 * perArmy; g++) {
         const army = g < perArmy ? 0 : 1;
+        if (base[army]! + (g % ROLES) !== type) continue;
         const a = army === 0 ? g : g - perArmy;
         const col = a % COLS; // 0 is the back rank
         const row = Math.floor(a / COLS);
@@ -154,6 +165,7 @@ export function createScene(
   soldiers: number,
   mapSize: number,
   zoom: ZoomMode = 'fit',
+  factions: readonly [Faction, Faction] = ['compact', 'compact'],
 ): BenchScene {
   if (name === 'march' || name === 'swarm') {
     return {
@@ -169,6 +181,7 @@ export function createScene(
   const clash = createClash(
     soldiers,
     mapSize,
+    factions,
     name === 'pan' || name === 'vista' ? FROZEN_AT : undefined,
   );
   const { write, total } = clash;
