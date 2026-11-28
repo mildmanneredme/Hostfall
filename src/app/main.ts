@@ -5,6 +5,7 @@ import { isQualityName } from '../render/quality';
 import { createStage } from '../render/stage';
 import { debugStats, fps, frameMs, mountOverlay, simStats } from '../ui';
 import { createSimBridge } from './simBridge';
+import '../ui/theme.css';
 import './style.css';
 import { createFpsMeter } from './fps';
 

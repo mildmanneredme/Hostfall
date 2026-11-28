@@ -4,7 +4,7 @@ export function FpsCounter() {
   const d = debugStats.value;
   const s = simStats.value;
   return (
-    <div class="fps-counter" aria-label="Render statistics">
+    <div class="fps-counter hf-panel" aria-label="Render statistics">
       <div data-testid="fps">
         {fps.value} FPS · {frameMs.value.toFixed(1)} ms
       </div>

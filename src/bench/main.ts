@@ -1,3 +1,4 @@
+import '../ui/theme.css';
 import '../app/style.css';
 import { createSimBridge } from '../app/simBridge';
 import { createStage } from '../render/stage';
@@ -55,7 +56,7 @@ const bridge = scene.live
   : undefined;
 
 const panel = document.createElement('div');
-panel.className = 'bench-panel';
+panel.className = 'bench-panel hf-panel';
 overlayRoot.appendChild(panel);
 
 function line(text: string, testId?: string): HTMLElement {
@@ -124,10 +125,12 @@ function showResult(result: BenchResult): void {
     tr.insertCell().textContent = v;
   }
   const download_ = document.createElement('button');
+  download_.className = 'hf-button';
   download_.textContent = 'Download JSON';
   download_.dataset['testid'] = 'bench-download';
   download_.addEventListener('click', () => download(result));
   const again = document.createElement('button');
+  again.className = 'hf-button';
   again.textContent = 'Run again';
   again.addEventListener('click', () => location.reload());
   const json = document.createElement('pre');
@@ -175,6 +178,7 @@ if (params.autostart) {
 } else {
   showStatus('ready');
   const start = document.createElement('button');
+  start.className = 'hf-button';
   start.textContent = 'Start';
   start.dataset['testid'] = 'bench-start';
   start.addEventListener('click', () => {

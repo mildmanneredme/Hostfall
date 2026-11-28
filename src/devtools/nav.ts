@@ -1,3 +1,4 @@
+import '../ui/theme.css';
 import { CellClass, MAPS } from '../data/maps';
 import { createSim, stepSim } from '../sim/core';
 import { buildNavGrid } from '../sim/nav/grid';
@@ -46,6 +47,7 @@ let paused = false;
 
 for (const name of Object.keys(layers) as Layer[]) {
   const b = document.createElement('button');
+  b.className = 'hf-button';
   b.textContent = name;
   b.setAttribute('aria-pressed', String(layers[name]));
   b.onclick = () => {
@@ -56,6 +58,7 @@ for (const name of Object.keys(layers) as Layer[]) {
   bar.append(b);
 }
 const pause = document.createElement('button');
+pause.className = 'hf-button';
 pause.textContent = 'pause';
 pause.setAttribute('aria-pressed', 'false');
 pause.onclick = () => {
@@ -65,6 +68,7 @@ pause.onclick = () => {
 bar.append(pause);
 for (const m of MAPS) {
   const a = document.createElement('a');
+  a.className = 'hf-button';
   a.textContent = m.id;
   a.href = `?map=${m.id}&scene=${scene}&soldiers=${soldiers}`;
   bar.append(a);
