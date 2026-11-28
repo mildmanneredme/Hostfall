@@ -8,7 +8,7 @@
 // timed (it fails to build, or the benchmark needs an API the base lacks), this falls back to
 // the committed baseline (bench/baseline.json, 35%).
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -52,6 +52,10 @@ function timeBase() {
 }
 
 const baseJson = timeBase();
+if (baseJson)
+  console.log(
+    `bench-ab: gating against the base commit on this runner: ${readFileSync(baseJson, 'utf8')}`,
+  );
 if (!baseJson) console.log('bench-ab: no base timing, using the committed baseline');
 const res = run('npm', ['run', 'bench'], {
   env: { ...process.env, ...(baseJson ? { BENCH_BASE_JSON: baseJson } : {}) },

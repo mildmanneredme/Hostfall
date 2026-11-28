@@ -130,7 +130,13 @@ describe('sim benchmark', () => {
           : `(committed baseline ${baseline.ratio}, limit ${limit.toFixed(4)})`),
     );
     expect(tickMs, 'absolute ceiling').toBeLessThan(baseline.ceilingTickMs);
-    expect(ratio, 'cost against the baseline').toBeLessThan(limit);
+    expect(ratio, base ? 'cost against the base commit' : 'cost against the baseline').toBeLessThan(
+      limit,
+    );
+    // The committed ratio stays a second, wider gate, so a run of pull requests that each add
+    // about 14% cannot all pass the A/B comparison.
+    const committedLimit = baseline.ratio * (1 + baseline.tolerance);
+    expect(ratio, 'cost against the committed baseline').toBeLessThan(committedLimit);
   });
 });
 

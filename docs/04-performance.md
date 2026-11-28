@@ -135,7 +135,8 @@ the squads. Layers toggle with buttons; `pause` freezes it.
   mostly cancels out. In CI (`scripts/bench-ab.mjs`) the base commit's
   benchmark is timed first, on the same runner, with the head's benchmark
   file, and the PR fails if its ratio is more than **15%** above the base's
-  or the mean tick exceeds the 12 ms ceiling. This is machine independent
+  or the ratio is more than 35% above the committed baseline (so a run of PRs that each add
+  about 14% cannot all pass) or the mean tick exceeds the 12 ms ceiling. This is machine independent
   because both runs share the CPU: the committed ratio was not (GitHub
   runners of different CPU types gave 4.1 to 4.2 on most runs and 5.1 to 5.2
   on others, because calibration is ALU bound and the stress run is memory
