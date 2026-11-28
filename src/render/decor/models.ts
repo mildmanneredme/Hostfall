@@ -120,8 +120,8 @@ const PINE_DARK: Rgb = [0.07, 0.2, 0.12];
 const PINE_LIGHT: Rgb = [0.2, 0.42, 0.2];
 const LEAF_DARK: Rgb = [0.14, 0.33, 0.1];
 const LEAF_LIGHT: Rgb = [0.42, 0.6, 0.2];
-const ROCK_DARK: Rgb = [0.3, 0.3, 0.32];
-const ROCK_LIGHT: Rgb = [0.58, 0.56, 0.52];
+const ROCK_DARK: Rgb = [0.2, 0.2, 0.22];
+const ROCK_LIGHT: Rgb = [0.42, 0.4, 0.37];
 
 function conifer(tiers: number, segments: number, trunkSides: number): BufferGeometry {
   const soup = new Soup();

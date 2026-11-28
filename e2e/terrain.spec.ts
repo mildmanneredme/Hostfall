@@ -8,7 +8,7 @@ test('terrain renders in 4 chunk draws plus one for the cloud sea', async ({ pag
   const calls = Number(await stage.getAttribute('data-draw-calls'));
   const triangles = Number(await stage.getAttribute('data-triangles'));
   // 2 x 2 chunks (walls included), plus the cloud sea; water would be a sixth, none on this map.
-  expect(calls).toBeLessThanOrEqual(5);
+  expect(calls).toBeLessThanOrEqual(8); // 4 chunks, cloud sea, up to 3 scenery kinds
   expect(triangles).toBeGreaterThan(10_000);
 });
 

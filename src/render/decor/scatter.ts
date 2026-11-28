@@ -128,13 +128,13 @@ export function scatterDecor(options: ScatterOptions): DecorSet {
         }
       }
       // Rocks: anywhere sparse, thick on steep ground; never in the cleared middle.
-      const rockP = (0.025 + Math.min(1, slope / 0.6) * 0.35) * Math.max(open, 0.25) * MAX_DENSITY;
+      const rockP = (0.025 + Math.min(1, slope / 0.6) * 0.35) * Math.max(open, 0.1) * MAX_DENSITY;
       const rockRoll = hash01(i, j, seed + 7);
       if (rockRoll < rockP) {
         raw.rock.push({
           x,
           z,
-          scale: 0.7 + scale * 0.9 + slope,
+          scale: 0.45 + (scale - 0.8) * 1.1 + slope * 0.8,
           rot,
           priority: rockRoll / rockP,
           chunk,

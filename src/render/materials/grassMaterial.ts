@@ -56,19 +56,19 @@ void main() {
   float side = position.z;
   float ang = bladeSeed * 6.2831853 + hash(absCell + 3.7) * 6.2831853;
   vec2 dir = vec2(cos(ang), sin(ang));
-  float bladeH = (0.28 + hash(absCell + bladeSeed) * 0.3) * keep;
+  float bladeH = (0.4 + hash(absCell + bladeSeed) * 0.4) * keep;
   float lean = 0.12 + 0.1 * hash(absCell + 9.0 + bladeSeed);
   float t = uHazeParams.w;
   float wind = sin(t * 1.9 + xz.x * 0.45 + xz.y * 0.3) * 0.6 + sin(t * 3.1 + xz.x * 0.9) * 0.25;
   vec2 bend = dir * lean * tipFrac + vec2(wind, wind * 0.5) * 0.22 * tipFrac * tipFrac;
   vec2 across = vec2(-dir.y, dir.x);
-  float width = 0.055 * (1.0 - tipFrac);
+  float width = 0.1 * (1.0 - tipFrac * 0.9);
   vec3 world = vec3(xz.x, h, xz.y);
   world.xz += across * side * width + bend * bladeH * 2.0;
   world.y += tipFrac * bladeH;
 
   float tone = hash(floor(xz * 0.35) + 2.2);
-  vec3 base = vec3(0.07, 0.17, 0.05);
+  vec3 base = vec3(0.14, 0.28, 0.08);
   vec3 tip = mix(vec3(0.33, 0.5, 0.14), vec3(0.5, 0.58, 0.2), tone);
   vAlbedo = srgbToLinearV(mix(base, tip, tipFrac));
   vNormal = normalize(vec3(dir.x * 0.5, 1.0, dir.y * 0.5));
@@ -93,7 +93,7 @@ void main() {
   surface.roughness = 0.8;
   surface.metalness = 0.0;
   vec2 baked = bakedLight(vWorld.xz);
-  surface.ao = mix(0.4, 1.0, vTip) * mix(0.7, 1.0, baked.y);
+  surface.ao = mix(0.6, 1.0, vTip) * mix(0.7, 1.0, baked.y);
   surface.sunVis = baked.x * shadowVis(vWorld, surface.normal);
   surface.emissive = vec3(0.0);
   gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);

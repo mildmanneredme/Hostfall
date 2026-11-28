@@ -2,9 +2,11 @@ import { ACESFilmicToneMapping, Scene, WebGLRenderer } from 'three';
 import { createLook, type Look } from './look/look';
 import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
+import { createDecor, type Decor } from './decor/decor';
+import { canopyHeights, scatterDecor } from './decor/scatter';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
-import { createMapField, createTestField, fieldSize } from './terrain/heightField';
+import { createMapField, createTestField, fieldSize, sampleHeight } from './terrain/heightField';
 import { bakeLight } from './terrain/lightBake';
 import { createPostPipeline, type PostPipeline } from './post/postPipeline';
 import { createSunShadow, type SunShadow } from './look/shadows';
@@ -32,6 +34,7 @@ export interface Stage {
   readonly camera: GameCamera;
   readonly terrain: Terrain;
   readonly units: UnitRenderer;
+  readonly decor: Decor;
   readonly look: Look;
   /** Sets the clock that drives drifting cloud shadows (seconds). */
   setTime(seconds: number): void;
@@ -81,10 +84,29 @@ export function createStage(
   const look = createLook(fieldSize(field), { renderer });
   renderer.toneMappingExposure = look.preset.exposure;
   const bakeStart = performance.now();
-  look.setLightBake(bakeLight(field, look.preset.sunDirection));
+  // Scenery is scattered first so its canopies and rocks join the light bake (long baked
+  // shadows, darker forest floor). The bake uses the full Medium density; Low and High draw a
+  // thinner or thicker subset of the same scatter.
+  const mapSize = fieldSize(field);
+  const decorSet = scatterDecor({
+    size: mapSize,
+    seed: map?.seed ?? 1,
+    heightAt: (x, z) => sampleHeight(field, x, z),
+  });
+  look.setLightBake(
+    bakeLight(field, look.preset.sunDirection, { extraHeight: canopyHeights(decorSet) }),
+  );
   const lightBakeMs = performance.now() - bakeStart;
   const terrain = createTerrain(field, look, map, options);
   scene.add(terrain.group);
+  const decor = createDecor({
+    look,
+    heightTexture: terrain.heightTexture,
+    samples: terrain.samples,
+    cellSize: terrain.cellSize,
+    set: decorSet,
+  });
+  scene.add(decor.group);
   const units = createUnitRenderer({
     look,
     heightTexture: terrain.heightTexture,
@@ -126,6 +148,7 @@ export function createStage(
   let post: PostPipeline | null = null;
   applyPost(initialPost ? createPostPipeline(renderer, initialPost.samples) : null);
   applyShadow(QUALITY_PRESETS[quality].shadow?.size ?? null);
+  decor.setQuality(QUALITY_PRESETS[quality].decor);
   let pixelRatioCap: number | undefined;
   const view = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, pixelsPerMetre: 1 };
 
@@ -160,6 +183,7 @@ export function createStage(
     camera,
     terrain,
     units,
+    decor,
     look,
     setTime: (seconds) => look.setTime(seconds),
     post: () => post?.settings ?? null,
@@ -172,6 +196,7 @@ export function createStage(
       view.maxZ = camera.centreZ + halfD;
       view.pixelsPerMetre = viewportWidth / camera.width;
       units.setView(view);
+      decor.setView(view);
       info.reset();
       if (shadow) {
         if (units.hasShadowCasters()) shadow.render(scene, view);
@@ -193,6 +218,7 @@ export function createStage(
       const wanted = QUALITY_PRESETS[name].post;
       applyPost(wanted ? createPostPipeline(renderer, wanted.samples) : null);
       applyShadow(QUALITY_PRESETS[name].shadow?.size ?? null);
+      decor.setQuality(QUALITY_PRESETS[name].decor);
       resize(viewportWidth, viewportHeight);
     },
     info() {
@@ -213,6 +239,7 @@ export function createStage(
       shadow?.dispose();
       post?.dispose();
       units.dispose();
+      decor.dispose();
       look.dispose();
       terrain.dispose();
       renderer.dispose();
