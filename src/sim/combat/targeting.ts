@@ -2,7 +2,7 @@ import { CommandType, Stance } from '../commands';
 import { isqrt } from '../core/fixed';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
-import { queryRadius, type HeightGrid, type Movement } from '../nav';
+import { HASH_SHIFT, type HeightGrid, type Movement } from '../nav';
 import { damageSystem } from './damage';
 import type { UnitTable } from './units';
 
@@ -42,7 +42,6 @@ export const PURSUIT_SLACK = 768;
  * near edge.
  */
 export const HOLD_PAD = 1024;
-const NEAR_CAP = 256;
 
 export interface Combat {
   readonly units: UnitTable;
@@ -51,7 +50,6 @@ export interface Combat {
   readonly pursuing: Uint8Array;
   readonly pursuitX: Int32Array;
   readonly pursuitZ: Int32Array;
-  readonly near: Int32Array;
   /** Gameplay ground height, or null for flat ground (no high-ground effects). */
   readonly heights: HeightGrid | null;
   /** Damage dealt per squad, the source of veterancy ranks. */
@@ -75,7 +73,6 @@ export function createCombat(
     pursuing: new Uint8Array(MAX_SQUADS),
     pursuitX: new Int32Array(MAX_SQUADS),
     pursuitZ: new Int32Array(MAX_SQUADS),
-    near: new Int32Array(NEAR_CAP),
     heights,
     xp: new Int32Array(MAX_SQUADS),
     scratch: new Int32Array(256),
@@ -153,23 +150,37 @@ function setPursuit(w: World, c: Combat, id: number, px: number, pz: number): bo
   return true;
 }
 
-/** Nearest enemy squad to (x, z) within `radius`, by soldier distance; NONE if there is none. */
+/**
+ * Nearest enemy squad to (x, z) within `radius`, by soldier distance; NONE if there is none.
+ * Scans the hash cells directly and keeps a running nearest, so a crowd of friendly soldiers
+ * cannot crowd an enemy out of a result buffer. Ties go to the lower squad id.
+ */
 function nearestEnemy(w: World, c: Combat, owner: number, x: number, z: number, radius: number) {
   const s = w.soldiers;
-  const n = queryRadius(c.mv.hash, s.posX, s.posZ, x, z, radius, c.near);
+  const h = c.mv.hash;
+  const c0 = Math.max(0, Math.min(h.cols - 1, (x - radius) >> HASH_SHIFT));
+  const c1 = Math.max(0, Math.min(h.cols - 1, (x + radius) >> HASH_SHIFT));
+  const r0 = Math.max(0, Math.min(h.rows - 1, (z - radius) >> HASH_SHIFT));
+  const r1 = Math.max(0, Math.min(h.rows - 1, (z + radius) >> HASH_SHIFT));
+  const r2 = radius * radius;
   let best = NONE;
-  let bestD = Infinity;
-  for (let k = 0; k < n; k++) {
-    const i = c.near[k] as number;
-    const sq = s.squad[i] as number;
-    if (sq === NONE || w.squads.alive[sq] === 0 || w.squads.owner[sq] === owner) continue;
-    const dx = (s.posX[i] as number) - x;
-    const dz = (s.posZ[i] as number) - z;
-    const d = dx * dx + dz * dz;
-    // Ties go to the lower squad id so the pick does not depend on cell order.
-    if (d < bestD || (d === bestD && sq < best)) {
-      bestD = d;
-      best = sq;
+  let bestD = r2 + 1;
+  for (let r = r0; r <= r1; r++) {
+    for (let col = c0; col <= c1; col++) {
+      const cell = r * h.cols + col;
+      const end = h.cellStart[cell + 1] as number;
+      for (let k = h.cellStart[cell] as number; k < end; k++) {
+        const i = h.items[k] as number;
+        const sq = s.squad[i] as number;
+        if (sq === NONE || w.squads.alive[sq] === 0 || w.squads.owner[sq] === owner) continue;
+        const dx = (s.posX[i] as number) - x;
+        const dz = (s.posZ[i] as number) - z;
+        const d = dx * dx + dz * dz;
+        if (d < bestD || (d === bestD && sq < best)) {
+          bestD = d;
+          best = sq;
+        }
+      }
     }
   }
   return best;
@@ -215,7 +226,16 @@ function targetingSystem(w: World, c: Combat): void {
 
     // Pursuit only for a squad with no player order, or one on attack-move.
     const free = (q.orderLen[id] as number) === 0 || front === CommandType.AttackMove;
-    const mine = frontIsPursuit(w, c, id);
+    let mine = frontIsPursuit(w, c, id);
+    if (mine && (q.orderLen[id] as number) > 1) {
+      // A player order queued behind the pursuit must not wait on it: only an attack-move
+      // behind it (the squad's own march) lets the pursuit stay.
+      const next = id * ORDER_RING + (((q.orderHead[id] as number) + 1) % ORDER_RING);
+      if (q.orderKind[next] !== CommandType.AttackMove) {
+        dropPursuit(w, c, id);
+        mine = false;
+      }
+    }
     if (t === NONE || holding || !(free || mine)) {
       if (c.pursuing[id] === 1) dropPursuit(w, c, id);
       continue;

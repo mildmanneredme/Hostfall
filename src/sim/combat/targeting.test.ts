@@ -175,6 +175,32 @@ describe('targeting', () => {
     expect(q.orderKind[b * 8 + (q.orderHead[b] as number)]).toBe(CommandType.Move);
   });
 
+  it('finds an enemy in range through a crowd of friendly soldiers', () => {
+    const r = rig();
+    const a = r.add(0, RIFLES, 100, 100, Stance.Hold, 16);
+    // Six friendly squads of 60 packed around and behind it: thousands of friendly soldiers in the
+    // query area must not crowd the enemy out.
+    for (let i = 0; i < 6; i++)
+      r.add(0, GUARD, 100 + (i % 3) * 4 - 4, 104 + Math.floor(i / 3) * 3, Stance.Passive, 60);
+    const e = r.add(1, GUARD, 100, 85, Stance.Passive, 6);
+    run(r, 8);
+    expect(target(r, a)).toBe(e);
+  });
+
+  it('drops its pursuit when a player order is queued behind it', () => {
+    const r = rig();
+    const a = r.add(0, GUARD, 100, 100);
+    r.add(1, GUARD, 100, 89, Stance.Passive);
+    run(r, 8);
+    expect(r.combat.pursuing[a]).toBe(1);
+    giveOrder(r.sim.world, a, CommandType.Move, 60 * Q, 100 * Q, NONE, true);
+    run(r, 8);
+    const q = r.sim.world.squads;
+    expect(r.combat.pursuing[a]).toBe(0);
+    expect(q.orderLen[a]).toBe(1);
+    expect(q.orderX[a * 8 + (q.orderHead[a] as number)]).toBe(60 * Q);
+  });
+
   it('is deterministic', () => {
     const hashes = [0, 1].map(() => {
       const r = rig();
