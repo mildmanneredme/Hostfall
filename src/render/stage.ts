@@ -53,7 +53,16 @@ export interface Stage {
  * terrain through the orthographic game camera. M1 grows this into the full renderer.
  */
 /** `map` swaps the placeholder test terrain for a shipped map, with its feature mask. */
-export function createStage(container: HTMLElement, map?: MapDef): Stage {
+export interface StageOptions {
+  /** World y of a water plane over the map (art doc 1.4); omit for a dry map. */
+  readonly waterLevel?: number;
+}
+
+export function createStage(
+  container: HTMLElement,
+  map?: MapDef,
+  options: StageOptions = {},
+): Stage {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const canvas = renderer.domElement;
   canvas.id = 'game';
@@ -74,7 +83,7 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
   const bakeStart = performance.now();
   look.setLightBake(bakeLight(field, look.preset.sunDirection));
   const lightBakeMs = performance.now() - bakeStart;
-  const terrain = createTerrain(field, look, map);
+  const terrain = createTerrain(field, look, map, options);
   scene.add(terrain.group);
   const units = createUnitRenderer({
     look,

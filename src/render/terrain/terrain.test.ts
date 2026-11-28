@@ -41,25 +41,48 @@ describe('test height field', () => {
 });
 
 describe('terrain', () => {
-  it('is at most 4 draw calls: at most 4 meshes sharing one material', () => {
+  const chunksOf = (terrain: ReturnType<typeof createTerrain>) =>
+    terrain.group.children.filter(
+      (c): c is Mesh => c instanceof Mesh && c.name === 'terrain-chunk',
+    );
+
+  it('is at most 4 chunk draw calls sharing one material, plus one for the cloud sea', () => {
     const terrain = createTerrain(createTestField(1), createLook(384));
-    const meshes = terrain.group.children.filter((c): c is Mesh => c instanceof Mesh);
-    expect(meshes.length).toBe(terrain.group.children.length);
-    expect(meshes.length).toBeLessThanOrEqual(4);
-    expect(new Set(meshes.map((m) => m.material)).size).toBe(1);
+    const chunks = chunksOf(terrain);
+    expect(chunks.length).toBeLessThanOrEqual(4);
+    expect(new Set(chunks.map((m) => m.material)).size).toBe(1);
+    // Walls live inside the chunk geometry; the only other child on a dry map is the sea.
+    expect(terrain.group.children.map((c) => c.name).sort()).toEqual([
+      'cloud-sea',
+      'terrain-chunk',
+      'terrain-chunk',
+      'terrain-chunk',
+      'terrain-chunk',
+    ]);
     terrain.dispose();
   });
 
-  it('covers the whole map without gaps and with upward-facing triangles', () => {
+  it('adds water as one more draw call only when a level is given', () => {
+    const terrain = createTerrain(createTestField(1), createLook(384), undefined, {
+      waterLevel: 3,
+    });
+    expect(terrain.group.children.filter((c) => c.name === 'water').length).toBe(1);
+    expect(terrain.group.children.length).toBe(6);
+    terrain.dispose();
+  });
+
+  it('covers the whole map without gaps, ground facing up and border walls facing out', () => {
     const terrain = createTerrain(createTestField(1), createLook(384));
     let minX = Infinity;
     let maxX = -Infinity;
     let minZ = Infinity;
     let maxZ = -Infinity;
     let area = 0;
-    for (const child of terrain.group.children) {
-      const geometry = (child as Mesh).geometry;
+    let wallTriangles = 0;
+    for (const child of chunksOf(terrain)) {
+      const geometry = child.geometry;
       const pos = geometry.getAttribute('position');
+      const normal = geometry.getAttribute('normal');
       const index = geometry.getIndex();
       if (!index) throw new Error('indexed geometry expected');
       for (let i = 0; i < pos.count; i++) {
@@ -72,16 +95,46 @@ describe('terrain', () => {
         const a = index.getX(t);
         const b = index.getX(t + 1);
         const c = index.getX(t + 2);
-        // Signed area seen from above: positive means counter-clockwise from +y.
-        const cross =
-          (pos.getZ(b) - pos.getZ(a)) * (pos.getX(c) - pos.getX(a)) -
-          (pos.getX(b) - pos.getX(a)) * (pos.getZ(c) - pos.getZ(a));
-        expect(cross).toBeGreaterThan(0);
-        area += cross / 2;
+        if (
+          pos.getY(a) === 0 &&
+          pos.getY(b) === 0 &&
+          pos.getY(c) === 0 &&
+          normal.getX(a) === 0 &&
+          normal.getZ(a) === 0
+        ) {
+          // Ground: signed area seen from above is positive for counter-clockwise from +y.
+          const cross =
+            (pos.getZ(b) - pos.getZ(a)) * (pos.getX(c) - pos.getX(a)) -
+            (pos.getX(b) - pos.getX(a)) * (pos.getZ(c) - pos.getZ(a));
+          expect(cross).toBeGreaterThan(0);
+          area += cross / 2;
+        } else {
+          // Wall: position.y is the drop (0 ground, 1 foot), so world y is minus that. The
+          // counter-clockwise face normal must agree with the outward vertex normal.
+          const u = [
+            pos.getX(b) - pos.getX(a),
+            -(pos.getY(b) - pos.getY(a)),
+            pos.getZ(b) - pos.getZ(a),
+          ] as const;
+          const v = [
+            pos.getX(c) - pos.getX(a),
+            -(pos.getY(c) - pos.getY(a)),
+            pos.getZ(c) - pos.getZ(a),
+          ] as const;
+          const face = [
+            u[1] * v[2] - u[2] * v[1],
+            u[2] * v[0] - u[0] * v[2],
+            u[0] * v[1] - u[1] * v[0],
+          ] as const;
+          expect(face[0] * normal.getX(a) + face[2] * normal.getZ(a)).toBeGreaterThan(0);
+          wallTriangles++;
+        }
       }
     }
     expect([minX, maxX, minZ, maxZ]).toEqual([0, 384, 0, 384]);
     expect(area).toBeCloseTo(384 * 384, 3);
+    // Four sides, each 384 m of wall at 4 m per quad, two triangles a quad.
+    expect(wallTriangles).toBe(4 * (384 / 4) * 2);
     terrain.dispose();
   });
 

@@ -473,8 +473,11 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     setLodThresholds(next) {
       thresholds = next;
     },
-    hasShadowCasters: () =>
-      shadowCasting && batches.some((b) => b.casters[0]!.visible || b.casters[1]!.visible),
+    hasShadowCasters() {
+      if (!shadowCasting) return false;
+      for (const b of batches) if (b.casters[0]!.visible || b.casters[1]!.visible) return true;
+      return false;
+    },
     setShadowCasting(on) {
       if (on === shadowCasting) return;
       shadowCasting = on;

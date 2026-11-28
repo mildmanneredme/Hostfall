@@ -20,7 +20,11 @@ const stageRoot = document.getElementById('stage');
 const overlayRoot = document.getElementById('overlay');
 if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in bench/index.html');
 
-const stage = createStage(stageRoot);
+const stage = createStage(
+  stageRoot,
+  undefined,
+  params.water === undefined ? {} : { waterLevel: params.water },
+);
 stage.setQuality(params.quality, params.dpr);
 if (params.lod !== undefined) stage.units.setLodThresholds(forceLodThresholds(params.lod));
 const scene = createScene(params.scene, params.soldiers, stage.terrain.size, params.zoom);
