@@ -46,7 +46,7 @@ import {
   UNIT_TYPE_COUNT,
   UNIT_TYPES,
 } from './unitTypes';
-import { clipTable, createVatTexture } from './vat';
+import { clipTable, createVatTexture, type UnitAsset } from './vat';
 import { STANDARD_FLOATS, createBlobShadows, createStandards } from './grounding';
 
 /** Camera layer of the shadow casters: the sun's camera sees only this layer. */
@@ -105,9 +105,29 @@ interface TypeBatch {
   readonly meshes: (Mesh<InstancedBufferGeometry, ShaderMaterial> | undefined)[];
   /** Depth-only twins of the L0 and L1 meshes for the sun shadow pass (layer {@link SHADOW_LAYER}). */
   readonly casters: Mesh<InstancedBufferGeometry, ShaderMaterial>[];
+  /** Replaced when the type's art is swapped (`setUnitAssets`). */
+  owned: {
+    textures: DataTexture[];
+    geometries: InstancedBufferGeometry[];
+    materials: ShaderMaterial[];
+    bakes: ImpostorBake[];
+  };
+}
+
+/** The three meshes of one unit type: L0, L1 and the L1 shadow proxy (what an imported model gives). */
+export interface UnitAssetSet {
+  readonly l0: UnitAsset;
+  readonly l1: UnitAsset;
+  readonly proxy: UnitAsset;
 }
 
 export interface UnitRenderer {
+  /**
+   * Swaps the art of one unit type (an imported model replacing its procedural recipe): builds
+   * the L0, L1, L2 and shadow meshes from `assets` and frees the old ones. The instance data is
+   * untouched, so soldiers of the type keep their places.
+   */
+  setUnitAssets(unitType: number, assets: UnitAssetSet): void;
   /** Add to the scene. One draw call per unit type for the active LOD, plus icons at L3. */
   readonly group: Group;
   readonly stats: UnitRendererStats;
@@ -187,10 +207,10 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const capacity = options.capacity ?? MAX_SOLDIERS;
   const group = new Group();
   const batches: TypeBatch[] = [];
-  const textures: DataTexture[] = [];
-  const geometries: InstancedBufferGeometry[] = [];
+  /** Materials shared by every unit type (grounding); each type's own are in `batch.owned`. */
   const materials: ShaderMaterial[] = [];
-  const bakes: ImpostorBake[] = [];
+  let lastAlpha = 0;
+  let lastTime = 0;
   const quad = createQuadGeometry();
 
   const common = {
@@ -200,17 +220,34 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     cellSize: options.cellSize,
   };
 
-  for (const type of UNIT_TYPES) {
-    const data = new Float32Array(capacity * FLOATS);
-    const buffer = new InstancedInterleavedBuffer(data, FLOATS, 1);
+  /** What one unit type's meshes own, so a replacement can free exactly that. */
+  type Owned = TypeBatch['owned'];
+
+  function disposeOwned(owned: Owned): void {
+    for (const g of owned.geometries) g.dispose();
+    for (const m of owned.materials) m.dispose();
+    for (const t of owned.textures) t.dispose();
+    for (const b of owned.bakes) b.dispose();
+  }
+
+  /**
+   * Builds the L0, L1 and L2 meshes and the shadow casters of one unit type from its assets
+   * (the procedural recipe unless a set is given, which is how imported models replace it).
+   */
+  function buildTypeMeshes(
+    type: (typeof UNIT_TYPES)[number],
+    buffer: InstancedInterleavedBuffer,
+    assets: UnitAssetSet | undefined,
+  ): { meshes: TypeBatch['meshes']; casters: TypeBatch['casters']; owned: Owned } {
     const meshes: TypeBatch['meshes'] = [];
     const casters: TypeBatch['casters'] = [];
+    const owned: Owned = { textures: [], geometries: [], materials: [], bakes: [] };
 
     // L0 and L1: baked meshes with vertex animation textures; L1 at half frame rate.
     for (const detail of [0, 1] as const) {
-      const asset = buildUnitAsset(type, detail);
+      const asset = assets ? (detail === 0 ? assets.l0 : assets.l1) : buildUnitAsset(type, detail);
       const vat = createVatTexture(asset);
-      textures.push(vat);
+      owned.textures.push(vat);
       const geometry = createInstancedGeometry(
         asset.positions,
         asset.normals,
@@ -218,14 +255,14 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         buffer,
         asset,
       );
-      geometries.push(geometry);
+      owned.geometries.push(geometry);
       const material = createUnitMaterial({
         ...common,
         vat,
         clips: clipTable(asset),
         frameStep: detail === 0 ? 1 : 2,
       });
-      materials.push(material);
+      owned.materials.push(material);
       const mesh = new Mesh(geometry, material);
       mesh.frustumCulled = false; // instance positions live in the buffer
       mesh.visible = false;
@@ -237,23 +274,23 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       // same and it costs a third of the triangles. L1 soldiers cast from a body-and-legs proxy
       // of a few dozen triangles, which keeps the shadow pass cheap across a whole army.
       if (detail === 1) {
-        const proxy = buildShadowAsset(type);
+        const proxy = assets ? assets.proxy : buildShadowAsset(type);
         const proxyVat = createVatTexture(proxy);
-        textures.push(proxyVat);
+        owned.textures.push(proxyVat);
         const proxyGeometry = createInstancedGeometry(
           proxy.positions,
           proxy.normals,
           proxy.indices,
           buffer,
         );
-        geometries.push(proxyGeometry);
+        owned.geometries.push(proxyGeometry);
         const twins = [
           { geometry, overrides: { frameStep: 1 } },
           { geometry: proxyGeometry, overrides: { frameStep: 2, vat: proxyVat } },
         ];
         for (const twin of twins) {
           const depthMaterial = createUnitDepthMaterial(material, twin.overrides);
-          materials.push(depthMaterial);
+          owned.materials.push(depthMaterial);
           const caster = new Mesh(twin.geometry, depthMaterial);
           caster.frustumCulled = false;
           caster.visible = false;
@@ -266,20 +303,20 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       // L2: baked from the L1 mesh, so reuse its asset and texture while they are in hand.
       if (detail === 1 && options.renderer) {
         const bake = bakeImpostorAtlas(options.renderer, options.look, asset, vat);
-        bakes.push(bake);
+        owned.bakes.push(bake);
         const impostorGeometry = createInstancedGeometry(
           quad.positions,
           undefined,
           quad.indices,
           buffer,
         );
-        geometries.push(impostorGeometry);
+        owned.geometries.push(impostorGeometry);
         const impostorMaterial = createImpostorMaterial({
           ...common,
           atlas: bake.target.texture as unknown as DataTexture,
           clips: clipTable(asset),
         });
-        materials.push(impostorMaterial);
+        owned.materials.push(impostorMaterial);
         const impostor = new Mesh(impostorGeometry, impostorMaterial);
         impostor.frustumCulled = false;
         impostor.visible = false;
@@ -287,7 +324,13 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         meshes.push(impostor);
       }
     }
+    return { meshes, casters, owned };
+  }
 
+  for (const type of UNIT_TYPES) {
+    const data = new Float32Array(capacity * FLOATS);
+    const buffer = new InstancedInterleavedBuffer(data, FLOATS, 1);
+    const { meshes, casters, owned } = buildTypeMeshes(type, buffer, undefined);
     batches.push({
       master: new Float32Array(capacity * FLOATS),
       masterSquad: new Uint16Array(capacity),
@@ -297,6 +340,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       drawn: 0,
       meshes,
       casters,
+      owned,
     });
   }
 
@@ -577,9 +621,17 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     },
     setFrame(alpha, nowSeconds) {
       const a = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha;
+      lastAlpha = a;
+      lastTime = nowSeconds;
       for (const m of materials) {
         m.uniforms['uAlpha']!.value = a;
         m.uniforms['uTime']!.value = nowSeconds;
+      }
+      for (const batch of batches) {
+        for (const m of batch.owned.materials) {
+          m.uniforms['uAlpha']!.value = a;
+          m.uniforms['uTime']!.value = nowSeconds;
+        }
       }
     },
     setView(view) {
@@ -624,15 +676,31 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       shadowCasting = on;
       applyLodVisibility();
     },
+    setUnitAssets(unitType, assets) {
+      const batch = batches[unitType];
+      const type = UNIT_TYPES[unitType];
+      if (!batch || !type) throw new Error(`No unit type ${unitType}`);
+      for (const mesh of [...batch.meshes, ...batch.casters]) if (mesh) group.remove(mesh);
+      disposeOwned(batch.owned);
+      const built = buildTypeMeshes(type, batch.buffer, assets);
+      batch.meshes.length = 0;
+      batch.meshes.push(...built.meshes);
+      batch.casters.length = 0;
+      batch.casters.push(...built.casters);
+      batch.owned = built.owned;
+      for (const m of built.owned.materials) {
+        if (m.uniforms['uAlpha']) m.uniforms['uAlpha'].value = lastAlpha;
+        if (m.uniforms['uTime']) m.uniforms['uTime'].value = lastTime;
+      }
+      applyLodVisibility();
+    },
     dispose() {
-      for (const g of geometries) g.dispose();
+      for (const batch of batches) disposeOwned(batch.owned);
       iconGeometry.dispose();
       blobs.dispose();
       standards.dispose();
       for (const m of materials) m.dispose();
       iconMaterial.dispose();
-      for (const t of textures) t.dispose();
-      for (const b of bakes) b.dispose();
     },
   };
 }

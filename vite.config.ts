@@ -41,7 +41,10 @@ export default defineConfig({
             // High's post chain and three's post-processing addons stay out of both groups, so
             // the dynamic import() in render/stage.ts gives them a chunk of their own (art doc 1.7).
             { name: 'three', test: /node_modules[\\/]three[\\/](build|src)/ },
-            { name: 'engine', test: /src[\\/](render|sim)[\\/](?!post[\\/]highChain)/ },
+            {
+              name: 'engine',
+              test: /src[\\/](render|sim)[\\/](?!post[\\/]highChain|units[\\/]gltf)/,
+            },
           ],
         },
       },

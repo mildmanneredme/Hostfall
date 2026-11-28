@@ -28,6 +28,9 @@ interface HostfallDebug {
     fx: { particles: { group: { children: { visible: boolean }[] } } };
     stats(): { calls: number; triangles: number };
     postPasses(): number;
+    loadModels(
+      url: string,
+    ): Promise<{ loaded: string[]; failed: { name: string; error: string }[] }>;
     postMismatchedFrames(): number;
     postReady(): Promise<void>;
   };

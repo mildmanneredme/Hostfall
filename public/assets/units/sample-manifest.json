@@ -1,0 +1,5 @@
+{
+  "units": {
+    "compact-rifle": { "glb": "sample-soldier.glb", "height": 1.8, "yawDegrees": 180 }
+  }
+}

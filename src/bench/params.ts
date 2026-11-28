@@ -32,6 +32,8 @@ export interface BenchParams {
   readonly factions: readonly [Faction, Faction];
   /** Draws every team in the same grey (`neutral=1`), to judge a faction's silhouette without team colour. */
   readonly neutral: boolean;
+  /** Unit models to load (`models=sample` loads the sample manifest); none by default so runs stay procedural. */
+  readonly models: string | undefined;
   /** Start straight away; `autostart=0` waits for the Start button. */
   readonly autostart: boolean;
 }
@@ -100,6 +102,7 @@ export function parseBenchParams(search: string): BenchParams {
     water: q.get('water') === null ? undefined : number(q.get('water'), 0),
     factions: parseFactions(q.get('factions')),
     neutral: q.get('neutral') === '1',
+    models: q.get('models') ?? undefined,
     autostart: q.get('autostart') !== '0',
   };
 }
