@@ -177,4 +177,29 @@ describe('import boundaries', () => {
       "import { a } from '../factions';\nimport { b } from '../../data/units/x';\nexport { a, b };";
     expect(await ruleIds('src/data/units/fixture.ts', code)).toEqual([]);
   });
+
+  it('sim and data tests and benches may import vitest but no other package', async () => {
+    const files = ['src/sim/core/f.test.ts', 'src/sim/core/f.bench.ts', 'src/data/f.test.ts'];
+    for (const file of files) {
+      expect(await ruleIds(file, "import { it } from 'vitest';\nexport { it };")).toEqual([]);
+      expect(await ruleIds(file, "import * as T from 'three';\nexport { T };")).toContain(
+        'no-restricted-imports',
+      );
+    }
+  });
+
+  it('sim tests keep the layer bans', async () => {
+    expect(
+      await ruleIds(
+        'src/sim/core/f.test.ts',
+        "import { x } from '../../render/camera';\nexport { x };",
+      ),
+    ).toContain('no-restricted-imports');
+  });
+
+  it('data bans dynamic import', async () => {
+    expect(
+      await ruleIds('src/data/fixture.ts', "export const w = import('../sim/core/world');"),
+    ).toContain('no-restricted-syntax');
+  });
 });

@@ -176,6 +176,25 @@ export default tseslint.config(
     },
   },
   {
+    // Sim tests and benches may also import the test runner.
+    files: SIM_TEST_FILES,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!vitest$)[^.]',
+              message:
+                'src/sim tests import only from src/sim, src/data and vitest: no other packages.',
+            },
+            SIM_IMPORT_RULE.patterns[1],
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/render/**/*.ts', 'src/input/**/*.ts', 'src/ui/**/*.ts', 'src/ui/**/*.tsx'],
     rules: {
       'no-restricted-imports': ['error', NON_SIM_BANNED_IMPORTS],
@@ -186,14 +205,22 @@ export default tseslint.config(
     // data imports only types from other layers; value imports stay inside data.
     files: ['src/data/**/*.ts'],
     rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ImportExpression',
+          message: 'No dynamic import() in src/data: data has no logic and imports only types.',
+        },
+      ],
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              regex: '^[^.]',
+              regex: '^(?!vitest$)[^.]',
               allowTypeImports: true,
-              message: 'src/data imports nothing but types: no packages. Data has no logic.',
+              message:
+                'src/data imports nothing but types: no packages (data tests may import vitest). Data has no logic.',
             },
             {
               regex: `(^|/)(sim|${NON_SIM_LAYERS.slice(1)}(/|$)`,
