@@ -71,9 +71,9 @@ mover.
 | Task | Deliverable | Acceptance |
 | --- | --- | --- |
 | M2-T1 | `sim/core`: fixed-point helpers, sine and atan tables, integer sqrt, seeded RNG, with tests | Tests cover range and known values; no forbidden globals |
-| M2-T2 | World: SoA stores for soldiers, squads, structures, shells per architecture doc 4.2; create and destroy squad; dense soldier ranges with swap-remove; state hash | Property tests: create and destroy sequences keep ranges consistent; hash changes when any field changes |
+| M2-T2 | World: SoA stores for soldiers, squads, structures, shells per architecture doc 4.2; create and destroy squad; dense soldier ranges with swap-remove; stable soldier uids from the FIFO ring; state hash | Property tests: create and destroy sequences keep ranges consistent and every live soldier keeps its uid across swap-removes; uids are unique among live soldiers; hash changes when any field changes |
 | M2-T3 | Tick loop with system registry and fixed order; command queue with tick stamping and validation; replay recorder and player | A scripted command log replays to the same hash; commands for the wrong owner are rejected |
-| M2-T4 | Worker entry and main-thread bridge: start match, send commands, receive snapshots and UI deltas with buffer pooling; renderer consumes worker snapshots; pause and speed control | `/bench?scene=march` now runs on the worker sim with a simple straight-line move system; main thread stays responsive when the worker is artificially slowed |
+| M2-T4 | Worker entry and main-thread bridge: start match, send commands, receive snapshots and UI deltas with buffer pooling; renderer consumes worker snapshots, interpolating by uid (architecture doc 4.5); pause and speed control | `/bench?scene=march` now runs on the worker sim with a simple straight-line move system; main thread stays responsive when the worker is artificially slowed |
 | M2-T5 | CI gates: determinism test (run twice, compare hashes; restore mid-way, compare), allocation test, Vitest sim bench with committed baseline; per-system profiler feeding the debug overlay | All three gates run in CI and fail when deliberately broken (shown in the PR) |
 
 ## M3 Map and navigation *(perf gate)*
