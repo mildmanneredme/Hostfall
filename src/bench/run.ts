@@ -111,6 +111,7 @@ export function startBench(
 
   let tick = 0;
   let lastSnapshotAt = 0;
+  let gotSnapshot = false; // worker scenes: the first snapshot has arrived
   let startedAt = 0; // first frame time
   let measureFrom = 0; // time the measured part began
   let lastFrame = 0;
@@ -144,6 +145,7 @@ export function startBench(
     const t0 = now;
     stage.units.applySnapshot(reader, now / 1000);
     lastSnapshotAt = now;
+    gotSnapshot = true;
     if (startedAt !== 0 && now >= measureFrom && !cancelled) {
       snapshotMs.push(performance.now() - t0);
       simTickMean.push(ui.tickMsMean);
@@ -219,6 +221,11 @@ export function startBench(
       startedAt = now;
       lastFrame = now;
       fpsWindowStart = now;
+      measureFrom = now + params.warmup * 1000;
+    }
+    // A worker scene warms up until its first snapshot (a loaded runner can start the worker
+    // late), for at most 30 s so a dead worker still ends the run.
+    if (feed && !gotSnapshot && now < startedAt + 30_000) {
       measureFrom = now + params.warmup * 1000;
     }
     const sinceStart = (now - startedAt) / 1000;
