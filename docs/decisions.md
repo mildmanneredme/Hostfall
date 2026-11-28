@@ -3,6 +3,22 @@
 Dated one-paragraph records of changes to design, architecture or budgets.
 Newest first. See [08-workflow.md](08-workflow.md) "Changing the plan".
 
+## 2026-11-28: Snapshots carry a stable soldier uid; the renderer pairs by uid
+
+The PR #7 review (M1-T2) found that the renderer paired soldiers between two
+snapshots by their index within a unit type. That works for the M1 mover but
+breaks with the M2 sim: snapshots hold only visible soldiers and the world
+swap-removes dead soldiers, so any death or soldier crossing the fog edge
+would either snap a whole unit type for a tick or blend unrelated soldiers
+across the map, which in a battle disables interpolation. Architecture 4.2
+now gives each soldier a uid from a FIFO ring, the snapshot's spare `pad`
+field becomes `uid` (still 20 bytes), a `fresh` flag marks a soldier's first
+snapshot, and 4.5 specifies uid-based pairing with snap on gap. Section 3 is
+reworded: `sim/snapshot.ts` and `sim/commands.ts` may hold dependency-free
+encode and decode, not only types, which is what M1-T2 already required. The
+M1 renderer and mover are updated in a small follow-up PR straight after this
+one; M2-T2 and M2-T4 carry the sim and worker side.
+
 ## 2026-11-28: Entry bundle budget set to 250 KB gzipped
 
 M0-T2 needed a number for the bundle-size gate and the performance doc gave
