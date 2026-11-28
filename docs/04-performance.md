@@ -123,11 +123,15 @@ Standard scenes:
   scenario (march plus casualties, reinforcements and commands; `clash` and
   `swarm` join when combat exists) headless at 10,000 soldiers for 600
   ticks. The time is divided by a fixed calibration loop, so the machine
-  mostly cancels out, and the PR fails if that ratio regresses more than 15%
+  mostly cancels out, and the PR fails if that ratio regresses more than 35%
   against the committed baseline (`bench/baseline.json`) or the mean tick
   exceeds the 12 ms ceiling. Vitest 5 has no `bench` function, so the
   benchmark is an ordinary test under `vitest.bench.config.ts`. Baselines
-  are updated only in a PR that says why.
+  are updated only in a PR that says why. The tolerance is 35% because the
+  ratio is not machine independent: GitHub runners of different CPU types
+  gave 4.1 to 4.2 on most runs and 5.1 to 5.2 on others (calibration is ALU
+  bound, the stress run is memory bound). A deliberately broken system still
+  fails clearly (an 8x extra loop gave 6.5).
 - **Allocation check** (from M2): `tests/sim-gates.test.ts` runs 200
   stress ticks at 10,000 soldiers and asserts heap growth under 1 MB with
   garbage collection forced before and after.
