@@ -34,10 +34,13 @@ function run(
   table: SquadMotion,
   seconds: number,
   from = 0,
+  snapshots = true,
 ): number {
   let t = from;
   for (let i = 0; i < seconds * 60; i++) {
     t += 1 / 60;
+    // A snapshot every 6th frame (10 Hz), unless the game is paused.
+    if (snapshots && i % 6 === 0) table.serial++;
     fx.update(VIEW, t, table);
   }
   return t;
@@ -150,5 +153,60 @@ describe('emitters', () => {
     const before = a.particles.stats.emitted;
     for (let i = 0; i < 60; i++) a.update(VIEW, end, table); // same time every frame
     expect(a.particles.stats.emitted - before).toBe(0);
+  });
+});
+
+/** Particles emitted over `seconds`, ambient motes included, for one squad. */
+function emittedBy(step: number, seconds: number, snapshots = true): number {
+  const fx = createFx(options());
+  fx.setBudget(1500);
+  const table = squads([{ x: 130, z: 120, step }]);
+  const warm = run(fx, table, 1);
+  const before = fx.particles.stats.emitted;
+  run(fx, table, seconds, warm, snapshots);
+  return fx.particles.stats.emitted - before;
+}
+
+describe('march dust follows live snapshots', () => {
+  it('stops when snapshots stop arriving (paused game, stalled worker)', () => {
+    const standing = emittedBy(0, 3);
+    const walking = emittedBy(0.4, 3);
+    const paused = emittedBy(0.4, 3, false);
+    expect(walking).toBeGreaterThan(standing + 50);
+    // Paused squads are standing squads, give or take the last fraction of a second of dust.
+    expect(paused - standing).toBeLessThan((walking - standing) * 0.25);
+  });
+
+  it('ignores a centre that jumps faster than a squad can walk', () => {
+    const standing = emittedBy(0, 3);
+    const walking = emittedBy(0.4, 3);
+    const jumping = emittedBy(3, 3);
+    expect(jumping - standing).toBeLessThan((walking - standing) * 0.1);
+  });
+});
+
+describe('particle upload', () => {
+  it('sends only the slots written since the last upload', () => {
+    const particles = createParticles({ ...options(), budget: 500 });
+    const buffer = (
+      particles.group.children[0] as unknown as {
+        geometry: {
+          getAttribute(name: string): {
+            data: {
+              updateRanges: { start: number; count: number }[];
+              onUploadCallback(): void;
+            };
+          };
+        };
+      }
+    ).geometry.getAttribute('aA').data;
+    // The reset from setBudget is a full upload; once the renderer has done it, writes are ranges.
+    buffer.onUploadCallback();
+    particles.emit('mote', 1, 1, 0, 0, 0, 0, 5, 1, 0, 1);
+    particles.emit('mote', 1, 1, 0, 0, 0, 0, 5, 1, 1, 1);
+    expect(buffer.updateRanges.length).toBe(1);
+    // Two 12-float slots, not the whole 4,000-slot buffer.
+    expect(buffer.updateRanges[0]!.count).toBe(24);
+    expect(particles.capacityFloats).toBeGreaterThan(24 * 100);
   });
 });

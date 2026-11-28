@@ -542,6 +542,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       // previous snapshot so the banner glides like the soldiers do.
       standTotal = bounds.present;
       squads.count = standTotal;
+      squads.serial++;
       for (let k = 0; k < standTotal; k++) {
         const sq = bounds.active[k]!;
         const cx = (bounds.minX[sq]! + bounds.maxX[sq]!) / 2;
