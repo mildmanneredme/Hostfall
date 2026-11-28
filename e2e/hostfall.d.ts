@@ -31,6 +31,10 @@ interface HostfallDebug {
   pause(): void;
   /** Applies exactly the next worker snapshot; resolves once it is applied. */
   step(): Promise<void>;
+  input: {
+    intents: { type: string; [key: string]: unknown }[];
+    mapper: { modes: Record<string, boolean> };
+  };
   bridge: {
     setPaused(paused: boolean): void;
     setSpeed(speed: number): void;
