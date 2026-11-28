@@ -18,7 +18,8 @@
     "preview": "vite preview",
     "e2e": "playwright test",
     "shots": "node scripts/shots.mjs",
-    "bundle-size": "node scripts/check-bundle-size.mjs"
+    "bundle-size": "node scripts/check-bundle-size.mjs",
+    "bench:ab": "node scripts/bench-ab.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.11.4",

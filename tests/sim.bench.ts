@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
@@ -107,14 +107,16 @@ describe('sim benchmark', () => {
     const baseline = JSON.parse(readFileSync('bench/baseline.json', 'utf8')) as Baseline;
     const { ratio, stressMs, calibrationMs } = pairedRatio();
     const tickMs = stressMs / TICKS;
+    if (process.env.BENCH_OUT)
+      writeFileSync(process.env.BENCH_OUT, JSON.stringify({ ratio, tickMs }));
     const limit = baseline.ratio * (1 + baseline.tolerance);
     console.log(
       `calibration ${calibrationMs.toFixed(2)} ms, stress ${stressMs.toFixed(1)} ms ` +
         `(${tickMs.toFixed(3)} ms/tick), ratio ${ratio.toFixed(4)} ` +
-        `(baseline ${baseline.ratio}, limit ${limit.toFixed(4)})`,
+        `(committed baseline ${baseline.ratio}, limit ${limit.toFixed(4)})`,
     );
     expect(tickMs, 'absolute ceiling').toBeLessThan(baseline.ceilingTickMs);
-    expect(ratio, 'cost against the baseline').toBeLessThan(limit);
+    expect(ratio, 'cost against the committed baseline').toBeLessThan(limit);
   });
 });
 
