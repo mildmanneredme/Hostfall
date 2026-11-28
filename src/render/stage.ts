@@ -88,6 +88,10 @@ export function createStage(container: HTMLElement): Stage {
       post.settings.exposure = look.preset.exposure;
     }
     scene.background = post ? look.hazeLinear : look.hazeDisplay;
+    // Layer 1 holds the flat L3 icons: in the main pass on Low, but after the post pass when
+    // there is one (the pipeline draws that layer itself).
+    if (post) camera.camera.layers.disable(1);
+    else camera.camera.layers.enable(1);
   }
 
   let viewportWidth = 1;
@@ -145,8 +149,10 @@ export function createStage(container: HTMLElement): Stage {
       info.reset();
       if (post) post.render(scene, camera.camera);
       else renderer.render(scene, camera.camera);
-      frameStats.calls = info.render.calls;
-      frameStats.triangles = info.render.triangles;
+      // The post pass is one full-screen triangle and is counted apart (`post`), so the scene
+      // budgets (terrain, soldiers) read the same on every preset.
+      frameStats.calls = info.render.calls - (post ? 1 : 0);
+      frameStats.triangles = info.render.triangles - (post ? 1 : 0);
     },
     stats: () => frameStats,
     setQuality(name, cap) {

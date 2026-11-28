@@ -89,8 +89,8 @@ export interface LookOptions {
 export function createLook(mapSize: number, options: LookOptions = {}): Look {
   const preset = options.preset ?? GOLDEN_AFTERNOON;
   const target = options.renderer ? bakeSkyEnvironment(options.renderer, preset) : null;
-  // A PMREM cube has a mip per power of two from its face size down to 1 px.
-  const maxMip = target ? Math.log2(target.width) : 0;
+  // The PMREM allocates a shortened mip chain (it stops at small faces), so read the real count.
+  const maxMip = target ? Math.max(0, target.texture.mipmaps.length - 1) : 0;
   const uniforms: LookUniforms = {
     uSun: { value: v3(preset.sunDirection) },
     uSunCol: { value: v3(preset.sunColour) },

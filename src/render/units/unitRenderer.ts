@@ -249,6 +249,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const iconMesh = new Mesh(iconGeometry, iconMaterial);
   iconMesh.frustumCulled = false;
   iconMesh.renderOrder = 10; // after terrain and units
+  // Layer 1: the stage draws icons after the post pass, so tone mapping never touches them.
+  iconMesh.layers.set(1);
   iconMesh.visible = false;
   group.add(iconMesh);
 

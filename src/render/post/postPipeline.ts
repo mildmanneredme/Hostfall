@@ -110,7 +110,10 @@ export interface PostPipeline {
   readonly settings: PostSettings;
   /** Resizes the render target to the drawing buffer. Call after the renderer is resized. */
   resize(): void;
-  /** Draws `scene` into the target, then the single full-screen pass to the canvas. */
+  /**
+   * Draws `scene` (layer 0) into the target, then the single full-screen pass to the canvas,
+   * then the overlay layer (1: flat icons) straight onto the canvas, untouched by the grade.
+   */
   render(scene: Scene, camera: OrthographicCamera | PerspectiveCamera): void;
   dispose(): void;
 }
@@ -178,6 +181,13 @@ export function createPostPipeline(renderer: WebGLRenderer, samples: number): Po
       renderer.render(sceneToDraw, cameraToUse);
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
+      const mask = cameraToUse.layers.mask;
+      cameraToUse.layers.set(1);
+      const autoClear = renderer.autoClear;
+      renderer.autoClear = false;
+      renderer.render(sceneToDraw, cameraToUse);
+      renderer.autoClear = autoClear;
+      cameraToUse.layers.mask = mask;
     },
     dispose() {
       target.dispose();
