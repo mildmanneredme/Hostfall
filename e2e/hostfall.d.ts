@@ -34,6 +34,11 @@ interface HostfallDebug {
   input: {
     intents: { type: string; [key: string]: unknown }[];
     mapper: { modes: Record<string, boolean> };
+    camera: {
+      setEdgeScroll(enabled: boolean): void;
+      readonly coasting: boolean;
+      update(now: number): void;
+    };
   };
   bridge: {
     setPaused(paused: boolean): void;

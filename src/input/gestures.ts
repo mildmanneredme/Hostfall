@@ -141,6 +141,7 @@ export function createRecogniser(
         p: pt(s.x, s.y),
         dx: s.x - px,
         dy: s.y - py,
+        t: s.t,
       });
     },
 
@@ -158,7 +159,7 @@ export function createRecogniser(
       if (t.consumed) return;
       const from = t.sample;
       if (t.dragging) {
-        emit({ type: 'dragEnd', from: pt(from.x, from.y), p: pt(s.x, s.y) });
+        emit({ type: 'dragEnd', from: pt(from.x, from.y), p: pt(s.x, s.y), t: s.t });
         return;
       }
       if (t.longPressed) return; // a long press that never moved is spent
