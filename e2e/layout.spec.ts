@@ -47,5 +47,5 @@ test('FPS overlay is shown and updates', async ({ page }) => {
   await page.goto('/');
   const counter = page.locator('.fps-counter');
   await expect(counter).toBeVisible();
-  await expect(counter).toHaveText(/^[1-9]\d* FPS$/);
+  await expect(counter).toContainText(/^[1-9]\d* FPS/);
 });

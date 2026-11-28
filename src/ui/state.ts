@@ -2,3 +2,12 @@ import { signal } from '@preact/signals';
 
 /** UI-facing state written by app/ and read by components. */
 export const fps = signal(0);
+
+/** Render-spike counters shown in the debug overlay (full overlay arrives in M1-T5). */
+export const debugStats = signal({
+  soldiers: 0,
+  snapshotWrites: 0,
+  writesPerSecond: 0,
+  drawCalls: 0,
+  triangles: 0,
+});

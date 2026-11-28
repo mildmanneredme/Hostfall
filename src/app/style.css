@@ -36,3 +36,9 @@ body {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+
+.fps-counter .debug-line {
+  margin-top: 2px;
+  font-size: 11px;
+  opacity: 0.85;
+}
