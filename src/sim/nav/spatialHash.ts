@@ -71,7 +71,7 @@ export function rebuildSpatialHash(
 /**
  * Writes the indices of soldiers within `radius` (Q8) of (x, z) into `out` and returns how many
  * were found (at most `out.length`). Order is cell row by row, then ascending index, so it is
- * deterministic. Uses squared integer distance; `radius` up to about 11,000 (43 m) fits Int32.
+ * deterministic. Uses squared distance in doubles, exact for any radius that fits the map.
  */
 export function queryRadius(
   h: SpatialHash,
