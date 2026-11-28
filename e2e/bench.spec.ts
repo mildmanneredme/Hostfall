@@ -81,7 +81,13 @@ test.describe('/bench', () => {
   });
 
   test('pan visits several levels of detail', async ({ page }) => {
-    const r = await runBench(page, 'scene=pan&soldiers=10000&quality=medium&seconds=4&warmup=0.5');
+    // The sweep is timed, so a slow runner that draws only a few frames can sample one zoom
+    // level only. A low pixel ratio (levels of detail follow CSS pixels, not device pixels)
+    // and a longer run keep enough frames for the sweep to be seen.
+    const r = await runBench(
+      page,
+      'scene=pan&soldiers=10000&quality=medium&seconds=8&warmup=0.5&dpr=0.5',
+    );
     const levels = r.measured.lodFrames.filter((n) => n > 0).length;
     expect(levels).toBeGreaterThanOrEqual(2);
     expect(r.measured.triangles.max).toBeLessThanOrEqual(600_000);
