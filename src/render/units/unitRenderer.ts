@@ -38,7 +38,14 @@ import {
   type LodThresholds,
 } from './lod';
 import type { Look } from '../look/look';
-import { buildShadowAsset, buildUnitAsset, UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
+import { createSquadMotion, type SquadMotion } from '../fx/fx';
+import {
+  buildShadowAsset,
+  buildUnitAsset,
+  ROLES_PER_FACTION,
+  UNIT_TYPE_COUNT,
+  UNIT_TYPES,
+} from './unitTypes';
 import { clipTable, createVatTexture } from './vat';
 import { STANDARD_FLOATS, createBlobShadows, createStandards } from './grounding';
 
@@ -108,6 +115,8 @@ export interface UnitRenderer {
   bufferVersions(): number[];
   /** Soldiers each unit type draws after culling. */
   drawnCounts(): number[];
+  /** Squad centres and per-snapshot movement, for effects emitters (rewritten once per snapshot). */
+  readonly squads: SquadMotion;
   /** The interleaved instance data of a unit type (read it, never write it): for tests and debugging. */
   instanceData(unitType: number): Float32Array;
   /**
@@ -324,6 +333,9 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const standCurX = new Float32Array(MAX_SQUADS);
   const standCurZ = new Float32Array(MAX_SQUADS);
   const standSeen = new Uint32Array(MAX_SQUADS);
+  // Faction of each squad's last-written soldier, and the effects table built from it.
+  const squadFaction = new Uint8Array(MAX_SQUADS);
+  const squads = createSquadMotion(MAX_SQUADS);
   let standTotal = 0;
 
   const starts = new Int32Array(UNIT_TYPE_COUNT);
@@ -475,6 +487,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   return {
     group,
     stats,
+    squads,
     bufferVersions: () => batches.map((b) => b.buffer.version),
     drawnCounts: () => batches.map((b) => b.drawn),
     instanceData: (t) => batches[t]!.data,
@@ -520,6 +533,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
           seenIn[uid] = tickPlusOne;
           batch.masterSquad[j] = squad;
           bounds.add(squad, x, z, owner);
+          squadFaction[squad] = (t / ROLES_PER_FACTION) | 0;
         }
         batch.total = n;
         total += n;
@@ -527,6 +541,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
       // Standards: one per squad at the middle of its bounds, paired with where it stood in the
       // previous snapshot so the banner glides like the soldiers do.
       standTotal = bounds.present;
+      squads.count = standTotal;
       for (let k = 0; k < standTotal; k++) {
         const sq = bounds.active[k]!;
         const cx = (bounds.minX[sq]! + bounds.maxX[sq]!) / 2;
@@ -542,6 +557,11 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         standMaster[o + 6] = (sq * 0.6180339887) % 1; // sway phase, fixed per squad
         standMaster[o + 7] = 0;
         standSquad[k] = sq;
+        squads.x[k] = cx;
+        squads.z[k] = cz;
+        squads.stepX[k] = continuous ? cx - standCurX[sq]! : 0;
+        squads.stepZ[k] = continuous ? cz - standCurZ[sq]! : 0;
+        squads.faction[k] = squadFaction[sq]!;
         standCurX[sq] = cx;
         standCurZ[sq] = cz;
         standSeen[sq] = tickPlusOne;

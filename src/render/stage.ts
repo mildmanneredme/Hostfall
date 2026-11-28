@@ -3,6 +3,7 @@ import { createLook, type Look } from './look/look';
 import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createDecor, type Decor } from './decor/decor';
+import { createFx, type Fx } from './fx/fx';
 import { canopyHeights, scatterDecor, thinSet } from './decor/scatter';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
@@ -40,6 +41,8 @@ export interface Stage {
   readonly terrain: Terrain;
   readonly units: UnitRenderer;
   readonly decor: Decor;
+  /** Pooled particles: ambient motes, march dust, Skein spores, Kilnborn embers (art doc 1.8). */
+  readonly fx: Fx;
   readonly look: Look;
   /** Sets the clock that drives drifting cloud shadows (seconds). */
   setTime(seconds: number): void;
@@ -123,6 +126,13 @@ export function createStage(
     renderer,
   });
   scene.add(units.group);
+  const fx = createFx({
+    look,
+    heightTexture: terrain.heightTexture,
+    samples: terrain.samples,
+    cellSize: terrain.cellSize,
+  });
+  scene.add(fx.particles.group);
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
   /** Post pass on: the scene is drawn linear into a target and the pass tone-maps; else the canvas. */
@@ -151,12 +161,15 @@ export function createStage(
 
   let viewportWidth = 1;
   let viewportHeight = 1;
+  /** The stage clock (seconds) from `setTime`: effects derive their state from it. */
+  let clock = 0;
   let quality: QualityName = 'medium';
   const initialPost = QUALITY_PRESETS[quality].post;
   let post: PostPipeline | null = null;
   applyPost(initialPost ? createPostPipeline(renderer, initialPost.samples) : null);
   applyShadow(QUALITY_PRESETS[quality].shadow?.size ?? null);
   decor.setQuality(QUALITY_PRESETS[quality].decor);
+  fx.setBudget(QUALITY_PRESETS[quality].particles);
   let pixelRatioCap: number | undefined;
   const view = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, pixelsPerMetre: 1 };
 
@@ -192,8 +205,12 @@ export function createStage(
     terrain,
     units,
     decor,
+    fx,
     look,
-    setTime: (seconds) => look.setTime(seconds),
+    setTime: (seconds) => {
+      clock = seconds;
+      look.setTime(seconds);
+    },
     post: () => post?.settings ?? null,
     render() {
       const halfW = camera.width / 2;
@@ -205,6 +222,7 @@ export function createStage(
       view.pixelsPerMetre = viewportWidth / camera.width;
       units.setView(view);
       decor.setView(view);
+      fx.update(view, clock, units.squads);
       info.reset();
       if (shadow) {
         if (units.hasShadowCasters()) shadow.render(scene, view);
@@ -227,6 +245,7 @@ export function createStage(
       applyPost(wanted ? createPostPipeline(renderer, wanted.samples) : null);
       applyShadow(QUALITY_PRESETS[name].shadow?.size ?? null);
       decor.setQuality(QUALITY_PRESETS[name].decor);
+      fx.setBudget(QUALITY_PRESETS[name].particles);
       resize(viewportWidth, viewportHeight);
     },
     info() {
@@ -248,6 +267,7 @@ export function createStage(
       post?.dispose();
       units.dispose();
       decor.dispose();
+      fx.particles.dispose();
       look.dispose();
       terrain.dispose();
       renderer.dispose();
