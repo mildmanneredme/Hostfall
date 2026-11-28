@@ -18,6 +18,7 @@ describe('unit data', () => {
     ]);
     expect(bad({ squadSize: 61 })[0]).toContain('squadSize');
     expect(bad({ hp: 1.5 })[0]).toContain('test.guard: hp must be an integer');
+    expect(bad({ hp: 32_768 })[0]).toContain('test.guard: hp must be');
     expect(bad({ armour: 'steel' as never })).toEqual(['test.guard: unknown armour "steel"']);
     expect(bad({ id: 'Guard' })[0]).toContain('faction.name');
     expect(bad({ id: 'other.guard' })[0]).toContain('prefix');

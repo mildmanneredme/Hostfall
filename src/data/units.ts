@@ -155,7 +155,7 @@ export function validateUnitDefs(
     seen.add(u.id);
     int(u, 'squadSize', u.squadSize, 1, MAX_SQUAD_SIZE);
     int(u, 'commandPoints', u.commandPoints, 1, 255);
-    int(u, 'hp', u.hp, 1, 65_535);
+    int(u, 'hp', u.hp, 1, 32_767);
     int(u, 'radius', u.radius, 16, 512);
     int(u, 'speed', u.speed, 1, 2048);
     int(u, 'vision', u.vision, 1, 60);
