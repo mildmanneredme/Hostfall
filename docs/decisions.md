@@ -87,3 +87,17 @@ which the 6 px L2 floor turned into squad icons only. docs/04 says L2 impostors 
 zoom on mobile, so the L2 floor is now 4 px (Standard and Mobile floor) and 3.5 px (High). Zoom
 stop definitions are unchanged. `/bench` gained `lod=0..3` to force a level for measurement.
 Decided by the Builder under the product owner's standing delegation (threshold tuning is part of M1-T6).
+
+## 2026-11-28: Maps are typed data with painted shapes, not PNGs
+
+docs/03 section 8 described a map as JSON plus two PNGs (heightmap, feature mask). The sim runs in
+a worker with no image decoder and must stay integer-only, so M3-T1 ships maps as typed constant
+data in `src/data/maps/`: size, hills, a seed, and an ordered list of rect and circle features
+(open, rough, blocked, cover) in whole metres. `sim/nav/grid.ts` rasterizes the features into the
+nav grid with integer maths (cell centre in doubled metres, no square roots). The renderer builds
+its height field from the seed and hills and paints the same features into a one-byte mask
+texture; `tests/map-agreement.test.ts` checks the two rasterizers agree on every cell. PNG authoring
+can return later as an import step that emits this data. Validation runs as a Vitest test over every
+shipped map (`src/sim/nav/nav.test.ts`) instead of a separate Node script, which would need a TS
+loader. Wellspring fairness is checked as sorted walking distances per player within 15%.
+Decided by the Builder under the product owner's standing delegation.
