@@ -2,7 +2,7 @@ import preact from '@preact/preset-vite';
 import { resolve } from 'node:path';
 import { defineConfig, type Connect, type Plugin } from 'vite';
 
-/** `/bench?scene=clash` works like on GitHub Pages: it redirects to the `/bench/` page. */
+/** `/bench?scene=clash` works like on Vercel (see vercel.json): it redirects to the `/bench/` page. */
 function benchRedirect(): Plugin {
   const middleware: Connect.NextHandleFunction = (req, res, next) => {
     if (req.url && /^\/bench(\?|$)/.test(req.url)) {
@@ -22,7 +22,7 @@ function benchRedirect(): Plugin {
 
 export default defineConfig({
   plugins: [preact(), benchRedirect()],
-  // Relative base so the build works from any static host path (GitHub Pages).
+  // Relative base so the build works from any static host path.
   base: './',
   build: {
     target: 'es2022',

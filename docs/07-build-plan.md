@@ -46,7 +46,7 @@ Goal: a repository any Builder can clone, run and ship from.
 | --- | --- | --- |
 | M0-T1 | Vite + TypeScript strict project; folder layout from architecture doc section 3 with placeholder `index.ts` files; ESLint with import-boundary and sim-determinism rules; Prettier; `npm run dev/build/typecheck/lint/test` | Commands succeed; a deliberate boundary violation and a `Math.random` in `src/sim` each fail lint (covered by a lint fixture test); `docs/versions.md` lists pinned versions |
 | M0-T2 | Vitest set up with one sim test; Playwright set up with one smoke test that loads the built app and finds the canvas; GitHub Actions workflow running typecheck, lint, unit, build, smoke, and a bundle-size check | CI passes on a PR; bundle-size check fails when the budget is artificially lowered |
-| M0-T3 | Three.js canvas that fills the viewport and resizes, showing a lit ground plane; Preact overlay showing an FPS counter; deploy workflow publishing `main` to GitHub Pages | Deployed URL loads on a phone and a desktop; resize and rotation keep the canvas filling the screen without scrollbars |
+| M0-T3 | Three.js canvas that fills the viewport and resizes, showing a lit ground plane; Preact overlay showing an FPS counter; deploy publishing `main` (GitHub Pages at the time; Vercel since 2026-11-28) | Deployed URL loads on a phone and a desktop; resize and rotation keep the canvas filling the screen without scrollbars |
 
 ## M1 Render-scale spike *(perf gate)*
 

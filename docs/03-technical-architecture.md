@@ -12,7 +12,7 @@
 | Tests | Vitest (unit, determinism, sim benchmarks), Playwright (smoke, input, layout) | Sim is pure TS and runs in Node |
 | Lint/format | ESLint with import-boundary rules, Prettier | Enforces the module boundaries below |
 | CI | GitHub Actions: typecheck, lint, unit tests, sim benchmark gate, build, Playwright smoke | Every PR |
-| Hosting | Static site (GitHub Pages by default) | No server needed until multiplayer |
+| Hosting | Static site on Vercel (`vercel.json`) | No server needed until multiplayer |
 | Persistence | IndexedDB (settings, replays, saves) | Works offline |
 
 Pin exact dependency versions in M0 using the latest stable releases at that
