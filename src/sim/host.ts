@@ -166,8 +166,15 @@ export class SimHost {
     d.squads = sim.world.squadOrderLen;
     d.paused = this.paused;
     d.speed = this.speed;
-    d.tickMsMean = this.meanMs;
-    d.tickMsMax = this.maxMs;
+    // Completed one-second window plus the partial one in progress, so a short run reports too.
+    const ticks = this.windowTicks;
+    d.tickMsMean =
+      ticks > 0 && this.meanMs === 0
+        ? this.windowSum / ticks
+        : ticks > 0
+          ? (this.meanMs + this.windowSum / ticks) / 2
+          : this.meanMs;
+    d.tickMsMax = Math.max(this.maxMs, this.windowMax);
     d.writeMs = this.writeMs;
     d.hash = sim.world.tick % 50 === 0 ? simHash(sim) : d.hash;
     const ui: UiDelta = { ...d, systemMs: sim.profiler ? sim.profiler.mean.slice() : [] };
