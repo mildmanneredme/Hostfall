@@ -1,20 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-interface DebugCamera {
-  centreX: number;
-  centreZ: number;
-  width: number;
-  maxViewWidth(): number;
-  panTo(x: number, z: number): void;
-  setWidth(w: number): void;
-}
-
-declare global {
-  interface Window {
-    hostfall?: { camera: DebugCamera };
-  }
-}
-
 test('terrain renders in 4 or fewer draw calls', async ({ page }) => {
   // No soldiers, so the count is terrain only.
   await page.goto('/?debug&n=0');

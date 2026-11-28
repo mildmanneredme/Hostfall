@@ -1,40 +1,48 @@
 import { expect, test } from '@playwright/test';
 
-test('10,000 soldiers render in one draw call per unit type, written once per snapshot', async ({
-  page,
-}) => {
+test('10,000 soldiers render in one draw call per unit type', async ({ page }) => {
   await page.goto('/?debug');
   const stage = page.locator('#stage');
   await expect(stage).toHaveAttribute('data-draw-calls', /^[1-9]\d*$/);
-
-  const stats = page.getByTestId('debug-stats');
-  await expect(stats).toContainText('10000 soldiers');
-
+  await expect(page.getByTestId('debug-stats')).toContainText('10000 soldiers');
   // Terrain (4) plus one call per unit type (4).
-  const calls = Number(await stage.getAttribute('data-draw-calls'));
-  expect(calls).toBe(8);
+  expect(Number(await stage.getAttribute('data-draw-calls'))).toBe(8);
+  await expect(page.getByTestId('debug-writes')).toContainText(/instance writes \(\d+\.\d\/s\)/);
+});
 
-  // Instance buffers are written once per 100 ms snapshot (10 per second), not per frame.
-  const readWrites = () =>
-    page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            hostfall: { stage: { units: { stats: { snapshotWrites: number } } } };
-          }
-        ).hostfall.stage.units.stats.snapshotWrites,
-    );
-  const t0 = await page.evaluate(() => performance.now());
-  const w0 = await readWrites();
-  await page.waitForTimeout(2000);
-  const w1 = await readWrites();
-  const t1 = await page.evaluate(() => performance.now());
-  const rate = ((w1 - w0) * 1000) / (t1 - t0);
-  expect(rate).toBeGreaterThan(7);
-  expect(rate).toBeLessThan(11);
+test('instance buffers change only when a snapshot is applied, never per frame', async ({
+  page,
+}) => {
+  await page.goto('/?debug');
+  await expect(page.getByTestId('debug-stats')).toContainText('10000 soldiers');
+  await page.evaluate(() => window.hostfall?.pause());
 
-  const text = await page.getByTestId('debug-writes').textContent();
-  expect(text).toMatch(/instance writes \(\d+\.\d\/s\)/);
+  const read = () =>
+    page.evaluate(() => {
+      const units = window.hostfall!.stage.units;
+      return { writes: units.stats.snapshotWrites, versions: units.bufferVersions() };
+    });
+
+  const before = await read();
+
+  // Let the renderer draw many frames with no snapshot: nothing may be written. Frame
+  // count, not elapsed time, so a slow software-GL runner cannot change the outcome.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let frames = 0;
+        const tick = () => (++frames >= 12 ? resolve() : requestAnimationFrame(tick));
+        requestAnimationFrame(tick);
+      }),
+  );
+  expect(await read()).toEqual(before);
+
+  // Exactly one snapshot: the write counter goes up by one and every type's buffer
+  // uploads exactly once.
+  await page.evaluate(() => window.hostfall?.step());
+  const after = await read();
+  expect(after.writes).toBe(before.writes + 1);
+  expect(after.versions).toEqual(before.versions.map((v) => v + 1));
 });
 
 test('soldier count follows the n parameter and is capped', async ({ page }) => {

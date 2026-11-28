@@ -33,6 +33,8 @@ export interface UnitRenderer {
   /** Add to the scene: one mesh, so one draw call, per unit type. */
   readonly group: Group;
   readonly stats: UnitRendererStats;
+  /** Upload version of each unit type's instance buffer; changes only when a snapshot is applied. */
+  bufferVersions(): number[];
   /**
    * Writes a snapshot into the instance buffers. Call once per snapshot (10 Hz): this and
    * nothing else touches the buffers. The previous snapshot's positions become the
@@ -101,6 +103,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   return {
     group,
     stats,
+    bufferVersions: () => batches.map((b) => b.buffer.version),
     applySnapshot(reader) {
       reader.typeRanges(starts, counts, UNIT_TYPE_COUNT);
       let total = 0;

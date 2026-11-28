@@ -7,6 +7,8 @@ const executablePath = process.env['PW_CHROMIUM_PATH'];
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // Software-GL runners draw 10,000 soldiers at a few frames per second.
+  expect: { timeout: 10_000 },
   forbidOnly: !!process.env['CI'],
   retries: 0,
   reporter: process.env['CI'] ? [['github'], ['list']] : 'list',

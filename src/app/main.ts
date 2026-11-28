@@ -34,6 +34,8 @@ const TICK_MS = 100;
 let tick = 0;
 let lastSnapshotAt = 0;
 
+let paused = false;
+
 function pushSnapshot(): void {
   const slot = tick & 1;
   mover.write(writers[slot]!, tick);
@@ -67,11 +69,21 @@ const meter = createFpsMeter((value) => {
 
 // `?debug` exposes the camera for tests and manual poking from the console.
 if (params.has('debug')) {
-  (window as unknown as { hostfall: unknown }).hostfall = { camera: stage.camera, stage };
+  (window as unknown as { hostfall: unknown }).hostfall = {
+    camera: stage.camera,
+    stage,
+    // Lets tests prove buffers change only when a snapshot is applied, whatever the frame rate.
+    pause: () => {
+      paused = true;
+    },
+    step: () => pushSnapshot(),
+  };
 }
 
 function frame(now: number): void {
-  if (lastSnapshotAt === 0) {
+  if (paused) {
+    // Snapshots stop; frames keep drawing from the last two.
+  } else if (lastSnapshotAt === 0) {
     lastSnapshotAt = now;
     pushSnapshot();
   } else if (now - lastSnapshotAt >= TICK_MS) {
