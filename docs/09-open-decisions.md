@@ -12,7 +12,7 @@ each row until told otherwise. None of these blocks M0 to M6.
 | 5 | Reference devices for sign-off | Classes listed in the performance doc | Concrete devices the owner can actually test on are better than classes | Before the M1 gate |
 | 6 | Scale ceiling | 10,000 soldiers total on desktop, 5,000 on mid-range phones, 2,500 on low-end | Ambitious but achievable with the chosen techniques; confirmed or revised by the M1 and M3 gates | At the M1 and M3 gates |
 | 7 | Phone orientation | Landscape-first; portrait is playable with a reduced tray layout | An RTS needs width; portrait is supported so the game is never blocked | Before M6 |
-| 8 | Hosting | GitHub Pages static site | Free, simple, and nothing in the design needs special headers | Any time |
+| 8 | Hosting | Vercel static site (decided 2026-11-28, see decisions.md) | Product owner's choice; preview deploys per PR; nothing in the design needs special headers | Any time |
 | 9 | Monetisation and accounts | None. No accounts, no analytics, no ads | Not requested. Adding analytics has privacy implications that should be an explicit choice | Any time |
 | 10 | Repository visibility and licence | Private, no licence file | Safest default for an unreleased product | Any time |
 
