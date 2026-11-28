@@ -26,3 +26,21 @@ export const debugStats = signal({
   drawn: 0,
   lod: 2,
 });
+
+/** One squad offered by the overlap chooser (M4-T3). Screen position in CSS px. */
+export interface ChooserSquad {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+  readonly count: number;
+  readonly unitType: number;
+}
+
+/** The open overlap chooser, or null. Written by app/, read by the chooser component. */
+export const overlapChooser = signal<readonly ChooserSquad[] | null>(null);
+
+/** What the chooser's buttons do; app/ fills these in. */
+export const chooserActions: { choose(id: number): void; dismiss(): void } = {
+  choose: () => undefined,
+  dismiss: () => undefined,
+};

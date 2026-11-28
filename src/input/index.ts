@@ -17,6 +17,21 @@ export {
 } from './mapper';
 export { createCameraControl, type CameraControl, type CameraLike } from './cameraControl';
 export { attachCameraKeys, CAMERA_KEYS } from './keyboard';
+export { SquadTable, MAX_SQUADS } from './squadTable';
+export { Selection } from './selection';
+export {
+  createPicker,
+  insidePolygon,
+  CHOOSER_PX,
+  MIN_HIT_HALF_PX,
+  type GroundView,
+  type Picker,
+} from './picking';
+export {
+  createSelectionControl,
+  type ChooserEntry,
+  type SelectionControl,
+} from './selectionControl';
 export { attachPointerInput, type DomAdapter } from './domAdapter';
 
 export interface InputSystem {

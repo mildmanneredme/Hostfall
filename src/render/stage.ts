@@ -4,6 +4,7 @@ import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createDecor, type Decor } from './decor/decor';
 import { canopyHeights, scatterDecor, thinSet } from './decor/scatter';
+import { createSelectionRings, type SelectionRings } from './units/selectionRings';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize, sampleHeight } from './terrain/heightField';
@@ -39,6 +40,8 @@ export interface Stage {
   readonly camera: GameCamera;
   readonly terrain: Terrain;
   readonly units: UnitRenderer;
+  /** Rings under the selected squads (M4-T3). */
+  readonly selection: SelectionRings;
   readonly decor: Decor;
   readonly look: Look;
   /** Sets the clock that drives drifting cloud shadows (seconds). */
@@ -123,6 +126,13 @@ export function createStage(
     renderer,
   });
   scene.add(units.group);
+  const selection = createSelectionRings({
+    look,
+    heightTexture: terrain.heightTexture,
+    samples: terrain.samples,
+    cellSize: terrain.cellSize,
+  });
+  scene.add(selection.mesh);
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
   /** Post pass on: the scene is drawn linear into a target and the pass tone-maps; else the canvas. */
@@ -191,6 +201,7 @@ export function createStage(
     camera,
     terrain,
     units,
+    selection,
     decor,
     look,
     setTime: (seconds) => look.setTime(seconds),
@@ -204,6 +215,7 @@ export function createStage(
       view.maxZ = camera.centreZ + halfD;
       view.pixelsPerMetre = viewportWidth / camera.width;
       units.setView(view);
+      selection.setPixelsPerMetre(view.pixelsPerMetre);
       decor.setView(view);
       info.reset();
       if (shadow) {
@@ -247,6 +259,7 @@ export function createStage(
       shadow?.dispose();
       post?.dispose();
       units.dispose();
+      selection.dispose();
       decor.dispose();
       look.dispose();
       terrain.dispose();

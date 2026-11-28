@@ -1,11 +1,26 @@
 import { render } from 'preact';
 import { FpsCounter } from './FpsCounter';
-import { debugStats, fps, frameMs, simStats } from './state';
+import { OverlapChooser } from './OverlapChooser';
+import {
+  chooserActions,
+  debugStats,
+  fps,
+  frameMs,
+  overlapChooser,
+  simStats,
+  type ChooserSquad,
+} from './state';
 
-export { debugStats, fps, frameMs, simStats };
+export { chooserActions, debugStats, fps, frameMs, overlapChooser, simStats, type ChooserSquad };
 
 /** Mounts the HUD overlay into `root` and returns an unmount function. */
 export function mountOverlay(root: HTMLElement): () => void {
-  render(<FpsCounter />, root);
+  render(
+    <>
+      <FpsCounter />
+      <OverlapChooser />
+    </>,
+    root,
+  );
   return () => render(null, root);
 }

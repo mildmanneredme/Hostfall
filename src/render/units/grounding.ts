@@ -29,7 +29,7 @@ export interface GroundingOptions {
   readonly cellSize: number;
 }
 
-const heightUniforms = (o: GroundingOptions) => ({
+export const heightUniforms = (o: GroundingOptions) => ({
   uHeight: { value: o.heightTexture },
   uSamples: { value: new Vector2(o.samples, o.samples) },
   uMapSize: { value: (o.samples - 1) * o.cellSize },

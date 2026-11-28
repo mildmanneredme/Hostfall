@@ -39,6 +39,13 @@ interface HostfallDebug {
       readonly coasting: boolean;
       update(now: number): void;
     };
+    selection: {
+      ids(): number[];
+      squads(): { id: number; owner: number; type: number; count: number; x: number; z: number }[];
+      rings(): number;
+      /** Canvas-relative px of a ground point. */
+      toScreen(x: number, z: number): { x: number; y: number };
+    };
   };
   bridge: {
     setPaused(paused: boolean): void;
