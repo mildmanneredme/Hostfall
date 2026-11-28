@@ -189,7 +189,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         baseColour: type.baseColour,
         vat,
         clips: clipTable(asset),
-        fpsScale: detail === 0 ? 1 : 0.5,
+        frameStep: detail === 0 ? 1 : 2,
       });
       materials.push(material);
       const mesh = new Mesh(geometry, material);
@@ -245,6 +245,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const iconMaterial = createIconMaterial(common);
   const iconMesh = new Mesh(iconGeometry, iconMaterial);
   iconMesh.frustumCulled = false;
+  iconMesh.renderOrder = 10; // after terrain and units
   iconMesh.visible = false;
   group.add(iconMesh);
 

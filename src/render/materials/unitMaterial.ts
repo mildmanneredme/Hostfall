@@ -84,8 +84,8 @@ export interface UnitMaterialOptions {
   /** Vertex animation texture and clip table from the unit asset. */
   readonly vat: DataTexture;
   readonly clips: Float32Array;
-  /** Multiplies every clip's frame rate: 0.5 for L1 (performance doc section 3). */
-  readonly fpsScale?: number;
+  /** Frames per animation update: 2 for L1's half frame rate (performance doc section 3). */
+  readonly frameStep?: number;
 }
 
 /** Instanced soldier material. `uniforms.uAlpha.value` is the only per-frame input. */
@@ -100,7 +100,8 @@ export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial
       uAlpha: { value: 0 },
       uTime: { value: 0 },
       uVat: { value: options.vat },
-      uClips: { value: clipUniform(options.clips, options.fpsScale ?? 1) },
+      uClips: { value: clipUniform(options.clips) },
+      uFrameStep: { value: options.frameStep ?? 1 },
       uTeam: { value: TEAM_COLOURS },
       uBase: { value: options.baseColour },
       uSun: { value: SUN_DIRECTION },

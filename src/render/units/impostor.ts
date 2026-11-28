@@ -246,6 +246,7 @@ export function createImpostorMaterial(options: ImpostorMaterialOptions): Shader
       uAlpha: { value: 0 },
       uTime: { value: 0 },
       uClips: { value: clipUniform(options.clips) },
+      uFrameStep: { value: 1 },
       uTeam: { value: TEAM_COLOURS },
       uAtlas: { value: options.atlas },
     },
@@ -299,6 +300,10 @@ export function createIconMaterial(options: IconMaterialOptions): ShaderMaterial
   return new ShaderMaterial({
     vertexShader: iconVertex,
     fragmentShader: iconFragment,
+    // Icons are a flat overlay: the billboard sits on the terrain surface, so depth testing
+    // would clip its lower half.
+    depthTest: false,
+    depthWrite: false,
     uniforms: {
       uHeight: { value: options.heightTexture },
       uSamples: { value: new Vector2(options.samples, options.samples) },
