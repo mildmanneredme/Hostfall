@@ -6,6 +6,7 @@ import {
   SnapshotWriter,
   createSnapshotBuffer,
 } from '../../sim/snapshot';
+import { MOBILE_FLOOR_LOD } from './lod';
 import { createUnitRenderer } from './unitRenderer';
 
 interface Soldier {
@@ -14,6 +15,7 @@ interface Soldier {
   z: number;
   fresh?: boolean;
   anim?: number;
+  squad?: number;
 }
 
 function setup() {
@@ -29,7 +31,18 @@ function setup() {
   const apply = (tick: number, soldiers: Soldier[]) => {
     writer.begin(tick);
     for (const s of soldiers) {
-      writer.addSoldier(s.x, s.z, 0, 0, 0, s.anim ?? 1, 0, 0, s.fresh ? FLAG_FRESH : 0, s.uid);
+      writer.addSoldier(
+        s.x,
+        s.z,
+        0,
+        0,
+        s.squad ?? 0,
+        s.anim ?? 1,
+        0,
+        0,
+        s.fresh ? FLAG_FRESH : 0,
+        s.uid,
+      );
     }
     writer.finish();
     reader.refresh();
@@ -45,7 +58,7 @@ function setup() {
     const d = renderer.instanceData(0);
     return [d[j * 12 + 8]!, d[j * 12 + 9]!];
   };
-  return { apply, pair, anim };
+  return { apply, pair, anim, renderer };
 }
 
 describe('uid-paired interpolation', () => {
@@ -116,5 +129,74 @@ describe('uid-keyed animation', () => {
     apply(1, [{ uid: 1, x: 0, z: 0 }]);
     apply(5, [{ uid: 1, x: 0, z: 0, fresh: true }]);
     expect(anim(0)).toEqual([1, 5]);
+  });
+});
+
+describe('per-squad culling', () => {
+  const view = (minX: number, maxX: number) => ({
+    minX,
+    maxX,
+    minZ: 0,
+    maxZ: 100,
+    pixelsPerMetre: 10,
+  });
+
+  it('draws only soldiers of squads near the view, and re-culls when the view moves away', () => {
+    const { apply, renderer } = setup();
+    renderer.setView(view(0, 100));
+    apply(1, [
+      { uid: 1, x: 50, z: 50, squad: 1 },
+      { uid: 2, x: 55, z: 50, squad: 1 },
+      { uid: 3, x: 5000, z: 50, squad: 2 }, // far outside the padded rectangle
+    ]);
+    expect(renderer.stats.soldiers).toBe(3);
+    expect(renderer.stats.drawn).toBe(2);
+    expect(renderer.stats.squads).toBe(2);
+    expect(renderer.stats.culledSquads).toBe(1);
+
+    const versions = renderer.bufferVersions();
+    renderer.setView(view(0, 100)); // same view: nothing is rewritten
+    expect(renderer.bufferVersions()).toEqual(versions);
+
+    renderer.setView(view(4950, 5050)); // pan over squad 2
+    expect(renderer.stats.drawn).toBe(1);
+    expect(renderer.stats.culledSquads).toBe(1);
+    expect(renderer.bufferVersions()).not.toEqual(versions);
+  });
+
+  it('keeps the soldiers it draws interpolating from their own previous position', () => {
+    const { apply, pair, renderer } = setup();
+    renderer.setView(view(0, 100));
+    apply(1, [
+      { uid: 1, x: 5000, z: 0, squad: 2 },
+      { uid: 2, x: 50, z: 0, squad: 1 },
+    ]);
+    apply(2, [
+      { uid: 1, x: 5001, z: 0, squad: 2 },
+      { uid: 2, x: 51, z: 0, squad: 1 },
+    ]);
+    expect(pair(0)).toEqual([50, 51]); // squad 1 is the only one drawn, in slot 0
+  });
+});
+
+describe('level of detail', () => {
+  it('follows zoom: L3 icons far out, L2 at battle zoom, then real meshes up close', () => {
+    const { renderer } = setup();
+    const at = (pixelsPerMetre: number) => {
+      renderer.setView({ minX: 0, maxX: 100, minZ: 0, maxZ: 100, pixelsPerMetre });
+      return renderer.stats.lod;
+    };
+    expect(at(2)).toBe(3);
+    expect(at(8)).toBe(2);
+    expect(at(25)).toBe(1);
+    expect(at(60)).toBe(0);
+    expect(at(2)).toBe(3);
+  });
+
+  it('honours replaced thresholds (the mobile floor tier disables L0)', () => {
+    const { renderer } = setup();
+    renderer.setLodThresholds(MOBILE_FLOOR_LOD);
+    renderer.setView({ minX: 0, maxX: 100, minZ: 0, maxZ: 100, pixelsPerMetre: 100 });
+    expect(renderer.stats.lod).toBe(1);
   });
 });

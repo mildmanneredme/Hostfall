@@ -61,6 +61,8 @@ const meter = createFpsMeter((value) => {
     writesPerSecond: rate,
     drawCalls: calls,
     triangles,
+    drawn: stage.units.stats.drawn,
+    lod: stage.units.stats.lod,
   };
   // Read by the e2e render-budget check; cheap and only twice a second.
   stageRoot.dataset['drawCalls'] = String(calls);

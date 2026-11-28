@@ -38,6 +38,7 @@ export const UNIT_TYPES: readonly PlaceholderUnitType[] = [
 
 export const UNIT_TYPE_COUNT = UNIT_TYPES.length;
 
-export function buildUnitAsset(type: PlaceholderUnitType): UnitAsset {
-  return buildPlaceholderUnit(type.recipe);
+/** The unit's mesh and clips at `detail` 0 (L0, full) or 1 (L1, reduced). */
+export function buildUnitAsset(type: PlaceholderUnitType, detail: 0 | 1 = 0): UnitAsset {
+  return buildPlaceholderUnit(type.recipe, detail);
 }

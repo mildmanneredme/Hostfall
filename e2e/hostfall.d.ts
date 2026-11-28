@@ -8,7 +8,21 @@ interface HostfallDebug {
     panTo(x: number, z: number): void;
     setWidth(width: number): void;
   };
-  stage: { units: { stats: { snapshotWrites: number }; bufferVersions(): number[] } };
+  stage: {
+    units: {
+      stats: {
+        snapshotWrites: number;
+        soldiers: number;
+        drawn: number;
+        squads: number;
+        culledSquads: number;
+        lod: number;
+      };
+      bufferVersions(): number[];
+      drawnCounts(): number[];
+    };
+    stats(): { calls: number; triangles: number };
+  };
   /** Stops the 10 Hz snapshot feed; frames keep drawing. */
   pause(): void;
   /** Pushes exactly one snapshot. */

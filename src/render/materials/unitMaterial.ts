@@ -1,4 +1,5 @@
-import { type DataTexture, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { type DataTexture, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { ANIM_GLSL, clipUniform } from './animationGlsl';
 import { HEIGHT_GLSL } from './heightSampling';
 import { SUN_DIRECTION } from './terrainMaterial';
 
@@ -23,14 +24,13 @@ export const TEAM_COLOURS: readonly Vector3[] = [
  */
 const vertexShader = /* glsl */ `
 ${HEIGHT_GLSL}
+${ANIM_GLSL}
 attribute vec4 aPos;
 attribute vec4 aMeta;
 attribute vec4 aAnim;
 
 uniform float uAlpha;
-uniform float uTime;
 uniform highp sampler2D uVat;
-uniform vec4 uClips[4]; // per clip: first frame, frame count, fps, loop
 uniform vec3 uTeam[8];
 uniform vec3 uBase;
 uniform vec3 uSun;
@@ -47,11 +47,8 @@ void main() {
   float s = sin(a);
 
   // Animation: pick the frame for this clip, then read the baked vertex position.
-  vec4 clip = uClips[int(clamp(aAnim.x + 0.5, 0.0, 3.0))];
-  float elapsed = max(uTime - aAnim.y, 0.0) * clip.z;
-  float frame = clip.w > 0.5
-      ? mod(floor(elapsed + aMeta.w * clip.y / 256.0), clip.y)
-      : min(floor(elapsed), clip.y - 1.0);
+  vec4 clip = clipOf(aAnim.x);
+  float frame = clipFrame(clip, aAnim.y, aMeta.w);
   vec3 local = texelFetch(uVat, ivec2(gl_VertexID, int(clip.x + frame)), 0).xyz;
 
   // Rotate about y; heading 0 faces -z (north), brads increase clockwise seen from above,
@@ -87,6 +84,8 @@ export interface UnitMaterialOptions {
   /** Vertex animation texture and clip table from the unit asset. */
   readonly vat: DataTexture;
   readonly clips: Float32Array;
+  /** Frames per animation update: 2 for L1's half frame rate (performance doc section 3). */
+  readonly frameStep?: number;
 }
 
 /** Instanced soldier material. `uniforms.uAlpha.value` is the only per-frame input. */
@@ -101,18 +100,11 @@ export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial
       uAlpha: { value: 0 },
       uTime: { value: 0 },
       uVat: { value: options.vat },
-      uClips: { value: toVec4s(options.clips) },
+      uClips: { value: clipUniform(options.clips) },
+      uFrameStep: { value: options.frameStep ?? 1 },
       uTeam: { value: TEAM_COLOURS },
       uBase: { value: options.baseColour },
       uSun: { value: SUN_DIRECTION },
     },
   });
-}
-
-function toVec4s(table: Float32Array): Vector4[] {
-  const out: Vector4[] = [];
-  for (let i = 0; i < table.length; i += 4) {
-    out.push(new Vector4(table[i], table[i + 1], table[i + 2], table[i + 3]));
-  }
-  return out;
 }

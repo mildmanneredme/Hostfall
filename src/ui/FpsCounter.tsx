@@ -8,6 +8,9 @@ export function FpsCounter() {
       <div class="debug-line" data-testid="debug-stats">
         {d.soldiers} soldiers · {d.drawCalls} calls · {Math.round(d.triangles / 1000)}k tris
       </div>
+      <div class="debug-line" data-testid="debug-lod">
+        L{d.lod} · {d.drawn} drawn
+      </div>
       <div class="debug-line" data-testid="debug-writes">
         {d.snapshotWrites} instance writes ({d.writesPerSecond.toFixed(1)}/s)
       </div>
