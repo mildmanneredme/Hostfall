@@ -14,7 +14,20 @@ function snapshot(name: (typeof SCENE_NAMES)[number], soldiers: number, tick: nu
   return { scene, reader, buffer };
 }
 
-describe.each(SCENE_NAMES)('%s scene', (name) => {
+// `march` runs on the sim worker; its snapshots are covered by the host and e2e tests.
+const SCRIPTED = SCENE_NAMES.filter((n) => n !== 'march');
+
+describe('march scene', () => {
+  it('is live and reports whole squads, capped at the soldier capacity', () => {
+    const scene = createScene('march', 10_000, MAP);
+    expect(scene.live).toBe(true);
+    expect(scene.soldiers).toBe(10_000);
+    expect(createScene('march', 999_999, MAP).soldiers).toBeLessThanOrEqual(16_300);
+    expect(createScene('march', 0, MAP).soldiers).toBe(0);
+  });
+});
+
+describe.each(SCRIPTED)('%s scene', (name) => {
   it('writes the soldiers it reports, with unique uids inside capacity, sorted by type', () => {
     const { scene, reader } = snapshot(name, 10_000, 5);
     expect(reader.soldierCount).toBe(scene.soldiers);

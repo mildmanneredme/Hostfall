@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { SimHost } from './host';
+import { POOL_SIZE, type FromWorker } from './protocol';
+import { SnapshotReader } from './snapshot';
+import { simHash, createSim, stepSim } from './core';
+import { setupMarch } from './scenarios/march';
+
+function harness(slowMs = 0) {
+  let clock = 1000;
+  const sent: FromWorker[] = [];
+  const host = new SimHost(
+    (m) => void sent.push(m),
+    () => clock,
+  );
+  host.handle({ type: 'init', seed: 3, scenario: 'march', soldiers: 1000, mapSize: 400, slowMs });
+  const snapshots = () => sent.filter((m) => m.type === 'snapshot');
+  return {
+    host,
+    sent,
+    snapshots,
+    advance(ms: number) {
+      clock += ms;
+      host.pump();
+    },
+  };
+}
+
+describe('SimHost', () => {
+  it('announces the real soldier count and runs ticks at 10 Hz', () => {
+    const h = harness();
+    expect(h.sent[0]).toMatchObject({ type: 'ready', soldiers: 1000, squads: 10 });
+    for (let i = 0; i < 10; i++) h.advance(100);
+    expect(h.host.tick).toBe(10);
+  });
+
+  it('writes a snapshot sorted by unit type with every soldier fresh the first time', () => {
+    const h = harness();
+    h.advance(0);
+    const m = h.snapshots()[0];
+    if (m?.type !== 'snapshot') throw new Error('no snapshot');
+    const r = new SnapshotReader(m.buffer);
+    expect(r.soldierCount).toBe(1000);
+    let last = 0;
+    for (let i = 0; i < r.soldierCount; i++) {
+      expect(r.unitType(i)).toBeGreaterThanOrEqual(last);
+      last = r.unitType(i);
+      expect(r.flags(i) & 1).toBe(1);
+    }
+  });
+
+  it('skips snapshots while all pooled buffers are out and resumes after a recycle', () => {
+    const h = harness();
+    for (let i = 0; i < POOL_SIZE + 3; i++) h.advance(100);
+    expect(h.snapshots().length).toBe(POOL_SIZE);
+    const first = h.snapshots()[0];
+    if (first?.type !== 'snapshot') throw new Error('no snapshot');
+    // Buffers are detached on transfer in a real worker; here the same buffer comes back.
+    h.host.handle({ type: 'recycle', buffer: first.buffer });
+    h.advance(100);
+    expect(h.snapshots().length).toBe(POOL_SIZE + 1);
+  });
+
+  it('pauses, resumes and runs faster on request', () => {
+    const h = harness();
+    h.advance(0);
+    h.host.handle({ type: 'pause', paused: true });
+    const before = h.snapshots().length;
+    const t = h.host.tick;
+    for (let i = 0; i < 5; i++) h.advance(100);
+    expect(h.host.tick).toBe(t);
+    // The paused state is published once, without advancing the sim.
+    const msgs = h.snapshots();
+    expect(msgs.length).toBe(before + 1);
+    const last = msgs[msgs.length - 1];
+    expect(last?.type === 'snapshot' && last.ui.paused).toBe(true);
+    h.host.handle({ type: 'pause', paused: false });
+    h.host.handle({ type: 'speed', speed: 4 });
+    h.advance(0);
+    const t2 = h.host.tick;
+    for (let i = 0; i < 10; i++) h.advance(25);
+    expect(h.host.tick - t2).toBe(10);
+  });
+});
+
+describe('march scenario determinism', () => {
+  it('same seed and ticks give the same hash; soldiers actually move', () => {
+    const run = (): { hash: number; x0: number } => {
+      const sim = createSim({ seed: 9, mapX: 400 * 256, mapZ: 400 * 256 });
+      setupMarch(sim, 2000, 400);
+      const start = sim.world.soldiers.posX[0] as number;
+      for (let i = 0; i < 300; i++) stepSim(sim);
+      return { hash: simHash(sim), x0: (sim.world.soldiers.posX[0] as number) - start };
+    };
+    const a = run();
+    expect(a.x0).not.toBe(0);
+    expect(run()).toEqual(a);
+  });
+});

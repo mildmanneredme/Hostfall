@@ -24,6 +24,8 @@ export default defineConfig({
   plugins: [preact(), benchRedirect()],
   // Relative base so the build works from any static host path.
   base: './',
+  // The sim worker is an ES module worker (it imports shared sim code).
+  worker: { format: 'es' },
   build: {
     target: 'es2022',
     sourcemap: true,
@@ -37,7 +39,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'three', test: /node_modules[\\/]three/ },
-            { name: 'engine', test: /src[\\/](render|sim)[\\/]|placeholderMover/ },
+            { name: 'engine', test: /src[\\/](render|sim)[\\/]/ },
           ],
         },
       },

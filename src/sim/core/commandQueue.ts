@@ -1,5 +1,6 @@
 import {
   CMD_QUEUE,
+  CommandType,
   MAX_COMMAND_SQUADS,
   MAX_COMMAND_TYPE,
   MAX_PLAYERS,
@@ -38,6 +39,10 @@ export interface CommandQueue {
   /** Counts per {@link Reject} reason since creation (applied-stage and submit-stage). */
   rejected: Uint32Array;
   applied: number;
+}
+
+function isInt32(v: number): boolean {
+  return Number.isInteger(v) && v >= -2147483648 && v <= 2147483647;
 }
 
 function bump(q: CommandQueue, r: number): void {
@@ -88,7 +93,8 @@ export function submitCommand(q: CommandQueue, w: World, cmd: Command): RejectRe
     if (!Number.isInteger(id) || id < 0 || id >= MAX_SQUADS) return fail(Reject.BadSquads);
   }
   if (!Number.isInteger(cmd.tick) || cmd.tick < w.tick) return fail(Reject.Late);
-  if (!Number.isInteger(cmd.x) || !Number.isInteger(cmd.z)) return fail(Reject.OutOfMap);
+  // Must fit the Int32 storage, or narrowing could turn an out-of-map target into a valid one.
+  if (!isInt32(cmd.x) || !isInt32(cmd.z)) return fail(Reject.OutOfMap);
   if (q.pending >= COMMAND_CAPACITY) return fail(Reject.Full);
 
   let slot = q.cursor;
@@ -110,8 +116,8 @@ export function submitCommand(q: CommandQueue, w: World, cmd: Command): RejectRe
   return Reject.None;
 }
 
-/** Appends or replaces a squad's orders. Returns false when the ring is full. */
-function giveOrder(
+/** Appends or replaces a squad's orders (also used by scripted systems). Returns false when the ring is full. */
+export function giveOrder(
   w: World,
   id: number,
   kind: number,
@@ -173,7 +179,7 @@ export function applyCommands(q: CommandQueue, w: World, mapX: number, mapZ: num
 }
 
 function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: number): void {
-  const needsTarget = q.type[e] !== 2; // Hold has no target
+  const needsTarget = q.type[e] !== CommandType.Hold;
   const x = q.x[e] as number;
   const z = q.z[e] as number;
   if (needsTarget && (x < 0 || z < 0 || x > mapX || z > mapZ)) {

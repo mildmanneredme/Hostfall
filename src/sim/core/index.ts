@@ -5,3 +5,4 @@ export * from './hash';
 export * from './commandQueue';
 export * from './tick';
 export * from './replay';
+export * from './snapshotOut';

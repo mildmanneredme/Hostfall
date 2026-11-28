@@ -94,6 +94,7 @@ describe('command queue', () => {
   it('refuses malformed, late and out-of-map commands', () => {
     const sim = newSim();
     const id = squad(sim, 0);
+    expect(submit(sim, cmd({ squadIds: [id], x: 2 ** 32 + 256 }))).toBe(Reject.OutOfMap);
     expect(submit(sim, cmd({ squadIds: [id], playerId: 9 }))).toBe(Reject.BadPlayer);
     expect(submit(sim, cmd({ squadIds: [id], type: 99 }))).toBe(Reject.BadType);
     expect(submit(sim, cmd({ squadIds: [] }))).toBe(Reject.BadSquads);
@@ -104,7 +105,7 @@ describe('command queue', () => {
     submit(sim, cmd({ squadIds: [id], tick: 2, x: MAP + 1 }));
     stepSim(sim);
     expect(sim.world.squads.orderLen[id]).toBe(0);
-    expect(sim.queue.rejected[Reject.OutOfMap]).toBe(1);
+    expect(sim.queue.rejected[Reject.OutOfMap]).toBe(2);
   });
 
   it('replaces orders by default and appends with the queue flag, in arrival order', () => {
@@ -218,6 +219,24 @@ describe('replay', () => {
     (replay.commands[0] as { x: number }).x = 1;
     const res = playReplay(replay, (s) => void setupBattle(s));
     expect(res.divergedAt).toBe(150);
+  });
+
+  it('replays a burst larger than the queue exactly as it was recorded', () => {
+    const sim = newSim(11);
+    const id = squad(sim, 0);
+    const rec = startRecording(sim, { map: 'test', seed: 11, players: 1 });
+    // 600 commands in one tick: 512 fit, the rest are refused, in the match and in the replay.
+    for (let i = 0; i < 600; i++) {
+      submit(sim, cmd({ squadIds: [id], tick: 2, x: (i + 1) * 256, flags: CMD_QUEUE }));
+    }
+    for (let t = 0; t < 100; t++) {
+      stepSim(sim);
+      rec.afterStep(sim);
+    }
+    expect(rec.replay.commands.length).toBe(512);
+    const res = playReplay(JSON.parse(JSON.stringify(rec.replay)), (s) => void squad(s, 0));
+    expect(res.divergedAt).toBe(-1);
+    expect(res.hash).toBe(simHash(sim));
   });
 
   it('rejects an unknown replay version', () => {

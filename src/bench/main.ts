@@ -1,4 +1,5 @@
 import '../app/style.css';
+import { createSimBridge } from '../app/simBridge';
 import { createStage } from '../render/stage';
 import { forceLodThresholds } from '../render/units/lod';
 import { parseBenchParams } from './params';
@@ -23,6 +24,10 @@ const stage = createStage(stageRoot);
 stage.setQuality(params.quality, params.dpr);
 if (params.lod !== undefined) stage.units.setLodThresholds(forceLodThresholds(params.lod));
 const scene = createScene(params.scene, params.soldiers, stage.terrain.size, params.zoom);
+
+const bridge = scene.live
+  ? createSimBridge({ seed: 1, soldiers: params.soldiers, mapSize: stage.terrain.size })
+  : undefined;
 
 const panel = document.createElement('div');
 panel.className = 'bench-panel';
@@ -121,10 +126,16 @@ function showResult(result: BenchResult): void {
 function run(): void {
   state.status = 'warmup';
   showStatus('warming up…');
-  const handle = startBench(params, scene, stage, (p) => {
-    state.status = p.phase;
-    showStatus(`${p.phase} ${fixed(p.elapsed)} / ${fixed(p.total)} s · ${p.fps} fps`);
-  });
+  const handle = startBench(
+    params,
+    scene,
+    stage,
+    (p) => {
+      state.status = p.phase;
+      showStatus(`${p.phase} ${fixed(p.elapsed)} / ${fixed(p.total)} s · ${p.fps} fps`);
+    },
+    bridge,
+  );
   void handle.done.then((result) => {
     state.status = 'done';
     state.result = result;
