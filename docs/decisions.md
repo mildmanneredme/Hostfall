@@ -195,3 +195,33 @@ The touch HUD is deliberately minimal and temporary (Select, Multi, Paint, Queue
 Deselect and the zoom rocker right; a settings fold-out). Buttons are at least 44 CSS px. Edge scroll and
 haptics are off by default and persist. The real touch HUD (army bar, minimap) comes with the UI track.
 Escape pausing is a dev convenience for now; it moves to a menu when the game has one.
+
+## 2026-11-28: Combat core: targeting, damage, height (M5-T1 to T3)
+
+Unit and weapon data live in `src/data/units.ts` with `validateUnitDefs` (one message per problem, naming
+unit and field). The four neutral test units are not any faction's roster.
+
+**Targeting** looks at each squad once every 4 ticks and keeps its target while it lives and is within
+1.5 times the acquire range (the vision radius). A holding squad looks only within weapon range plus 4 m
+(centre-based queries need a footprint allowance). Pursuit reuses the order queue: the system pushes one
+Move to the front of the ring and drops it when the squad is in range or the target is gone. It only does so
+when the player's queue is empty or its front order is an attack-move, so player orders always win.
+Aggressive closes to 80% of weapon range; Skirmish backs off to 75% when the enemy is inside 50%; Hold and
+Passive never move. Counter-value weighting is not built yet.
+
+**Damage** follows docs/01 section 5: a squad attacks once per cooldown (staggered by id) with
+`soldiersInContact x weaponDamage`, spent on target soldiers nearest the attacker first. Contact means
+within weapon range of a living target soldier; melee is limited to two attackers per defender.
+Modifiers in order: type versus armour, arc (flank +25%, rear +50%, rear counted as flank for blob and
+ring), cover (-40% for ranged, by the target centre's cell), high ground, veterancy. Rank thresholds are
+400, 1200 and 3000 damage dealt, +5% damage per rank (my numbers: docs/01 gives none). Cover protects against
+ranged weapons only. Faction state joins the chain in M7.
+
+**High ground.** docs/01 gives ranged squads +20% range against lower targets (2 m or more). I also give
++10% damage; the doc lists high ground among the damage modifiers without a number. Height in the sim is the
+map's hills only (`nav/heights.ts`, the renderer's smoothstep profile in integer maths); the renderer's
+noise is cosmetic and never read by rules. This supersedes the comment in `render/terrain/heightField.ts`
+that the sim never reads heights.
+
+**Known limits.** Targeting does not use the high-ground range bonus (damage does). Veterancy xp is held in
+the combat state, not the world; only the rank is hashed. Artillery is skipped until shells (M5-T4).
