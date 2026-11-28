@@ -130,8 +130,11 @@ Standard scenes:
 - **Render budget smoke** (from M1): Playwright loads `/bench?scene=clash`
   headless and asserts draw calls and triangle counts are within budget.
   Headless frame times are not trusted and are not gated.
-- **Bundle size** (from M0): CI fails if the gzipped entry bundle grows past
-  the budget.
+- **Bundle size** (from M0): CI fails if the gzipped entry bundle (the
+  `index.html` module script plus its modulepreloads) grows past **250 KB**.
+  The number lives in `bundle-budget.json` and is changed only by a docs PR
+  recorded in `docs/decisions.md`. The 6 MB first-interactive download above
+  covers everything else (assets, workers, textures).
 
 ### Manual gates
 
