@@ -67,7 +67,8 @@ interface KindState {
 
 /** Ground relief (up to ~34 m) plus a tall crown (11 m), seen at the 55 degree camera pitch, shift scenery on screen by up to about 30 ground metres along z. */
 const CULL_ALLOWANCE = 30;
-const CULL_PAD_FRACTION = 0.25;
+/** Scenery never moves, so x only needs the widest crown (about 4 m) and a margin. */
+const CULL_PAD_X = 8;
 
 const MATERIAL_SETTINGS: Record<DecorKind, { roughness: number; sway: number }> = {
   conifer: { roughness: 0.85, sway: 0.28 },
@@ -208,13 +209,12 @@ export function createDecor(options: DecorOptions): Decor {
     },
     setView(view) {
       const width = view.maxX - view.minX;
-      const pad = width * CULL_PAD_FRACTION + CULL_ALLOWANCE;
       const clampChunk = (v: number): number =>
         Math.max(0, Math.min(set.chunks - 1, Math.floor(v / CHUNK_METRES)));
-      const cx0 = clampChunk(view.minX - pad);
-      const cx1 = clampChunk(view.maxX + pad);
-      const cz0 = clampChunk(view.minZ - pad);
-      const cz1 = clampChunk(view.maxZ + pad);
+      const cx0 = clampChunk(view.minX - CULL_PAD_X);
+      const cx1 = clampChunk(view.maxX + CULL_PAD_X);
+      const cz0 = clampChunk(view.minZ - CULL_ALLOWANCE);
+      const cz1 = clampChunk(view.maxZ + CULL_ALLOWANCE);
       const nextLod: 0 | 1 = quality.coarseOnly || width > LOD1_VIEW_WIDTH ? 1 : 0;
       if (
         cx0 !== last.cx0 ||
