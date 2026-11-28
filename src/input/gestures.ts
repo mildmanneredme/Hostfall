@@ -132,6 +132,7 @@ export function createRecogniser(
           p: pt(s.x, s.y),
           sample: from,
           afterLongPress: t.longPressed,
+          t: s.t,
         });
         return;
       }

@@ -29,7 +29,7 @@ export const INERTIA_TAU_MS = 325;
 export const INERTIA_MIN_PX_PER_MS = 0.02;
 /** A fling needs the finger to have been moving this recently when it lifted. */
 export const FLING_WINDOW_MS = 100;
-const RING = 8;
+const RING = 16;
 
 export interface CameraControl {
   /** Feed every camera intent here; other intents are ignored. */
@@ -50,10 +50,7 @@ export interface CameraControl {
   readonly coasting: boolean;
 }
 
-export function createCameraControl(
-  camera: CameraLike,
-  clock: () => number = () => performance.now(),
-): CameraControl {
+export function createCameraControl(camera: CameraLike): CameraControl {
   let w = 1;
   let h = 1;
   let kind: PointerKind = 'mouse';
@@ -65,7 +62,7 @@ export function createCameraControl(
   let hasPointer = false;
   let last = 0;
   // Recent pan events (time in ms, pixels) for the fling velocity, in a small ring. Event time
-  // is read from the clock when the intent arrives, so a slow frame rate does not blur it.
+  // is the pointer event's own time, so a slow frame rate does not blur it.
   const ringT = new Float64Array(RING);
   const ringX = new Float64Array(RING);
   const ringY = new Float64Array(RING);
@@ -108,14 +105,20 @@ export function createCameraControl(
       case 'cameraPan': {
         if (intent.final) {
           // The finger lifted. A fling needs it to have been moving a moment ago.
-          if (kind === 'touch') fling(intent.t ?? clock());
+          if (kind === 'touch' && intent.t !== undefined) fling(intent.t);
           ringN = 0;
           return;
         }
         flingVx = 0;
         flingVy = 0;
         if (intent.dx === 0 && intent.dy === 0) return;
-        ringT[ringHead] = intent.t ?? clock();
+        if (intent.t === undefined) {
+          // A pan without an event time (the pinch centre moving) is never a fling.
+          ringN = 0;
+          panPx(intent.dx, intent.dy);
+          return;
+        }
+        ringT[ringHead] = intent.t;
         ringX[ringHead] = intent.dx;
         ringY[ringHead] = intent.dy;
         ringHead = (ringHead + 1) % RING;
@@ -207,6 +210,8 @@ export function createCameraControl(
       edge = enabled;
     },
     stepZoom(direction) {
+      flingVx = 0;
+      flingVy = 0;
       camera.stepZoom(direction);
     },
     get coasting() {

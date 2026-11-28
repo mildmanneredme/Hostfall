@@ -49,6 +49,8 @@ export type Gesture =
       readonly sample: PointerSample;
       /** The drag began after a long-press (touch lasso). */
       readonly afterLongPress: boolean;
+      /** Time of the move that crossed the drag threshold (not the original press). */
+      readonly t: number;
     }
   | {
       readonly type: 'dragMove';
