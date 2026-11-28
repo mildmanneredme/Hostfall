@@ -47,6 +47,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         bench: resolve(import.meta.dirname, 'bench/index.html'),
+        nav: resolve(import.meta.dirname, 'nav/index.html'),
       },
     },
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHOKE_POINTS } from '../../data/maps';
+import { CellClass, CHOKE_POINTS, type MapDef } from '../../data/maps';
 import { CommandType } from '../commands';
 import { giveOrder } from '../core/commandQueue';
 import { hashWorld } from '../core/hash';
@@ -148,6 +148,57 @@ describe('group orders and flow fields', () => {
     stepSim(r.sim);
     for (let s = 0; s < FIELD_SLOTS; s++) expect(r.mv.flow.refs[s]).toBe(0);
     expect(r.mv.pathfinder.freeCount).toBe(PATH_SLOTS);
+  });
+
+  it('a group following a field round a corner keeps the clearance a squad needs', () => {
+    // A 160 m map with a blocked block in the middle; six squads go from the south-west corner
+    // to the north-east, so the field turns round the block.
+    const block: MapDef = {
+      id: 'block',
+      name: 'Block',
+      cells: 80,
+      cellM: 2,
+      seed: 1,
+      noiseM: 0,
+      hills: [],
+      features: [{ kind: CellClass.Blocked, shape: 'rect', x0: 40, z0: 40, x1: 100, z1: 100 }],
+      starts: [],
+      wellsprings: [],
+    };
+    const mapQ = block.cells * block.cellM * Q;
+    const sim = createSim({ seed: 1, mapX: mapQ, mapZ: mapQ });
+    const mv = createMovement(buildNavGrid(block), 2000);
+    registerMovement(sim, mv);
+    const ids: number[] = [];
+    for (let i = 0; i < FLOW_MIN_SQUADS; i++) {
+      const id = createSquad(sim.world, {
+        owner: 0,
+        unitType: 0,
+        count: 6,
+        hp: 100,
+        x: (12 + (i % 3) * 14) * Q,
+        z: (120 + Math.floor(i / 3) * 14) * Q,
+        facing: 0,
+        formation: 3,
+        stance: 0,
+      });
+      placeSquad(sim.world, mv, id);
+      ids.push(id);
+    }
+    for (const id of ids)
+      giveOrder(sim.world, id, CommandType.Move, 130 * Q, 10 * Q, 0xffff, false);
+    const n = block.cells;
+    const q = sim.world.squads;
+    let worst = 255;
+    for (let t = 0; t < 1500; t++) {
+      stepSim(sim);
+      for (const id of ids) {
+        const cx = Math.floor((q.centreX[id] as number) / (block.cellM * Q));
+        const cz = Math.floor((q.centreZ[id] as number) / (block.cellM * Q));
+        worst = Math.min(worst, mv.pathfinder.clearance[cz * n + cx] as number);
+      }
+    }
+    expect(worst).toBeGreaterThanOrEqual(2); // SQUAD_NEED
   });
 
   it('is deterministic for a group', () => {

@@ -117,6 +117,13 @@ Standard scenes:
 | `swarm` | 60-soldier broods on flow fields into a choke point: separation worst case |
 | `pan` | Scripted camera sweep and zoom across a static battle: culling, LOD, upload |
 
+### The nav debug page
+
+`/nav/?map=choke-points&scene=swarm&soldiers=3000` (developer tool, runs the sim on the main
+thread) draws the nav layer top-down: grid cell classes, cells too narrow for a squad
+(`clearance`), each squad's remaining path waypoints, flow-field arrows for fields in use, and
+the squads. Layers toggle with buttons; `pause` freezes it.
+
 ### Automated gates
 
 - **Sim benchmark in CI** (from M2): `npm run bench` runs the `stress`
