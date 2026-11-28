@@ -236,6 +236,7 @@ function assignGoals(w: World, mv: Movement): void {
       const aj = frontMove(w, j);
       if (aj < 0 || q.orderX[aj] !== tx || q.orderZ[aj] !== tz) continue;
       if (mv.assigned[j] === 1 && mv.keyX[j] === tx && mv.keyZ[j] === tz) continue;
+      resetTravel(w, mv, j); // release the path and field of its previous order
       let ox = (q.centreX[j] as number) - mx;
       let oz = (q.centreZ[j] as number) - mz;
       const d = hypot(ox, oz);

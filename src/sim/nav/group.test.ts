@@ -138,6 +138,18 @@ describe('group orders and flow fields', () => {
     for (let s = 0; s < FIELD_SLOTS; s++) expect(r.mv.flow.refs[s]).toBe(0);
   });
 
+  it('re-targeting a moving group releases the previous field of every member', () => {
+    const r = rig(8, 10);
+    orderAll(r, 384, 640);
+    for (let t = 0; t < 30; t++) stepSim(r.sim);
+    orderAll(r, 200, 600);
+    for (let t = 0; t < 30; t++) stepSim(r.sim);
+    for (const id of r.ids) destroySquad(r.sim.world, id);
+    stepSim(r.sim);
+    for (let s = 0; s < FIELD_SLOTS; s++) expect(r.mv.flow.refs[s]).toBe(0);
+    expect(r.mv.pathfinder.freeCount).toBe(PATH_SLOTS);
+  });
+
   it('is deterministic for a group', () => {
     const run = (): number[] => {
       const r = rig(12, 10);
