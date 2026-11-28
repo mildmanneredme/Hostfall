@@ -1,6 +1,7 @@
 import '../app/style.css';
 import { createSimBridge } from '../app/simBridge';
 import { createStage } from '../render/stage';
+import { TEAM_COLOURS } from '../render/materials/unitMaterial';
 import { forceLodThresholds } from '../render/units/lod';
 import { MAPS } from '../data/maps';
 import { LIVE_SCENES, parseBenchParams } from './params';
@@ -16,6 +17,9 @@ interface BenchState {
 const params = parseBenchParams(location.search);
 const state: BenchState = { status: 'idle' };
 (window as unknown as { hostfallBench: BenchState }).hostfallBench = state;
+
+// `neutral=1`: every owner draws the same grey (the uniform array is shared by all unit materials).
+if (params.neutral) for (const colour of TEAM_COLOURS) colour.set(0.3, 0.3, 0.3);
 
 const stageRoot = document.getElementById('stage');
 const overlayRoot = document.getElementById('overlay');
@@ -33,7 +37,13 @@ const stage = createStage(
 );
 stage.setQuality(params.quality, params.dpr);
 if (params.lod !== undefined) stage.units.setLodThresholds(forceLodThresholds(params.lod));
-const scene = createScene(params.scene, params.soldiers, stage.terrain.size, params.zoom);
+const scene = createScene(
+  params.scene,
+  params.soldiers,
+  stage.terrain.size,
+  params.zoom,
+  params.factions,
+);
 
 const bridge = scene.live
   ? createSimBridge({

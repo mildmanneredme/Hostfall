@@ -2,6 +2,7 @@
 // Close, Battle, Theatre and Strategic zoom on Low and High.
 //
 //   npm run build && npm run shots [-- --out shots/after --base http://localhost:4173]
+//   Options: --quality, --zoom, --factions skein,kilnborn (army 0, army 1), --soldiers 10000, --neutral (team colour removed), --name <suffix>
 //
 // Without --base it serves dist/ with `vite preview`. PW_CHROMIUM_PATH points at a
 // pre-installed Chromium (the same variable playwright.config.ts reads). Software GL in a
@@ -20,6 +21,9 @@ const flag = (name, fallback) => {
 const out = resolve(flag('out', 'shots'));
 const qualities = flag('quality', 'low,medium,high').split(',');
 const zooms = flag('zoom', 'close,battle,theatre,strategic').split(',');
+const factions = flag('factions', '');
+const neutral = args.includes('--neutral');
+const soldiers = Number(flag('soldiers', 10000));
 const width = Number(flag('width', 1280));
 const height = Number(flag('height', 720));
 let base = flag('base', '');
@@ -51,14 +55,14 @@ try {
     for (const zoom of zooms) {
       const page = await browser.newPage({ viewport: { width, height } });
       // time= freezes animation and cloud drift; the long run keeps the scene drawing.
-      const query = `scene=vista&soldiers=10000&quality=${quality}&zoom=${zoom}&time=5&dpr=1&seconds=120&warmup=0.5`;
+      const query = `scene=vista&soldiers=${soldiers}&quality=${quality}&zoom=${zoom}&time=5&dpr=1&seconds=120&warmup=0.5${factions ? `&factions=${factions}` : ''}${neutral ? '&neutral=1' : ''}`;
       await page.goto(`${base}/bench/?${query}`);
       await page.waitForFunction(() => window.hostfallBench?.status === 'running', undefined, {
         timeout: 120_000,
       });
       await page.addStyleTag({ content: '.bench-panel{display:none!important}' });
       await page.waitForTimeout(quality === 'low' ? 1500 : 6000);
-      const file = `${out}/${zoom}-${quality}.png`;
+      const file = `${out}/${zoom}-${quality}${flag('name', '') ? `-${flag('name', '')}` : ''}.png`;
       await page.screenshot({ path: file });
       console.log(file);
       await page.close();

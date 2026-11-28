@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { DataTexture } from 'three';
 import { createImpostorMaterial } from '../units/impostor';
 import { createTerrainMaterial } from '../materials/terrainMaterial';
 import { createUnitMaterial } from '../materials/unitMaterial';
 import { createTestField } from '../terrain/heightField';
 import { createTerrain } from '../terrain/terrain';
-import { Vector3, DataTexture } from 'three';
 import { createLook, displayColour } from './look';
 import { GOLDEN_AFTERNOON, LIGHT_PRESETS } from './presets';
 
@@ -68,7 +68,6 @@ describe('materials read their light from the preset', () => {
     expectShared(
       createUnitMaterial({
         ...common,
-        baseColour: new Vector3(0.3, 0.3, 0.3),
         vat: texture,
         clips: new Float32Array(16),
       }).uniforms,
@@ -94,7 +93,6 @@ describe('Low path', () => {
       heightTexture: texture,
       samples: 2,
       cellSize: 1,
-      baseColour: new Vector3(0.3, 0.3, 0.3),
       vat: texture,
       clips: new Float32Array(16),
     });

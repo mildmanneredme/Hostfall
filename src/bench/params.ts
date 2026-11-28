@@ -1,3 +1,4 @@
+import { FACTIONS, type Faction } from '../render/units/recipes';
 import { isQualityName, type QualityName } from '../render/quality';
 
 export const SCENE_NAMES = ['march', 'swarm', 'clash', 'pan', 'vista'] as const;
@@ -27,6 +28,10 @@ export interface BenchParams {
   readonly map: string | undefined;
   /** World y of a water plane over the map (`water=`), to see the water shader; none by default. */
   readonly water: number | undefined;
+  /** Factions of the two armies in `clash` and `pan` (`factions=skein,kilnborn`; one name is used for both). */
+  readonly factions: readonly [Faction, Faction];
+  /** Draws every team in the same grey (`neutral=1`), to judge a faction's silhouette without team colour. */
+  readonly neutral: boolean;
   /** Start straight away; `autostart=0` waits for the Start button. */
   readonly autostart: boolean;
 }
@@ -57,6 +62,15 @@ function forcedLod(value: string | null): BenchParams['lod'] {
     : undefined;
 }
 
+function parseFactions(value: string | null): readonly [Faction, Faction] {
+  const names = (value ?? '')
+    .split(',')
+    .map((n) => n.trim())
+    .filter((n): n is Faction => (FACTIONS as readonly string[]).includes(n));
+  const first = names[0] ?? 'compact';
+  return [first, names[1] ?? first];
+}
+
 /** Reads `/bench?scene=clash&soldiers=10000&quality=medium&seconds=30` style parameters. */
 export function parseBenchParams(search: string): BenchParams {
   const q = new URLSearchParams(search);
@@ -84,6 +98,8 @@ export function parseBenchParams(search: string): BenchParams {
     time: q.get('time') === null ? undefined : Math.max(0, number(q.get('time'), 0)),
     map: q.get('map') ?? undefined,
     water: q.get('water') === null ? undefined : number(q.get('water'), 0),
+    factions: parseFactions(q.get('factions')),
+    neutral: q.get('neutral') === '1',
     autostart: q.get('autostart') !== '0',
   };
 }

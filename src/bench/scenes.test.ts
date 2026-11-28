@@ -139,3 +139,23 @@ describe('vista scene', () => {
     }
   });
 });
+
+describe('clash factions', () => {
+  it('gives each army its own faction in ascending unit type order', () => {
+    const scene = createScene('clash', 10_000, MAP, 'fit', ['skein', 'kilnborn']);
+    const buffer = createSnapshotBuffer();
+    scene.write(new SnapshotWriter(buffer), 3);
+    const reader = new SnapshotReader(buffer);
+    let last = 0;
+    const typesByArmy: Set<number>[] = [new Set(), new Set()];
+    for (let i = 0; i < reader.soldierCount; i++) {
+      const type = reader.unitType(i);
+      expect(type).toBeGreaterThanOrEqual(last);
+      last = type;
+      typesByArmy[reader.owner(i) === 0 ? 0 : 1]!.add(type);
+    }
+    // Skein is the second faction (types 4 to 7), Kilnborn the third (8 to 11).
+    expect([...typesByArmy[0]!].every((t) => t >= 4 && t < 8)).toBe(true);
+    expect([...typesByArmy[1]!].every((t) => t >= 8 && t < 12)).toBe(true);
+  });
+});

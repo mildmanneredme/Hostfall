@@ -25,6 +25,33 @@ const TEAM_SRGB: readonly Vector3[] = [
 export const TEAM_COLOURS: readonly Vector3[] = TEAM_SRGB.map(linearColour);
 
 /**
+ * Per-vertex material shared by the unit shader and the impostor bake. `classSurface` maps the
+ * class (0 cloth, 1 metal, 2 glaze, 3 glow) to roughness, metalness and an emissive factor;
+ * `unitAlbedo` mixes the authored colour towards the owner's team colour by the mask (the
+ * authored colour of a team part only carries shading), with a small per-soldier tint jitter.
+ */
+export const UNIT_SURFACE_GLSL = /* glsl */ `
+void classSurface(float cls, out float roughness, out float metalness, out float glow) {
+  glow = 0.0;
+  if (cls < 0.5) { roughness = 0.85; metalness = 0.0; }
+  else if (cls < 1.5) { roughness = 0.34; metalness = 0.9; }
+  else if (cls < 2.5) { roughness = 0.2; metalness = 0.0; }
+  else { roughness = 0.5; metalness = 0.0; glow = 1.4; }
+}
+vec3 unitSrgbToLinear(vec3 c) {
+  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+vec3 unitAlbedo(vec3 srgb, float mask, vec3 team, float seed) {
+  vec3 base = unitSrgbToLinear(srgb);
+  float luma = dot(base, vec3(0.3333));
+  vec3 tinted = team * (luma * 2.4);
+  float h = fract(sin(seed * 12.9898 + 4.1414) * 43758.5453);
+  float j = 1.0 + (h - 0.5) * 0.12;
+  return mix(base, tinted, mask) * j;
+}
+`;
+
+/**
  * Per-instance data, 12 floats: aPos (prevX, prevZ, currX, currZ), aMeta (prevHeading,
  * currHeading in brads, owner, animSeed) and aAnim (clip id, time the clip started).
  * Instance buffers are written once per snapshot; the shader interpolates position with
@@ -34,20 +61,23 @@ export const TEAM_COLOURS: readonly Vector3[] = TEAM_SRGB.map(linearColour);
 const vertexShader = /* glsl */ `
 ${HEIGHT_GLSL}
 ${ANIM_GLSL}
+${UNIT_SURFACE_GLSL}
 attribute vec4 aPos;
 attribute vec4 aMeta;
 attribute vec4 aAnim;
+attribute vec3 aColour; // authored sRGB, converted below
+attribute vec2 aSurf;   // team mask, material class
 
 uniform float uAlpha;
 uniform highp sampler2D uVat;
 uniform vec3 uTeam[8];
-uniform vec3 uBase;
 
 #ifndef DEPTH_ONLY
 varying vec3 vAlbedo;
 varying vec3 vNormal;
 varying vec3 vWorld;
 varying float vLocalY;
+varying float vClass;
 #endif
 
 void main() {
@@ -77,8 +107,8 @@ void main() {
 #ifndef DEPTH_ONLY
   int owner = int(aMeta.z + 0.5);
   vec3 team = uTeam[owner];
-  // Team colour on the upper body, unit base colour below, so the team reads from above.
-  vAlbedo = mix(uBase, team, smoothstep(0.55, 0.95, local.y));
+  vAlbedo = unitAlbedo(aColour, aSurf.x, team, aMeta.w);
+  vClass = aSurf.y;
   vNormal = nrm;
   vWorld = world;
   vLocalY = local.y;
@@ -89,8 +119,9 @@ void main() {
 const fragmentShader = /* glsl */ `
 precision highp float;
 ${LIGHT_GLSL}
+${UNIT_SURFACE_GLSL}
 ${CAMERA_GLSL}
-uniform vec2 uSurface; // roughness, metalness (per-vertex material classes arrive with A-T5)
+varying float vClass;
 varying vec3 vAlbedo;
 varying vec3 vNormal;
 varying vec3 vWorld;
@@ -99,13 +130,13 @@ void main() {
   Surface surface;
   surface.albedo = vAlbedo;
   surface.normal = normalize(vNormal);
-  surface.roughness = uSurface.x;
-  surface.metalness = uSurface.y;
+  float glow;
+  classSurface(vClass, surface.roughness, surface.metalness, glow);
   // Feet darker: a cheap stand-in for baked ambient occlusion until the light bake lands.
   vec2 baked = bakedLight(vWorld.xz);
   surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0)) * mix(0.7, 1.0, baked.y);
   surface.sunVis = mix(1.0, baked.x, 0.85) * shadowVis(vWorld, surface.normal);
-  surface.emissive = vec3(0.0);
+  surface.emissive = vAlbedo * glow;
   gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);
 ${LOOK_OUTPUT_GLSL}
 }
@@ -116,10 +147,6 @@ export interface UnitMaterialOptions {
   readonly heightTexture: DataTexture;
   readonly samples: number;
   readonly cellSize: number;
-  /** Authored sRGB base colour; converted to linear here. */
-  readonly baseColour: Vector3;
-  /** Perceptual roughness and metalness until per-vertex material classes arrive (A-T5). */
-  readonly surface?: Vector2;
   /** Vertex animation texture and clip table from the unit asset. */
   readonly vat: DataTexture;
   readonly clips: Float32Array;
@@ -132,11 +159,25 @@ export interface UnitMaterialOptions {
  * vertex animation lines up exactly) without the varyings, and the *same uniform objects*, so
  * `uAlpha` and `uTime` need no second write. Draws no colour.
  */
-export function createUnitDepthMaterial(source: ShaderMaterial): ShaderMaterial {
+export function createUnitDepthMaterial(
+  source: ShaderMaterial,
+  overrides: { frameStep?: number; vat?: DataTexture } = {},
+): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader,
     fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
-    uniforms: source.uniforms,
+    // Only the frame step and the animation texture may differ from the source; every other
+    // uniform is the same object.
+    uniforms:
+      overrides.frameStep === undefined && overrides.vat === undefined
+        ? source.uniforms
+        : {
+            ...source.uniforms,
+            ...(overrides.frameStep === undefined
+              ? {}
+              : { uFrameStep: { value: overrides.frameStep } }),
+            ...(overrides.vat === undefined ? {} : { uVat: { value: overrides.vat } }),
+          },
     defines: { DEPTH_ONLY: '' },
     colorWrite: false,
   });
@@ -157,8 +198,6 @@ export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial
       uClips: { value: clipUniform(options.clips) },
       uFrameStep: { value: options.frameStep ?? 1 },
       uTeam: { value: TEAM_COLOURS },
-      uBase: { value: linearColour(options.baseColour) },
-      uSurface: { value: options.surface ?? new Vector2(0.55, 0) },
       ...options.look.uniforms,
     },
   });

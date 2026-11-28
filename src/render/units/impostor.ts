@@ -9,14 +9,13 @@ import {
   Scene,
   ShaderMaterial,
   Vector2,
-  type Vector3,
   WebGLRenderTarget,
   type WebGLRenderer,
 } from 'three';
 import { ANIM_GLSL, clipUniform } from '../materials/animationGlsl';
 import { HEIGHT_GLSL } from '../materials/heightSampling';
 import { CAMERA_GLSL, LIGHT_GLSL, LOOK_OUTPUT_GLSL } from '../materials/lightingGlsl';
-import { linearColour, TEAM_COLOURS } from '../materials/unitMaterial';
+import { TEAM_COLOURS, UNIT_SURFACE_GLSL } from '../materials/unitMaterial';
 import type { Look } from '../look/look';
 import { CLIP_COUNT, type UnitAsset } from './vat';
 
@@ -51,6 +50,10 @@ const atlasVertex = /* glsl */ `
 uniform highp sampler2D uVat;
 uniform float uFrame;
 uniform float uHeading; // radians, clockwise from north seen from above
+attribute vec3 aColour;
+attribute vec2 aSurf;
+varying vec3 vColour;
+varying float vClass;
 varying float vTeam;
 varying vec3 vNormal;
 varying float vLocalY;
@@ -63,7 +66,9 @@ void main() {
   vec3 p = vec3(c * local.x - s * local.z, local.y, s * local.x + c * local.z);
   vec3 n = vec3(c * animNormal.x - s * animNormal.z, animNormal.y, s * animNormal.x + c * animNormal.z);
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
-  vTeam = smoothstep(0.55, 0.95, local.y);
+  vTeam = aSurf.x;
+  vColour = aColour;
+  vClass = aSurf.y;
   vNormal = n;
   vLocalY = local.y;
 }
@@ -73,9 +78,10 @@ const atlasFragment = /* glsl */ `
 precision highp float;
 ${LIGHT_GLSL}
 ${CAMERA_GLSL}
-uniform vec3 uBase; // linear
-uniform vec2 uSurface;
+${UNIT_SURFACE_GLSL}
 uniform float uMask; // 0: albedo layer, 1: team mask layer
+varying vec3 vColour;
+varying float vClass;
 varying float vTeam;
 varying vec3 vNormal;
 varying float vLocalY;
@@ -85,13 +91,14 @@ void main() {
     return;
   }
   Surface surface;
-  surface.albedo = mix(uBase, vec3(1.0), vTeam);
+  // Team parts are baked white-ish (the shading grey) and multiplied by the team colour later.
+  surface.albedo = unitAlbedo(vColour, vTeam, vec3(1.0), 128.0);
   surface.normal = normalize(vNormal);
-  surface.roughness = uSurface.x;
-  surface.metalness = uSurface.y;
+  float glow;
+  classSurface(vClass, surface.roughness, surface.metalness, glow);
   surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0));
   surface.sunVis = 1.0;
-  surface.emissive = vec3(0.0);
+  surface.emissive = surface.albedo * glow;
   vec3 lit = shadePbrUnhazed(surface, cameraDirection(), vec3(0.0, vLocalY, 0.0));
   gl_FragColor = vec4(pow(clamp(lit / ${BAKE_SCALE.toFixed(1)}, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }
@@ -108,7 +115,6 @@ export function bakeImpostorAtlas(
   look: Look,
   low: UnitAsset,
   vat: DataTexture,
-  baseColour: Vector3,
 ): ImpostorBake {
   const target = new WebGLRenderTarget(COLUMNS * CELL, ROWS * CELL, { depthBuffer: true });
   target.texture.minFilter = LinearFilter;
@@ -119,6 +125,8 @@ export function bakeImpostorAtlas(
   geometry.setIndex(new BufferAttribute(low.indices, 1));
   geometry.setAttribute('position', new BufferAttribute(low.positions, 3));
   geometry.setAttribute('normal', new BufferAttribute(low.normals, 3));
+  geometry.setAttribute('aColour', new BufferAttribute(low.colours, 3));
+  geometry.setAttribute('aSurf', new BufferAttribute(low.surf, 2));
   const material = new ShaderMaterial({
     vertexShader: atlasVertex,
     fragmentShader: atlasFragment,
@@ -126,8 +134,6 @@ export function bakeImpostorAtlas(
       uVat: { value: vat },
       uFrame: { value: 0 },
       uHeading: { value: 0 },
-      uBase: { value: linearColour(baseColour) },
-      uSurface: { value: new Vector2(0.55, 0) },
       uMask: { value: 0 },
       ...look.uniforms,
     },
