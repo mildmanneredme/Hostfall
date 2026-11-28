@@ -459,7 +459,7 @@ function followField(w: World, mv: Movement, id: number): void {
   const cz = q.centreZ[id] as number;
   const n = mv.grid.cells;
   const q8 = mv.grid.cellM * 256;
-  let cell = pathCellOf(pf, cx, cz);
+  const cell = pathCellOf(pf, cx, cz);
   let d = fieldDir(mv.flow, slot, cell);
   const near = hypot((mv.goalX[id] as number) - cx, (mv.goalZ[id] as number) - cz) <= HANDOFF;
   if (near || d === FIELD_GOAL || d === FIELD_NONE) {
@@ -467,15 +467,44 @@ function followField(w: World, mv: Movement, id: number): void {
     mv.mode[id] = MODE_PATH; // pathing requests the last stretch next tick
     return;
   }
-  // Aim a few cells down the field so the walk is smooth.
+  // Aim a few cells down the field so the walk is smooth, but only as far as the straight line
+  // from the squad stays on ground wide enough for it (a field turning round a corner would
+  // otherwise cut the corner). If even the first step is unsafe the squad aims at the centre of its own cell.
+  let tx = cell % n;
+  let tz = Math.floor(cell / n);
   for (let step = 0; step < LOOKAHEAD && d !== FIELD_GOAL && d !== FIELD_NONE; step++) {
-    const x = (cell % n) + (DIR_X[d] as number);
-    const z = Math.floor(cell / n) + (DIR_Z[d] as number);
-    cell = z * n + x;
-    d = fieldDir(mv.flow, slot, cell);
+    const nx = tx + (DIR_X[d] as number);
+    const nz = tz + (DIR_Z[d] as number);
+    const next = nz * n + nx;
+    if (!lineClear(mv, cx, cz, nx * q8 + (q8 >> 1), nz * q8 + (q8 >> 1))) break;
+    tx = nx;
+    tz = nz;
+    d = fieldDir(mv.flow, slot, next);
   }
-  stepToward(w, id, (cell % n) * q8 + (q8 >> 1), Math.floor(cell / n) * q8 + (q8 >> 1));
+  stepToward(w, id, tx * q8 + (q8 >> 1), tz * q8 + (q8 >> 1));
   mv.moved++;
+}
+
+/**
+ * True when every sample along the Q8 segment (one per SQUAD_SPEED, so the position the squad
+ * will actually reach this tick is one of them) is on ground with room for
+ * SQUAD_NEED. Allocation-free; the samples are integer interpolations, so it is deterministic.
+ */
+function lineClear(mv: Movement, x0: number, z0: number, x1: number, z1: number): boolean {
+  const g = mv.grid;
+  const q8 = g.cellM * 256;
+  const dist = hypot(x1 - x0, z1 - z0);
+  const clearance = mv.pathfinder.clearance;
+  // Sample i is where the squad would be after i steps; sample 1 is exactly stepToward's result.
+  for (let i = 1; i * SQUAD_SPEED < dist; i++) {
+    const x = x0 + idiv((x1 - x0) * i * SQUAD_SPEED, dist);
+    const z = z0 + idiv((z1 - z0) * i * SQUAD_SPEED, dist);
+    const cx = Math.floor(x / q8);
+    const cz = Math.floor(z / q8);
+    if (cx < 0 || cz < 0 || cx >= g.cells || cz >= g.cells) return false;
+    if ((clearance[cz * g.cells + cx] as number) < SQUAD_NEED) return false;
+  }
+  return true;
 }
 
 /** The squad reached the last waypoint of its path: continue a cut path, or finish the order. */

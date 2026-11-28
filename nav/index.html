@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Hostfall nav debug</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #111418;
+        color: #e8edf3;
+        font:
+          13px system-ui,
+          sans-serif;
+      }
+      #bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px;
+        align-items: center;
+      }
+      #bar button,
+      #bar a {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 12px;
+        border-radius: 6px;
+        border: 1px solid #3a4452;
+        background: #1c222b;
+        color: inherit;
+        font: inherit;
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+      }
+      #bar button[aria-pressed='true'] {
+        background: #2f6f4f;
+        border-color: #4fae82;
+      }
+      #stats {
+        font-variant-numeric: tabular-nums;
+        opacity: 0.8;
+      }
+      canvas {
+        display: block;
+        width: min(100vw, calc(100vh - 70px));
+        aspect-ratio: 1;
+        margin: 0 auto;
+        image-rendering: pixelated;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bar"></div>
+    <canvas id="view" width="768" height="768"></canvas>
+    <script type="module" src="/src/devtools/nav.ts"></script>
+  </body>
+</html>
