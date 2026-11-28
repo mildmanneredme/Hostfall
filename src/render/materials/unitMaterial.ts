@@ -49,12 +49,14 @@ void main() {
   // Animation: pick the frame for this clip, then read the baked vertex position.
   vec4 clip = clipOf(aAnim.x);
   float frame = clipFrame(clip, aAnim.y, aMeta.w);
-  vec3 local = texelFetch(uVat, ivec2(gl_VertexID, int(clip.x + frame)), 0).xyz;
+  int row = 2 * int(clip.x + frame);
+  vec3 local = texelFetch(uVat, ivec2(gl_VertexID, row), 0).xyz;
+  vec3 animNormal = texelFetch(uVat, ivec2(gl_VertexID, row + 1), 0).xyz;
 
   // Rotate about y; heading 0 faces -z (north), brads increase clockwise seen from above,
   // so heading 90 degrees faces +x (east).
   vec3 rotated = vec3(c * local.x - s * local.z, local.y, s * local.x + c * local.z);
-  vec3 nrm = vec3(c * normal.x - s * normal.z, normal.y, s * normal.x + c * normal.z);
+  vec3 nrm = vec3(c * animNormal.x - s * animNormal.z, animNormal.y, s * animNormal.x + c * animNormal.z);
 
   vec3 world = vec3(xz.x, heightAt(xz), xz.y) + rotated;
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);

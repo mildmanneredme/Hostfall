@@ -49,11 +49,12 @@ varying float vTeam;
 varying float vLight;
 
 void main() {
-  vec3 local = texelFetch(uVat, ivec2(gl_VertexID, int(uFrame)), 0).xyz;
+  vec3 local = texelFetch(uVat, ivec2(gl_VertexID, 2 * int(uFrame)), 0).xyz;
+  vec3 animNormal = texelFetch(uVat, ivec2(gl_VertexID, 2 * int(uFrame) + 1), 0).xyz;
   float c = cos(uHeading);
   float s = sin(uHeading);
   vec3 p = vec3(c * local.x - s * local.z, local.y, s * local.x + c * local.z);
-  vec3 n = vec3(c * normal.x - s * normal.z, normal.y, s * normal.x + c * normal.z);
+  vec3 n = vec3(c * animNormal.x - s * animNormal.z, animNormal.y, s * animNormal.x + c * animNormal.z);
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
   vTeam = smoothstep(0.55, 0.95, local.y);
   vLight = 0.4 + 0.9 * max(dot(normalize(n), normalize(uSun)), 0.0);
