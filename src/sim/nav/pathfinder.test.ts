@@ -5,6 +5,7 @@ import { buildNavGrid, type NavGrid } from './grid';
 import {
   createPathfinder,
   MAX_WAYPOINTS,
+  pathPartial,
   PathStatus,
   pathLength,
   pathStatus,
@@ -245,6 +246,55 @@ describe('pathfinder', () => {
     expect(r.points.length).toBeLessThanOrEqual(MAX_WAYPOINTS);
     // Through a gap in the wall at z 372..396.
     expect(polylineLength([100, 100], r.points)).toBeLessThan(1000);
+  });
+});
+
+describe('long paths', () => {
+  // 31 walls one cell thick, three cells apart, each with a gap at alternating ends.
+  const features: MapDef['features'][number][] = [];
+  for (let w = 0; w < 30; w++) {
+    const z = 12 + w * 6;
+    features.push(
+      w % 2 === 0
+        ? { kind: CellClass.Blocked, shape: 'rect', x0: 0, z0: z, x1: 176, z1: z + 2 }
+        : { kind: CellClass.Blocked, shape: 'rect', x0: 16, z0: z, x1: 192, z1: z + 2 },
+    );
+  }
+  const serpentine: MapDef = { ...SMALL, features };
+  const q = createPathfinder(buildNavGrid(serpentine));
+
+  it('cuts a path longer than the pool, flags it partial, and the follower can continue', () => {
+    let x = 8 * Q;
+    let z = 6 * Q;
+    const goalX = 100 * Q;
+    const goalZ = 190 * Q;
+    let legs = 0;
+    for (; legs < 6; legs++) {
+      const h = requestPath(q, x, z, goalX, goalZ, 1);
+      for (let t = 0; t < 400 && pathStatus(q, h) === PathStatus.Pending; t++) stepPathfinder(q);
+      expect(pathStatus(q, h)).toBe(PathStatus.Ready);
+      const n = pathLength(q, h);
+      expect(n).toBeLessThanOrEqual(MAX_WAYPOINTS);
+      // Every leg stays on walkable ground (sampled, need 1 means no wall cell is touched).
+      let [px, pz] = [x / Q, z / Q];
+      for (let k = 0; k < n; k++) {
+        const [wx, wz] = [pathX(q, h, k) / Q, pathZ(q, h, k) / Q];
+        for (let i = 0; i <= 40; i++) {
+          const sx = px + ((wx - px) * i) / 40;
+          const sz = pz + ((wz - pz) * i) / 40;
+          expect(q.clearance[Math.floor(sz / 2) * 96 + Math.floor(sx / 2)]).toBeGreaterThan(0);
+        }
+        [px, pz] = [wx, wz];
+      }
+      const partial = pathPartial(q, h);
+      x = pathX(q, h, n - 1);
+      z = pathZ(q, h, n - 1);
+      releasePath(q, h);
+      if (!partial) break;
+      expect(n).toBe(MAX_WAYPOINTS);
+    }
+    expect(legs).toBeGreaterThan(0); // the first leg was partial
+    expect([x, z]).toEqual([goalX, goalZ]);
   });
 });
 
