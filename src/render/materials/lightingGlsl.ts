@@ -27,6 +27,45 @@ vec2 bakedLight(vec2 xz) {
   return texture2D(uLightTex, clamp(xz / uHazeParams.z, 0.0, 1.0)).rg;
 }
 
+// Sun shadow map (art doc 1.4, A-T3): world to sun clip space, and x: 1 / map size,
+// y: depth bias, z: strength (0 = no map), w: normal offset in metres.
+uniform sampler2D uShadowMap;
+uniform mat4 uShadowMatrix;
+uniform vec4 uShadowParams;
+
+// Share of the sun that reaches the point (1 = lit), from the shadow map: 3x3 taps on High
+// (SHADOW_HIGH), 2x2 otherwise. Fades out at the map edge. Low never samples it.
+float shadowVis(vec3 world, vec3 n) {
+#ifdef LOOK_LOW
+  return 1.0;
+#else
+  if (uShadowParams.z <= 0.0) return 1.0;
+  vec4 s = uShadowMatrix * vec4(world + n * uShadowParams.w, 1.0);
+  vec3 c = s.xyz * 0.5 + 0.5;
+  vec2 edge = min(c.xy, 1.0 - c.xy);
+  float fade = smoothstep(0.0, 0.05, min(edge.x, edge.y));
+  if (fade <= 0.0 || c.z > 1.0) return 1.0;
+  float ref = c.z - uShadowParams.y;
+  float t = uShadowParams.x;
+  float lit = 0.0;
+#ifdef SHADOW_HIGH
+  for (int i = -1; i <= 1; i++) {
+    for (int j = -1; j <= 1; j++) {
+      lit += step(ref, texture2D(uShadowMap, c.xy + vec2(float(i), float(j)) * t).r);
+    }
+  }
+  lit /= 9.0;
+#else
+  lit += step(ref, texture2D(uShadowMap, c.xy + vec2(-0.5, -0.5) * t).r);
+  lit += step(ref, texture2D(uShadowMap, c.xy + vec2(0.5, -0.5) * t).r);
+  lit += step(ref, texture2D(uShadowMap, c.xy + vec2(-0.5, 0.5) * t).r);
+  lit += step(ref, texture2D(uShadowMap, c.xy + vec2(0.5, 0.5) * t).r);
+  lit *= 0.25;
+#endif
+  return mix(1.0, lit, uShadowParams.z * fade);
+#endif
+}
+
 const float PI = 3.14159265359;
 
 // Polynomial fit of the sRGB decode (max error under 1 percent): no pow per fragment.

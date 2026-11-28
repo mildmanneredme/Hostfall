@@ -14,6 +14,12 @@ describe('quality presets', () => {
     expect(QUALITY_PRESETS.high.lod.l2).toBeLessThan(QUALITY_PRESETS.medium.lod.l2);
   });
 
+  it('gives Medium and High a sun shadow map (larger on High) and Low none', () => {
+    expect(QUALITY_PRESETS.low.shadow).toBeNull();
+    expect(QUALITY_PRESETS.medium.shadow!.size).toBe(2048);
+    expect(QUALITY_PRESETS.high.shadow!.size).toBe(4096);
+  });
+
   it('adds the post pass on Medium and High only, with more samples on High', () => {
     expect(QUALITY_PRESETS.low.post).toBeNull();
     expect(QUALITY_PRESETS.medium.post).not.toBeNull();

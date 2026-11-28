@@ -43,10 +43,12 @@ uniform highp sampler2D uVat;
 uniform vec3 uTeam[8];
 uniform vec3 uBase;
 
+#ifndef DEPTH_ONLY
 varying vec3 vAlbedo;
 varying vec3 vNormal;
 varying vec3 vWorld;
 varying float vLocalY;
+#endif
 
 void main() {
   vec2 xz = mix(aPos.xy, aPos.zw, uAlpha);
@@ -72,6 +74,7 @@ void main() {
   vec3 world = vec3(xz.x, heightAt(xz), xz.y) + rotated;
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
 
+#ifndef DEPTH_ONLY
   int owner = int(aMeta.z + 0.5);
   vec3 team = uTeam[owner];
   // Team colour on the upper body, unit base colour below, so the team reads from above.
@@ -79,6 +82,7 @@ void main() {
   vNormal = nrm;
   vWorld = world;
   vLocalY = local.y;
+#endif
 }
 `;
 
@@ -100,7 +104,7 @@ void main() {
   // Feet darker: a cheap stand-in for baked ambient occlusion until the light bake lands.
   vec2 baked = bakedLight(vWorld.xz);
   surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0)) * mix(0.7, 1.0, baked.y);
-  surface.sunVis = mix(1.0, baked.x, 0.85);
+  surface.sunVis = mix(1.0, baked.x, 0.85) * shadowVis(vWorld, surface.normal);
   surface.emissive = vec3(0.0);
   gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);
 ${LOOK_OUTPUT_GLSL}
@@ -121,6 +125,21 @@ export interface UnitMaterialOptions {
   readonly clips: Float32Array;
   /** Frames per animation update: 2 for L1's half frame rate (performance doc section 3). */
   readonly frameStep?: number;
+}
+
+/**
+ * Depth-only twin of a unit material for the sun shadow pass: the same vertex shader (so the
+ * vertex animation lines up exactly) without the varyings, and the *same uniform objects*, so
+ * `uAlpha` and `uTime` need no second write. Draws no colour.
+ */
+export function createUnitDepthMaterial(source: ShaderMaterial): ShaderMaterial {
+  return new ShaderMaterial({
+    vertexShader,
+    fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
+    uniforms: source.uniforms,
+    defines: { DEPTH_ONLY: '' },
+    colorWrite: false,
+  });
 }
 
 /** Instanced soldier material. `uniforms.uAlpha.value` is the only per-frame input. */
