@@ -73,9 +73,16 @@ test.describe('touch', () => {
     await touch('touchStart', cx, cy);
     for (let i = 1; i <= 5; i++) await touch('touchMove', cx + i * 12, cy);
     await touch('touchEnd', cx + 60, cy);
-    let log = await intents(page);
-    const panned = log.filter((i) => i.type === 'cameraPan') as unknown as { dx: number }[];
-    expect(panned.reduce((a, p) => a + p.dx, 0)).toBeGreaterThan(40);
+    // Slow runners deliver touch events late, so poll for the intents instead of reading once.
+    await expect
+      .poll(
+        async () =>
+          (await intents(page))
+            .filter((i) => i.type === 'cameraPan')
+            .reduce((a, p) => a + ((p as unknown as { dx: number }).dx ?? 0), 0),
+        { timeout: 60_000 },
+      )
+      .toBeGreaterThan(40);
     expect(await page.locator('canvas#game').getAttribute('data-input-mode')).toBe('touch');
 
     await page.evaluate(() => {
@@ -84,9 +91,15 @@ test.describe('touch', () => {
     await touch('touchStart', cx, cy);
     for (let i = 1; i <= 5; i++) await touch('touchMove', cx + i * 10, cy + i * 8);
     await touch('touchEnd', cx + 50, cy + 40);
-    log = await intents(page);
-    const area = log.find((i) => i.type === 'selectArea') as
-      { shape: { kind: string } } | undefined;
-    expect(area?.shape.kind).toBe('lasso');
+    await expect
+      .poll(
+        async () =>
+          (
+            (await intents(page)).find((i) => i.type === 'selectArea') as
+              { shape: { kind: string } } | undefined
+          )?.shape.kind,
+        { timeout: 60_000 },
+      )
+      .toBe('lasso');
   });
 });
