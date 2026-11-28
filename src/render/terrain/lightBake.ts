@@ -26,8 +26,15 @@ const AO_RADII = [3, 8, 18] as const;
 /** How strongly a neighbour that stands above the texel darkens it, per metre of rise over run. */
 const AO_STRENGTH = 1.1;
 
+/**
+ * Texel size the game bakes at, in metres. The source data is 2 m (terrain cells, canopy cells),
+ * so 1 m texels only interpolate it while costing four times the load-time CPU; the phone
+ * target for the bake is 300 ms (art doc 1.10). See docs/decisions.md.
+ */
+export const GAME_TEXEL_METRES = 2;
+
 export interface BakeOptions {
-  /** Metres of ground per texel: 1 for Medium and Low, 0.5 on High. */
+  /** Metres of ground per texel (the game uses `GAME_TEXEL_METRES`; the default is 1). */
   readonly texelMetres?: number;
   /** Extra occluder height in metres at (x, z), such as trees and rocks (A-T7). */
   readonly extraHeight?: (x: number, z: number) => number;
