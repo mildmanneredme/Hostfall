@@ -1,8 +1,7 @@
-import { type DataTexture, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { type DataTexture, ShaderMaterial, Vector2 } from 'three';
+import type { Look } from '../look/look';
 import { HEIGHT_GLSL } from './heightSampling';
-
-/** Direction towards the sun, shared by every lit material so shading agrees. */
-export const SUN_DIRECTION = new Vector3(-0.6, 0.55, 0.45).normalize();
+import { CAMERA_GLSL, LIGHT_GLSL, LOOK_OUTPUT_GLSL } from './lightingGlsl';
 
 const vertexShader = /* glsl */ `
 ${HEIGHT_GLSL}
@@ -26,8 +25,8 @@ void main() {
 
 const fragmentShader = /* glsl */ `
 precision highp float;
-
-uniform vec3 uSun;
+${LIGHT_GLSL}
+${CAMERA_GLSL}
 uniform float uMapSize;
 uniform sampler2D uMask;
 uniform float uMaskCells; // 0 when the map has no feature mask
@@ -85,13 +84,21 @@ void main() {
     else if (cls > 0.5) albedo = mix(albedo, vec3(0.72, 0.58, 0.28), 0.8);
   }
 
-  float diffuse = max(dot(n, normalize(uSun)), 0.0);
-  vec3 colour = albedo * (0.30 + 0.95 * diffuse);
-  gl_FragColor = vec4(colour, 1.0);
+  Surface surface;
+  surface.albedo = srgbToLinear(albedo);
+  surface.normal = n;
+  surface.roughness = mix(0.88, 0.97, n2);
+  surface.metalness = 0.0;
+  surface.ao = 1.0;
+  surface.sunVis = 1.0;
+  surface.emissive = vec3(0.0);
+  gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);
+${LOOK_OUTPUT_GLSL}
 }
 `;
 
 export interface TerrainMaterialOptions {
+  readonly look: Look;
   readonly heightTexture: DataTexture;
   readonly samples: number;
   readonly cellSize: number;
@@ -103,7 +110,7 @@ export interface TerrainMaterialOptions {
 /** Terrain surface: vertex height from the heightmap texture, procedural splat shading. */
 export function createTerrainMaterial(options: TerrainMaterialOptions): ShaderMaterial {
   const mapSize = (options.samples - 1) * options.cellSize;
-  return new ShaderMaterial({
+  const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
     uniforms: {
@@ -111,9 +118,11 @@ export function createTerrainMaterial(options: TerrainMaterialOptions): ShaderMa
       uSamples: { value: new Vector2(options.samples, options.samples) },
       uCellSize: { value: options.cellSize },
       uMapSize: { value: mapSize },
-      uSun: { value: SUN_DIRECTION },
+      ...options.look.uniforms,
       uMask: { value: options.maskTexture ?? options.heightTexture },
       uMaskCells: { value: options.maskTexture ? (options.maskCells ?? 0) : 0 },
     },
   });
+  options.look.bind(material);
+  return material;
 }

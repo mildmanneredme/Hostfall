@@ -133,7 +133,7 @@ export function startBench(
     scene.write(writers[slot]!, tick);
     const reader = readers[slot]!;
     reader.refresh();
-    stage.units.applySnapshot(reader, now / 1000);
+    stage.units.applySnapshot(reader, params.time ?? now / 1000);
     tick++;
     if (measuring) snapshotMs.push(performance.now() - t0);
   }
@@ -241,7 +241,11 @@ export function startBench(
 
     const cpuStart = performance.now();
     scene.camera(measuring ? elapsedMeasured : 0, params.seconds, stage.camera);
-    stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / TICK_MS, now / 1000);
+    stage.units.setFrame(
+      params.time !== undefined || lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / TICK_MS,
+      params.time ?? now / 1000,
+    );
+    stage.setTime(params.time ?? now / 1000);
     stage.render();
     const cpu = performance.now() - cpuStart;
 

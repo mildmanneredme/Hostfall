@@ -1,6 +1,7 @@
 import { Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createTestField, fieldSize, sampleHeight } from './heightField';
+import { createLook } from '../look/look';
 import { createTerrain } from './terrain';
 
 describe('test height field', () => {
@@ -41,7 +42,7 @@ describe('test height field', () => {
 
 describe('terrain', () => {
   it('is at most 4 draw calls: at most 4 meshes sharing one material', () => {
-    const terrain = createTerrain(createTestField(1));
+    const terrain = createTerrain(createTestField(1), createLook(384));
     const meshes = terrain.group.children.filter((c): c is Mesh => c instanceof Mesh);
     expect(meshes.length).toBe(terrain.group.children.length);
     expect(meshes.length).toBeLessThanOrEqual(4);
@@ -50,7 +51,7 @@ describe('terrain', () => {
   });
 
   it('covers the whole map without gaps and with upward-facing triangles', () => {
-    const terrain = createTerrain(createTestField(1));
+    const terrain = createTerrain(createTestField(1), createLook(384));
     let minX = Infinity;
     let maxX = -Infinity;
     let minZ = Infinity;
@@ -86,7 +87,7 @@ describe('terrain', () => {
 
   it('exposes CPU heights matching the field', () => {
     const field = createTestField(1);
-    const terrain = createTerrain(field);
+    const terrain = createTerrain(field, createLook(384));
     expect(terrain.heightAt(100, 100)).toBe(sampleHeight(field, 100, 100));
     terrain.dispose();
   });

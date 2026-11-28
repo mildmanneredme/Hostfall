@@ -128,3 +128,14 @@ describe('pan scene', () => {
     }
   });
 });
+
+describe('vista scene', () => {
+  it('is the frozen fight, identical on every tick, framed at a named zoom stop', () => {
+    const a = snapshot('vista', 4_000, 1).reader;
+    const b = snapshot('vista', 4_000, 400).reader;
+    for (let i = 0; i < a.soldierCount; i += 89) {
+      expect(a.x(i)).toBe(b.x(i));
+      expect(a.animState(i)).toBe(b.animState(i));
+    }
+  });
+});

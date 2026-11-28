@@ -1,10 +1,10 @@
 import { isQualityName, type QualityName } from '../render/quality';
 
-export const SCENE_NAMES = ['march', 'clash', 'pan'] as const;
+export const SCENE_NAMES = ['march', 'clash', 'pan', 'vista'] as const;
 export type SceneName = (typeof SCENE_NAMES)[number];
 
-/** `fit` frames the whole fight (clash); `battle` and `theatre` hold a named zoom stop. */
-export const ZOOM_MODES = ['fit', 'battle', 'theatre'] as const;
+/** `fit` frames the whole fight (clash); the others hold a named zoom stop. */
+export const ZOOM_MODES = ['fit', 'close', 'battle', 'theatre', 'strategic'] as const;
 export type ZoomMode = (typeof ZOOM_MODES)[number];
 
 export interface BenchParams {
@@ -21,6 +21,8 @@ export interface BenchParams {
   readonly warmup: number;
   /** Pixel-ratio cap override; undefined keeps the preset's cap. */
   readonly dpr: number | undefined;
+  /** Freezes every animation clock at this many seconds (`time=`), for repeatable shots. */
+  readonly time: number | undefined;
   /** Start straight away; `autostart=0` waits for the Start button. */
   readonly autostart: boolean;
 }
@@ -72,6 +74,7 @@ export function parseBenchParams(search: string): BenchParams {
     seconds: Math.min(MAX_SECONDS, Math.max(0.5, number(q.get('seconds'), DEFAULTS.seconds))),
     warmup: Math.min(30, Math.max(0, number(q.get('warmup'), DEFAULTS.warmup))),
     dpr: dpr > 0 ? dpr : undefined,
+    time: q.get('time') === null ? undefined : Math.max(0, number(q.get('time'), 0)),
     autostart: q.get('autostart') !== '0',
   };
 }

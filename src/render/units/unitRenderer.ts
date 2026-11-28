@@ -37,6 +37,7 @@ import {
   type Lod,
   type LodThresholds,
 } from './lod';
+import type { Look } from '../look/look';
 import { buildUnitAsset, UNIT_TYPE_COUNT, UNIT_TYPES } from './unitTypes';
 import { clipTable, createVatTexture } from './vat';
 
@@ -120,6 +121,7 @@ export interface UnitRenderer {
 }
 
 export interface UnitRendererOptions {
+  readonly look: Look;
   readonly heightTexture: DataTexture;
   readonly samples: number;
   readonly cellSize: number;
@@ -162,6 +164,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const quad = createQuadGeometry();
 
   const common = {
+    look: options.look,
     heightTexture: options.heightTexture,
     samples: options.samples,
     cellSize: options.cellSize,
@@ -200,7 +203,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
 
       // L2: baked from the L1 mesh, so reuse its asset and texture while they are in hand.
       if (detail === 1 && options.renderer) {
-        const bake = bakeImpostorAtlas(options.renderer, asset, vat, type.baseColour);
+        const bake = bakeImpostorAtlas(options.renderer, options.look, asset, vat, type.baseColour);
         bakes.push(bake);
         const impostorGeometry = createInstancedGeometry(
           quad.positions,
@@ -246,6 +249,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
   const iconMesh = new Mesh(iconGeometry, iconMaterial);
   iconMesh.frustumCulled = false;
   iconMesh.renderOrder = 10; // after terrain and units
+  // Layer 1: the stage draws icons after the post pass, so tone mapping never touches them.
+  iconMesh.layers.set(1);
   iconMesh.visible = false;
   group.add(iconMesh);
 

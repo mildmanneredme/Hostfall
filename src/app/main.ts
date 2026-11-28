@@ -1,5 +1,6 @@
 import { MAPS } from '../data/maps';
 import { MAX_SOLDIERS } from '../sim/snapshot';
+import { isQualityName } from '../render/quality';
 import { createStage } from '../render/stage';
 import { debugStats, fps, frameMs, mountOverlay, simStats } from '../ui';
 import { createSimBridge } from './simBridge';
@@ -15,6 +16,10 @@ if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in i
 const mapDef = MAPS.find((m) => m.id === params.get('map'));
 const stage = createStage(stageRoot, mapDef);
 mountOverlay(overlayRoot);
+
+// `?quality=low|medium|high` picks a preset (a test hook: software-GL runners draw Medium slowly).
+const qualityParam = params.get('quality');
+if (isQualityName(qualityParam)) stage.setQuality(qualityParam);
 
 // The sim runs in a worker (M2-T4): `?n=` sets the soldier count, `?slowSim=<ms>` makes every
 // tick busy-wait that long (a test hook showing the main thread stays responsive).
@@ -117,6 +122,7 @@ if (params.has('debug')) {
 
 function frame(now: number): void {
   stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
+  stage.setTime(now / 1000);
   meter(now);
   stage.render();
   requestAnimationFrame(frame);

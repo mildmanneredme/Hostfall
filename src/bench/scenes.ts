@@ -142,6 +142,13 @@ function panCamera(mapSize: number, elapsed: number, seconds: number, camera: Ga
   camera.panTo(mid + 60 * Math.sin(2 * Math.PI * p), mid + 90 * Math.sin(4 * Math.PI * p));
 }
 
+const STOPS: Partial<Record<ZoomMode, 'Close' | 'Battle' | 'Theatre' | 'Strategic'>> = {
+  close: 'Close',
+  battle: 'Battle',
+  theatre: 'Theatre',
+  strategic: 'Strategic',
+};
+
 export function createScene(
   name: SceneName,
   soldiers: number,
@@ -159,7 +166,11 @@ export function createScene(
       camera: (_elapsed, _seconds, camera) => camera.setWidth(camera.zoomStops().Theatre),
     };
   }
-  const clash = createClash(soldiers, mapSize, name === 'pan' ? FROZEN_AT : undefined);
+  const clash = createClash(
+    soldiers,
+    mapSize,
+    name === 'pan' || name === 'vista' ? FROZEN_AT : undefined,
+  );
   const { write, total } = clash;
   if (name === 'clash') {
     return {
@@ -175,8 +186,21 @@ export function createScene(
             Math.max(clash.fieldWidth, clash.fieldDepth * aspect * SIN_PITCH) + FRAME_MARGIN,
           );
         } else {
-          camera.setWidth(camera.zoomStops()[zoom === 'battle' ? 'Battle' : 'Theatre']);
+          camera.setWidth(camera.zoomStops()[STOPS[zoom] ?? 'Theatre']);
         }
+        camera.panTo(mapSize / 2, mapSize / 2);
+      },
+    };
+  }
+  if (name === 'vista') {
+    // The frozen mid-fight from a fixed camera: the scene `npm run shots` photographs.
+    const stop = zoom === 'fit' ? 'Theatre' : (STOPS[zoom] ?? 'Theatre');
+    return {
+      name,
+      soldiers: total,
+      write,
+      camera: (_elapsed, _seconds, camera) => {
+        camera.setWidth(camera.zoomStops()[stop]);
         camera.panTo(mapSize / 2, mapSize / 2);
       },
     };

@@ -7,6 +7,7 @@ import {
   createSnapshotBuffer,
 } from '../../sim/snapshot';
 import { MOBILE_FLOOR_LOD } from './lod';
+import { createLook } from '../look/look';
 import { createUnitRenderer } from './unitRenderer';
 
 interface Soldier {
@@ -20,6 +21,7 @@ interface Soldier {
 
 function setup() {
   const renderer = createUnitRenderer({
+    look: createLook(384),
     heightTexture: new DataTexture(new Uint16Array(4), 2, 2),
     samples: 2,
     cellSize: 100,

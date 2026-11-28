@@ -12,6 +12,7 @@ import {
   UnsignedByteType,
   type ShaderMaterial,
 } from 'three';
+import type { Look } from '../look/look';
 import type { MapDef } from '../../data/maps';
 import { createTerrainMaterial } from '../materials/terrainMaterial';
 import { fieldSize, type HeightField, sampleHeight } from './heightField';
@@ -117,11 +118,12 @@ export function featureCovers(
 }
 
 /** Builds the terrain: a 2 x 2 grid of chunk meshes sharing one splat material. */
-export function createTerrain(field: HeightField, map?: MapDef): Terrain {
+export function createTerrain(field: HeightField, look: Look, map?: MapDef): Terrain {
   const size = fieldSize(field);
   const heightTexture = createHeightTexture(field);
   const maskTexture = map ? createFeatureMask(map) : undefined;
   const material: ShaderMaterial = createTerrainMaterial({
+    look,
     heightTexture,
     maskTexture,
     maskCells: map?.cells ?? 0,

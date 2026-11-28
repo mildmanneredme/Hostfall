@@ -1,9 +1,11 @@
-import { Color, Scene, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, Scene, WebGLRenderer } from 'three';
+import { createLook, type Look } from './look/look';
 import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
-import { createMapField, createTestField } from './terrain/heightField';
+import { createMapField, createTestField, fieldSize } from './terrain/heightField';
+import { createPostPipeline, type PostPipeline } from './post/postPipeline';
 import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
 
 export interface RenderStats {
@@ -26,6 +28,11 @@ export interface Stage {
   readonly camera: GameCamera;
   readonly terrain: Terrain;
   readonly units: UnitRenderer;
+  readonly look: Look;
+  /** Sets the clock that drives drifting cloud shadows (seconds). */
+  setTime(seconds: number): void;
+  /** The post pass settings while Medium or High is active, else null (Low has none). */
+  post(): PostPipeline['settings'] | null;
   /** Draws one frame. The caller owns the frame loop. */
   render(): void;
   /** Draw calls and triangles of the last frame. */
@@ -52,12 +59,18 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
   canvas.style.touchAction = 'none';
   container.appendChild(canvas);
 
+  // Physically based output: ACES filmic tone mapping on Low (drawing straight to the canvas);
+  // Medium and High tone-map in the post pass instead, and the renderer skips it for targets.
+  renderer.toneMapping = ACESFilmicToneMapping;
   const scene = new Scene();
-  scene.background = new Color(0x10151c);
 
-  const terrain = map ? createTerrain(createMapField(map), map) : createTerrain(createTestField());
+  const field = map ? createMapField(map) : createTestField();
+  const look = createLook(fieldSize(field), { renderer });
+  renderer.toneMappingExposure = look.preset.exposure;
+  const terrain = createTerrain(field, look, map);
   scene.add(terrain.group);
   const units = createUnitRenderer({
+    look,
     heightTexture: terrain.heightTexture,
     samples: terrain.samples,
     cellSize: terrain.cellSize,
@@ -66,9 +79,28 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
   scene.add(units.group);
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
+  /** Post pass on: the scene is drawn linear into a target and the pass tone-maps; else the canvas. */
+  function applyPost(next: PostPipeline | null): void {
+    post?.dispose();
+    post = next;
+    if (post) {
+      post.settings.toneMap = true;
+      post.settings.encodeOutput = true;
+      post.settings.exposure = look.preset.exposure;
+    }
+    scene.background = post ? look.hazeLinear : look.hazeDisplay;
+    // Layer 1 holds the flat L3 icons: in the main pass on Low, but after the post pass when
+    // there is one (the pipeline draws that layer itself).
+    if (post) camera.camera.layers.disable(1);
+    else camera.camera.layers.enable(1);
+  }
+
   let viewportWidth = 1;
   let viewportHeight = 1;
   let quality: QualityName = 'medium';
+  const initialPost = QUALITY_PRESETS[quality].post;
+  let post: PostPipeline | null = null;
+  applyPost(initialPost ? createPostPipeline(renderer, initialPost.samples) : null);
   let pixelRatioCap: number | undefined;
   const view = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, pixelsPerMetre: 1 };
 
@@ -81,6 +113,7 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
       effectivePixelRatio(window.devicePixelRatio, QUALITY_PRESETS[quality], pixelRatioCap),
     );
     renderer.setSize(w, h, false);
+    post?.resize();
     camera.setViewport(w, h);
   }
 
@@ -93,6 +126,8 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
   resize(container.clientWidth, container.clientHeight);
   camera.setWidth(camera.zoomStops().Theatre);
 
+  // Counts cover the whole frame, scene pass and post pass, so reset by hand once per frame.
+  renderer.info.autoReset = false;
   const info = renderer.info;
   const frameStats = { calls: 0, triangles: 0 };
 
@@ -100,6 +135,9 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
     camera,
     terrain,
     units,
+    look,
+    setTime: (seconds) => look.setTime(seconds),
+    post: () => post?.settings ?? null,
     render() {
       const halfW = camera.width / 2;
       const halfD = camera.groundDepth / 2;
@@ -109,15 +147,22 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
       view.maxZ = camera.centreZ + halfD;
       view.pixelsPerMetre = viewportWidth / camera.width;
       units.setView(view);
-      renderer.render(scene, camera.camera);
-      frameStats.calls = info.render.calls;
-      frameStats.triangles = info.render.triangles;
+      info.reset();
+      if (post) post.render(scene, camera.camera);
+      else renderer.render(scene, camera.camera);
+      // The post pass is one full-screen triangle and is counted apart (`post`), so the scene
+      // budgets (terrain, soldiers) read the same on every preset.
+      frameStats.calls = info.render.calls - (post ? 1 : 0);
+      frameStats.triangles = info.render.triangles - (post ? 1 : 0);
     },
     stats: () => frameStats,
     setQuality(name, cap) {
       quality = name;
       pixelRatioCap = cap;
       units.setLodThresholds(QUALITY_PRESETS[name].lod);
+      look.setLowPath(name === 'low');
+      const wanted = QUALITY_PRESETS[name].post;
+      applyPost(wanted ? createPostPipeline(renderer, wanted.samples) : null);
       resize(viewportWidth, viewportHeight);
     },
     info() {
@@ -134,7 +179,9 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
     },
     dispose() {
       observer.disconnect();
+      post?.dispose();
       units.dispose();
+      look.dispose();
       terrain.dispose();
       renderer.dispose();
       canvas.remove();

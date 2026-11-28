@@ -13,12 +13,17 @@ export interface QualityPreset {
   /** Upper bound on `devicePixelRatio` used for the canvas. */
   readonly pixelRatioCap: number;
   readonly lod: LodThresholds;
+  /**
+   * One combined full-screen post pass (art doc 1.7). Null on Low: no render target at all.
+   * `samples` is the MSAA sample count of the scene render target.
+   */
+  readonly post: { readonly samples: number } | null;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
-  low: { name: 'low', pixelRatioCap: 1, lod: MOBILE_FLOOR_LOD },
-  medium: { name: 'medium', pixelRatioCap: 1.5, lod: STANDARD_LOD },
-  high: { name: 'high', pixelRatioCap: 2, lod: { l0: 40, l1: 16, l2: 3.5 } },
+  low: { name: 'low', pixelRatioCap: 1, lod: MOBILE_FLOOR_LOD, post: null },
+  medium: { name: 'medium', pixelRatioCap: 1.5, lod: STANDARD_LOD, post: { samples: 2 } },
+  high: { name: 'high', pixelRatioCap: 2, lod: { l0: 40, l1: 16, l2: 3.5 }, post: { samples: 4 } },
 };
 
 export function isQualityName(value: string | null | undefined): value is QualityName {

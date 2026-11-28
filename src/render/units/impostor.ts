@@ -15,8 +15,9 @@ import {
 } from 'three';
 import { ANIM_GLSL, clipUniform } from '../materials/animationGlsl';
 import { HEIGHT_GLSL } from '../materials/heightSampling';
-import { SUN_DIRECTION } from '../materials/terrainMaterial';
-import { TEAM_COLOURS } from '../materials/unitMaterial';
+import { CAMERA_GLSL, LIGHT_GLSL, LOOK_OUTPUT_GLSL } from '../materials/lightingGlsl';
+import { linearColour, TEAM_COLOURS } from '../materials/unitMaterial';
+import type { Look } from '../look/look';
 import { CLIP_COUNT, type UnitAsset } from './vat';
 
 /**
@@ -40,13 +41,19 @@ const FEET_OFFSET = 0.6;
 
 const PITCH = (55 * Math.PI) / 180;
 
+/**
+ * The atlas stores lit linear colour divided by this and gamma-encoded, so the 8-bit target
+ * holds the sun's HDR range; the impostor shader multiplies it back.
+ */
+const BAKE_SCALE = 4;
+
 const atlasVertex = /* glsl */ `
 uniform highp sampler2D uVat;
 uniform float uFrame;
 uniform float uHeading; // radians, clockwise from north seen from above
-uniform vec3 uSun;
 varying float vTeam;
-varying float vLight;
+varying vec3 vNormal;
+varying float vLocalY;
 
 void main() {
   vec3 local = texelFetch(uVat, ivec2(gl_VertexID, 2 * int(uFrame)), 0).xyz;
@@ -57,19 +64,36 @@ void main() {
   vec3 n = vec3(c * animNormal.x - s * animNormal.z, animNormal.y, s * animNormal.x + c * animNormal.z);
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
   vTeam = smoothstep(0.55, 0.95, local.y);
-  vLight = 0.4 + 0.9 * max(dot(normalize(n), normalize(uSun)), 0.0);
+  vNormal = n;
+  vLocalY = local.y;
 }
 `;
 
 const atlasFragment = /* glsl */ `
 precision highp float;
-uniform vec3 uBase;
+${LIGHT_GLSL}
+${CAMERA_GLSL}
+uniform vec3 uBase; // linear
+uniform vec2 uSurface;
 uniform float uMask; // 0: albedo layer, 1: team mask layer
 varying float vTeam;
-varying float vLight;
+varying vec3 vNormal;
+varying float vLocalY;
 void main() {
-  vec3 albedo = mix(uBase, vec3(1.0), vTeam) * vLight;
-  gl_FragColor = uMask > 0.5 ? vec4(vec3(vTeam), 1.0) : vec4(albedo, 1.0);
+  if (uMask > 0.5) {
+    gl_FragColor = vec4(vec3(vTeam), 1.0);
+    return;
+  }
+  Surface surface;
+  surface.albedo = mix(uBase, vec3(1.0), vTeam);
+  surface.normal = normalize(vNormal);
+  surface.roughness = uSurface.x;
+  surface.metalness = uSurface.y;
+  surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0));
+  surface.sunVis = 1.0;
+  surface.emissive = vec3(0.0);
+  vec3 lit = shadePbrUnhazed(surface, cameraDirection(), vec3(0.0, vLocalY, 0.0));
+  gl_FragColor = vec4(pow(clamp(lit / ${BAKE_SCALE.toFixed(1)}, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }
 `;
 
@@ -81,6 +105,7 @@ export interface ImpostorBake {
 /** Renders the atlas for one unit type. Restores every renderer setting it touches. */
 export function bakeImpostorAtlas(
   renderer: WebGLRenderer,
+  look: Look,
   low: UnitAsset,
   vat: DataTexture,
   baseColour: Vector3,
@@ -101,9 +126,10 @@ export function bakeImpostorAtlas(
       uVat: { value: vat },
       uFrame: { value: 0 },
       uHeading: { value: 0 },
-      uSun: { value: SUN_DIRECTION },
-      uBase: { value: baseColour },
+      uBase: { value: linearColour(baseColour) },
+      uSurface: { value: new Vector2(0.55, 0) },
       uMask: { value: 0 },
+      ...look.uniforms,
     },
   });
   const mesh = new Mesh(geometry, material);
@@ -174,6 +200,7 @@ export function bakeImpostorAtlas(
 }
 
 export interface ImpostorMaterialOptions {
+  readonly look: Look;
   readonly heightTexture: DataTexture;
   readonly samples: number;
   readonly cellSize: number;
@@ -193,6 +220,7 @@ uniform vec3 uTeam[8];
 
 varying vec2 vUv;
 varying vec3 vTeam;
+varying vec3 vWorld;
 
 void main() {
   vec2 xz = mix(aPos.xy, aPos.zw, uAlpha);
@@ -211,7 +239,8 @@ void main() {
   float row = floor(aAnim.x + 0.5) * 4.0 + sprite;
 
   // Camera-facing quad: offset in view space so it always faces the (fixed) camera.
-  vec4 view = viewMatrix * vec4(xz.x, heightAt(xz), xz.y, 1.0);
+  vWorld = vec3(xz.x, heightAt(xz), xz.y);
+  vec4 view = viewMatrix * vec4(vWorld, 1.0);
   view.xy += position.xy * ${HALF_SIZE.toFixed(2)} + vec2(0.0, ${(HALF_SIZE - FEET_OFFSET).toFixed(2)});
   gl_Position = projectionMatrix * view;
 
@@ -224,14 +253,20 @@ void main() {
 
 const impostorFragment = /* glsl */ `
 precision highp float;
+${LIGHT_GLSL}
 uniform sampler2D uAtlas;
 varying vec2 vUv;
 varying vec3 vTeam;
+varying vec3 vWorld;
 void main() {
   vec4 albedo = texture2D(uAtlas, vUv);
   if (albedo.a < 0.5) discard;
   float team = texture2D(uAtlas, vUv + vec2(0.5, 0.0)).r;
-  gl_FragColor = vec4(albedo.rgb * mix(vec3(1.0), vTeam, team), 1.0);
+  // The atlas holds gamma-encoded lit colour scaled down by ${BAKE_SCALE.toFixed(1)} (see the bake).
+  vec3 lit = pow(albedo.rgb, vec3(2.2)) * ${BAKE_SCALE.toFixed(1)} * mix(vec3(1.0), vTeam, team);
+  lit *= mix(1.0, cloudShadow(vWorld.xz), 0.5);
+  gl_FragColor = vec4(applyHaze(lit, vWorld), 1.0);
+${LOOK_OUTPUT_GLSL}
 }
 `;
 
@@ -250,6 +285,7 @@ export function createImpostorMaterial(options: ImpostorMaterialOptions): Shader
       uFrameStep: { value: 1 },
       uTeam: { value: TEAM_COLOURS },
       uAtlas: { value: options.atlas },
+      ...options.look.uniforms,
     },
   });
 }
@@ -286,7 +322,8 @@ void main() {
   // A filled diamond with a dark rim.
   float r = abs(vQuad.x) + abs(vQuad.y);
   if (r > 1.0) discard;
-  gl_FragColor = vec4(r > 0.78 ? vec3(0.08) : vColour, 1.0);
+  gl_FragColor = vec4(r > 0.78 ? vec3(0.006) : vColour, 1.0);
+#include <colorspace_fragment>
 }
 `;
 
@@ -305,6 +342,8 @@ export function createIconMaterial(options: IconMaterialOptions): ShaderMaterial
     // would clip its lower half.
     depthTest: false,
     depthWrite: false,
+    // A flat overlay in the team's own colours: output transform only, no tone curve.
+    toneMapped: false,
     uniforms: {
       uHeight: { value: options.heightTexture },
       uSamples: { value: new Vector2(options.samples, options.samples) },
