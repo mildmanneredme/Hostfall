@@ -25,6 +25,8 @@ export interface SunShadow {
   render(scene: Scene, view: { minX: number; maxX: number; minZ: number; maxZ: number }): void;
   /** Texels per side. */
   readonly size: number;
+  /** Turns the map off for this frame (nothing casts): receivers stop sampling it. */
+  idle(): void;
   dispose(): void;
 }
 
@@ -35,6 +37,71 @@ const GROUND_MIN = -2;
 /** Depth bias in metres along the light ray, and the normal offset in texels. */
 const BIAS_METRES = 0.12;
 const NORMAL_OFFSET_TEXELS = 1.5;
+
+export interface GroundView {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+const fitCorner = new Vector3();
+const fitOrigin = new Vector3();
+
+/**
+ * Fits `camera` (orthographic, looking along the sun's rays) to the visible ground box and
+ * returns the texel size in metres and the depth range. The camera sits at a fixed point (the
+ * map centre plus the sun direction times `distance`) and never moves with the view, so the
+ * texel grid stays put in the world: only the window bounds change, and they are snapped to
+ * whole texels, so a fixed world point keeps its place inside its texel while the view pans.
+ */
+export function fitSunCamera(
+  camera: OrthographicCamera,
+  sun: Vector3,
+  mapSize: number,
+  view: GroundView,
+  size: number,
+): { texel: number; range: number } {
+  fitOrigin.set(mapSize / 2, 0, mapSize / 2);
+  camera.position.copy(fitOrigin).addScaledVector(sun, mapSize * 1.5 + GROUND_MAX);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(fitOrigin);
+  camera.updateMatrixWorld(true);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    fitCorner.set(
+      i & 1 ? view.maxX : view.minX,
+      i & 2 ? GROUND_MAX + CASTER_HEIGHT : GROUND_MIN,
+      i & 4 ? view.maxZ : view.minZ,
+    );
+    fitCorner.applyMatrix4(camera.matrixWorldInverse);
+    minX = Math.min(minX, fitCorner.x);
+    maxX = Math.max(maxX, fitCorner.x);
+    minY = Math.min(minY, fitCorner.y);
+    maxY = Math.max(maxY, fitCorner.y);
+    minZ = Math.min(minZ, fitCorner.z);
+    maxZ = Math.max(maxZ, fitCorner.z);
+  }
+  // The window is square so texels are square: its side is the larger extent, with two texels
+  // of slack for the snap.
+  const texel = Math.max(maxX - minX, maxY - minY) / (size - 2);
+  const left = Math.floor(minX / texel) * texel;
+  const bottom = Math.floor(minY / texel) * texel;
+  camera.left = left;
+  camera.right = left + texel * size;
+  camera.bottom = bottom;
+  camera.top = bottom + texel * size;
+  // Camera space looks down -z: points in front have negative z.
+  camera.near = Math.max(0.1, -maxZ - 5);
+  camera.far = -minZ + 5;
+  camera.updateProjectionMatrix();
+  return { texel, range: camera.far - camera.near };
+}
 
 export function createSunShadow(renderer: WebGLRenderer, look: Look, size: number): SunShadow {
   const depthTexture = new DepthTexture(size, size);
@@ -56,65 +123,12 @@ export function createSunShadow(renderer: WebGLRenderer, look: Look, size: numbe
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   camera.layers.set(SHADOW_LAYER);
   const sun = new Vector3(...look.preset.sunDirection).normalize();
-  const centre = new Vector3();
-  const corner = new Vector3();
   const lastView = { minX: NaN, maxX: NaN, minZ: NaN, maxZ: NaN };
   const params = look.uniforms.uShadowParams.value;
+  const mapSize = look.uniforms.uHazeParams.value.z;
 
   look.uniforms.uShadowMap.value = depthTexture;
   look.setShadowFilter(size >= 4096);
-
-  function fit(view: { minX: number; maxX: number; minZ: number; maxZ: number }): void {
-    centre.set(
-      (view.minX + view.maxX) / 2,
-      (GROUND_MIN + GROUND_MAX) / 2,
-      (view.minZ + view.maxZ) / 2,
-    );
-    camera.position.copy(centre).addScaledVector(sun, 200);
-    camera.up.set(0, 1, 0);
-    camera.lookAt(centre);
-    camera.updateMatrixWorld(true);
-    // Bounds of the visible ground box in the sun's frame.
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    let minZ = Infinity;
-    let maxZ = -Infinity;
-    for (let i = 0; i < 8; i++) {
-      corner.set(
-        i & 1 ? view.maxX : view.minX,
-        i & 2 ? GROUND_MAX + CASTER_HEIGHT : GROUND_MIN,
-        i & 4 ? view.maxZ : view.minZ,
-      );
-      corner.applyMatrix4(camera.matrixWorldInverse);
-      minX = Math.min(minX, corner.x);
-      maxX = Math.max(maxX, corner.x);
-      minY = Math.min(minY, corner.y);
-      maxY = Math.max(maxY, corner.y);
-      minZ = Math.min(minZ, corner.z);
-      maxZ = Math.max(maxZ, corner.z);
-    }
-    // Snap the window to whole texels so shadow edges do not crawl while the camera pans.
-    // The window is square so texels are square: its side is the larger extent.
-    // Two texels of slack absorb the snap.
-    const texel = Math.max(maxX - minX, maxY - minY) / (size - 2);
-    const left = Math.floor(minX / texel) * texel;
-    const bottom = Math.floor(minY / texel) * texel;
-    camera.left = left;
-    camera.right = left + texel * size;
-    camera.bottom = bottom;
-    camera.top = bottom + texel * size;
-    // Camera space looks down -z: points in front have negative z.
-    camera.near = Math.max(0.1, -maxZ - 5);
-    camera.far = -minZ + 5;
-    camera.updateProjectionMatrix();
-    look.uniforms.uShadowMatrix.value
-      .copy(camera.projectionMatrix)
-      .multiply(camera.matrixWorldInverse);
-    const range = camera.far - camera.near;
-    params.set(1 / size, BIAS_METRES / range, 1, texel * NORMAL_OFFSET_TEXELS);
-  }
 
   return {
     size,
@@ -129,11 +143,19 @@ export function createSunShadow(renderer: WebGLRenderer, look: Look, size: numbe
         lastView.maxX = view.maxX;
         lastView.minZ = view.minZ;
         lastView.maxZ = view.maxZ;
-        fit(view);
+        const { texel, range } = fitSunCamera(camera, sun, mapSize, view, size);
+        look.uniforms.uShadowMatrix.value
+          .copy(camera.projectionMatrix)
+          .multiply(camera.matrixWorldInverse);
+        params.set(1 / size, BIAS_METRES / range, 1, texel * NORMAL_OFFSET_TEXELS);
       }
+      params.z = 1;
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
+    },
+    idle() {
+      params.z = 0;
     },
     dispose() {
       look.uniforms.uShadowMap.value = null;

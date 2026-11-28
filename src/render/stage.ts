@@ -164,7 +164,10 @@ export function createStage(container: HTMLElement, map?: MapDef): Stage {
       view.pixelsPerMetre = viewportWidth / camera.width;
       units.setView(view);
       info.reset();
-      shadow?.render(scene, view);
+      if (shadow) {
+        if (units.hasShadowCasters()) shadow.render(scene, view);
+        else shadow.idle();
+      }
       if (post) post.render(scene, camera.camera);
       else renderer.render(scene, camera.camera);
       // The post pass is one full-screen triangle and is counted apart (`post`), so the scene

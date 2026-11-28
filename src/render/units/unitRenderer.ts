@@ -124,6 +124,8 @@ export interface UnitRenderer {
   setLodThresholds(thresholds: LodThresholds): void;
   /** Whether L0 and L1 soldiers cast into the sun shadow map (the stage turns this on with it). */
   setShadowCasting(on: boolean): void;
+  /** True while at least one L0 or L1 soldier is drawn (so the shadow pass has work). */
+  hasShadowCasters(): boolean;
   dispose(): void;
 }
 
@@ -471,6 +473,8 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
     setLodThresholds(next) {
       thresholds = next;
     },
+    hasShadowCasters: () =>
+      shadowCasting && batches.some((b) => b.casters[0]!.visible || b.casters[1]!.visible),
     setShadowCasting(on) {
       if (on === shadowCasting) return;
       shadowCasting = on;
