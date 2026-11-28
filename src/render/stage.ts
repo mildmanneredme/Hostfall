@@ -3,12 +3,22 @@ import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import { createTestField } from './terrain/heightField';
+import { QUALITY_PRESETS, effectivePixelRatio, type QualityName } from './quality';
 
 export interface RenderStats {
   /** Draw calls issued by the last frame. */
   readonly calls: number;
   /** Triangles drawn by the last frame. */
   readonly triangles: number;
+}
+
+export interface StageInfo {
+  readonly pixelRatio: number;
+  readonly drawingBufferWidth: number;
+  readonly drawingBufferHeight: number;
+  /** Unmasked GPU renderer string where the browser exposes it, else null. */
+  readonly gpu: string | null;
+  readonly quality: QualityName;
 }
 
 export interface Stage {
@@ -19,6 +29,10 @@ export interface Stage {
   render(): void;
   /** Draw calls and triangles of the last frame. */
   stats(): RenderStats;
+  /** Applies a quality preset (pixel-ratio cap and LOD thresholds), optionally overriding the cap. */
+  setQuality(name: QualityName, pixelRatioCap?: number): void;
+  /** What the canvas is actually rendered at: pixel ratio, drawing-buffer size and GPU name. */
+  info(): StageInfo;
   dispose(): void;
 }
 
@@ -52,13 +66,19 @@ export function createStage(container: HTMLElement): Stage {
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
   let viewportWidth = 1;
+  let viewportHeight = 1;
+  let quality: QualityName = 'medium';
+  let pixelRatioCap: number | undefined;
   const view = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, pixelsPerMetre: 1 };
 
   function resize(width: number, height: number): void {
     const w = Math.max(1, Math.floor(width));
-    viewportWidth = w;
     const h = Math.max(1, Math.floor(height));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    viewportWidth = w;
+    viewportHeight = h;
+    renderer.setPixelRatio(
+      effectivePixelRatio(window.devicePixelRatio, QUALITY_PRESETS[quality], pixelRatioCap),
+    );
     renderer.setSize(w, h, false);
     camera.setViewport(w, h);
   }
@@ -68,6 +88,7 @@ export function createStage(container: HTMLElement): Stage {
     if (rect) resize(rect.width, rect.height);
   });
   observer.observe(container);
+  units.setLodThresholds(QUALITY_PRESETS[quality].lod);
   resize(container.clientWidth, container.clientHeight);
   camera.setWidth(camera.zoomStops().Theatre);
 
@@ -92,6 +113,24 @@ export function createStage(container: HTMLElement): Stage {
       frameStats.triangles = info.render.triangles;
     },
     stats: () => frameStats,
+    setQuality(name, cap) {
+      quality = name;
+      pixelRatioCap = cap;
+      units.setLodThresholds(QUALITY_PRESETS[name].lod);
+      resize(viewportWidth, viewportHeight);
+    },
+    info() {
+      const gl = renderer.getContext();
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : null;
+      return {
+        pixelRatio: renderer.getPixelRatio(),
+        drawingBufferWidth: gl.drawingBufferWidth,
+        drawingBufferHeight: gl.drawingBufferHeight,
+        gpu,
+        quality,
+      };
+    },
     dispose() {
       observer.disconnect();
       units.dispose();

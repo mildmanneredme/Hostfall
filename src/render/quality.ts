@@ -1,0 +1,37 @@
+import { MOBILE_FLOOR_LOD, STANDARD_LOD, type LodThresholds } from './units/lod';
+
+/**
+ * Quality presets (performance doc section 4). Each fixes the device-pixel-ratio cap and
+ * the LOD thresholds; shadow mode, particle budget and post-processing join them as those
+ * features arrive. Values are starting points that M1-T6 tunes on hardware.
+ */
+export const QUALITY_NAMES = ['low', 'medium', 'high'] as const;
+export type QualityName = (typeof QUALITY_NAMES)[number];
+
+export interface QualityPreset {
+  readonly name: QualityName;
+  /** Upper bound on `devicePixelRatio` used for the canvas. */
+  readonly pixelRatioCap: number;
+  readonly lod: LodThresholds;
+}
+
+export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
+  low: { name: 'low', pixelRatioCap: 1, lod: MOBILE_FLOOR_LOD },
+  medium: { name: 'medium', pixelRatioCap: 1.5, lod: STANDARD_LOD },
+  high: { name: 'high', pixelRatioCap: 2, lod: { l0: 40, l1: 16, l2: 5 } },
+};
+
+export function isQualityName(value: string | null | undefined): value is QualityName {
+  return (QUALITY_NAMES as readonly string[]).includes(value ?? '');
+}
+
+/** The pixel ratio to render at: the device's, capped by the preset and an optional override. */
+export function effectivePixelRatio(
+  devicePixelRatio: number,
+  preset: QualityPreset,
+  overrideCap?: number,
+): number {
+  const cap = overrideCap !== undefined && overrideCap > 0 ? overrideCap : preset.pixelRatioCap;
+  const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
+  return Math.min(dpr, cap);
+}
