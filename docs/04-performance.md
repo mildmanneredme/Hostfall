@@ -63,7 +63,7 @@ rather than skipping), but the worst-case budget is what keeps motion smooth.
 | Animation | Vertex animation textures, no CPU skinning, no skeleton updates |
 | Buffer uploads | Instance buffers uploaded at 10 Hz with shader-side interpolation; sub-range updates per unit type |
 | Overdraw and fill | Capped device pixel ratio (2.0 desktop, 1.5 mobile, 1.0 floor) with dynamic resolution scaling; opaque units; alpha-tested impostors; particles budgeted per tier |
-| Shadows | Blob shadows through the terrain shader on low and medium; one shadow map for large objects on high |
+| Shadows | No real-time shadow maps for soldiers or scenery. Static terrain and decoration shadows are baked into a light texture at load; soldiers get directional blob shadows (one instanced draw call) on every tier; one shadow map for large structures on high only if measured affordable (art doc 1.4 and 1.6) |
 | Post-processing | None on low; a single combined pass (tone map, vignette, optional outline) on medium and high. No bloom chain on mobile |
 | Textures | One atlas per faction for units; compressed textures (KTX2/Basis) introduced in M12 |
 | UI | DOM HUD updates only from UI deltas at 10 Hz or less, batched through signals; no layout reads in the frame loop; banners and health bars are in WebGL, not DOM |

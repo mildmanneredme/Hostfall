@@ -3,6 +3,24 @@
 Dated one-paragraph records of changes to design, architecture or budgets.
 Newest first. See [08-workflow.md](08-workflow.md) "Changing the plan".
 
+## 2026-11-28: Art direction "living relief map" and a parallel art track
+
+The product owner judged the M1 view "horribly basic as a game" and asked
+for the art to be uplifted now rather than at M12. M1 left headroom (10,000
+soldiers at 60 fps on a real phone, 5 draw calls, about 0.3 ms CPU), so the
+plan spends some of it on looks. Art doc section 1 now defines a concrete,
+original target: a sun-raked terrain with contour lines, baked terrain and
+scenery shadows, a cloud-sea map edge, water, instanced decoration,
+lacquered-miniature soldiers with faction materials, directional blob
+shadows, squad standards, one combined post pass, ambient particles and a
+UI tone. Build plan gains an art track (A-T1 to A-T10) in render, UI and
+bench only, run in parallel with M2 onwards. The performance doc's shadow
+row changes from "blob shadows on low and medium, a shadow map on high" to
+baked static shadows plus blob shadows on every tier, which is cheaper and
+consistent across devices. Budgets are unchanged; the art track must keep
+Battle-zoom frame time within 2 ms of M1 on the product owner's devices.
+A reference mockup and screenshots are in `docs/art/`.
+
 ## 2026-11-28: Snapshots carry a stable soldier uid; the renderer pairs by uid
 
 The PR #7 review (M1-T2) found that the renderer paired soldiers between two
