@@ -1,0 +1,4 @@
+{
+  "entryGzipKB": 250,
+  "note": "Gzipped size of the entry JS (index.html module script plus its modulepreloads). Change only via a docs PR: see docs/04-performance.md."
+}

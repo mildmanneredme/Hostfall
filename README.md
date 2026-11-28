@@ -20,6 +20,8 @@ npm run build       typecheck and production build
 npm run typecheck   TypeScript, no emit (app and sim configs)
 npm run lint        ESLint including boundary and determinism rules
 npm test            Vitest
+npm run e2e         Playwright smoke test (run npm run build first)
+npm run bundle-size gzipped entry bundle against bundle-budget.json
 ```
 
 ## Read in this order
