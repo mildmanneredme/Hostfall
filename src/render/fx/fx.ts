@@ -9,6 +9,8 @@ import { createParticles, type Particles } from './particles';
  */
 export interface SquadMotion {
   count: number;
+  /** Bumped on every snapshot applied; a squad's step is only current while this keeps changing. */
+  serial: number;
   /** Centre of the squad's bounds, metres. */
   readonly x: Float32Array;
   readonly z: Float32Array;
@@ -55,6 +57,13 @@ const MAX_VIEW_WIDTH = 220;
 const MOTE_VIEW_WIDTH = 120;
 /** Longest gap one update may cover; a pause or a seek does not emit a burst. */
 const MAX_DT = 0.25;
+/** After this long without a snapshot (paused game, stalled worker) squads count as standing. */
+const STALE_SECONDS = 0.35;
+/**
+ * Faster than any squad's centre can walk (soldiers cap at 5.2 m/s): a centre that jumps
+ * because soldiers died or a squad id was recycled is not a march.
+ */
+const MAX_CENTRE_SPEED = 8;
 
 const MOTE_LIFE = 6;
 const DUST_LIFE = 2.4;
@@ -81,9 +90,15 @@ export function createFx(options: FxOptions): Fx {
   const particles = createParticles(options);
   let budget = 0;
   let lastTime = Number.NaN;
+  let lastSerial = -1;
+  let serialAt = 0;
   let counter = 0;
   // Fractional particles carried between frames, so low rates still emit at the right pace.
   const carry = new Float64Array(4);
+
+  // The same, per squad and family (dust, spores, embers), so every squad gets its own rate
+  // instead of the first few squads in the table drawing all the whole particles.
+  let squadCarry = new Float64Array(0);
 
   const rand = (): number => hash01(counter++);
 
@@ -92,6 +107,14 @@ export function createFx(options: FxOptions): Fx {
     const total = carry[family]! + wanted;
     const whole = Math.floor(total);
     carry[family] = total - whole;
+    return whole;
+  }
+
+  function takeFor(squad: number, family: number, wanted: number): number {
+    const i = squad * 4 + family;
+    const total = squadCarry[i]! + wanted;
+    const whole = Math.floor(total);
+    squadCarry[i] = total - whole;
     return whole;
   }
 
@@ -107,7 +130,16 @@ export function createFx(options: FxOptions): Fx {
       particles.setActive(width <= MAX_VIEW_WIDTH && budget > 0);
       const dt = Number.isFinite(lastTime) ? Math.min(MAX_DT, Math.max(0, now - lastTime)) : 0;
       lastTime = now;
+      if (squads.serial !== lastSerial) {
+        lastSerial = squads.serial;
+        serialAt = now;
+      }
+      const fresh = now - serialAt <= STALE_SECONDS;
       if (dt === 0 || budget === 0 || width > MAX_VIEW_WIDTH) return;
+
+      // The table is allocated once at capacity, so this grows the carry once, not per frame.
+      if (squadCarry.length < squads.x.length * 4)
+        squadCarry = new Float64Array(squads.x.length * 4);
 
       // Squads on screen, by what they emit.
       let moving = 0;
@@ -120,7 +152,7 @@ export function createFx(options: FxOptions): Fx {
         if (x < view.minX - padX || x > view.maxX + padX) continue;
         if (z < view.minZ - padX || z > view.maxZ + padX) continue;
         const speed = Math.hypot(squads.stepX[k]!, squads.stepZ[k]!) / SNAPSHOT_SECONDS;
-        if (speed > DUST_SPEED) moving++;
+        if (fresh && speed > DUST_SPEED && speed < MAX_CENTRE_SPEED) moving++;
         const f = squads.faction[k]!;
         if (f === 1) skein++;
         else if (f === 2) kiln++;
@@ -143,10 +175,10 @@ export function createFx(options: FxOptions): Fx {
         const speed = Math.hypot(sx, sz);
         const f = squads.faction[k]!;
 
-        if (speed > DUST_SPEED) {
+        if (fresh && speed > DUST_SPEED && speed < MAX_CENTRE_SPEED) {
           const nx = sx / speed;
           const nz = sz / speed;
-          for (let n = take(1, dustRate * dt); n > 0; n--) {
+          for (let n = takeFor(k, 1, dustRate * dt); n > 0; n--) {
             // Kicked up behind the squad's trailing half, drifting back and up.
             const back = SQUAD_HALF * (0.2 + 0.9 * rand());
             const side = (rand() - 0.5) * 2 * SQUAD_HALF;
@@ -168,7 +200,7 @@ export function createFx(options: FxOptions): Fx {
           }
         }
         if (f === 1) {
-          for (let n = take(2, sporeRate * dt); n > 0; n--) {
+          for (let n = takeFor(k, 2, sporeRate * dt); n > 0; n--) {
             particles.emit(
               'spore',
               x + (rand() - 0.5) * 2 * SQUAD_HALF,
@@ -184,7 +216,7 @@ export function createFx(options: FxOptions): Fx {
             );
           }
         } else if (f === 2) {
-          for (let n = take(3, emberRate * dt); n > 0; n--) {
+          for (let n = takeFor(k, 3, emberRate * dt); n > 0; n--) {
             particles.emit(
               'ember',
               x + (rand() - 0.5) * 2 * SQUAD_HALF,
@@ -229,6 +261,7 @@ export function createFx(options: FxOptions): Fx {
 export function createSquadMotion(capacity: number): SquadMotion {
   return {
     count: 0,
+    serial: 0,
     x: new Float32Array(capacity),
     z: new Float32Array(capacity),
     stepX: new Float32Array(capacity),

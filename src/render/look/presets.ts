@@ -32,6 +32,14 @@ export interface LightPreset {
   readonly cloudShadow: number;
   /** Renderer tone-mapping exposure. */
   readonly exposure: number;
+  /** The grade applied in the post pass (Medium and High): cool shadows, warm highlights. */
+  readonly grade: {
+    readonly shadowTint: readonly [number, number, number];
+    readonly highlightTint: readonly [number, number, number];
+    readonly saturation: number;
+    /** Corner darkening share; 0 is off. */
+    readonly vignette: number;
+  };
 }
 
 function unit(v: readonly [number, number, number]): readonly [number, number, number] {
@@ -55,6 +63,12 @@ export const GOLDEN_AFTERNOON: LightPreset = {
   farHaze: 0.15,
   cloudShadow: 0.25,
   exposure: 0.58,
+  grade: {
+    shadowTint: [0.93, 0.98, 1.07],
+    highlightTint: [1.06, 1.0, 0.92],
+    saturation: 1.08,
+    vignette: 0.4,
+  },
 };
 
 export const LIGHT_PRESETS: Readonly<Record<string, LightPreset>> = {

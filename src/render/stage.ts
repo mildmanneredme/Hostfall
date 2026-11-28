@@ -16,6 +16,7 @@ import {
   QUALITY_PRESETS,
   effectivePixelRatio,
   type QualityName,
+  type PostQuality,
 } from './quality';
 
 export interface RenderStats {
@@ -48,6 +49,12 @@ export interface Stage {
   setTime(seconds: number): void;
   /** The post pass settings while Medium or High is active, else null (Low has none). */
   post(): PostPipeline['settings'] | null;
+  /** Full-screen passes the last frame spent in post (0 on Low): the debug counter for art doc 1.7. */
+  postPasses(): number;
+  /** Debug: frames the High chain's AO sampled a stale depth buffer (must stay 0). */
+  postMismatchedFrames(): number;
+  /** Resolves once the post path for the current quality is built (High's chain loads lazily). */
+  postReady(): Promise<void>;
   /** Draws one frame. The caller owns the frame loop. */
   render(): void;
   /** Draw calls and triangles of the last frame. */
@@ -136,13 +143,21 @@ export function createStage(
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
   /** Post pass on: the scene is drawn linear into a target and the pass tone-maps; else the canvas. */
-  function applyPost(next: PostPipeline | null): void {
+  function applyPost(next: PostPipeline | null, wanted: PostQuality | null): void {
     post?.dispose();
     post = next;
-    if (post) {
-      post.settings.toneMap = true;
-      post.settings.encodeOutput = true;
-      post.settings.exposure = look.preset.exposure;
+    if (post && wanted) {
+      const s = post.settings;
+      const grade = look.preset.grade;
+      s.toneMap = true;
+      s.encodeOutput = true;
+      s.exposure = look.preset.exposure;
+      s.shadowTint.set(...grade.shadowTint);
+      s.highlightTint.set(...grade.highlightTint);
+      s.saturation = grade.saturation;
+      s.vignette = grade.vignette;
+      s.bloomStrength = wanted.bloomStrength;
+      s.bloomThreshold = wanted.bloomThreshold;
     }
     scene.background = post ? look.hazeLinear : look.hazeDisplay;
     // Layer 1 holds the flat L3 icons: in the main pass on Low, but after the post pass when
@@ -164,9 +179,34 @@ export function createStage(
   /** The stage clock (seconds) from `setTime`: effects derive their state from it. */
   let clock = 0;
   let quality: QualityName = 'medium';
-  const initialPost = QUALITY_PRESETS[quality].post;
   let post: PostPipeline | null = null;
-  applyPost(initialPost ? createPostPipeline(renderer, initialPost.samples) : null);
+  /** Bumped on every quality change so a chain that finishes loading late is dropped. */
+  let postToken = 0;
+  let postReady: Promise<void> = Promise.resolve();
+  /**
+   * Builds the post path for a preset. High's chain is a dynamic `import()`: until it arrives
+   * the frame is drawn through Medium's combined pass, then the chain replaces it.
+   */
+  function setPost(wanted: PostQuality | null): void {
+    const token = ++postToken;
+    if (!wanted) {
+      applyPost(null, null);
+      postReady = Promise.resolve();
+      return;
+    }
+    if (wanted.chain === 'combined') {
+      applyPost(createPostPipeline(renderer, wanted.samples), wanted);
+      postReady = Promise.resolve();
+      return;
+    }
+    applyPost(createPostPipeline(renderer, 2), wanted);
+    postReady = import('./post/highChain').then((module) => {
+      if (token !== postToken) return;
+      applyPost(module.createHighChain(renderer, wanted.samples, scene, camera.camera), wanted);
+      resize(viewportWidth, viewportHeight);
+    });
+  }
+  setPost(QUALITY_PRESETS[quality].post);
   applyShadow(QUALITY_PRESETS[quality].shadow?.size ?? null);
   decor.setQuality(QUALITY_PRESETS[quality].decor);
   fx.setBudget(QUALITY_PRESETS[quality].particles);
@@ -212,6 +252,9 @@ export function createStage(
       look.setTime(seconds);
     },
     post: () => post?.settings ?? null,
+    postPasses: () => post?.passes ?? 0,
+    postMismatchedFrames: () => post?.mismatchedFrames ?? 0,
+    postReady: () => postReady,
     render() {
       const halfW = camera.width / 2;
       const halfD = camera.groundDepth / 2;
@@ -232,8 +275,8 @@ export function createStage(
       else renderer.render(scene, camera.camera);
       // The post pass is one full-screen triangle and is counted apart (`post`), so the scene
       // budgets (terrain, soldiers) read the same on every preset.
-      frameStats.calls = info.render.calls - (post ? 1 : 0);
-      frameStats.triangles = info.render.triangles - (post ? 1 : 0);
+      frameStats.calls = info.render.calls - (post?.overhead.calls ?? 0);
+      frameStats.triangles = info.render.triangles - (post?.overhead.triangles ?? 0);
     },
     stats: () => frameStats,
     setQuality(name, cap) {
@@ -241,8 +284,7 @@ export function createStage(
       pixelRatioCap = cap;
       units.setLodThresholds(QUALITY_PRESETS[name].lod);
       look.setLowPath(name === 'low');
-      const wanted = QUALITY_PRESETS[name].post;
-      applyPost(wanted ? createPostPipeline(renderer, wanted.samples) : null);
+      setPost(QUALITY_PRESETS[name].post);
       applyShadow(QUALITY_PRESETS[name].shadow?.size ?? null);
       decor.setQuality(QUALITY_PRESETS[name].decor);
       fx.setBudget(QUALITY_PRESETS[name].particles);

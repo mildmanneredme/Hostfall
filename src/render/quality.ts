@@ -9,6 +9,17 @@ import { MOBILE_FLOOR_LOD, STANDARD_LOD, type LodThresholds } from './units/lod'
 export const QUALITY_NAMES = ['low', 'medium', 'high'] as const;
 export type QualityName = (typeof QUALITY_NAMES)[number];
 
+/**
+ * `combined` is Medium's single pass (tone map, grade, light bloom from one downsampled buffer);
+ * `full` is High's chain (GTAO, bloom, grade, SMAA), loaded on demand.
+ */
+export interface PostQuality {
+  readonly chain: 'combined' | 'full';
+  readonly samples: number;
+  readonly bloomStrength: number;
+  readonly bloomThreshold: number;
+}
+
 export interface QualityPreset {
   readonly name: QualityName;
   /** Upper bound on `devicePixelRatio` used for the canvas. */
@@ -18,7 +29,7 @@ export interface QualityPreset {
    * One combined full-screen post pass (art doc 1.7). Null on Low: no render target at all.
    * `samples` is the MSAA sample count of the scene render target.
    */
-  readonly post: { readonly samples: number } | null;
+  readonly post: PostQuality | null;
   /** Sun shadow map side in texels (art doc 1.4). Null on Low: baked light and blob shadows only. */
   readonly shadow: { readonly size: number } | null;
   /** Scenery density, LOD floor and grass window (art doc 1.10). */
@@ -41,7 +52,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
     name: 'medium',
     pixelRatioCap: 1.5,
     lod: STANDARD_LOD,
-    post: { samples: 2 },
+    post: { chain: 'combined', samples: 2, bloomStrength: 0.12, bloomThreshold: 1 },
     shadow: { size: 2048 },
     decor: { density: 1, coarseOnly: false, grass: { spacing: 0.9, n: 84 } },
     particles: 1500,
@@ -50,7 +61,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityName, QualityPreset>> = {
     name: 'high',
     pixelRatioCap: 2,
     lod: { l0: 40, l1: 16, l2: 3.5 },
-    post: { samples: 4 },
+    post: { chain: 'full', samples: 4, bloomStrength: 0.35, bloomThreshold: 1 },
     shadow: { size: 4096 },
     decor: { density: 1.5, coarseOnly: false, grass: { spacing: 0.55, n: 132 } },
     particles: 4000,

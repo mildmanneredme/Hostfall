@@ -47,3 +47,20 @@ describe('effectivePixelRatio', () => {
     expect(effectivePixelRatio(3, QUALITY_PRESETS.low, -2)).toBe(1);
   });
 });
+
+describe('post chain per preset (art doc 1.7)', () => {
+  it('has none on Low, one combined pass on Medium and the full chain on High', () => {
+    expect(QUALITY_PRESETS.low.post).toBeNull();
+    expect(QUALITY_PRESETS.medium.post?.chain).toBe('combined');
+    expect(QUALITY_PRESETS.high.post?.chain).toBe('full');
+  });
+
+  it('blooms lightly on Medium and more on High, both only above the HDR threshold', () => {
+    const medium = QUALITY_PRESETS.medium.post!;
+    const high = QUALITY_PRESETS.high.post!;
+    expect(medium.bloomStrength).toBeGreaterThan(0);
+    expect(high.bloomStrength).toBeGreaterThan(medium.bloomStrength);
+    expect(medium.bloomThreshold).toBeGreaterThanOrEqual(1);
+    expect(high.bloomThreshold).toBeGreaterThanOrEqual(1);
+  });
+});
