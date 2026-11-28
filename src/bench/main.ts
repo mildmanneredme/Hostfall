@@ -26,7 +26,11 @@ if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in b
 const mapDef = LIVE_SCENES.includes(params.scene)
   ? (MAPS.find((m) => m.id === params.map) ?? MAPS[0])
   : MAPS.find((m) => m.id === params.map);
-const stage = createStage(stageRoot, mapDef);
+const stage = createStage(
+  stageRoot,
+  mapDef,
+  params.water === undefined ? {} : { waterLevel: params.water },
+);
 stage.setQuality(params.quality, params.dpr);
 if (params.lod !== undefined) stage.units.setLodThresholds(forceLodThresholds(params.lod));
 const scene = createScene(params.scene, params.soldiers, stage.terrain.size, params.zoom);

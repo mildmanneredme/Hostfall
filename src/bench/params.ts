@@ -25,6 +25,8 @@ export interface BenchParams {
   readonly time: number | undefined;
   /** Map id (`map=open-field`); live scenes default to the first map, scripted ones to the placeholder terrain. */
   readonly map: string | undefined;
+  /** World y of a water plane over the map (`water=`), to see the water shader; none by default. */
+  readonly water: number | undefined;
   /** Start straight away; `autostart=0` waits for the Start button. */
   readonly autostart: boolean;
 }
@@ -81,6 +83,7 @@ export function parseBenchParams(search: string): BenchParams {
     dpr: dpr > 0 ? dpr : undefined,
     time: q.get('time') === null ? undefined : Math.max(0, number(q.get('time'), 0)),
     map: q.get('map') ?? undefined,
+    water: q.get('water') === null ? undefined : number(q.get('water'), 0),
     autostart: q.get('autostart') !== '0',
   };
 }

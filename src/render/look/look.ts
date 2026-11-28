@@ -6,6 +6,8 @@ import {
   LinearFilter,
   RGBAFormat,
   type ShaderMaterial,
+  Matrix4,
+  type Texture,
   UnsignedByteType,
   Vector3,
   Vector4,
@@ -30,6 +32,10 @@ export interface LookUniforms {
   readonly uBounce: IUniform<Vector3>;
   /** Baked sun visibility (r) and ambient occlusion (g) over the whole map. */
   readonly uLightTex: IUniform<DataTexture>;
+  /** Sun shadow map: depth texture, world to sun clip matrix, and params (see lightingGlsl). */
+  readonly uShadowMap: IUniform<Texture | null>;
+  readonly uShadowMatrix: IUniform<Matrix4>;
+  readonly uShadowParams: IUniform<Vector4>;
 }
 
 export interface Look {
@@ -47,6 +53,8 @@ export interface Look {
   /** Low path (art doc 1.3): cheap wrap lighting and hemisphere ambient, no cubemap or GGX. */
   setLowPath(on: boolean): void;
   readonly lowPath: boolean;
+  /** Shadow filter: 3x3 taps on High, 2x2 otherwise. Recompiles bound materials on change. */
+  setShadowFilter(high: boolean): void;
   /** Replaces the baked light texture (the default is fully lit and unoccluded). */
   setLightBake(bake: LightBake): void;
   /** Sets the time that drives drifting cloud shadows. No allocation. */
@@ -129,6 +137,9 @@ export function createLook(mapSize: number, options: LookOptions = {}): Look {
     },
     uBounce: { value: v3(preset.skyGround) },
     uLightTex: { value: lightTexture(1, new Uint8Array([255, 255, 0, 255])) },
+    uShadowMap: { value: null },
+    uShadowMatrix: { value: new Matrix4() },
+    uShadowParams: { value: new Vector4(0, 0, 0, 0) },
   };
   const defines: Record<string, string> = {};
   const bound = new Set<ShaderMaterial>();
@@ -147,6 +158,12 @@ export function createLook(mapSize: number, options: LookOptions = {}): Look {
       (this as { lowPath: boolean }).lowPath = on;
       if (on) defines['LOOK_LOW'] = '';
       else delete defines['LOOK_LOW'];
+      for (const m of bound) m.needsUpdate = true;
+    },
+    setShadowFilter(high) {
+      if (high === 'SHADOW_HIGH' in defines) return;
+      if (high) defines['SHADOW_HIGH'] = '';
+      else delete defines['SHADOW_HIGH'];
       for (const m of bound) m.needsUpdate = true;
     },
     hazeLinear: new Color().setRGB(...preset.hazeColour),
