@@ -1,6 +1,7 @@
 import { Color, Scene, WebGLRenderer } from 'three';
 import { GameCamera } from './camera';
 import { createTerrain, type Terrain } from './terrain/terrain';
+import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import { createTestField } from './terrain/heightField';
 
 export interface RenderStats {
@@ -13,6 +14,7 @@ export interface RenderStats {
 export interface Stage {
   readonly camera: GameCamera;
   readonly terrain: Terrain;
+  readonly units: UnitRenderer;
   /** Draws one frame. The caller owns the frame loop. */
   render(): void;
   /** Draw calls and triangles of the last frame. */
@@ -40,6 +42,12 @@ export function createStage(container: HTMLElement): Stage {
   // Placeholder map until real maps arrive in M3-T1.
   const terrain = createTerrain(createTestField());
   scene.add(terrain.group);
+  const units = createUnitRenderer({
+    heightTexture: terrain.heightTexture,
+    samples: terrain.samples,
+    cellSize: terrain.cellSize,
+  });
+  scene.add(units.group);
   const camera = new GameCamera({ width: terrain.size, depth: terrain.size });
 
   function resize(width: number, height: number): void {
@@ -64,6 +72,7 @@ export function createStage(container: HTMLElement): Stage {
   return {
     camera,
     terrain,
+    units,
     render() {
       renderer.render(scene, camera.camera);
       frameStats.calls = info.render.calls;
@@ -72,6 +81,7 @@ export function createStage(container: HTMLElement): Stage {
     stats: () => frameStats,
     dispose() {
       observer.disconnect();
+      units.dispose();
       terrain.dispose();
       renderer.dispose();
       canvas.remove();

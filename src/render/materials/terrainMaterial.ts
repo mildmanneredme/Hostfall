@@ -1,23 +1,15 @@
 import { type DataTexture, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { HEIGHT_GLSL } from './heightSampling';
 
 /** Direction towards the sun, shared by every lit material so shading agrees. */
 export const SUN_DIRECTION = new Vector3(-0.6, 0.55, 0.45).normalize();
 
 const vertexShader = /* glsl */ `
-uniform sampler2D uHeight;
-uniform vec2 uSamples;   // samples per side as (n, n)
+${HEIGHT_GLSL}
 uniform float uCellSize; // metres between samples
-uniform float uMapSize;  // metres
 
 varying vec3 vWorld;
 varying vec3 vNormal;
-
-// Height in metres at a world position; the texture holds one sample per texel
-// centre, so map x in [0, uMapSize] onto texel centres.
-float heightAt(vec2 xz) {
-  vec2 t = clamp(xz / uMapSize, 0.0, 1.0) * (uSamples - 1.0) + 0.5;
-  return texture2D(uHeight, t / uSamples).r;
-}
 
 void main() {
   // The chunk geometry is a flat grid whose vertices already carry world x and z.

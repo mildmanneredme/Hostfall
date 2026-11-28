@@ -1,22 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-interface DebugCamera {
-  centreX: number;
-  centreZ: number;
-  width: number;
-  maxViewWidth(): number;
-  panTo(x: number, z: number): void;
-  setWidth(w: number): void;
-}
-
-declare global {
-  interface Window {
-    hostfall?: { camera: DebugCamera };
-  }
-}
-
 test('terrain renders in 4 or fewer draw calls', async ({ page }) => {
-  await page.goto('/?debug');
+  // No soldiers, so the count is terrain only.
+  await page.goto('/?debug&n=0');
   const stage = page.locator('#stage');
   await expect(stage).toHaveAttribute('data-draw-calls', /^[1-9]\d*$/);
   const calls = Number(await stage.getAttribute('data-draw-calls'));

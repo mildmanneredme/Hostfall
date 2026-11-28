@@ -25,6 +25,9 @@ export interface Terrain {
   /** Height texture for other shaders (units sample it in M1-T2). */
   readonly heightTexture: DataTexture;
   readonly size: number;
+  /** Heightmap samples per side and metres between them, for shaders that sample it. */
+  readonly samples: number;
+  readonly cellSize: number;
   /** CPU height lookup in metres. */
   heightAt(x: number, z: number): number;
   dispose(): void;
@@ -108,6 +111,8 @@ export function createTerrain(field: HeightField): Terrain {
     group,
     heightTexture,
     size,
+    samples: field.samples,
+    cellSize: field.cellSize,
     heightAt: (x, z) => sampleHeight(field, x, z),
     dispose() {
       for (const g of geometries) g.dispose();
