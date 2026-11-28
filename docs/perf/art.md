@@ -67,6 +67,22 @@ five runs of 6 to 20 s: 305k, 434k, 474k, 577k and 577k (maximum). The worst see
 about 4% under the 600k limit. That is little headroom: the cut order in art doc 1.10 is the
 first lever if a later task raises it.
 
+### Phone viewports (10,000 soldiers, 5 s measured, software GL)
+
+Baseline is [M1.md](M1.md) section 2 for the same viewport. Calls and triangles are maxima.
+Phone high-quality rows were not re-run: High is a desktop preset.
+
+| Viewport | Scene | Preset | Baseline calls / tris | Now calls / tris | Budget |
+| --- | --- | --- | --- | --- | --- |
+| 844x390 | clash `battle` | Low | 8 / 29.6k | 13 / 43.7k | 300k |
+| 844x390 | clash `battle` | Medium | 8 / 29.6k | 14 / 109.8k | 600k |
+| 844x390 | pan | Low | 8 / 27.2k | 15 / 71.6k | 300k |
+| 844x390 | pan | Medium | 8 / 42.4k | 19 / 304.0k | 600k |
+| 390x844 | clash `battle` | Low | 5 / 18.6k | 15 / 50.7k | 300k |
+| 390x844 | clash `battle` | Medium | 5 / 18.6k | 16 / 153.9k | 600k |
+| 390x844 | pan | Low | 8 / 31.6k | 15 / 60.4k | 300k |
+| 390x844 | pan | Medium | 8 / 31.6k | 16 / 178.9k | 600k |
+
 Clash at 2,000 soldiers for comparison: Medium `battle` 91k, `fit` 53k; Low `battle` 25k, `fit`
 40k.
 
@@ -77,12 +93,15 @@ Clash at 2,000 soldiers for comparison: Medium `battle` 91k, `fit` 53k; Low `bat
 | Entry bundle, gzipped | about 212 KB of 250 KB (the glTF importer adds about 14 KB of three classes) |
 | High post chain chunk (lazy) | about 50 KB gz |
 | glTF importer chunk (lazy, only when a manifest lists a model) | about 32 KB gz |
-| Light bake at load (`stage.info().lightBakeMs`), software GL on a cloud CPU | Low 1.14 s, Medium 1.17 s, High 1.22 s |
+| Light bake at load (`stage.info().lightBakeMs`), software GL on a cloud CPU | before: Low 1.14 s, Medium 1.17 s, High 1.22 s; after (2 m texels): about 0.32 to 0.34 s on every preset |
 
-**Risk:** art doc 1.10 asks for the bake to take under 300 ms on the mobile reference. The
-bake is JavaScript on the main thread, and this container takes about four times that. A phone
-may be faster or slower; nobody has measured it. If a phone is over, move the bake into a worker
-or bake at build time (M12-T1). Until then it blocks the first frame.
+**Bake cost.** Art doc 1.10 asks for under 300 ms on the mobile reference (for a Medium map,
+off the critical path where possible). The bake is JavaScript on the main thread before the first
+frame. It now runs at 2 m texels (the terrain and canopy source data is 2 m), a quarter of the
+work; the decision is in [decisions.md](../decisions.md). On the cloud container it dropped from
+about 1.15 s to about 0.33 s, which is still on the critical path and a little over 300 ms here.
+A phone may be faster or slower and nobody has measured it. If a phone is still over, move the
+bake into a worker or bake at build time (M12-T1).
 
 ## 5. Known gaps
 
@@ -90,7 +109,7 @@ or bake at build time (M12-T1). Until then it blocks the first frame.
 - Some squads start under tree canopy on the live map, which hides them and their dust.
 - Impostors lose the per-soldier tint jitter.
 - Imported models ignore textures (colour only); no real AI-generated model is in yet.
-- The light bake runs on the main thread (above).
+- The light bake still runs on the main thread, before the first frame (above).
 - Bloom on the embers and High's AO were seen only on software GL.
 
 ## 6. Run list for the product owner

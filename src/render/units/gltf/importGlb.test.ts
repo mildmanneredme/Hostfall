@@ -174,7 +174,10 @@ describe('static glTF import', () => {
 });
 
 /** A 2 m tube of 6 segments on two bones; clips bend the upper bone. */
-function skinnedTube(): { scene: Group; animations: AnimationClip[] } {
+function skinnedTube(options: { nested?: boolean; attachment?: boolean } = {}): {
+  scene: Group;
+  animations: AnimationClip[];
+} {
   const geo = new CylinderGeometry(0.2, 0.2, 2, 12, 6, false);
   geo.translate(0, 1, 0);
   const count = geo.getAttribute('position').count;
@@ -193,10 +196,29 @@ function skinnedTube(): { scene: Group; animations: AnimationClip[] } {
   upper.position.y = 1;
   root.add(upper);
   const mesh = new SkinnedMesh(geo, new MeshStandardMaterial({ name: 'team_cloth' }));
-  mesh.add(root);
-  mesh.bind(new Skeleton([root, upper]));
   const scene = new Group();
-  scene.add(mesh);
+  if (options.nested) {
+    // The mesh sits inside a group while its armature is a sibling of that group.
+    const meshGroup = new Group();
+    meshGroup.add(mesh);
+    scene.add(meshGroup);
+    scene.add(root);
+    scene.updateMatrixWorld(true);
+    mesh.bind(new Skeleton([root, upper]));
+  } else {
+    mesh.add(root);
+    mesh.bind(new Skeleton([root, upper]));
+    scene.add(mesh);
+  }
+  if (options.attachment) {
+    // A rigid prop (a weapon or helmet) on the upper bone, standing above the tube.
+    const prop = new Mesh(
+      new BoxGeometry(0.3, 0.3, 0.3),
+      new MeshStandardMaterial({ name: 'metal' }),
+    );
+    prop.position.y = 1;
+    upper.add(prop);
+  }
   const bend = (angle: number): QuaternionKeyframeTrack =>
     new QuaternionKeyframeTrack(
       `${upper.uuid}.quaternion`,
@@ -256,5 +278,32 @@ describe('authored clips from a skeleton', () => {
     );
     expect(d).toBeGreaterThan(0.1);
     for (const v of set.l1.frames) expect(Number.isFinite(v)).toBe(true);
+  });
+
+  /** How far the topmost vertex of L0 moves between the rest pose and the last walk frame. */
+  async function topTravel(options: { nested?: boolean; attachment?: boolean }): Promise<number> {
+    const { scene, animations } = skinnedTube(options);
+    const set = await buildUnitSetFromScene(scene, animations, { height: 2 });
+    expect(set.report.clips).toBe('authored');
+    const n = set.l0.vertexCount;
+    let top = 0;
+    for (let v = 0; v < n; v++) {
+      if (set.l0.positions[v * 3 + 1]! > set.l0.positions[top * 3 + 1]!) top = v;
+    }
+    const walk = set.l0.clips[1]!;
+    const last = walk.start + walk.frames - 1;
+    return Math.hypot(
+      set.l0.frames[(last * n + top) * 3]! - set.l0.positions[top * 3]!,
+      set.l0.frames[(last * n + top) * 3 + 1]! - set.l0.positions[top * 3 + 1]!,
+      set.l0.frames[(last * n + top) * 3 + 2]! - set.l0.positions[top * 3 + 2]!,
+    );
+  }
+
+  it('animates a skinned mesh whose armature is a sibling of its group', async () => {
+    expect(await topTravel({ nested: true })).toBeGreaterThan(0.1);
+  });
+
+  it('moves a rigid prop attached to an animated bone with the bone', async () => {
+    expect(await topTravel({ attachment: true })).toBeGreaterThan(0.2);
   });
 });

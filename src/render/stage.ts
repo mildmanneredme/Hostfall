@@ -10,7 +10,7 @@ import { createOrderLines, type OrderLines } from './units/orderLines';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize, sampleHeight } from './terrain/heightField';
-import { bakeLight } from './terrain/lightBake';
+import { bakeLight, GAME_TEXEL_METRES } from './terrain/lightBake';
 import { createPostPipeline, type PostPipeline } from './post/postPipeline';
 import { loadUnitModels, type UnitModelReport } from './units/manifest';
 import { createSunShadow, type SunShadow } from './look/shadows';
@@ -120,6 +120,7 @@ export function createStage(
   });
   look.setLightBake(
     bakeLight(field, look.preset.sunDirection, {
+      texelMetres: GAME_TEXEL_METRES,
       extraHeight: canopyHeights(thinSet(decorSet, LOWEST_DECOR_DENSITY)),
     }),
   );
