@@ -65,8 +65,8 @@ interface KindState {
   count: number;
 }
 
-/** Terrain relief shifts scenery on screen by up to about this many ground metres along z. */
-const CULL_ALLOWANCE = 14;
+/** Ground relief (up to ~34 m) plus a tall crown (11 m), seen at the 55 degree camera pitch, shift scenery on screen by up to about 30 ground metres along z. */
+const CULL_ALLOWANCE = 30;
 const CULL_PAD_FRACTION = 0.25;
 
 const MATERIAL_SETTINGS: Record<DecorKind, { roughness: number; sway: number }> = {
