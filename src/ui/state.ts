@@ -14,6 +14,7 @@ export const simStats = signal({
   writeMs: 0,
   paused: false,
   speed: 1,
+  systems: '',
 });
 
 export const debugStats = signal({

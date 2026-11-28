@@ -23,12 +23,16 @@ test('worker sim ticks and the overlay shows its timings', async ({ page }) => {
 });
 
 test('main thread keeps drawing while the worker is artificially slow', async ({ page }) => {
-  // 400 ms per tick is four times the tick budget: the sim crawls, the page must not.
+  // Reference: how long 30 frames take on this machine with a healthy worker.
+  await page.goto('/?debug&n=2000');
+  await expect(page.getByTestId('debug-stats')).toContainText('2000 soldiers');
+  const baseline = await frames(page, 30);
+  // 400 ms per tick is four times the tick budget: the sim crawls, the page must not. The
+  // limit is relative because shared CI runners draw with software GL on two cores.
   await page.goto('/?debug&n=2000&slowSim=400');
   await expect(page.getByTestId('debug-stats')).toContainText('2000 soldiers');
   const ms = await frames(page, 30);
-  // 30 frames take well under a second even though a single tick takes 400 ms.
-  expect(ms).toBeLessThan(3000);
+  expect(ms).toBeLessThan(baseline * 2.5 + 1000);
   const t0 = await page.evaluate(() => window.hostfall!.bridge.latest()?.tick ?? 0);
   await page.waitForTimeout(1500);
   const t1 = await page.evaluate(() => window.hostfall!.bridge.latest()?.tick ?? 0);

@@ -22,6 +22,8 @@ export type SnapshotListener = (reader: SnapshotReader, ui: UiDelta) => void;
 export interface SimBridge {
   /** Resolves with the scenario's real soldier count once the worker has built it. */
   readonly ready: Promise<{ soldiers: number; squads: number }>;
+  /** Profiler slot names (commands, systems in order, compact), once ready. */
+  systemNames(): readonly string[];
   onSnapshot(listener: SnapshotListener): void;
   send(command: Command): void;
   setPaused(paused: boolean): void;
@@ -35,6 +37,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
   const worker = new Worker(new URL('./simWorker.ts', import.meta.url), { type: 'module' });
   const listeners: SnapshotListener[] = [];
   let latest: UiDelta | null = null;
+  let systemNames: readonly string[] = [];
   let resolveReady!: (info: { soldiers: number; squads: number }) => void;
   const ready = new Promise<{ soldiers: number; squads: number }>((r) => (resolveReady = r));
 
@@ -45,6 +48,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
   worker.onmessage = (event: MessageEvent<FromWorker>) => {
     const m = event.data;
     if (m.type === 'ready') {
+      systemNames = m.systemNames;
       resolveReady({ soldiers: m.soldiers, squads: m.squads });
       return;
     }
@@ -66,6 +70,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
 
   return {
     ready,
+    systemNames: () => systemNames,
     onSnapshot: (listener) => void listeners.push(listener),
     send: (command) => post({ type: 'command', command }),
     setPaused: (paused) => post({ type: 'pause', paused }),

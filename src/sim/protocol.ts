@@ -40,10 +40,18 @@ export interface UiDelta {
   /** Milliseconds the worker spent writing the last snapshot. */
   readonly writeMs: number;
   readonly hash: number;
+  /** Moving average of milliseconds per profiler slot, in the order of `ready.systemNames`. */
+  readonly systemMs: readonly number[];
 }
 
 export type FromWorker =
-  | { readonly type: 'ready'; readonly soldiers: number; readonly squads: number }
+  | {
+      readonly type: 'ready';
+      readonly soldiers: number;
+      readonly squads: number;
+      /** Profiler slot names: commands, each system in order, compact. */
+      readonly systemNames: readonly string[];
+    }
   | {
       readonly type: 'snapshot';
       readonly buffer: ArrayBuffer;

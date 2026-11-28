@@ -19,6 +19,9 @@ export function FpsCounter() {
         {s.writeMs.toFixed(1)} ms · x{s.speed}
         {s.paused ? ' · paused' : ''}
       </div>
+      <div class="debug-line" data-testid="debug-systems">
+        {s.systems}
+      </div>
       <div class="debug-line" data-testid="debug-writes">
         {d.snapshotWrites} instance writes ({d.writesPerSecond.toFixed(1)}/s)
       </div>

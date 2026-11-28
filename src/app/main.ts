@@ -37,6 +37,18 @@ let lastSnapshotAt = 0;
 let feedHeld = false;
 let stepWaiter: (() => void) | null = null;
 
+/** "move 0.08 · script 0.01": per-system moving averages, skipping the ones near zero. */
+function systemLine(ms: readonly number[]): string {
+  const names = bridge.systemNames();
+  let out = '';
+  for (let i = 0; i < ms.length; i++) {
+    const v = ms[i] as number;
+    if (v < 0.005) continue;
+    out += `${out ? ' · ' : ''}${names[i] ?? i} ${v.toFixed(2)}`;
+  }
+  return out;
+}
+
 bridge.onSnapshot((reader, ui) => {
   simStats.value = {
     tick: ui.tick,
@@ -45,6 +57,7 @@ bridge.onSnapshot((reader, ui) => {
     writeMs: ui.writeMs,
     paused: ui.paused,
     speed: ui.speed,
+    systems: systemLine(ui.systemMs),
   };
   if (feedHeld && !stepWaiter) return;
   const now = performance.now();

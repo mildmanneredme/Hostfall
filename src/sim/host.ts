@@ -1,5 +1,13 @@
 import { createSnapshotBuffer, SnapshotWriter } from './snapshot';
-import { clearFreshFlags, createSim, simHash, stepSim, submit, writeWorldSnapshot } from './core';
+import {
+  clearFreshFlags,
+  createSim,
+  enableProfiler,
+  simHash,
+  stepSim,
+  submit,
+  writeWorldSnapshot,
+} from './core';
 import { setupMarch } from './scenarios/march';
 import { POOL_SIZE, SPEEDS, type FromWorker, type ToWorker, type UiDelta } from './protocol';
 import type { Sim } from './core';
@@ -56,12 +64,21 @@ export class SimHost {
         const mapSize = message.mapSize;
         const sim = createSim({ seed: message.seed, mapX: mapSize * 256, mapZ: mapSize * 256 });
         const info = setupMarch(sim, message.soldiers, mapSize);
+        const profiler = enableProfiler(sim, this.now);
         this.sim = sim;
         this.slowMs = message.slowMs;
         this.nextAt = 0;
         this.pool.length = 0;
         for (let i = 0; i < POOL_SIZE; i++) this.pool.push(createSnapshotBuffer());
-        this.post({ type: 'ready', soldiers: info.soldiers, squads: info.squads }, []);
+        this.post(
+          {
+            type: 'ready',
+            soldiers: info.soldiers,
+            squads: info.squads,
+            systemNames: profiler.names.slice(),
+          },
+          [],
+        );
         break;
       }
       case 'command':
@@ -137,6 +154,7 @@ export class SimHost {
     // fresh flags stay set until one is delivered.
     if (!sim || !buffer) return;
     const t0 = this.now();
+    // A transferred buffer is a new object each trip, so its DataView cannot be reused.
     const writer = new SnapshotWriter(buffer);
     writeWorldSnapshot(sim.world, writer);
     writer.finish();
@@ -152,7 +170,7 @@ export class SimHost {
     d.tickMsMax = this.maxMs;
     d.writeMs = this.writeMs;
     d.hash = sim.world.tick % 50 === 0 ? simHash(sim) : d.hash;
-    const ui: UiDelta = { ...d };
+    const ui: UiDelta = { ...d, systemMs: sim.profiler ? sim.profiler.mean.slice() : [] };
     this.post({ type: 'snapshot', buffer, tick: sim.world.tick, ui }, [buffer]);
   }
 }
