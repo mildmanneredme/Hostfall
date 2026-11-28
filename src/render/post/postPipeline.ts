@@ -172,6 +172,8 @@ export interface PostPipeline {
   readonly passes: number;
   /** Draw calls and triangles the post passes added to the renderer's counters last frame. */
   readonly overhead: Readonly<PostOverhead>;
+  /** Debug: frames whose depth buffer was not the one the AO pass samples (High only; always 0). */
+  readonly mismatchedFrames?: number;
   /** Resizes the render targets to the drawing buffer. Call after the renderer is resized. */
   resize(): void;
   /**

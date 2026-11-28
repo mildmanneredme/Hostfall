@@ -121,9 +121,13 @@ export function createHighChain(
     'tScene',
   );
   const smaa = new SMAAPass();
+  smaa.needsSwap = false;
   // Depth only: normals come from it, so the units' own shaders never meet an override material.
-  // The scene always renders into the composer's read buffer: only the grade and SMAA passes
-  // swap buffers, so the swaps cancel each frame and this depth texture stays the scene's.
+  // The scene always renders into the composer's read buffer. GTAO (which copies the frame into
+  // the write buffer) and the grade pass swap buffers; SMAA draws to the canvas, so it must not
+  // swap, or the odd count would alternate the read buffer and GTAO would sample the previous
+  // frame's depth every other frame. With two swaps the read buffer returns to where it started,
+  // so this depth texture stays the scene's (`mismatchedFrames` checks it each frame).
   gtao.setGBuffer(composer.readBuffer.depthTexture ?? depthTexture);
   // The pass allocated its own normal target in the constructor; free it, it is never drawn.
   (gtao as unknown as { normalRenderTarget: WebGLRenderTarget }).normalRenderTarget.dispose();
@@ -149,6 +153,7 @@ export function createHighChain(
   let width = 0;
   let height = 0;
   let passes = 0;
+  let mismatchedFrames = 0;
 
   function resize(): void {
     renderer.getDrawingBufferSize(sizeVec);
@@ -166,6 +171,9 @@ export function createHighChain(
       return passes;
     },
     overhead,
+    get mismatchedFrames() {
+      return mismatchedFrames;
+    },
     resize,
     render(sceneToDraw, cameraToUse) {
       void sceneToDraw;
@@ -179,6 +187,8 @@ export function createHighChain(
       bloom.strength = settings.bloomStrength;
       bloom.threshold = settings.bloomThreshold;
       bloom.enabled = settings.bloomStrength > 0;
+      // The scene is about to render into the read buffer: GTAO must hold that buffer's depth.
+      if (composer.readBuffer.depthTexture !== gtao.depthTexture) mismatchedFrames++;
       composer.render(0);
       overhead.calls = renderer.info.render.calls - mark.calls;
       overhead.triangles = renderer.info.render.triangles - mark.triangles;
