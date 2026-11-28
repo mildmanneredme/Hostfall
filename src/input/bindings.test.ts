@@ -275,6 +275,24 @@ describe('keyboard wiring', () => {
     r.dispose();
   });
 
+  it('keeps pan actions apart when one code is bound with different modifiers', () => {
+    const r = rig();
+    r.bindings.rebind('panRight', ['Shift+KeyA']);
+    r.press('KeyA');
+    expect(r.camera.setKeyPan).toHaveBeenLastCalledWith(-1, 0);
+    r.release('KeyA');
+    r.press('KeyA', { shiftKey: true });
+    expect(r.camera.setKeyPan).toHaveBeenLastCalledWith(1, 0);
+    r.dispose();
+  });
+
+  it('zooms in on the shifted plus key too', () => {
+    const r = rig();
+    r.press('Equal', { shiftKey: true });
+    expect(r.camera.stepZoom).toHaveBeenCalledWith(-1);
+    r.dispose();
+  });
+
   it('honours a remap', () => {
     const r = rig();
     r.bindings.rebind('pause', ['KeyP']);

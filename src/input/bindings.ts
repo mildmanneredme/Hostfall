@@ -52,7 +52,7 @@ export const DEFAULT_BINDINGS: BindingTable = {
   panRight: ['KeyD', 'ArrowRight'],
   panUp: ['KeyW', 'ArrowUp'],
   panDown: ['KeyS', 'ArrowDown'],
-  zoomIn: ['Equal', 'NumpadAdd', 'PageUp'],
+  zoomIn: ['Equal', 'Shift+Equal', 'NumpadAdd', 'PageUp'],
   zoomOut: ['Minus', 'NumpadSubtract', 'PageDown'],
   attackMove: ['KeyA'],
   hold: ['KeyH'],

@@ -25,11 +25,16 @@ function typing(e: KeyboardEvent): boolean {
 /** Wires the keyboard to the bindings table. Returns a disposer. */
 export function attachKeyboard(options: KeyboardOptions, target: Window = window): () => void {
   const { bindings, camera } = options;
-  // Held pan keys by code, tracked per attachment and only for codes a pan action uses.
-  const held = new Set<string>();
+  // Held pan keys by physical code, each with the pan actions its chord resolved to when it went
+  // down, so two actions sharing a code under different modifiers stay apart.
+  const held = new Map<string, ActionId[]>();
   const axis = (neg: ActionId, pos: ActionId): number => {
-    const down = (a: ActionId): boolean => bindings.codes(a).some((c) => held.has(c));
-    return (down(pos) ? 1 : 0) - (down(neg) ? 1 : 0);
+    let n = 0;
+    for (const actions of held.values()) {
+      if (actions.includes(pos)) n++;
+      if (actions.includes(neg)) n--;
+    }
+    return Math.max(-1, Math.min(1, n));
   };
   const sync = (): void => {
     camera.setKeyPan(axis('panLeft', 'panRight'), axis('panUp', 'panDown'));
@@ -46,7 +51,7 @@ export function attachKeyboard(options: KeyboardOptions, target: Window = window
         case 'panRight':
         case 'panUp':
         case 'panDown':
-          held.add(e.code);
+          held.set(e.code, [...(held.get(e.code) ?? []).filter((a) => a !== action), action]);
           sync();
           handled = true;
           break;
