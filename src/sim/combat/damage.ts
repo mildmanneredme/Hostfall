@@ -8,10 +8,12 @@ import {
   killSoldier,
   NONE,
   ORDER_RING,
+  pushFx,
   type World,
 } from '../core/world';
 import { heightAt } from '../nav';
 import type { Combat } from './targeting';
+import { FxKind } from '../snapshot';
 import { WeaponKindId } from './units';
 
 /**
@@ -173,6 +175,8 @@ export function damageSystem(w: World, c: Combat): void {
       rank: q.vet[id] as number,
     });
     const dealt = pool;
+    if (ranged) pushFx(w, FxKind.Shot, q.owner[id] as number, id, dealt, ax, az, tx, tz);
+    pushFx(w, FxKind.Hit, q.owner[id] as number, id, dealt, tx, tz);
 
     // Spend it on the soldiers nearest the attacker, one at a time.
     const d2 = c.scratch;
@@ -204,6 +208,15 @@ export function damageSystem(w: World, c: Combat): void {
           d2[best] = d2[left - 1] as number;
           d2[left - 1] = DONE;
         }
+        pushFx(
+          w,
+          FxKind.Death,
+          q.owner[t] as number,
+          id,
+          0,
+          s.posX[idx] as number,
+          s.posZ[idx] as number,
+        );
         killSoldier(w, idx);
         left--;
       } else {

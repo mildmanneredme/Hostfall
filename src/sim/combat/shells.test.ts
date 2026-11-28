@@ -11,6 +11,15 @@ import { buildNavGrid } from '../nav/grid';
 import { createMovement, placeSquad, registerMovement } from '../nav/movement';
 import { createCombat, registerCombat, type Combat } from './targeting';
 import { createUnitTable } from './units';
+import { writeWorldSnapshot } from '../core/snapshotOut';
+import {
+  createSnapshotBuffer,
+  FxKind,
+  MAX_FX,
+  MAX_SOLDIERS,
+  SnapshotReader,
+  SnapshotWriter,
+} from '../snapshot';
 
 const Q = 256;
 const GUARD = 0;
@@ -144,5 +153,49 @@ describe('shells', () => {
       return hashWorld(r.sim.world);
     };
     expect(build()).toBe(build());
+  });
+});
+
+describe('presentation events', () => {
+  it('queues launch, impact, hit-free blast deaths and drains into a snapshot', () => {
+    const r = rig();
+    r.add(0, MORTAR, 60, 100, Stance.Hold, 6);
+    r.add(1, GUARD, 90, 100, Stance.Passive, 6);
+    const seen = new Set<number>();
+    const buffer = createSnapshotBuffer(MAX_SOLDIERS, MAX_FX);
+    const writer = new SnapshotWriter(buffer, MAX_FX);
+    for (let t = 0; t < 400; t++) {
+      stepSim(r.sim);
+      const queued = r.sim.world.fx.count;
+      writeWorldSnapshot(r.sim.world, writer);
+      const bytes = writer.finish();
+      expect(r.sim.world.fx.count).toBe(0); // drained
+      const reader = new SnapshotReader(buffer.slice(0, bytes));
+      expect(reader.fxCount).toBe(queued);
+      for (let i = 0; i < reader.fxCount; i++) {
+        seen.add(reader.fxKind(i));
+        if (reader.fxKind(i) === FxKind.ShellLaunch) {
+          expect(reader.fxX(i)).toBeCloseTo(60, 0);
+          expect(reader.fxX2(i)).toBeCloseTo(90, 0);
+        }
+      }
+    }
+    expect(seen.has(FxKind.ShellLaunch)).toBe(true);
+    expect(seen.has(FxKind.ShellImpact)).toBe(true);
+    expect(seen.has(FxKind.Death)).toBe(true);
+  });
+
+  it('direct fire queues a shot and a hit per volley', () => {
+    const r = rig();
+    r.add(0, 1, 80, 100, Stance.Hold, 12);
+    r.add(1, GUARD, 80, 88, Stance.Passive, 6);
+    const kinds = new Set<number>();
+    for (let t = 0; t < 40; t++) {
+      stepSim(r.sim);
+      for (let i = 0; i < r.sim.world.fx.count; i++) kinds.add(r.sim.world.fx.kind[i] as number);
+      r.sim.world.fx.count = 0;
+    }
+    expect(kinds.has(FxKind.Shot)).toBe(true);
+    expect(kinds.has(FxKind.Hit)).toBe(true);
   });
 });

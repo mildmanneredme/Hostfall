@@ -235,3 +235,10 @@ Interim numbers under the product owner's standing delegation; change freely in 
 - Friendly fire is on: every soldier inside the radius is hurt, whoever owns it.
 - Deploy: an artillery squad counts up while it has no orders and resets as soon as it has any (pursuit moves included). It fires once the count reaches the unit's `deployTicks`, then every cooldown, only at targets between its minimum range and range.
 - Landing is two-phase: hit points first, reaping after, because the soldier hash is only valid until soldiers are removed.
+
+## Presentation events in the snapshot (M5-T5, sim side)
+
+- The snapshot gains an event section after the soldiers: `fxEvents` records of 24 bytes (`FxKind`: Shot, Hit, Death, ShellLaunch, ShellImpact), at most 512 per snapshot; extra events in a busy tick are dropped, not queued. `shellEvents` in the header counts the shell launches and impacts among them. Layout and kinds are documented in `src/sim/snapshot.ts`.
+- Events are queued by the combat systems in `world.fx` and drained when the snapshot is written. They are presentation only: nothing reads them back and they are not hashed.
+- Events are per volley, not per soldier: one Shot and one Hit per squad attack, one Death per kill. Renderers fan these out into pooled particles.
+- Morale and squad strength bars are not in this change: morale does not exist in the sim until M7 (faction state). Banner health can be derived from soldier counts per squad until then.

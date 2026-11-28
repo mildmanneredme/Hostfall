@@ -8,12 +8,14 @@ import {
   MAX_SHELLS,
   MAX_SQUADS,
   NONE,
+  pushFx,
   removeShell,
   type World,
 } from '../core/world';
 import { HASH_SHIFT } from '../nav';
 import type { Combat } from './targeting';
 import { TYPE_VS_ARMOUR } from './damage';
+import { FxKind } from '../snapshot';
 import { WeaponKindId } from './units';
 
 /**
@@ -62,6 +64,15 @@ function land(w: World, c: Combat): void {
     const x = sh.targetX[i] as number;
     const z = sh.targetZ[i] as number;
     removeShell(w, i);
+    pushFx(
+      w,
+      FxKind.ShellImpact,
+      sh.owner[i] as number,
+      NONE,
+      Math.trunc((radius * 10) / 256),
+      x,
+      z,
+    );
     const c0 = Math.max(0, Math.min(h.cols - 1, (x - radius) >> HASH_SHIFT));
     const c1 = Math.max(0, Math.min(h.cols - 1, (x + radius) >> HASH_SHIFT));
     const r0 = Math.max(0, Math.min(h.rows - 1, (z - radius) >> HASH_SHIFT));
@@ -101,7 +112,18 @@ function reap(w: World, c: Combat): void {
     const id = w.squadOrder[n] as number;
     const first = q.first[id] as number;
     for (let i = first + (q.count[id] as number) - 1; i >= first; i--) {
-      if (s.hp[i] === 0) killSoldier(w, i);
+      if (s.hp[i] === 0) {
+        pushFx(
+          w,
+          FxKind.Death,
+          q.owner[id] as number,
+          NONE,
+          0,
+          s.posX[i] as number,
+          s.posZ[i] as number,
+        );
+        killSoldier(w, i);
+      }
     }
     if ((q.count[id] as number) === 0) c.doomed[doomed++] = id;
   }
@@ -141,6 +163,17 @@ function fire(w: World, c: Combat): void {
     const dz = tz - az;
     const d = isqrt(dx * dx + dz * dz);
     if (d < (u.minRange[ut] as number) || d > (u.range[ut] as number)) continue;
+    pushFx(
+      w,
+      FxKind.ShellLaunch,
+      q.owner[id] as number,
+      id,
+      u.flight[ut] as number,
+      ax,
+      az,
+      tx,
+      tz,
+    );
     addShell(w, ut, q.owner[id] as number, ax, az, tx, tz, Math.max(1, u.flight[ut] as number));
   }
 }
