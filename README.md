@@ -5,9 +5,22 @@ factions, squad-level control, battles of up to 10,000 soldiers, modern 3D art
 seen through a classic fixed top-down RTS camera, playable on phones, foldables
 and desktops.
 
-**Status: planning complete, build not started.** This repository currently
-holds the plan only. The next step is milestone M0 in
-[docs/07-build-plan.md](docs/07-build-plan.md).
+**Status: milestone M0 (scaffold) in progress.** The project scaffold exists;
+see [docs/07-build-plan.md](docs/07-build-plan.md) for the next task.
+
+## Getting started
+
+Requires Node 22.12 or newer. Exact dependency versions are in
+[docs/versions.md](docs/versions.md).
+
+```
+npm ci
+npm run dev         start the dev server
+npm run build       typecheck and production build
+npm run typecheck   TypeScript, no emit (app and sim configs)
+npm run lint        ESLint including boundary and determinism rules
+npm test            Vitest
+```
 
 ## Read in this order
 
