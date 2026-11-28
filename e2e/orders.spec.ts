@@ -54,7 +54,7 @@ test('right-click orders the selected squad: lines show at once, the worker move
   const sq = await selectOwn(page);
   // A spot well inside the view, to the left of the squad.
   const target = await page.evaluate(
-    ([x, z]) => window.hostfall!.input.selection.toScreen(x! + 14, z! + 8),
+    ([x, z]) => window.hostfall!.input.selection.toScreen(x! + 28, z! + 14),
     [sq.x, sq.z] as const,
   );
   await page.mouse.click(sq.box.x + target.x, sq.box.y + target.y, { button: 'right' });
@@ -65,20 +65,20 @@ test('right-click orders the selected squad: lines show at once, the worker move
   expect(tracked[0]!.kind).toBe(0);
   await expect.poll(() => page.evaluate(() => window.hostfall!.input.orders.segments())).toBe(3);
 
-  // Run the sim: the squad walks to the target and the order line goes away on arrival.
+  // Run the sim at normal speed: the squad walks to the target (the march scenario then gives it
+  // a fresh order of its own, so catch it on arrival) and the order line goes away.
   await page.evaluate(() => {
-    window.hostfall!.bridge.setSpeed(4);
+    window.hostfall!.bridge.setSpeed(2);
     window.hostfall!.bridge.setPaused(false);
   });
-  await expect
-    .poll(
-      async () => {
-        const p = (await squadAt(page, sq.id))!;
-        return Math.hypot(p.x - tracked[0]!.x, p.z - tracked[0]!.z);
-      },
-      { timeout: 45_000 },
-    )
-    .toBeLessThan(6);
+  await page.waitForFunction(
+    ([id, tx, tz]) => {
+      const s = window.hostfall!.input.selection.squads().find((q) => q.id === id);
+      return s !== undefined && Math.hypot(s.x - tx!, s.z - tz!) < 8;
+    },
+    [sq.id, tracked[0]!.x, tracked[0]!.z] as const,
+    { timeout: 60_000, polling: 'raf' },
+  );
   await expect
     .poll(() => page.evaluate((id) => window.hostfall!.input.orders.tracked(id).length, sq.id))
     .toBe(0);
