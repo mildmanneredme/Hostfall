@@ -1,4 +1,5 @@
 import { MAX_SOLDIERS } from '../sim/snapshot';
+import { isQualityName } from '../render/quality';
 import { createStage } from '../render/stage';
 import { debugStats, fps, frameMs, mountOverlay, simStats } from '../ui';
 import { createSimBridge } from './simBridge';
@@ -13,6 +14,10 @@ if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in i
 
 const stage = createStage(stageRoot);
 mountOverlay(overlayRoot);
+
+// `?quality=low|medium|high` picks a preset (a test hook: software-GL runners draw Medium slowly).
+const qualityParam = params.get('quality');
+if (isQualityName(qualityParam)) stage.setQuality(qualityParam);
 
 // The sim runs in a worker (M2-T4): `?n=` sets the soldier count, `?slowSim=<ms>` makes every
 // tick busy-wait that long (a test hook showing the main thread stays responsive).

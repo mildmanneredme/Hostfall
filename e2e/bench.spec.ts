@@ -99,7 +99,7 @@ test.describe('/bench', () => {
   });
 
   test('march runs and reports frame statistics', async ({ page }) => {
-    const r = await runBench(page, 'scene=march&soldiers=3000&seconds=1&warmup=0.5');
+    const r = await runBench(page, 'scene=march&soldiers=3000&quality=low&seconds=4&warmup=1');
     expect(r.measured.frameMs.count).toBe(r.measured.frames);
     expect(r.measured.frameMs.p99).toBeGreaterThan(0);
     // march runs on the worker sim and reports its own timings.
