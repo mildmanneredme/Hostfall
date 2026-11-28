@@ -218,9 +218,18 @@ export function damageSystem(w: World, c: Combat): void {
   // Destroy emptied squads after the loop: it edits the squad order being walked above.
   for (let k = 0; k < doomed; k++) {
     const t = c.doomed[k] as number;
-    if (q.alive[t] === 1) destroySquad(w, t);
+    if (q.alive[t] === 1) {
+      destroySquad(w, t);
+      resetCombatState(c, t);
+    }
   }
   compactSoldiers(w);
+}
+
+/** A destroyed squad's id can be reused: its combat state must not carry over. */
+export function resetCombatState(c: Combat, id: number): void {
+  c.xp[id] = 0;
+  c.pursuing[id] = 0;
 }
 
 function inCover(c: Combat, x: number, z: number): boolean {

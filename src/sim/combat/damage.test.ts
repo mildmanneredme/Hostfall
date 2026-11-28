@@ -189,6 +189,7 @@ describe('damage resolution', () => {
     run(r, 900);
     expect(alive(r, victim)).toBe(0);
     expect(r.sim.world.squads.alive[victim]).toBe(0);
+    expect(r.combat.xp[victim]).toBe(0); // a recycled id starts clean
     expect(checkWorld(r.sim.world)).toBeNull();
   });
 

@@ -87,14 +87,17 @@ export function setupBattle(
   const aimX = new Int32Array(2);
   const aimZ = new Int32Array(2);
   let aimed = false;
+  const sx = new Int32Array(2);
+  const sz = new Int32Array(2);
+  const n = new Int32Array(2);
   registerSystem(sim, 'battle-script', Phase.Orders, (world, tick) => {
     const q = world.squads;
     if (!aimed || tick % REORDER_TICKS === 1) {
       aimed = true;
       // Aim each side at the centroid of the other.
-      const sx = [0, 0];
-      const sz = [0, 0];
-      const n = [0, 0];
+      sx.fill(0);
+      sz.fill(0);
+      n.fill(0);
       for (let k = 0; k < world.squadOrderLen; k++) {
         const id = world.squadOrder[k] as number;
         const o = (q.owner[id] as number) & 1;
