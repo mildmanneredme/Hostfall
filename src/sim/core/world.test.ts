@@ -250,6 +250,18 @@ describe('destroySquad and addSoldiers', () => {
 });
 
 describe('structures and shells', () => {
+  it('keeps formation slots unique and dense after a death and a reinforcement', () => {
+    const w = createWorld(1);
+    const id = createSquad(w, spec(5));
+    killSoldier(w, (w.squads.first[id] as number) + 1);
+    compactSoldiers(w);
+    addSoldiers(w, id, 1, 100, 0, 0);
+    const first = w.squads.first[id] as number;
+    const slots = Array.from(w.soldiers.slot.subarray(first, first + 5));
+    expect(slots).toEqual([0, 1, 2, 3, 4]);
+    expect(checkWorld(w)).toBeNull();
+  });
+
   it('hand out the lowest free slot and refuse when full', () => {
     const w = createWorld(1);
     expect(addStructure(w, 1, 0, 0, 0, 500)).toBe(0);

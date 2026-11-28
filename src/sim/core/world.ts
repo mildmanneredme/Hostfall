@@ -372,7 +372,8 @@ export function addSoldiers(
  * Marks the live soldier at `index` dead: it is swapped to the end of its squad's range, the
  * squad's live count shrinks and its uid goes to the tail of the FIFO ring. The soldier stays
  * in the array (outside every live range) until {@link compactSoldiers}.
- * Returns false when `index` is not a live soldier.
+ * Returns false when `index` is not a live soldier. Killing a squad's last soldier leaves an
+ * alive squad with count 0: the damage system must then call {@link destroySquad}.
  */
 export function killSoldier(w: World, index: number): boolean {
   if (index < 0 || index >= w.soldierCount) return false;
@@ -392,6 +393,8 @@ export function killSoldier(w: World, index: number): boolean {
       field[index] = field[last] as number;
       field[last] = t;
     }
+    // Slots stay 0..count-1 in range order: the survivor moved into the gap takes its place.
+    s.slot[index] = index - first;
   }
   ringGive(w.freeUids, s.uid[last] as number);
   q.count[id] = count - 1;
@@ -400,7 +403,11 @@ export function killSoldier(w: World, index: number): boolean {
   return true;
 }
 
-/** Closes the gaps left by {@link killSoldier} in one linear pass. No-op when nothing died. */
+/**
+ * Closes the gaps left by {@link killSoldier} in one linear pass and renumbers formation slots
+ * so a squad's slots are always 0..count-1 in range order (ranks close up on deaths).
+ * No-op when nothing died.
+ */
 export function compactSoldiers(w: World): void {
   if (w.pendingDead === 0) return;
   const q = w.squads;
@@ -409,6 +416,7 @@ export function compactSoldiers(w: World): void {
     const id = w.squadOrder[k] as number;
     const count = q.count[id] as number;
     moveSoldiers(w, q.first[id] as number, write, count);
+    for (let i = 0; i < count; i++) w.soldiers.slot[write + i] = i;
     q.first[id] = write;
     q.dead[id] = 0;
     write += count;
@@ -535,6 +543,7 @@ export function checkWorld(w: World): string | null {
     if (c > MAX_SQUAD_SOLDIERS) return `squad ${id} has ${c} soldiers`;
     for (let i = at; i < at + c; i++) {
       if (s.squad[i] !== id) return `soldier ${i} in squad ${id}'s range says squad ${s.squad[i]}`;
+      if (s.slot[i] !== i - at) return `soldier ${i} has slot ${s.slot[i]}, expected ${i - at}`;
     }
     at += c + d;
     live += c;
