@@ -31,8 +31,8 @@ renderer is in.
 
 ## 2026-11-28: Host on Vercel, retire the GitHub Pages deploy
 
-The product owner asked to deploy through Vercel and imported the repository there
-himself. `vercel.json` (PR 16) sets the Vite build, the `dist` output and a redirect from
+The product owner asked to deploy through Vercel and imported the repository there.
+`vercel.json` (PR 16) sets the Vite build, the `dist` output and a redirect from
 `/bench` to `/bench/`. The GitHub Pages deploy job is removed from `ci.yml`; the `check`
 job still gates every PR. Vercel deploys come from its own Git integration, so CI no longer
 publishes anything. Docs 03 and 09 now name Vercel. The relative Vite `base` stays, so the
