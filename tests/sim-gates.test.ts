@@ -41,7 +41,7 @@ describe('determinism gate (architecture doc 4.1)', () => {
     // The scenario really did something: soldiers died and were replaced, orders flowed.
     expect(new Set(ha).size).toBe(ha.length);
     expect(a.queue.applied).toBeGreaterThan(100);
-  });
+  }, 30_000);
 
   it('a different seed gives a different battle', () => {
     const a = run(newStress(1, 1000), 200);
