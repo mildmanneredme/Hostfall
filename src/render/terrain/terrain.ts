@@ -12,6 +12,7 @@ import {
   UnsignedByteType,
   type ShaderMaterial,
 } from 'three';
+import { createDetailTexture } from './detailMaps';
 import type { Look } from '../look/look';
 import type { MapDef } from '../../data/maps';
 import { createTerrainMaterial } from '../materials/terrainMaterial';
@@ -34,6 +35,8 @@ export interface Terrain {
   readonly cellSize: number;
   /** CPU height lookup in metres. */
   heightAt(x: number, z: number): number;
+  /** Tactical contour-line overlay strength: 0 is off (the default), 1 is full. */
+  setContours(strength: number): void;
   dispose(): void;
 }
 
@@ -122,8 +125,10 @@ export function createTerrain(field: HeightField, look: Look, map?: MapDef): Ter
   const size = fieldSize(field);
   const heightTexture = createHeightTexture(field);
   const maskTexture = map ? createFeatureMask(map) : undefined;
+  const detail = createDetailTexture();
   const material: ShaderMaterial = createTerrainMaterial({
     look,
+    detail,
     heightTexture,
     maskTexture,
     maskCells: map?.cells ?? 0,
@@ -156,9 +161,13 @@ export function createTerrain(field: HeightField, look: Look, map?: MapDef): Ter
     samples: field.samples,
     cellSize: field.cellSize,
     heightAt: (x, z) => sampleHeight(field, x, z),
+    setContours(strength) {
+      material.uniforms['uContours']!.value = strength;
+    },
     dispose() {
       for (const g of geometries) g.dispose();
       material.dispose();
+      detail.dispose();
       heightTexture.dispose();
       maskTexture?.dispose();
     },
