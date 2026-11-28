@@ -9,11 +9,9 @@
       body {
         margin: 0;
         height: 100%;
-        background: #111418;
-        color: #e8edf3;
-        font:
-          13px system-ui,
-          sans-serif;
+        background: var(--hf-backdrop);
+        color: var(--hf-parchment);
+        font: var(--hf-size-body) var(--hf-font-ui);
       }
       #bar {
         display: flex;
@@ -22,27 +20,9 @@
         padding: 6px;
         align-items: center;
       }
-      #bar button,
-      #bar a {
-        min-height: 44px;
-        min-width: 44px;
-        padding: 0 12px;
-        border-radius: 6px;
-        border: 1px solid #3a4452;
-        background: #1c222b;
-        color: inherit;
-        font: inherit;
-        display: inline-flex;
-        align-items: center;
-        text-decoration: none;
-      }
-      #bar button[aria-pressed='true'] {
-        background: #2f6f4f;
-        border-color: #4fae82;
-      }
       #stats {
         font-variant-numeric: tabular-nums;
-        opacity: 0.8;
+        color: var(--hf-label);
       }
       canvas {
         display: block;

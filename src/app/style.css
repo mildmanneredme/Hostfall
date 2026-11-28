@@ -3,7 +3,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #10151c;
+  background: var(--hf-backdrop, #10151c);
   overscroll-behavior: none;
 }
 
@@ -22,23 +22,64 @@ body {
   pointer-events: none;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
-  font-family: system-ui, sans-serif;
+  font-family: var(--hf-font-ui, system-ui, sans-serif);
 }
 
 .fps-counter {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 8px);
-  left: calc(env(safe-area-inset-left) + 8px);
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: rgb(0 0 0 / 55%);
-  color: #e8edf3;
-  font-size: 13px;
+  top: calc(env(safe-area-inset-top) + var(--hf-gap));
+  left: calc(env(safe-area-inset-left) + var(--hf-gap));
+  padding: 4px 10px;
   font-variant-numeric: tabular-nums;
+}
+
+.fps-counter > div:first-child {
+  color: var(--hf-parchment);
+  font-size: var(--hf-size-body);
+  letter-spacing: 0.02em;
 }
 
 .fps-counter .debug-line {
   margin-top: 2px;
-  font-size: 11px;
-  opacity: 0.85;
+  color: var(--hf-label);
+  font-size: var(--hf-size-small);
+}
+
+/* The /bench panel (a measurement tool, same tone as the HUD). */
+.bench-panel {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--hf-gap));
+  left: calc(env(safe-area-inset-left) + var(--hf-gap));
+  max-width: min(92vw, 520px);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+
+.bench-panel table {
+  border-collapse: collapse;
+  margin: 6px 0;
+}
+
+.bench-panel td {
+  padding: 1px 8px 1px 0;
+  vertical-align: top;
+}
+
+.bench-panel td:first-child {
+  color: var(--hf-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--hf-tracking-label);
+  white-space: nowrap;
+}
+
+.bench-panel .hf-button {
+  margin: 4px 6px 4px 0;
+}
+
+.bench-notes {
+  margin-top: 4px;
+  color: var(--hf-label);
+  font-size: var(--hf-size-small);
 }

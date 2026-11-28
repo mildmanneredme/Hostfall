@@ -1,0 +1,109 @@
+/*
+ * UI tone (art doc 1.9): the HUD is the surveyor's kit around the map. Dark slate translucent
+ * panels, hairline brass edges, parchment text and muted labels. Every colour, size and face
+ * is a custom property here so the HUD work in M6 inherits it. System fonts until a display
+ * face and a UI face are chosen, self-hosted and recorded in docs/asset-licences.md.
+ */
+:root {
+  /* Surfaces */
+  --hf-slate: #0e1418;
+  --hf-panel: rgb(14 20 24 / 75%);
+  --hf-panel-solid: #121a20;
+  --hf-panel-raised: #1a242c;
+  --hf-backdrop: #10151c;
+
+  /* Edges and accents */
+  --hf-brass: #c9a45c;
+  --hf-brass-dim: rgb(201 164 92 / 45%);
+  --hf-brass-faint: rgb(201 164 92 / 18%);
+  --hf-ok: #6fae82;
+  --hf-warn: #d9a441;
+  --hf-danger: #c8624f;
+
+  /* Text */
+  --hf-parchment: #ece4cf;
+  --hf-label: #a9a28f;
+
+  /* Type: one display face for headings, one UI face (system stacks for now) */
+  --hf-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --hf-font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  --hf-size-label: 11px;
+  --hf-size-body: 13px;
+  --hf-size-small: 11px;
+  --hf-tracking-label: 0.14em;
+
+  /* Shape and rhythm */
+  --hf-radius: 4px;
+  --hf-gap: 8px;
+  --hf-edge: 1px;
+  /* Touch targets are never smaller than this (CSS px). */
+  --hf-touch: 44px;
+}
+
+/* A panel: translucent slate with a hairline brass edge and a light blur where supported. */
+.hf-panel {
+  background: var(--hf-panel);
+  border: var(--hf-edge) solid var(--hf-brass-dim);
+  border-radius: var(--hf-radius);
+  color: var(--hf-parchment);
+  font-family: var(--hf-font-ui);
+  font-size: var(--hf-size-body);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .hf-panel {
+    backdrop-filter: blur(6px);
+  }
+}
+
+/* Labels: small capitals with wide tracking. Numbers: tabular figures. */
+.hf-label {
+  color: var(--hf-label);
+  font-size: var(--hf-size-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--hf-tracking-label);
+}
+
+.hf-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.hf-heading {
+  margin: 0;
+  color: var(--hf-parchment);
+  font-family: var(--hf-font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Buttons and links styled as buttons: at least 44 by 44 CSS px. */
+.hf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--hf-touch);
+  min-height: var(--hf-touch);
+  padding: 0 14px;
+  border: var(--hf-edge) solid var(--hf-brass-dim);
+  border-radius: var(--hf-radius);
+  background: var(--hf-panel-raised);
+  color: var(--hf-parchment);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hf-button:hover,
+.hf-button:focus-visible {
+  border-color: var(--hf-brass);
+  background: var(--hf-brass-faint);
+  outline: none;
+}
+
+.hf-button[aria-pressed='true'] {
+  border-color: var(--hf-brass);
+  background: var(--hf-brass-faint);
+  color: var(--hf-brass);
+}
