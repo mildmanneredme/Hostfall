@@ -787,7 +787,8 @@ fullscreenActions.toggle = () => void toggleFullscreen();
 let pausedByHide = false;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (!(bridge.latest()?.paused ?? false)) {
+    const state = bridge.latest();
+    if (state && !state.paused) {
       bridge.setPaused(true);
       pausedByHide = true;
     }

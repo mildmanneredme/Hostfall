@@ -36,17 +36,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(request, { ignoreSearch: request.mode === 'navigate' }).then(
-      (hit) =>
-        hit ||
-        fetch(request).then((response) => {
-          // Anything fetched later (a lazy chunk, a model) is kept for the next offline start.
-          if (response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            void caches.open(CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        }),
-    ),
+    caches
+      .match(request, {
+        ignoreSearch: request.mode === 'navigate',
+        // Module scripts send Origin, so a host that varies on it would miss the entries stored without
+        // one. Everything precached is content-hashed or the shell, so ignoring Vary is safe.
+        ignoreVary: true,
+      })
+      .then(
+        (hit) =>
+          hit ||
+          fetch(request).then((response) => {
+            // Anything fetched later (a lazy chunk, a model) is kept for the next offline start.
+            if (response.ok && response.type === 'basic') {
+              const copy = response.clone();
+              void caches.open(CACHE).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          }),
+      ),
   );
 });
