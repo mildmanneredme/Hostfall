@@ -54,6 +54,8 @@ export interface SkirmishAi {
   enemies: number;
   /** 1 once the first wave has moved out; from then on idle squads attack at once. */
   launched: number;
+  /** 1 while no enemy squad is left and the army marches on structures. */
+  structuresOnly: number;
   /** Gather `level.wave` idle squads before the first move (for a match with an economy). */
   readonly gather: boolean;
   /** Per unit type: 1 when the AI fights with it. Absent means every type fights. */
@@ -87,6 +89,7 @@ export function createSkirmishAi(
     enemyZ: 0,
     enemies: 0,
     launched: 0,
+    structuresOnly: 0,
     gather,
     army,
     startTick,
@@ -125,6 +128,18 @@ function aiSystem(w: World, ai: SkirmishAi): void {
       sx += q.centreX[id] as number;
       sz += q.centreZ[id] as number;
       n++;
+    }
+    ai.structuresOnly = 0;
+    if (n === 0) {
+      ai.structuresOnly = 1;
+      // No enemy squad left: the army marches on the enemy's structures instead.
+      const st = w.structures;
+      for (let i = 0; i < st.alive.length; i++) {
+        if (st.alive[i] === 0 || st.owner[i] === ai.player) continue;
+        sx += st.posX[i] as number;
+        sz += st.posZ[i] as number;
+        n++;
+      }
     }
     ai.enemies = n;
     if (n > 0) {
@@ -168,7 +183,13 @@ function aiSystem(w: World, ai: SkirmishAi): void {
     if (!idle) continue;
     let tx = ai.enemyX;
     let tz = ai.enemyZ;
-    if (ai.level.nearest) {
+    if (ai.structuresOnly === 1) {
+      const near = nearestStructure(w, ai.player, q.centreX[id] as number, q.centreZ[id] as number);
+      if (near >= 0) {
+        tx = w.structures.posX[near] as number;
+        tz = w.structures.posZ[near] as number;
+      }
+    } else if (ai.level.nearest) {
       const near = nearestEnemySquad(
         w,
         ai.player,
@@ -182,6 +203,23 @@ function aiSystem(w: World, ai: SkirmishAi): void {
     }
     giveOrder(w, id, CommandType.AttackMove, tx, tz, NONE, false);
   }
+}
+
+function nearestStructure(w: World, player: number, x: number, z: number): number {
+  const st = w.structures;
+  let best = -1;
+  let bestD = 0x7fffffff;
+  for (let i = 0; i < st.alive.length; i++) {
+    if (st.alive[i] === 0 || st.owner[i] === player) continue;
+    const dx = (st.posX[i] as number) - x;
+    const dz = (st.posZ[i] as number) - z;
+    const d = isqrt(dx * dx + dz * dz);
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  }
+  return best;
 }
 
 function nearestEnemySquad(w: World, player: number, x: number, z: number): number {

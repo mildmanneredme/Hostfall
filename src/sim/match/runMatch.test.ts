@@ -20,6 +20,8 @@ describe('headless match', () => {
 
   it('a different seed can change the run (the seed reaches the sim)', () => {
     const a = runMatch({ seed: 1, p1: 'easy', p2: 'hard', maxTicks: 600 });
+    const b = runMatch({ seed: 2, p1: 'easy', p2: 'hard', maxTicks: 600 });
     expect(a.curve.length).toBe(6);
+    expect(a.hash).not.toBe(b.hash);
   });
 });

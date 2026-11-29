@@ -1,5 +1,7 @@
 // Headless AI-versus-AI match: `npm run match -- --p1 normal --p2 hard --seed 3 --max-ticks 6000`.
 // Prints the result, duration and army-value curves. Levels are easy, normal or hard.
+// `--expect 0|1|2|none` (winner seat, draw, or no result) fails the run with a non-zero exit code
+// when the result differs, so CI can use it.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
@@ -12,8 +14,9 @@ for (let i = 0; i < argv.length; i += 2) {
   if (key === 'p1' || key === 'p2') opts[key] = value;
   else if (key === 'seed') opts.seed = Number(value);
   else if (key === 'max-ticks') opts.maxTicks = Number(value);
+  else if (key === 'expect') opts.expect = value === 'none' ? -1 : Number(value);
   else {
-    console.error(`Unknown option ${argv[i]}. Use --p1, --p2, --seed, --max-ticks.`);
+    console.error(`Unknown option ${argv[i]}. Use --p1, --p2, --seed, --max-ticks, --expect.`);
     process.exit(2);
   }
 }
