@@ -8,18 +8,36 @@ import {
   InstancedBufferGeometry,
   InstancedInterleavedBuffer,
   InterleavedBufferAttribute,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  LinearMipmapLinearFilter,
   Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
+  DoubleSide,
   PerspectiveCamera,
   Scene,
   SRGBColorSpace,
+  NoColorSpace,
+  type Texture,
+  TextureLoader,
   WebGLRenderer,
 } from 'three';
 import { createLook } from '../render/look/look';
 import { createUnitMaterial } from '../render/materials/unitMaterial';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { buildWarden, type Stance, type TeamStyle } from '../render/units/procedural/warden';
+import {
+  buildWarden,
+  setWardenUnwrap,
+  type Stance,
+  type TeamStyle,
+} from '../render/units/procedural/warden';
+import { WARDEN_UNWRAP } from './wardenUnwrap';
 import { WARDEN_REVISIONS } from '../render/units/procedural/wardenRev';
+import hyper3dUrl from './assets/hyper3d-warden-lab.glb?url';
+import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
+import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
   clipTable,
   createDetailTexture,
@@ -34,11 +52,16 @@ import {
  * (instanced, vertex-animation texture, look uniforms), so what it shows is what the game draws.
  */
 
+setWardenUnwrap(WARDEN_UNWRAP);
 const params = new URLSearchParams(location.search);
 const VIEWS = ['front', 'side', 'rear', 'raised', 'turntable'] as const;
 type View = (typeof VIEWS)[number];
 const CLIP_NAMES = ['idle', 'walk', 'attack', 'die'] as const;
 const CROWDS = [1, 100, 1000, 5000, 10000];
+
+/** Version slot after the procedural revisions: the Hyper3D mesh Robert generated, shown static. */
+const BAKED_REV = WARDEN_REVISIONS;
+const HYPER3D_REV = WARDEN_REVISIONS + 1;
 
 const state = {
   view: (VIEWS as readonly string[]).includes(params.get('view') ?? '')
@@ -47,7 +70,7 @@ const state = {
   clip: Math.max(0, CLIP_NAMES.indexOf((params.get('clip') ?? 'idle') as 'idle')),
   stance: (params.get('stance') === 'brace' ? 'brace' : 'carry') as Stance,
   lod: (params.get('lod') === '1' ? 1 : 0) as 0 | 1,
-  rev: Math.min(WARDEN_REVISIONS, Math.max(0, Number(params.get('v') ?? WARDEN_REVISIONS) || 0)),
+  rev: Math.min(HYPER3D_REV, Math.max(0, Number(params.get('v') ?? WARDEN_REVISIONS) || 0)),
   paused: params.get('pause') === '1',
   pausedT: 1,
   team: (params.get('team') === 'readable' ? 'readable' : 'sheet') as TeamStyle,
@@ -89,7 +112,91 @@ let detailTexture: ReturnType<typeof createDetailTexture> | null = null;
 let triangles = 0;
 let instances = 0;
 
+/** The Hyper3D AI mesh: a static, simplified copy (see docs/perf/art/warden/hyper3d.md). */
+/** Baked maps for revision 10 (see tools/warden-bake). flipY is off: file row 0 is v = 0. */
+let bakeMaps: { normalAo: Texture; albedo: Texture } | null = null;
+async function loadBakeMaps(): Promise<void> {
+  if (bakeMaps) return;
+  const loader = new TextureLoader();
+  const load = async (url: string, srgb: boolean): Promise<Texture> => {
+    const t = await loader.loadAsync(url);
+    t.flipY = false;
+    t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace;
+    t.generateMipmaps = true;
+    t.minFilter = LinearMipmapLinearFilter;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+    return t;
+  };
+  bakeMaps = {
+    normalAo: await load(bakeNormalUrl, false),
+    albedo: await load(bakeAlbedoUrl, true),
+  };
+}
+
+let external: Group | null = null;
+let hyper3dToken = 0;
+async function showHyper3d(): Promise<void> {
+  const token = ++hyper3dToken;
+  const [{ GLTFLoader }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js')]);
+  const gltf = await new GLTFLoader().loadAsync(hyper3dUrl);
+  if (state.rev !== HYPER3D_REV || token !== hyper3dToken) return;
+  const group = new Group();
+  const lights = new Group();
+  lights.add(new HemisphereLight(0xdfe6f0, 0x4a4238, 1.6));
+  const sun = new DirectionalLight(0xfff1dc, 3);
+  sun.position.set(-3, 6, -4);
+  sun.target = group; // aim at the model, not the world origin
+  lights.add(sun);
+  const rim = new DirectionalLight(0xdce6ff, 1.6);
+  rim.position.set(3, 4, 5);
+  rim.target = group;
+  lights.add(rim);
+  gltf.scene.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    o.geometry.computeVertexNormals();
+    // The export's winding is inward-facing for computed normals, so flip them.
+    const n = o.geometry.getAttribute('normal').array as Float32Array;
+    for (let k = 0; k < n.length; k++) n[k] = -n[k]!;
+    o.material = new MeshStandardMaterial({
+      color: 0x9a9690,
+      roughness: 0.6,
+      metalness: 0.05,
+      side: DoubleSide,
+    });
+  });
+  group.add(gltf.scene, lights);
+  group.position.set(MAP / 2, 0, MAP / 2);
+  // The export faces +z; the lab's front camera looks from -z. Only the model turns, not the lights.
+  gltf.scene.rotation.y = Math.PI;
+  external = group;
+  scene.add(group);
+  let tris = 0;
+  gltf.scene.traverse((o) => {
+    if (o instanceof Mesh) tris += (o.geometry.index?.count ?? 0) / 3;
+  });
+  triangles = tris;
+  instances = 1;
+}
+
 function build(): void {
+  hyper3dToken++;
+  if (external) {
+    scene.remove(external);
+    external.traverse((o) => {
+      if (o instanceof Mesh) {
+        o.geometry.dispose();
+        (o.material as MeshStandardMaterial).dispose();
+      }
+    });
+    external = null;
+  }
+  if (state.rev === HYPER3D_REV) {
+    if (mesh) mesh.visible = false;
+    void showHyper3d();
+    return;
+  }
+  if (mesh) mesh.visible = true;
   if (mesh) {
     scene.remove(mesh);
     mesh.geometry.dispose();
@@ -104,6 +211,7 @@ function build(): void {
     state.detail && state.lod === 0 && asset.uvs && asset.detail
       ? createDetailTexture(asset.detail)
       : null;
+  const useBake = state.rev === BAKED_REV && state.lod === 0 && bakeMaps !== null && !!asset.uvs;
   material = createUnitMaterial({
     look,
     heightTexture,
@@ -113,6 +221,7 @@ function build(): void {
     clips: clipTable(asset),
     frameStep: state.lod === 1 ? 2 : 1,
     ...(detailTexture ? { detail: detailTexture } : {}),
+    ...(useBake && bakeMaps ? { bake: bakeMaps } : {}),
   });
   const n = state.crowd;
   const data = new Float32Array(n * FLOATS);
@@ -142,7 +251,7 @@ function build(): void {
   geometry.setAttribute('normal', new BufferAttribute(asset.normals, 3));
   geometry.setAttribute('aColour', new BufferAttribute(asset.colours, 3));
   geometry.setAttribute('aSurf', new BufferAttribute(asset.surf, 2));
-  if (detailTexture && asset.uvs)
+  if ((detailTexture || useBake) && asset.uvs)
     geometry.setAttribute('aDetail', new BufferAttribute(asset.uvs, 3));
   geometry.setAttribute('aPos', new InterleavedBufferAttribute(buffer, 4, 0));
   geometry.setAttribute('aMeta', new InterleavedBufferAttribute(buffer, 4, 4));
@@ -240,14 +349,24 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => ({
-    text: i === 0 ? 'v0 first cut' : i === 9 ? 'v9 game mesh + baked detail' : `v${i}`,
+  Array.from({ length: HYPER3D_REV + 1 }, (_, i) => ({
+    text:
+      i === 0
+        ? 'v0 first cut'
+        : i === 9
+          ? 'v9 game mesh + baked detail'
+          : i === BAKED_REV
+            ? 'v10 baked from Hyper3D'
+            : i === HYPER3D_REV
+              ? 'Hyper3D (AI mesh, untextured)'
+              : `v${i}`,
     value: i,
   })),
   () => state.rev,
   (v) => {
     state.rev = v;
-    build();
+    if (v === BAKED_REV) void loadBakeMaps().then(build);
+    else build();
   },
 );
 choice(
@@ -347,6 +466,7 @@ choice(
 
 // Loop ------------------------------------------------------------------------------------
 resize();
+if (state.rev === BAKED_REV) await loadBakeMaps();
 build();
 placeCamera();
 let frames = 0;
@@ -357,7 +477,7 @@ function frame(): void {
   const t = state.frozen ?? (state.paused ? state.pausedT : now - state.start);
   if (!state.paused) state.pausedT = t;
   // Clips start at time 0 on each build, so the shader clock is the time since the build.
-  material!.uniforms['uTime']!.value = t;
+  if (material && state.rev !== HYPER3D_REV) material.uniforms['uTime']!.value = t;
   controls.update();
   const t0 = performance.now();
   renderer.render(scene, camera);
