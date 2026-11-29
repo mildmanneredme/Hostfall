@@ -3,7 +3,13 @@ import type { UnitDef } from '../../data/units';
 import { MAX_PLAYERS } from '../commands';
 import { mix } from '../core/hash';
 import { Phase, registerSystem, type Sim } from '../core/tick';
-import { addStructure, removeStructure, MAX_WELLSPRINGS, type World } from '../core/world';
+import {
+  addStructure,
+  removeStructure,
+  MAX_STRUCTURES,
+  MAX_WELLSPRINGS,
+  type World,
+} from '../core/world';
 
 /**
  * The shared economy and match rules (docs/01 sections 2 and 6, docs/03 section 4.3): Flux
@@ -24,6 +30,8 @@ export const FLUX_SCALE = 1000;
 export const DOMINION_TICKS = 1200;
 /** Default emission: 2 Flux per second per owned Wellspring, in banked units per tick. */
 export const DEFAULT_EMIT_PER_TICK = 200;
+/** Squads a structure can have queued at once. */
+export const QUEUE_LEN = 5;
 /** Ownership is re-derived from the structures this often (ticks). */
 const OWNER_REFRESH = 5;
 
@@ -64,6 +72,18 @@ export interface Economy {
   readonly unitCp: Int32Array;
   readonly unitSquad: Int32Array;
   readonly builder: Uint8Array;
+  /** Per unit type: soldier hit points, Flux cost, production ticks, and `unit * kinds + kind` buildability. */
+  readonly unitHp: Int32Array;
+  readonly unitCost: Int32Array;
+  readonly unitBuild: Int32Array;
+  readonly canBuild: Uint8Array;
+  /** Production per structure slot: queued unit types, how many, ticks on the head, rally point. */
+  readonly queue: Uint16Array;
+  readonly queueLen: Uint8Array;
+  readonly queueTicks: Uint16Array;
+  readonly rallySet: Uint8Array;
+  readonly rallyX: Int32Array;
+  readonly rallyZ: Int32Array;
   /** Per structure kind. */
   readonly structHp: Int32Array;
   readonly structCost: Int32Array;
@@ -99,6 +119,16 @@ export function createEconomy(o: EconomyOptions): Economy {
     unitCp: new Int32Array(nu),
     unitSquad: new Int32Array(nu),
     builder: new Uint8Array(nu),
+    unitHp: new Int32Array(nu),
+    unitCost: new Int32Array(nu),
+    unitBuild: new Int32Array(nu),
+    canBuild: new Uint8Array(nu * ns),
+    queue: new Uint16Array(MAX_STRUCTURES * QUEUE_LEN),
+    queueLen: new Uint8Array(MAX_STRUCTURES),
+    queueTicks: new Uint16Array(MAX_STRUCTURES),
+    rallySet: new Uint8Array(MAX_STRUCTURES),
+    rallyX: new Int32Array(MAX_STRUCTURES),
+    rallyZ: new Int32Array(MAX_STRUCTURES),
     structHp: new Int32Array(ns),
     structCost: new Int32Array(ns),
     structBuild: new Int32Array(ns),
@@ -117,6 +147,13 @@ export function createEconomy(o: EconomyOptions): Economy {
     const d = o.units[i]!;
     e.unitCp[i] = d.commandPoints;
     e.unitSquad[i] = d.squadSize;
+    e.unitHp[i] = d.hp;
+    e.unitCost[i] = d.cost;
+    e.unitBuild[i] = d.buildTicks;
+    for (const at of d.builtAt) {
+      const kind = o.structures.findIndex((st) => st.id === at);
+      if (kind >= 0) e.canBuild[i * ns + kind] = 1;
+    }
   }
   for (const b of o.builders ?? []) e.builder[b] = 1;
   for (let i = 0; i < ns; i++) {
@@ -190,6 +227,15 @@ export function canFieldSquad(
   return (e.cpUsed[player] as number) + squadCp(e, unitType, count) <= (e.cpCap[player] as number);
 }
 
+/** A structure slot starts with an empty queue and no rally point, whatever stood there before. */
+function resetProduction(e: Economy, i: number): void {
+  e.queueLen[i] = 0;
+  e.queueTicks[i] = 0;
+  e.rallySet[i] = 0;
+  e.rallyX[i] = 0;
+  e.rallyZ[i] = 0;
+}
+
 export const isComplete = (w: World, e: Economy, i: number): boolean =>
   (w.structures.progress[i] as number) >= (e.structBuild[w.structures.kind[i] as number] as number);
 
@@ -214,6 +260,7 @@ export function placeStructure(
   const i = addStructure(w, kind, player, x, z, e.structHp[kind] as number);
   if (i < 0) return PlaceResult.NoSlot;
   e.flux[player] = (e.flux[player] as number) - cost * FLUX_SCALE;
+  resetProduction(e, i);
   return i;
 }
 
@@ -231,6 +278,7 @@ export function placeFinished(
     w.structures.progress[i] = e.structBuild[kind] as number;
     // Recorded now, not at the next win check: losing it before then must still count.
     if (e.structAnchor[kind] === 1 && player >= 0 && player < MAX_PLAYERS) e.hadAnchor[player] = 1;
+    resetProduction(e, i);
   }
   return i;
 }
@@ -370,6 +418,12 @@ export function registerEconomy(sim: Sim, e: Economy): void {
       h = mix(h, e.dominion[p] as number);
       h = mix(h, e.hadAnchor[p] as number);
       h = mix(h, e.defeated[p] as number);
+    }
+    for (let i = 0; i < MAX_STRUCTURES; i++) {
+      const n = e.queueLen[i] as number;
+      h = mix(mix(h, n), e.queueTicks[i] as number);
+      for (let k = 0; k < n; k++) h = mix(h, e.queue[i * QUEUE_LEN + k] as number);
+      h = mix(mix(h, e.rallyX[i] as number), e.rallyZ[i] as number);
     }
     return mix(h, e.winner);
   });
