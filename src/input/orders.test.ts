@@ -210,4 +210,17 @@ describe('order tracker', () => {
     expect(t.length(1)).toBe(0);
     expect(t.length(2)).toBe(1);
   });
+
+  it('drops an order a squad has made no progress on for a long time, but not a slow approach', () => {
+    const t = createOrderTracker();
+    t.record([1, 2], OrderKind.Move, 500, 100, false);
+    // 1 hovers 60 m out, never coming nearer; 2 creeps in at 3 m per 100 snapshots.
+    for (let i = 0; i < 400; i++) {
+      const w = i % 2 === 0 ? 0 : 5;
+      t.onSnapshot(table({ 1: [440 + w, 100 + w], 2: [200 + (i / 100) * 3, 100 + w] }), 1 + i);
+      if (i === 100) expect(t.length(1)).toBe(1);
+    }
+    expect(t.length(1)).toBe(0);
+    expect(t.length(2)).toBe(1);
+  });
 });
