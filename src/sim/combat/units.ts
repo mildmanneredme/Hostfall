@@ -27,7 +27,17 @@ export interface UnitTable {
   readonly unarmed: Uint8Array;
   /** 1 for banner units that attach to a squad. */
   readonly officer: Uint8Array;
+  /** The {@link AbilityKind} in each of a unit's two ability slots, at `type * 2 + slot`. */
+  readonly ability: Uint8Array;
 }
+
+/** What an ability does, named by the part of its id after the last dot (`compact.brace`). */
+export const AbilityKind = { None: 0, Brace: 1, Volley: 2, Deploy: 3 } as const;
+const ABILITY_BY_NAME: Record<string, number> = {
+  brace: AbilityKind.Brace,
+  volley: AbilityKind.Volley,
+  deploy: AbilityKind.Deploy,
+};
 
 export const DamageTypeId = { pierce: 0, crush: 1, burn: 2 } as const;
 export const ArmourId = { light: 0, plated: 1, massive: 2 } as const;
@@ -50,6 +60,7 @@ export function createUnitTable(defs: readonly UnitDef[]): UnitTable {
     deploy: new Uint16Array(n),
     unarmed: new Uint8Array(n),
     officer: new Uint8Array(n),
+    ability: new Uint8Array(n * 2),
   };
   for (let i = 0; i < n; i++) {
     const d = defs[i]!;
@@ -67,6 +78,11 @@ export function createUnitTable(defs: readonly UnitDef[]): UnitTable {
     t.deploy[i] = d.weapon.deployTicks ?? 0;
     t.unarmed[i] = d.unarmed ? 1 : 0;
     t.officer[i] = d.officer ? 1 : 0;
+    for (let a = 0; a < 2; a++) {
+      const id = d.abilities[a];
+      t.ability[i * 2 + a] =
+        id === undefined ? 0 : (ABILITY_BY_NAME[id.slice(id.lastIndexOf('.') + 1)] ?? 0);
+    }
   }
   return t;
 }

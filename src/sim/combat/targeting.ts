@@ -5,6 +5,7 @@ import { mix } from '../core/hash';
 import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
 import { HASH_SHIFT, type HeightGrid, type Movement } from '../nav';
 import { damageSystem } from './damage';
+import { registerAbilities } from './abilities';
 import { registerMorale } from './morale';
 import { registerShells } from './shells';
 import type { UnitTable } from './units';
@@ -80,6 +81,13 @@ export interface Combat {
   readonly shellHit: Uint8Array;
   readonly shellX: Int32Array;
   readonly shellZ: Int32Array;
+  /** Brace and Deploy toggles: 1 while a squad is braced, and 1 while an artillery squad is packed. */
+  readonly braced: Uint8Array;
+  readonly packed: Uint8Array;
+  /** Volley: tick from which it can be used again, and 1 while one is loaded (until `volleyUntil`). */
+  readonly volleyReady: Uint32Array;
+  readonly volleyLoaded: Uint8Array;
+  readonly volleyUntil: Uint32Array;
   /** Squads that pursued or kited this tick, for tests. */
   looked: number;
 }
@@ -109,6 +117,11 @@ export function createCombat(
     shellX: new Int32Array(MAX_SQUADS),
     shellZ: new Int32Array(MAX_SQUADS),
     deployed: new Uint16Array(MAX_SQUADS),
+    braced: new Uint8Array(MAX_SQUADS),
+    packed: new Uint8Array(MAX_SQUADS),
+    volleyReady: new Uint32Array(MAX_SQUADS),
+    volleyLoaded: new Uint8Array(MAX_SQUADS),
+    volleyUntil: new Uint32Array(MAX_SQUADS),
     scratch: new Int32Array(256),
     doomed: new Uint16Array(MAX_SQUADS),
     looked: 0,
@@ -131,12 +144,15 @@ export function registerCombat(sim: Sim, c: Combat): void {
       h = mix(mix(h, c.moraleLost[id] as number), c.routed[id] as number);
       h = mix(mix(h, c.lastHit[id] as number), c.battle[id] as number);
       h = mix(mix(h, c.host[id] as number), c.escorted[id] as number);
+      h = mix(mix(h, c.braced[id] as number), c.packed[id] as number);
+      h = mix(mix(h, c.volleyReady[id] as number), c.volleyLoaded[id] as number);
     }
     return h;
   });
   registerSystem(sim, 'targeting', Phase.Targeting, (w) => targetingSystem(w, c));
   registerShells(sim, c);
   registerMorale(sim, c);
+  registerAbilities(sim, c);
   registerSystem(sim, 'damage', Phase.Damage, (w) => damageSystem(w, c));
 }
 

@@ -173,6 +173,10 @@ function fire(w: World, c: Combat): void {
       c.deployed[id] = 0;
       continue;
     }
+    if (c.packed[id] === 1) {
+      c.deployed[id] = 0;
+      continue;
+    }
     const dep = u.deploy[ut] as number;
     if ((c.deployed[id] as number) < dep) {
       c.deployed[id] = (c.deployed[id] as number) + 1;

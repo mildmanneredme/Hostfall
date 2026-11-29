@@ -46,11 +46,16 @@ export const CommandType = {
   Build: 11,
   /** Halt or resume the named Convoy squads (they are otherwise not directly orderable). */
   Halt: 12,
+  /**
+   * Use the ability in slot `arg` (0 or 1) of the named squads' unit definition: Brace and Deploy
+   * toggle, Volley fires once and then recharges. x and z are ignored.
+   */
+  Ability: 13,
 } as const;
 export type CommandTypeId = (typeof CommandType)[keyof typeof CommandType];
 
 /** Highest command type id the sim knows; M4 and the faction commands extend this. */
-export const MAX_COMMAND_TYPE = 12;
+export const MAX_COMMAND_TYPE = 13;
 
 /** Bit 0 of `flags`: append to the squad's order queue instead of replacing it. */
 export const CMD_QUEUE = 1;
