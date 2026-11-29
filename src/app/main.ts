@@ -139,18 +139,20 @@ let govTime = 0;
 let lastRenderAt = 0;
 // Settings choices: a fixed preset pins the ladder, a frame-rate choice locks the cap. Without a
 // governor (`?quality=`, automation) a fixed preset is applied straight to the stage.
-function applyGraphics(): void {
+function applyGraphics(startup = false): void {
   if (governor) {
     if (graphics.quality) governor.pin(rungIndexFor(graphics.quality));
     else governor.unpin();
     if (graphics.fps60 !== null) governor.setCap30(!graphics.fps60);
     applyGovernor(governor.current());
   } else {
-    if (graphics.quality) stage.setQuality(graphics.quality);
+    // At start-up an explicit `?quality=` wins over the saved choice.
+    if (graphics.quality && !(startup && isQualityName(qualityParam)))
+      stage.setQuality(graphics.quality);
     if (graphics.fps60 !== null) frameCap30 = !graphics.fps60;
   }
   graphicsSettings.value = {
-    quality: graphics.quality ?? 'auto',
+    quality: startup && isQualityName(qualityParam) ? qualityParam : (graphics.quality ?? 'auto'),
     fps60: governor ? !governor.current().capped30 : !frameCap30,
   };
 }
@@ -161,9 +163,10 @@ function chooseGraphics(patch: Partial<GraphicsChoice>): void {
 }
 graphicsActions.setQuality = (v) => chooseGraphics({ quality: isQualityName(v) ? v : null });
 graphicsActions.setFps60 = (on) => chooseGraphics({ fps60: on });
-if (governor) {
-  if (graphics.quality || graphics.fps60 !== null) applyGraphics();
-  else applyGovernor(governor.current());
+if (governor && graphics.quality === null && graphics.fps60 === null) {
+  applyGovernor(governor.current());
+} else {
+  applyGraphics(true);
 }
 
 // Imported unit models (A-T11): the manifest lists the unit types that replace their procedural
@@ -746,7 +749,13 @@ function frame(now: number): void {
   const dt = now - lastRenderAt;
   lastRenderAt = now;
   stage.render();
-  if (governor && lastSnapshotAt !== 0 && now > GOVERNOR_WARMUP_MS && dt < GOVERNOR_STALL_MS * 4) {
+  if (
+    governor &&
+    lastSnapshotAt !== 0 &&
+    !menuOpen.value &&
+    now > GOVERNOR_WARMUP_MS &&
+    dt < GOVERNOR_STALL_MS * 4
+  ) {
     govFrames++;
     govTime += dt;
     if (govTime >= GOVERNOR_WINDOW_MS) {
