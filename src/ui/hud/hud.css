@@ -76,6 +76,9 @@
   /* Empty until the camera owner draws into it: taps go through to the map. The owner sets
      pointer-events: auto on the canvas when it wires the jump. */
   pointer-events: none;
+  /* The slot is opaque, so there is nothing to blur; a backdrop blur over the WebGL canvas is a
+     per-frame cost for no visible gain. */
+  backdrop-filter: none;
 }
 
 .hf-minimap-canvas {
