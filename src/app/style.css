@@ -39,15 +39,15 @@ body {
   pointer-events: none;
 }
 
-.fps-chip > div:first-child {
-  font-size: var(--hf-size-small);
-  color: var(--hf-label);
-}
-
 .fps-counter > div:first-child {
   color: var(--hf-parchment);
   font-size: var(--hf-size-body);
   letter-spacing: 0.02em;
+}
+
+.fps-chip.fps-counter > div:first-child {
+  font-size: var(--hf-size-small);
+  color: var(--hf-label);
 }
 
 .fps-counter .debug-line {
