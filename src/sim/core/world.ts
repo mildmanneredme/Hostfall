@@ -554,7 +554,10 @@ export function addShell(
   return i;
 }
 
-/** Queues a presentation event (see `FxKind` in snapshot.ts). Dropped when the queue is full. */
+/**
+ * Queues a presentation event (see `FxKind` in snapshot.ts). When the queue is full (the sim ran
+ * several ticks per snapshot) the oldest half is dropped, so the newest events survive.
+ */
 export function pushFx(
   w: World,
   kind: number,
@@ -567,8 +570,19 @@ export function pushFx(
   z2 = 0,
 ): void {
   const f = w.fx;
+  if (f.count >= MAX_FX_EVENTS) {
+    const half = MAX_FX_EVENTS >> 1;
+    f.kind.copyWithin(0, half);
+    f.owner.copyWithin(0, half);
+    f.squad.copyWithin(0, half);
+    f.arg.copyWithin(0, half);
+    f.x.copyWithin(0, half);
+    f.z.copyWithin(0, half);
+    f.x2.copyWithin(0, half);
+    f.z2.copyWithin(0, half);
+    f.count = MAX_FX_EVENTS - half;
+  }
   const i = f.count;
-  if (i >= MAX_FX_EVENTS) return;
   f.kind[i] = kind;
   f.owner[i] = owner;
   f.squad[i] = squad;

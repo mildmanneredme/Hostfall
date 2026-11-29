@@ -192,4 +192,22 @@ describe('order tracker', () => {
     expect(t.length(1)).toBe(0);
     expect(t.length(2)).toBe(1);
   });
+
+  it('drops an order the squad came near and then walked away from', () => {
+    const t = createOrderTracker();
+    t.record([1, 2], OrderKind.Move, 100, 100, false);
+    // 1 gets to 5 m and is sent on elsewhere; 2 is simply far and heading somewhere else.
+    for (const [a, b] of [
+      [80, 20],
+      [90, 21],
+      [95, 22],
+      [92, 23],
+      [88, 24],
+      [85, 25],
+    ] as const) {
+      t.onSnapshot(table({ 1: [a, 100], 2: [b, 100] }), a);
+    }
+    expect(t.length(1)).toBe(0);
+    expect(t.length(2)).toBe(1);
+  });
 });

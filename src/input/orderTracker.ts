@@ -22,6 +22,14 @@ const STILL_M = 0.05;
 /** Close to its goal a squad shuffles into formation or fights; a slow drift there counts as still. */
 const SETTLE_M = 0.25;
 const SETTLE_NEAR_M = 2 * ARRIVE_M;
+/**
+ * A squad's soldiers trail its centre, and a scripted or queued follow-up order can send the squad
+ * on again the tick it arrives, so the soldiers' centroid may come no closer than this and then
+ * turn away. Having been this near and then moved this much farther off counts as arrived.
+ */
+const PASSED_NEAR_M = 6;
+const PASSED_AWAY_M = 3;
+const FAR = 1e9;
 
 export interface OrderTracker {
   /** Bumps whenever the tracked orders change, so the overlay knows to redraw. */
@@ -47,6 +55,8 @@ export function createOrderTracker(): OrderTracker {
   const lastX = new Float32Array(MAX_SQUADS);
   const lastZ = new Float32Array(MAX_SQUADS);
   const still = new Uint8Array(MAX_SQUADS);
+  /** Closest the squad has come to its front order's goal. */
+  const closest = new Float32Array(MAX_SQUADS).fill(FAR);
   let version = 0;
   let lastTick = -1;
 
@@ -60,6 +70,7 @@ export function createOrderTracker(): OrderTracker {
     }
     len[id] = n - 1;
     still[id] = 0;
+    closest[id] = FAR;
     version++;
   }
 
@@ -79,6 +90,7 @@ export function createOrderTracker(): OrderTracker {
         zs[at] = z;
         len[id] = n + 1;
         still[id] = 0;
+        if (n === 0) closest[id] = FAR;
       }
       version++;
     },
@@ -109,9 +121,13 @@ export function createOrderTracker(): OrderTracker {
         const base = id * MAX_TRACKED_ORDERS;
         const dist = Math.hypot(cx - (xs[base] as number), cz - (zs[base] as number));
         const near = dist <= ARRIVE_M;
+        if (dist < (closest[id] as number)) closest[id] = dist;
+        const passed =
+          (closest[id] as number) <= PASSED_NEAR_M &&
+          dist >= (closest[id] as number) + PASSED_AWAY_M;
         if (moved >= (dist <= SETTLE_NEAR_M ? SETTLE_M : STILL_M)) still[id] = 0;
         else if (advanced) still[id] = Math.min(255, (still[id] as number) + 1);
-        if (near || (still[id] as number) >= STILL_SNAPSHOTS) dropFront(id);
+        if (near || passed || (still[id] as number) >= STILL_SNAPSHOTS) dropFront(id);
       }
     },
     clear() {
