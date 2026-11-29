@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals';
 import { MAPS } from '../data/maps';
-import { menuOpen } from './state';
+import { menuOpen, savedReplays } from './state';
 
 /** Army sizes the setup offers: soldiers in total, both sides together. */
 const SIZES = [
@@ -94,6 +94,22 @@ export function MainMenu() {
         <button type="button" class="hf-button menu-start" data-testid="menu-start" onClick={start}>
           Start skirmish
         </button>
+        {savedReplays.value.length > 0 && (
+          <div class="menu-row" data-testid="menu-replays">
+            <div class="menu-label">Watch a replay</div>
+            <div class="menu-choices">
+              {savedReplays.value.map((r) => (
+                <a
+                  class="hf-button menu-choice"
+                  data-testid="menu-replay"
+                  href={`${location.pathname}?replay=${r.id}`}
+                >
+                  {r.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
         <div class="menu-help">
           You command the west base. Tap or click a squad to select it, then tap or right-click the
           ground to send it there. Select a structure to train squads. A Depot on a Wellspring earns

@@ -10,8 +10,11 @@ import {
   createSim,
   enableProfiler,
   simHash,
+  startRecording,
   stepSim,
   submit,
+  type Recorder,
+  type ReplayCommand,
   writeWorldSnapshot,
 } from './core';
 import { INPUT_DELAY_TICKS } from './commands';
@@ -100,6 +103,11 @@ export class SimHost {
   };
   /** Sandbox scenario: the economy, and the sim unit type to snapshot type map. */
   private econ: Economy | null = null;
+  /** Sandbox: records the match until it is decided, then sends it once. */
+  private recorder: Recorder | null = null;
+  /** Playback: the recorded commands, and how many have gone in. */
+  private playback: readonly ReplayCommand[] | null = null;
+  private playNext = 0;
   private combat: Combat | null = null;
   private typeMap: Uint8Array | null = null;
 
@@ -118,6 +126,9 @@ export class SimHost {
         registerMovement(sim, mv);
         this.econ = null;
         this.typeMap = null;
+        this.recorder = null;
+        this.playback = null;
+        this.playNext = 0;
         this.delta.winner = -1;
         this.delta.flux.length = 0;
         this.delta.cpUsed.length = 0;
@@ -165,6 +176,10 @@ export class SimHost {
           info = setupMarch(sim, mv, message.soldiers, mapSize);
         }
         this.battle = message.scenario === 'battle';
+        if (message.scenario === 'sandbox') {
+          if (message.playback) this.playback = message.playback.commands;
+          else this.recorder = startRecording(sim, { map: map.id, seed: message.seed, players: 2 });
+        }
         const profiler = enableProfiler(sim, this.now);
         this.sim = sim;
         this.slowMs = message.slowMs;
@@ -187,7 +202,8 @@ export class SimHost {
         break;
       }
       case 'command':
-        if (this.sim) {
+        // A replay plays its own orders; the player's are ignored.
+        if (this.sim && !this.playback) {
           const cmd = message.stamp
             ? { ...message.command, tick: this.sim.world.tick + INPUT_DELAY_TICKS }
             : message.command;
@@ -241,7 +257,9 @@ export class SimHost {
       (ran === 0 || this.now() - t < PUMP_BUDGET_MS)
     ) {
       const t0 = this.now();
+      this.feedPlayback(sim);
       stepSim(sim);
+      this.recorder?.afterStep(sim);
       if (this.slowMs > 0) while (this.now() - t0 < this.slowMs) /* busy wait */ ;
       this.recordTick(this.now() - t0, t);
       this.nextAt += step;
@@ -249,6 +267,19 @@ export class SimHost {
     }
     if (this.nextAt <= t) this.nextAt = t + step; // too far behind: drop the backlog
     if (ran > 0) this.sendSnapshot();
+  }
+
+  /** Submits the recorded commands that were given on this tick, as the match did. */
+  private feedPlayback(sim: Sim): void {
+    const list = this.playback;
+    if (!list) return;
+    while (
+      this.playNext < list.length &&
+      (list[this.playNext] as ReplayCommand).at <= sim.world.tick
+    ) {
+      submit(sim, list[this.playNext] as ReplayCommand);
+      this.playNext++;
+    }
   }
 
   private recordTick(ms: number, t: number): void {
@@ -330,6 +361,11 @@ export class SimHost {
           if (bits !== 0) d.squadAbility.push(id, bits);
         }
       }
+    }
+    if (this.recorder && d.winner >= 0) {
+      this.post({ type: 'replay', replay: this.recorder.replay, winner: d.winner }, []);
+      sim.onAccepted = null;
+      this.recorder = null;
     }
     const ui: UiDelta = { ...d, systemMs: sim.profiler ? sim.profiler.mean.slice() : [] };
     this.post({ type: 'snapshot', buffer, tick: sim.world.tick, ui }, [buffer]);

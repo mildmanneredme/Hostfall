@@ -376,3 +376,17 @@ choice (for example contested Wellsprings or an earlier second army structure).
 
 `npm run match -- --shifts N` tallies seat wins over N perturbed runs; the seed does not change a
 match.
+
+## Replays: last five skirmishes in local storage, played back by re-running the sim (builder, M8-T5)
+
+Date: 2026-11-29. Status: interim, for the product owner.
+
+- The worker records every sandbox match (the sim's own recorder) and sends the log once, the
+  tick the match is decided. The page keeps the last five in local storage (about the size of the
+  command log, no snapshots). The main menu lists them; "?replay=<id>" plays one back by running
+  the same sim with the recorded orders at the recorded ticks. Player input is ignored in a replay.
+- Local storage, not IndexedDB, for now: the log is small, and M9-T2 owns the settings and storage
+  layer. Storage failures (private window, full quota) mean no replays, never an error.
+- Not done: a replay file to share, speed and pause controls tuned for watching, and resume of an
+  unfinished match (M9-T5). A replay made before a sim rule change no longer matches; it is not
+  versioned against rule changes yet, only against the log format.

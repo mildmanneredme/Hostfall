@@ -21,6 +21,38 @@ test('a new player goes from the bare URL through the menu into a battle', async
   await expect(page.locator('canvas#game')).toBeVisible();
 });
 
+test('a saved match is offered on the menu and opens as a replay', async ({ page }) => {
+  await page.addInitScript(() => {
+    const entry = {
+      id: 'abc',
+      savedAt: 1,
+      winner: 0,
+      seat: 0,
+      setup: { seed: 1, soldiers: 1000, mapId: 'open-field', difficulty: 'easy', aiSeat: 1 },
+      replay: {
+        version: 2,
+        map: 'open-field',
+        seed: 1,
+        players: 2,
+        mapX: 1,
+        mapZ: 1,
+        commands: [],
+        checkpoints: [],
+        ticks: 600,
+      },
+    };
+    localStorage.setItem('hostfall.replays', JSON.stringify([entry]));
+  });
+  await page.goto('/');
+  const link = page.getByTestId('menu-replay');
+  await expect(link).toHaveCount(1);
+  await expect(link).toContainText('Victory');
+  await link.click();
+  await page.waitForURL(/replay=abc/);
+  await expect(page.getByTestId('main-menu')).toHaveCount(0);
+  await expect(page.locator('canvas#game')).toBeVisible();
+});
+
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 780 }, hasTouch: true });
   test('the menu fits a phone without sideways scrolling', async ({ page }) => {

@@ -1,4 +1,5 @@
 import type { Command } from './commands';
+import type { Replay, ReplayCommand } from './core/replay';
 
 /**
  * Messages between the main thread and the sim worker (architecture doc section 2). Plain
@@ -20,6 +21,11 @@ export interface InitMessage {
   readonly aiSeat?: number;
   /** Id of a map in `data/maps` (the first map when unknown). */
   readonly mapId: string;
+  /**
+   * Sandbox only: play a recorded match back instead of taking orders. The commands go in at the
+   * ticks they were given; every other setting must be the recorded match's.
+   */
+  readonly playback?: { readonly commands: readonly ReplayCommand[] };
   /** Test hook: milliseconds each tick busy-waits, to show the main thread stays responsive. */
   readonly slowMs: number;
 }
@@ -97,6 +103,12 @@ export interface ProductionCatalog {
 }
 
 export type FromWorker =
+  | {
+      /** Sent once, the tick a sandbox match is decided: the whole match as a replay. */
+      readonly type: 'replay';
+      readonly replay: Replay;
+      readonly winner: number;
+    }
   | {
       readonly type: 'ready';
       readonly soldiers: number;

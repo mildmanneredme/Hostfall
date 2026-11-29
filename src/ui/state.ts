@@ -108,3 +108,6 @@ export const hudActions: {
 
 /** True while the main menu is up (the page was opened with no parameters). */
 export const menuOpen = signal(false);
+
+/** Saved matches the main menu offers to play back, newest first; written by app/. */
+export const savedReplays = signal<readonly { readonly id: string; readonly label: string }[]>([]);
