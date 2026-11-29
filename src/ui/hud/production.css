@@ -1,0 +1,133 @@
+/*
+ * Resource bar and production panel (A-T19). Same slots and tokens as the other HUD panels: the
+ * resource bar is top centre between the FPS chip and the settings button; the production panel
+ * takes the squad panel's slot above the touch HUD's mode buttons.
+ */
+.hf-resource-bar {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--hf-gap));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * 96px);
+  overflow: hidden;
+  /* With the 44 px seat button the bar is 48 px tall: clear of the minimap, which starts at 60 px. */
+  padding: 2px 10px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hf-resource-bar .hf-num {
+  font-size: 14px;
+  color: var(--hf-parchment);
+}
+
+.hf-resource-bar .hf-resource-full {
+  color: var(--hf-warn);
+}
+
+.hf-seat-button {
+  pointer-events: auto;
+  min-height: var(--hf-touch);
+  margin-left: 4px;
+}
+
+.hf-production {
+  position: fixed;
+  left: max(var(--hf-gap), env(safe-area-inset-left));
+  bottom: calc(env(safe-area-inset-bottom) + 2 * var(--hf-touch) + 3 * var(--hf-gap));
+  display: grid;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 2 * var(--hf-gap)));
+  padding: 10px 12px;
+  pointer-events: auto;
+}
+
+.hf-production-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hf-production-name {
+  font-size: 15px;
+}
+
+.hf-status {
+  font-size: var(--hf-size-small);
+  letter-spacing: 0.04em;
+}
+
+.hf-status-ok {
+  color: var(--hf-ok);
+}
+
+.hf-status-warn {
+  color: var(--hf-warn);
+}
+
+.hf-status-danger {
+  color: var(--hf-danger);
+}
+
+.hf-train-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.hf-train {
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+.hf-train-name {
+  font-size: 13px;
+}
+
+.hf-train-cost {
+  font-size: var(--hf-size-small);
+  color: var(--hf-label);
+}
+
+.hf-train:disabled,
+.hf-production .hf-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hf-production-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* On a phone the order buttons (up to 148 px tall) sit on the right: lift the wide panel above them. */
+@media (max-width: 640px) {
+  .hf-production {
+    bottom: calc(env(safe-area-inset-bottom) + 148px + 2 * var(--hf-gap));
+  }
+}
+
+/* Phones: the FPS chip and settings button leave about 262 px; four-digit readouts and the seat button fit. */
+@media (max-width: 640px) {
+  .hf-resource-bar {
+    max-width: calc(100vw - 2 * 64px);
+    gap: 2px;
+    padding: 2px 4px;
+  }
+  .hf-resource-bar .hf-num {
+    font-size: 12px;
+  }
+  .hf-seat-button {
+    margin-left: 0;
+    padding: 0 4px;
+  }
+}

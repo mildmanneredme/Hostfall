@@ -1,4 +1,5 @@
 import { selectedSquadInfo, type SquadInfo } from './hudState';
+import { selectedStructure } from './productionState';
 
 /** Health bar colour band: danger below 0.35, warning below 0.65, else ok. */
 export function healthBand(health: number): 'ok' | 'warn' | 'danger' {
@@ -37,7 +38,8 @@ function Meter(props: { label: string; value: number; band: string; testid: stri
  */
 export function SquadPanel() {
   const list = selectedSquadInfo.value;
-  if (list.length === 0) return null;
+  // The production panel takes this slot while a structure is selected.
+  if (list.length === 0 || selectedStructure.value) return null;
   const s: SquadInfo = list[0]!;
   return (
     <section class="hf-panel hf-squad-panel" data-testid="squad-panel" aria-label="Selected squad">
