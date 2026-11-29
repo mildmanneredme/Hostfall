@@ -65,7 +65,9 @@ const overlayRoot = document.getElementById('overlay');
 if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in index.html');
 
 // The game runs on a real map: `?map=<id>` picks one, the first is the default.
-const mapDef = MAPS.find((m) => m.id === params.get('map')) ?? MAPS[0];
+// A replay (`?replay=<id>`) brings its own map, so the stage and the worker use the same one.
+const saved = params.has('replay') ? findReplay(params.get('replay') ?? '') : null;
+const mapDef = MAPS.find((m) => m.id === (saved?.setup.mapId ?? params.get('map'))) ?? MAPS[0];
 const stage = createStage(stageRoot, mapDef);
 // Sim combat events (shots, hits, deaths, shells) launch the particle effects.
 const fxFeed = createFxFeed(stage.fx, stage.units.squads);
@@ -107,8 +109,7 @@ const slowSim = Number(params.get('slowSim') ?? 0);
 const scenarioParam = params.get('scenario');
 const aiParam = params.get('ai');
 const aiSeatParam = scenarioParam === 'sandbox' && aiParam !== null ? 1 : -1;
-// `?replay=<id>` plays a saved match back: its own settings, its recorded orders, no input.
-const saved = params.has('replay') ? findReplay(params.get('replay') ?? '') : null;
+// A replay plays with its own settings and recorded orders, and takes no input.
 const matchSetup = saved?.setup ?? {
   seed: 1,
   soldiers: soldierTarget,
