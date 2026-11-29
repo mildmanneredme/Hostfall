@@ -415,3 +415,14 @@ out. Replays saved before this change were checkpointed with the old hash and wi
 - Off under `?quality=` and under automation (`navigator.webdriver`), so tests render a fixed
   preset. Rendering stops when the page is hidden (requestAnimationFrame); stalled windows are
   not counted as load.
+
+## M9-T2: graphics settings
+
+- The menu and the in-match gear panel offer Graphics (Auto, Low, Medium, High) and Frame rate
+  (30 or 60). Auto leaves the governor in charge; a fixed preset pins the ladder at that
+  preset's full resolution. Choosing a frame rate locks the cap; until then the governor may turn
+  the 30 fps cap on by itself and the row shows what it chose.
+- Stored in localStorage (`hostfall.graphics`), like input settings and replays. IndexedDB (the
+  plan's wording) buys nothing for a few bytes; it joins when saved matches need it (M9-T5).
+- Key remapping has no screen yet: bindings exist and persist, the editor is deferred to the
+  accessibility pass (M9-T6) where keyboard-navigable menus are built.

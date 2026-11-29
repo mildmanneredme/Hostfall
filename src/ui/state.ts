@@ -117,3 +117,18 @@ export const savedReplays = signal<readonly { readonly id: string; readonly labe
  * state stops matching the recording (made by another version of the game).
  */
 export const replayState = signal<'off' | 'playing' | 'drifted'>('off');
+
+/** Graphics options the Settings rows show: 'auto' lets the quality governor pick. Written by app/. */
+export const graphicsSettings = signal<{ readonly quality: string; readonly fps60: boolean }>({
+  quality: 'auto',
+  fps60: true,
+});
+
+/** What the graphics rows do; app/ fills this in. */
+export const graphicsActions: {
+  setQuality(quality: string): void;
+  setFps60(on: boolean): void;
+} = {
+  setQuality: () => undefined,
+  setFps60: () => undefined,
+};

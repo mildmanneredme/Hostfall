@@ -42,6 +42,10 @@ export interface Governor {
   current(): GovernorChange;
   /** Locks the 30 fps cap on or off (the Settings toggle); the governor stops managing it. */
   setCap30(on: boolean): GovernorChange;
+  /** Pins the ladder at `rung` (the Settings quality choice); the governor stops stepping. */
+  pin(rung: number): GovernorChange;
+  /** Back to automatic: steps resume from the current rung. */
+  unpin(): GovernorChange;
 }
 
 export function rungIndexFor(quality: QualityName): number {
@@ -58,6 +62,7 @@ export function createGovernor(options: {
   let index = Math.max(0, Math.min(LADDER.length - 1, options.start));
   let capped30 = options.cap30 ?? false;
   let capLocked = false;
+  let pinned = false;
   let over = 0;
   let under = 0;
   /** Best rung allowed: raised each time a step up fails, so it cannot flap. */
@@ -69,6 +74,7 @@ export function createGovernor(options: {
 
   return {
     sample(frameMs, windowMs) {
+      if (pinned) return null;
       clock += windowMs;
       const targetMs = capped30 ? 1000 / 30 : 1000 / 60;
       if (frameMs > targetMs * OVER) {
@@ -101,6 +107,20 @@ export function createGovernor(options: {
       return null;
     },
     current: change,
+    pin(rung) {
+      pinned = true;
+      index = Math.max(0, Math.min(LADDER.length - 1, rung));
+      over = 0;
+      under = 0;
+      return change();
+    },
+    unpin() {
+      pinned = false;
+      ceiling = 0;
+      over = 0;
+      under = 0;
+      return change();
+    },
     setCap30(on) {
       capped30 = on;
       capLocked = true;
