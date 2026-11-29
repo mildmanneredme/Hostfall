@@ -2,7 +2,7 @@ import { CommandType } from '../commands';
 import { giveOrder } from '../core/commandQueue';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import { createSquad, MAX_SQUADS, type World } from '../core/world';
-import { placeSquad, type Movement } from '../nav/movement';
+import { findOpenSpot, placeSquad, type Movement } from '../nav/movement';
 import {
   canFieldSquad,
   FLUX_SCALE,
@@ -98,6 +98,8 @@ export function setRally(
   return TrainResult.Ok;
 }
 
+const spot = new Int32Array(2);
+
 function productionSystem(w: World, e: Economy, mv: Movement): void {
   const st = w.structures;
   for (let i = 0; i < st.alive.length; i++) {
@@ -107,18 +109,23 @@ function productionSystem(w: World, e: Economy, mv: Movement): void {
     const unit = e.queue[i * QUEUE_LEN] as number;
     if ((e.queueTicks[i] as number) < (e.unitBuild[unit] as number)) {
       e.queueTicks[i] = (e.queueTicks[i] as number) + 1;
-      continue;
+      // The tick that completes the build is also the tick the squad appears.
+      if ((e.queueTicks[i] as number) < (e.unitBuild[unit] as number)) continue;
     }
     // Ready: it appears once the player has room for it.
     const count = e.unitSquad[unit] as number;
     if (!canFieldSquad(e, player, unit, count)) continue;
+    // Just south of the structure, moved to open ground inside the map; no room: wait.
+    const wantZ =
+      (st.posZ[i] as number) + (e.structRadius[st.kind[i] as number] as number) + 2 * 256;
+    if (!findOpenSpot(mv, st.posX[i] as number, wantZ, spot)) continue;
     const id = createSquad(w, {
       owner: player,
       unitType: unit,
       count,
       hp: e.unitHp[unit] as number,
-      x: st.posX[i] as number,
-      z: (st.posZ[i] as number) + (e.structRadius[st.kind[i] as number] as number) + 2 * 256,
+      x: spot[0] as number,
+      z: spot[1] as number,
       facing: 0,
       formation: 0,
       stance: 0,
@@ -146,6 +153,15 @@ function productionSystem(w: World, e: Economy, mv: Movement): void {
   }
 }
 
+function isMyBuilder(w: World, e: Economy, player: number, id: number): boolean {
+  return (
+    id < MAX_SQUADS &&
+    w.squads.alive[id] === 1 &&
+    w.squads.owner[id] === player &&
+    e.builder[w.squads.unitType[id] as number] === 1
+  );
+}
+
 /** The Build command: places the structure and walks the builder squads to it. */
 function build(
   w: World,
@@ -160,18 +176,13 @@ function build(
   kind: number,
   queue: boolean,
 ): boolean {
-  const mine = (id: number): boolean =>
-    id < MAX_SQUADS &&
-    w.squads.alive[id] === 1 &&
-    w.squads.owner[id] === player &&
-    e.builder[w.squads.unitType[id] as number] === 1;
   let any = false;
-  for (let k = 0; k < n; k++) if (mine(squads[base + k] as number)) any = true;
+  for (let k = 0; k < n; k++) if (isMyBuilder(w, e, player, squads[base + k] as number)) any = true;
   if (!any) return false;
   if (placeStructure(w, e, sim, player, kind, x, z) < 0) return false;
   for (let k = 0; k < n; k++) {
     const id = squads[base + k] as number;
-    if (mine(id)) giveOrder(w, id, CommandType.Move, x, z, 0xffff, queue);
+    if (isMyBuilder(w, e, player, id)) giveOrder(w, id, CommandType.Move, x, z, 0xffff, queue);
   }
   return true;
 }

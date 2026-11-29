@@ -62,6 +62,8 @@ export interface Combat {
    * and the squads destroyed this tick. */
   readonly scratch: Int32Array;
   readonly doomed: Uint16Array;
+  /** Per squad: 1 when it fires at half rate (out of ammunition); the supply system sets it. */
+  readonly halfRate: Uint8Array;
   /** Squads that pursued or kited this tick, for tests. */
   looked: number;
 }
@@ -79,6 +81,7 @@ export function createCombat(
     pursuitZ: new Int32Array(MAX_SQUADS),
     heights,
     xp: new Int32Array(MAX_SQUADS),
+    halfRate: new Uint8Array(MAX_SQUADS),
     deployed: new Uint16Array(MAX_SQUADS),
     scratch: new Int32Array(256),
     doomed: new Uint16Array(MAX_SQUADS),
