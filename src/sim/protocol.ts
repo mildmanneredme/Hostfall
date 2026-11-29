@@ -72,6 +72,13 @@ export type FromWorker =
       readonly squads: number;
       /** Profiler slot names: commands, each system in order, compact. */
       readonly systemNames: readonly string[];
+      /**
+       * Sandbox only: the match's structure kinds in the order the snapshot numbers them (mesh
+       * name and footprint radius in metres), and each seat's start in metres.
+       */
+      readonly structures?:
+        readonly { readonly mesh: string; readonly radius: number }[] | undefined;
+      readonly seatStarts?: readonly { readonly x: number; readonly z: number }[] | undefined;
     }
   | {
       readonly type: 'snapshot';

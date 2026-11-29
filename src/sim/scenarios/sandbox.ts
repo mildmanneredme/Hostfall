@@ -30,6 +30,8 @@ export interface SandboxInfo {
   readonly defs: MatchDefs;
   /** Sim unit type to the type id the snapshot carries (see `UnitDef.render.slot`). */
   readonly typeMap: Uint8Array;
+  /** Each seat's start in metres, by player id. */
+  readonly seatStarts: readonly { readonly x: number; readonly z: number }[];
 }
 
 /** Sim unit type to snapshot type, from each unit's render slot (its own index when it has none). */
@@ -75,5 +77,6 @@ export function setupSandbox(sim: Sim, mv: Movement, map: MapDef, soldierCap: nu
     combat,
     defs,
     typeMap: snapshotTypeMap(defs),
+    seatStarts: seats.map((s) => ({ x: s.x / 256, z: s.z / 256 })),
   };
 }

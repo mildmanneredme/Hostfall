@@ -112,11 +112,18 @@ export class SimHost {
         this.delta.cpCap.length = 0;
         this.delta.squadKinds.length = 0;
         let info: { squads: number; soldiers: number };
+        let structures: { mesh: string; radius: number }[] | undefined;
+        let seatStarts: { x: number; z: number }[] | undefined;
         if (message.scenario === 'sandbox') {
           const sandbox = setupSandbox(sim, mv, map, message.soldiers);
           this.econ = sandbox.econ;
           this.typeMap = sandbox.typeMap;
           info = sandbox;
+          structures = sandbox.defs.structures.map((d) => ({
+            mesh: d.render.mesh,
+            radius: d.radius / 256,
+          }));
+          seatStarts = sandbox.seatStarts.map((p) => ({ x: p.x, z: p.z }));
         } else if (message.scenario === 'swarm') {
           info = setupSwarm(sim, mv, message.soldiers, mapSize);
         } else if (message.scenario === 'battle') {
@@ -145,6 +152,8 @@ export class SimHost {
             soldiers: info.soldiers,
             squads: info.squads,
             systemNames: profiler.names.slice(),
+            structures,
+            seatStarts,
           },
           [],
         );
