@@ -53,7 +53,7 @@ tool rigs. "Parts" are rigid pieces modelled or split separately so they can be 
 | Fusilier | Unit | no | 800 | humanoid | rifle with bayonet |
 | Outrider | Unit | no | 800 total | rider humanoid + original mount | the mount is our own design; needs a sheet first |
 | Sapper | Unit | yes | 800 | humanoid | square pack, tools as props |
-| Field Battery gun | Unit | no | 2,500 | wheels, barrel recoil | crew of 2 to 3 reuse Fusilier or Sapper body |
+| Field Battery gun | Unit | no | 800 | wheels, barrel recoil | crew of 2 to 3 reuse Fusilier or Sapper body |
 | Bulwark | Unit, Massive | no | 2,500 | walker (two legs) | |
 | Ensign | Unit | no | 800 | humanoid | carries the squad standard pole |
 | Convoy wagon | Unit | yes | 800 | 4 wheel pivots | cyan cargo as a removable module; tow point front |
@@ -74,7 +74,7 @@ tool rigs. "Parts" are rigid pieces modelled or split separately so they can be 
 | Spitter | Unit | no | 800 | six legs, or Threadling variant | |
 | Weaver | Unit | yes | 800 | four legs + two arms | three glands above the silhouette |
 | Burrower | Unit | no | 800 | segmented body | |
-| Knot | Unit, merged | no | 2,500 | heavy six legs | |
+| Knot | Unit, merged | no | 800 | heavy six legs | Plated, not Massive, so the 800 cap applies |
 | Loom | Unit, Massive | no | 2,500 | colossus | |
 | Driftspore | Unit, flying | no | 800 | float bob, no legs | |
 | Heartknot | Structure, Anchor | yes | 3,000 | pulse (shader) | oval footprint, three ribs |
@@ -139,7 +139,7 @@ scenery. Team colour areas: [list]. Matte, readable at small size."*
 | Material | PBR, de-lighting on (`texture_delight`), 2K texture | same | Gives us albedo without painted shading. 4K or HighPack is wasted on a 512 to 1K game atlas. |
 | Pose | T/A-pose on (`TAPose`) for humanoids | n/a | Clean arms and hands for weight transfer and baking. |
 | Symmetry | `symmetric` for constructs and structures; `asymmetric` for Courts and Skein | | Removes one-side drift. |
-| Rigging | Off for now (web); API rigging is optional later | off | We rig in our tool (section 5). |
+| Rigging | On when the web offers it for humanoids (the Warden export arrived skinned); otherwise off | off | Its skin weights are the best source; without them the tool fits its own template rig (section 5, step 6). |
 | Part separation (web BANG) | Try once on the Warden to split the shield | off | Costs extra; worth it only if it gives a clean shield and gun split. |
 | Smart Low-Poly (web, Creator) | One trial on the Warden at about 1,500 triangles, compared against our decimation | off | It may give better hands and coat hem than meshoptimizer. If it wins, use it as the decimation source. |
 
@@ -174,8 +174,12 @@ Steps in `build.mjs`:
    **albedo from Hyper3D's own texture**. Sheet projection stays as an option for untextured sources.
 5. **Team mask and material class** (cloth, metal, glaze, glow) from colour rules in the config, painted
    into the mask atlas (docs/06 section 1.6).
-6. **Rig.** Humanoids: transfer skin weights from Hyper3D's 52-bone rig to the low mesh by nearest
-   surface point, max 4 influences, then retarget the shared humanoid clips by bone name. Others: place
+6. **Rig.** Humanoids with a skin in the export: transfer skin weights from Hyper3D's 52-bone rig to
+   the low mesh by nearest surface point, max 4 influences, then retarget the shared humanoid clips by
+   bone name. Humanoids exported without a skin: fit the tool's own humanoid template
+   (`rigs/humanoid.json`, same bone names) to landmarks found on the T-posed mesh (crown, wrists,
+   ankles, crotch, shoulders) or given in the config, then generate weights by distance to bone with
+   smoothing; with Business, the Hyper3D rigging API (0.5 credit) is an alternative source of weights. Others: place
    the template rig's joints from named landmarks in the config, then weight by distance to bone.
 7. **Clips and output.** Bake idle, walk, attack and die (16 frames each at 12 fps) into the vertex
    animation texture through the existing `src/render/units/vat.ts` path, render the L2 impostor, write
@@ -242,6 +246,9 @@ Within each batch, assets with sheets go first so generation and sheet-making ov
 ## 9. What needs the product owner's hands
 
 1. **Approve this plan**, the 3,000-triangle structure budget, and the choice between Option 1 and 2.
+   Units keep the docs/06 caps: 2,500 only for Massive units (Bulwark, Loom, Crucible, Kilnguard,
+   Foundry); everything else, including the Field Battery and Knot, stays at 800 unless a separate
+   budget change is approved.
 2. **Make the missing sheets** (26) the same way the first 13 were made, or approve sheets the
    art thread drafts. Approve each sheet before it goes to Hyper3D.
 3. **Run batch A by hand** on Creator: Warden (textured, T-pose), Depot, Convoy wagon, with the crops
