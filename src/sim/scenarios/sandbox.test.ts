@@ -38,6 +38,19 @@ describe('sandbox scenario', () => {
     expect(info.typeMap.length).toBe(info.defs.units.length);
   });
 
+  it('starts both armies on the side of their base that faces the enemy', () => {
+    const { sim, info } = build();
+    const w = sim.world;
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      const owner = w.squads.owner[id] as number;
+      const seat = info.seatStarts[owner] as { x: number; z: number };
+      const dx = (w.squads.centreX[id] as number) / 256 - seat.x;
+      // Seat 0 sits in the west corner (the enemy is east), seat 1 in the east (enemy west).
+      expect(owner === 0 ? dx > 0 : dx < 0).toBe(true);
+    }
+  });
+
   it('runs two minutes of game time without breaking the world, and Wellsprings pay out', () => {
     const { sim, info } = build();
     const before = info.econ.flux[0] as number;
