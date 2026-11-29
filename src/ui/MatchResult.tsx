@@ -13,7 +13,7 @@ export function MatchResult() {
   return (
     <div class="match-result hf-panel" data-testid="match-result" role="alert">
       <div class="match-result-title" data-testid="match-result-title">
-        {resultTitle(w)}
+        {resultTitle(w, s.seat)}
       </div>
       {economyState.value.cpUsed.length > 0 && (
         <table class="match-stats" data-testid="match-stats">
