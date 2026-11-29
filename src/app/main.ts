@@ -63,6 +63,7 @@ import { formatDuration, resultTitle } from '../ui/matchStats';
 import '../ui/theme.css';
 import './style.css';
 import { createFpsMeter } from './fps';
+import { watchFold } from './foldable';
 import { acceptUpdate, fullscreenSupported, registerOfflineWorker, toggleFullscreen } from './pwa';
 import { loadGraphics, saveGraphics, type GraphicsChoice } from './graphicsStore';
 import { createGovernor, rungIndexFor, startRung, type GovernorChange } from './governor';
@@ -797,3 +798,23 @@ document.addEventListener('visibilitychange', () => {
     bridge.setPaused(false);
   }
 });
+
+// Foldables (M9-T4): fold and unfold are a resize, never a reload. The match pauses for a moment
+// while the screen changes shape (single-player), then resumes unless the player had paused it.
+let pausedByFold = false;
+const appRoot = document.getElementById('app');
+if (appRoot) {
+  watchFold(appRoot, () => {
+    const state = bridge.latest();
+    if (state && !state.paused && !pausedByFold) {
+      bridge.setPaused(true);
+      pausedByFold = true;
+      setTimeout(() => {
+        pausedByFold = false;
+        // Hidden meanwhile: the visibility handler now owns the pause and resumes on return.
+        if (document.hidden) pausedByHide = true;
+        else bridge.setPaused(false);
+      }, 600);
+    }
+  });
+}

@@ -19,6 +19,10 @@ body {
 }
 
 #overlay {
+  /* The overlay is the container the HUD sizes against (cqw) and the containing block for its
+     fixed-position panels, so a foldable segment can host the whole HUD (see data-layout below). */
+  container-type: size;
+  contain: layout;
   pointer-events: none;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
@@ -61,7 +65,7 @@ body {
   position: absolute;
   top: calc(env(safe-area-inset-top) + var(--hf-gap));
   left: calc(env(safe-area-inset-left) + var(--hf-gap));
-  max-width: min(92vw, 520px);
+  max-width: min(92cqw, 520px);
   padding: 8px 12px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -134,7 +138,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: var(--hf-gap);
-  max-width: 46vw;
+  max-width: 46cqw;
   pointer-events: auto;
 }
 
@@ -311,7 +315,7 @@ body {
   top: 8px;
   left: 50%;
   transform: translateX(-50%);
-  max-width: min(92vw, 520px);
+  max-width: min(92cqw, 520px);
   padding: 6px 12px;
   text-align: center;
   z-index: 20;
@@ -329,4 +333,28 @@ body {
   padding: 8px 12px;
   pointer-events: auto;
   z-index: 40;
+}
+
+/* Foldables (M9-T4): when the browser reports two viewport segments, the battlefield takes the
+   first and every control the second, so nothing interactive sits under the hinge. The rectangles
+   come from app/foldable.ts; without the API `data-layout` is never set and none of this applies. */
+#app[data-layout='spanned'] #stage,
+#app[data-layout='tabletop'] #stage {
+  inset: auto;
+  left: var(--fold-stage-x);
+  top: var(--fold-stage-y);
+  width: var(--fold-stage-width);
+  height: var(--fold-stage-height);
+}
+
+#app[data-layout='spanned'] #overlay,
+#app[data-layout='tabletop'] #overlay {
+  inset: auto;
+  left: var(--fold-overlay-x);
+  top: var(--fold-overlay-y);
+  width: var(--fold-overlay-width);
+  height: var(--fold-overlay-height);
+  box-sizing: border-box;
+  /* Segments have their own edges; the device safe-area insets apply to the screen's. */
+  padding: 0;
 }
