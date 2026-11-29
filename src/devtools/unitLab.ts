@@ -166,10 +166,13 @@ function placeCamera(timeS: number): void {
   }
   // az 0 looks from the front (-z) towards the unit; az +90 degrees looks from its right (+x).
   camera.position.set(
-    cx + dist * Math.cos(el) * Math.sin(az) * (state.view === 'front' || az === 0 ? 1 : 1),
+    cx + dist * Math.cos(el) * Math.sin(az),
     target + dist * Math.sin(el),
     cz - dist * Math.cos(el) * Math.cos(az),
   );
+  // The far plane must reach the back of a large crowd.
+  camera.far = dist + span + 50;
+  camera.updateProjectionMatrix();
   camera.lookAt(cx, target, cz);
 }
 
@@ -294,7 +297,8 @@ let ms = 0;
 function frame(): void {
   const now = performance.now() / 1000;
   const t = state.frozen ?? now - state.start;
-  material!.uniforms['uTime']!.value = state.frozen ?? now;
+  // Clips start at time 0 on each build, so the shader clock is the time since the build.
+  material!.uniforms['uTime']!.value = t;
   placeCamera(t);
   const t0 = performance.now();
   renderer.render(scene, camera);
