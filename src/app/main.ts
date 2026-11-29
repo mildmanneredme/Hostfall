@@ -37,6 +37,7 @@ import {
   mountOverlay,
   overlapChooser,
   economyState,
+  matchFinal,
   squadAbilities,
   simStats,
   localSeat as localSeatSignal,
@@ -46,6 +47,7 @@ import {
   type AbilityName,
 } from '../ui';
 import type { ProductionCatalog } from '../sim/protocol';
+import { latchSummary } from '../ui/matchStats';
 import { createHudFeed } from './hudFeed';
 import { createProductionFeed } from './production';
 import { createSimBridge } from './simBridge';
@@ -148,6 +150,11 @@ bridge.onSnapshot((reader, ui) => {
     winner: ui.winner,
   };
   economyState.value = { flux: ui.flux, cpUsed: ui.cpUsed, cpCap: ui.cpCap };
+  // The sim keeps running after a winner is set: take the statistics once, at that moment.
+  matchFinal.value = latchSummary(matchFinal.value, ui.winner, ui.tick, {
+    flux: ui.flux,
+    cpUsed: ui.cpUsed,
+  });
   squadAbilities.value = ui.squadAbility;
   tickMs = 100 / ui.speed;
   if (feedHeld && !stepWaiter) return;

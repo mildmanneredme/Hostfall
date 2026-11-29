@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals';
+import type { MatchSummary } from './matchStats';
 
 /** UI-facing state written by app/ and read by components. */
 export const fps = signal(0);
@@ -28,6 +29,13 @@ export const economyState = signal<{
   readonly cpUsed: readonly number[];
   readonly cpCap: readonly number[];
 }>({ flux: [], cpUsed: [], cpCap: [] });
+
+/**
+ * The result screen's statistics, captured once on the first snapshot that carries a winner (the
+ * sim keeps running after the match is decided, so live values would keep moving). Null while the
+ * match is undecided.
+ */
+export const matchFinal = signal<MatchSummary | null>(null);
 
 /** Flat (squad id, `AbilityBit` flags) pairs from the sandbox snapshot; empty elsewhere. */
 export const squadAbilities = signal<readonly number[]>([]);

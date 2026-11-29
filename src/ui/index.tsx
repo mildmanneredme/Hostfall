@@ -12,6 +12,7 @@ import { TouchControls } from './TouchControls';
 import {
   chooserActions,
   debugStats,
+  matchFinal,
   fps,
   frameMs,
   hudActions,
@@ -39,6 +40,7 @@ export {
 export type { AbilityName, SquadInfo } from './hud/hudState';
 export type { ProductionOption, StructureInfo } from './hud/productionState';
 export {
+  matchFinal,
   menuOpen,
   chooserActions,
   debugStats,

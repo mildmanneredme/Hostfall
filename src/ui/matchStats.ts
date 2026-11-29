@@ -35,3 +35,17 @@ export function matchSummary(
 export function resultTitle(winner: number): string {
   return winner === 0 ? 'Victory' : winner === 1 ? 'Defeat' : 'Draw';
 }
+
+/**
+ * The summary to show: the one already taken, or, on the first snapshot with a winner, a new one.
+ * The sim keeps running after the match is decided, so the live values must not replace it.
+ */
+export function latchSummary(
+  current: MatchSummary | null,
+  winner: number,
+  tick: number,
+  eco: { readonly flux: readonly number[]; readonly cpUsed: readonly number[] },
+): MatchSummary | null {
+  if (current !== null) return current;
+  return winner >= 0 ? matchSummary(tick, eco) : null;
+}
