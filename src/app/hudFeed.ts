@@ -1,5 +1,6 @@
 import type { SquadTable } from '../input';
 import { MAX_SQUADS } from '../input/squadTable';
+import { minimapColours } from '../render/teamPalette';
 import { minimapCanvas, selectedSquadInfo, type AbilityName, type SquadInfo } from '../ui';
 
 /** The input handlers the feed needs, so it does not depend on the camera module. */
@@ -27,7 +28,12 @@ const OTHER = '#d9b84a';
  * and the minimap. Runs once per snapshot (10 Hz), so a few small arrays for the panel are fine;
  * nothing here is per soldier.
  */
-export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(): void } {
+export function createHudFeed(deps: HudFeedDeps): {
+  onSnapshot(): void;
+  onFrame(): void;
+  /** Draws the minimap again (its colours changed). */
+  redrawMinimap(): void;
+} {
   // Squad health is not in the snapshot yet, so strength (live over the largest seen) stands in.
   const peak = new Uint16Array(MAX_SQUADS);
   let wired: HTMLCanvasElement | null = null;
@@ -95,8 +101,10 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(
     if (canvas !== wired) wire(canvas);
     if (ctx === null) return;
     const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
-    const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
-    const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    // The drawn size, which the interface-size zoom changes (clientWidth stays in unzoomed units).
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     const sx = w / deps.mapWidthM;
@@ -106,10 +114,15 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(
     c.fillRect(0, 0, w, h);
     const t = deps.table;
     const dot = Math.max(2, Math.round(2.5 * dpr));
+    const colours = minimapColours(deps.localPlayer(), { friend: FRIEND, foe: FOE });
     for (let i = 0; i < t.present; i++) {
       const id = t.active[i] as number;
       c.fillStyle =
-        t.owner[id] === deps.localPlayer() ? FRIEND : (t.owner[id] as number) < 8 ? FOE : OTHER;
+        t.owner[id] === deps.localPlayer()
+          ? colours.friend
+          : (t.owner[id] as number) < 8
+            ? colours.foe
+            : OTHER;
       c.fillRect(t.centreX(id) * sx - dot / 2, t.centreZ(id) * sz - dot / 2, dot, dot);
     }
     const v = deps.view();
@@ -125,6 +138,7 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(
   let seenZ = Number.NaN;
   let seenW = Number.NaN;
   return {
+    redrawMinimap: drawMinimap,
     onSnapshot(): void {
       seenSelection = deps.selection.version;
       updateInfo();

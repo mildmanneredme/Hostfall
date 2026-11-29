@@ -13,6 +13,7 @@ import type { Look } from '../look/look';
 import { HEIGHT_GLSL } from '../materials/heightSampling';
 import { CAMERA_GLSL, LIGHT_GLSL, LOOK_OUTPUT_GLSL } from '../materials/lightingGlsl';
 import { TEAM_COLOURS } from '../materials/unitMaterial';
+import { CALM_UNIFORM } from '../motion';
 import { structureModel } from './models';
 
 /**
@@ -117,6 +118,7 @@ ${CAMERA_GLSL}
 varying vec3 vAlbedo;
 varying vec3 vNormal;
 varying vec3 vWorld;
+uniform float uCalm;
 varying float vHeight;
 varying float vPart;
 varying vec4 vState;
@@ -147,7 +149,7 @@ void main() {
   if (vPart > 1.5 && build > 0.999) {
     // Flags are Complete 1, Linked 2, Producing 4 (StructureFlag): producing is bit 4.
     float producing = step(3.5, mod(flags, 8.0));
-    float pulse = 0.75 + 0.25 * sin(uHazeParams.w * 2.6 + vWorld.x * 0.7 + vWorld.z * 0.5);
+    float pulse = mix(0.75 + 0.25 * sin(uHazeParams.w * 2.6 + vWorld.x * 0.7 + vWorld.z * 0.5), 1.0, uCalm);
     emissive = vec3(1.0, 0.55, 0.18) * mix(0.18, 1.2 * pulse, producing);
   }
   surface.emissive = emissive;
@@ -177,6 +179,7 @@ export function createStructureRenderer(options: StructureRendererOptions): Stru
       uSamples: { value: new Vector2(options.samples, options.samples) },
       uMapSize: { value: (options.samples - 1) * options.cellSize },
       uTeam: { value: TEAM_COLOURS },
+      uCalm: CALM_UNIFORM,
       ...options.look.uniforms,
     },
   });

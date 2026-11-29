@@ -19,6 +19,11 @@ body {
 }
 
 #overlay {
+  /* Interface size (docs/05 section 7): the whole HUD scales together. The overlay keeps filling
+     its box, so panels and cqw sizes resolve inside the zoomed space. */
+  zoom: var(--hf-ui-scale, 1);
+}
+#overlay {
   /* The overlay is the container the HUD sizes against (cqw) and the containing block for its
      fixed-position panels, so a foldable segment can host the whole HUD (see data-layout below). */
   container-type: size;
@@ -173,6 +178,16 @@ body {
   right: calc(env(safe-area-inset-right) + var(--hf-gap));
   pointer-events: auto;
   text-align: right;
+}
+
+.hud-settings-body {
+  /* The panel grows with the interface size: it scrolls rather than leave the screen. */
+  max-height: calc(
+    100dvh / var(--hf-ui-scale, 1) - var(--hf-touch) - 3 * var(--hf-gap) -
+      env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .hud-settings summary {

@@ -1,3 +1,4 @@
+import { AccessibilityRows } from './AccessibilityRows';
 import { ChoiceRow } from './ChoiceRow';
 import {
   graphicsActions,
@@ -108,42 +109,45 @@ export function TouchControls() {
         <summary class="hf-button hud-button" aria-label="Input settings">
           ⚙
         </summary>
-        <label class="hud-check">
-          <input
-            type="checkbox"
-            checked={settings.edgeScroll}
-            data-testid="setting-edgeScroll"
-            onChange={(e) =>
-              hudActions.setSetting('edgeScroll', (e.currentTarget as HTMLInputElement).checked)
-            }
+        <div class="hud-settings-body">
+          <label class="hud-check">
+            <input
+              type="checkbox"
+              checked={settings.edgeScroll}
+              data-testid="setting-edgeScroll"
+              onChange={(e) =>
+                hudActions.setSetting('edgeScroll', (e.currentTarget as HTMLInputElement).checked)
+              }
+            />
+            Edge scroll
+          </label>
+          <label class="hud-check">
+            <input
+              type="checkbox"
+              checked={settings.haptics}
+              data-testid="setting-haptics"
+              onChange={(e) =>
+                hudActions.setSetting('haptics', (e.currentTarget as HTMLInputElement).checked)
+              }
+            />
+            Haptics
+          </label>
+          <ChoiceRow
+            title="Graphics"
+            test="hud-quality"
+            value={graphicsSettings.value.quality}
+            choices={GRAPHICS}
+            set={(v) => graphicsActions.setQuality(v)}
           />
-          Edge scroll
-        </label>
-        <label class="hud-check">
-          <input
-            type="checkbox"
-            checked={settings.haptics}
-            data-testid="setting-haptics"
-            onChange={(e) =>
-              hudActions.setSetting('haptics', (e.currentTarget as HTMLInputElement).checked)
-            }
+          <ChoiceRow
+            title="Frame rate"
+            test="hud-fps"
+            value={graphicsSettings.value.fps60 ? '60' : '30'}
+            choices={FRAME_RATES}
+            set={(v) => graphicsActions.setFps60(v === '60')}
           />
-          Haptics
-        </label>
-        <ChoiceRow
-          title="Graphics"
-          test="hud-quality"
-          value={graphicsSettings.value.quality}
-          choices={GRAPHICS}
-          set={(v) => graphicsActions.setQuality(v)}
-        />
-        <ChoiceRow
-          title="Frame rate"
-          test="hud-fps"
-          value={graphicsSettings.value.fps60 ? '60' : '30'}
-          choices={FRAME_RATES}
-          set={(v) => graphicsActions.setFps60(v === '60')}
-        />
+          <AccessibilityRows prefix="hud-" />
+        </div>
       </details>
     </>
   );

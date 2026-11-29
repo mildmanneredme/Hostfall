@@ -15,6 +15,7 @@ import type { Look } from '../look/look';
 import { HEIGHT_GLSL } from '../materials/heightSampling';
 import { CAMERA_GLSL, LIGHT_GLSL, LOOK_OUTPUT_GLSL } from '../materials/lightingGlsl';
 import { TEAM_COLOURS } from '../materials/unitMaterial';
+import { CALM_UNIFORM } from '../motion';
 
 /**
  * Grounding and standards (art doc 1.6, A-T6): one instanced blob shadow quad per drawn soldier
@@ -197,6 +198,7 @@ attribute vec4 aStand;  // prevX, prevZ, currX, currZ
 attribute vec4 aMeta;   // owner, health (0 to 1), phase, morale (0 to 1)
 uniform float uAlpha;
 uniform float uTime;
+uniform float uCalm;
 uniform vec3 uTeam[8];
 #ifndef DEPTH_ONLY
 varying vec3 vWorld;
@@ -216,8 +218,9 @@ void main() {
   float u = aPart.y;
   float phase = aMeta.z * 6.2831853;
   float wave = sin(uTime * 3.2 - u * 5.0 + phase) * 0.16 + sin(uTime * 1.7 + phase * 2.0) * 0.07;
+  wave *= 1.0 - uCalm;
   local.z += cloth * wave * u;
-  local.y -= cloth * (0.18 * u * u + 0.05 * u * sin(uTime * 2.4 + phase));
+  local.y -= cloth * (0.18 * u * u + 0.05 * u * sin(uTime * 2.4 + phase) * (1.0 - uCalm));
   vec3 world = vec3(xz.x, heightAt(xz), xz.y) + local;
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
 #ifndef DEPTH_ONLY
@@ -325,7 +328,7 @@ export function createStandards(options: GroundingOptions, capacity: number): St
   const material = new ShaderMaterial({
     vertexShader: standardVertex,
     fragmentShader: standardFragment,
-    uniforms: { ...heightUniforms(options), uTeam: { value: TEAM_COLOURS } },
+    uniforms: { ...heightUniforms(options), uTeam: { value: TEAM_COLOURS }, uCalm: CALM_UNIFORM },
     side: DoubleSide,
   });
   options.look.bind(material);

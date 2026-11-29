@@ -482,3 +482,24 @@ Date: 2026-11-29. Status: interim, for the product owner.
   stay an option if re-run time ever hurts.
 - Local storage, not IndexedDB: the log is small (a few hundred KB at most) and the replay store
   already works this way. A full quota or private window means no autosave, never an error.
+
+## M9-T6: accessibility (builder, under the standing delegation)
+
+- Team identity never depends on colour alone: every squad already carries its owner's banner
+  sigil, and the minimap marks the local seat. Colour-blind palettes are an extra, not the only cue.
+  Palettes (menu and in-game gear panel): Default, Blue and orange, Teal and vermillion, Light and
+  dark. The pairs differ in lightness as well as hue so they hold for the common colour-vision
+  types. The palette rewrites the shared team colours in place, so units, impostors, standards,
+  structures and the minimap all change on the next frame without a reload.
+- Reduced motion: there is no camera shake or flashing in the game. "Reduced" holds the ambient
+  animations still (banner cloth, mote drift, ember flicker, selection-ring dash, production
+  pulse); movement and combat stay readable. Choice is Auto (follow the OS), Reduced or Full.
+- Interface size 80, 100, 120, 140 percent through CSS `zoom` on the overlay (needs Firefox 126 or
+  later; older Firefox shows 100 percent). Touch targets grow with it, never below 44 px; the gear
+  panel scrolls inside the screen when it would grow past it. Pointer mapping already uses
+  fractions of the element rect, so zoom needs no input changes.
+- Keyboard: one tab stop per choice row with arrow keys, Home and End; a visible focus ring
+  replaces the removed outline; the start button has focus when the menu opens.
+- Settings are in local storage (`hostfall.accessibility`); failure to read or write is silent.
+- Not built: the key-remap editor deferred from M9-T2.
+- Gate: `docs/perf/M9.md` records that the real-device full-match run was not performed.

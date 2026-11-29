@@ -63,6 +63,7 @@ interface HostfallDebug {
       toScreen(x: number, z: number): { x: number; y: number };
     };
   };
+  accessibility(): { palette: string; calm: boolean; team: number[][]; zoom: string };
   bridge: {
     setPaused(paused: boolean): void;
     setSpeed(speed: number): void;
