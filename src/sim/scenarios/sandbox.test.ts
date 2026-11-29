@@ -51,6 +51,31 @@ describe('sandbox scenario', () => {
     }
   });
 
+  it.each([0, 1])(
+    'the seat %i AI raises a base structure on the enemy-facing side of its base',
+    (seat) => {
+      const sim = createSim({ seed: 9, mapX: size * 256, mapZ: size * 256 });
+      const mv = createMovement(buildNavGrid(OPEN_FIELD), 20_000);
+      registerMovement(sim, mv);
+      // The other seat has no AI, so nothing interrupts this one's build-up.
+      const info = setupSandbox(sim, mv, OPEN_FIELD, 2500, [{ seat, difficulty: 'hard' }]);
+      run(sim, 5000);
+      const st = sim.world.structures;
+      const home = info.seatStarts[seat] as { x: number; z: number };
+      let found = 0;
+      for (let i = 0; i < st.alive.length; i++) {
+        if (st.alive[i] === 0 || st.owner[i] !== seat) continue;
+        const dx = (st.posX[i] as number) / 256 - home.x;
+        const dz = (st.posZ[i] as number) / 256 - home.z;
+        // Only structures raised at the base (the Bastion itself and the far Depot are skipped).
+        if (Math.abs(dx) < 1 || Math.hypot(dx, dz) > 40) continue;
+        found++;
+        expect(seat === 0 ? dx > 0 : dx < 0).toBe(true);
+      }
+      expect(found).toBeGreaterThan(0);
+    },
+  );
+
   it('runs two minutes of game time without breaking the world, and Wellsprings pay out', () => {
     const { sim, info } = build();
     const before = info.econ.flux[0] as number;

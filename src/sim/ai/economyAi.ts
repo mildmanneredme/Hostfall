@@ -67,9 +67,9 @@ export interface EconomyAi {
   readonly incomeKind: number;
   /** The Convoy unit type, or -1. */
   readonly convoyType: number;
-  /** The base the sites are measured from, Q8. */
   /** +1 or -1: building sites are mirrored through the base for the far corner. */
   readonly dir: 1 | -1;
+  /** The base the sites are measured from, Q8. */
   readonly homeX: number;
   readonly homeZ: number;
   /** Scratch for the Build command's squad list. Not state. */
