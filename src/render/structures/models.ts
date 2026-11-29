@@ -189,8 +189,8 @@ function stables(): BufferGeometry {
   const s = new Soup();
   s.box(0, 0, -0.25, 1.9, 0.4, 0.9, TIMBER);
   s.gable(0, 0.4, -0.25, 2.1, 1.2, 0.4, ROOF);
-  s.box(-0.5, 0, -0.25, 0.4, 0.3, 0.02, GLASS, PART_WINDOW);
-  s.box(0.5, 0, -0.25, 0.4, 0.3, 0.02, GLASS, PART_WINDOW);
+  s.box(-0.5, 0, 0.205, 0.4, 0.3, 0.02, GLASS, PART_WINDOW);
+  s.box(0.5, 0, 0.205, 0.4, 0.3, 0.02, GLASS, PART_WINDOW);
   for (let i = -3; i <= 3; i++) s.box(i * 0.3, 0, 0.75, 0.04, 0.28, 0.04, TIMBER);
   s.box(0, 0.16, 0.75, 1.84, 0.03, 0.03, TIMBER);
   s.box(0, 0.26, 0.75, 1.84, 0.03, 0.03, TIMBER);
