@@ -12,9 +12,10 @@ export function registerOfflineWorker(): void {
   // Automation and `?nosw` run without it, so tests never see a stale cached build.
   if (navigator.webdriver || new URLSearchParams(location.search).has('nosw')) return;
 
-  let reloading = false;
+  // Reload only for an update the player accepted. The first install also fires
+  // `controllerchange` (the worker claims the page), and that must never reset a running match.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return;
+    if (!updateAccepted || reloading) return;
     reloading = true;
     location.reload();
   });
@@ -42,9 +43,12 @@ export function registerOfflineWorker(): void {
 }
 
 let applyUpdate: () => void = () => undefined;
+let updateAccepted = false;
+let reloading = false;
 
 /** Activates the waiting worker; the page reloads itself when it takes over. */
 export function acceptUpdate(): void {
+  updateAccepted = true;
   applyUpdate();
 }
 
