@@ -1,0 +1,64 @@
+# Procedural Halden Warden: comparison and numbers
+
+Plan and decisions: [procedural-unit-plan.md](../../../art/procedural-unit-plan.md). Live page:
+`/unit-lab/` (`?view=front|side|rear|raised|turntable&clip=idle|walk|attack|die&stance=carry|brace&team=sheet|readable&lod=0|1&crowd=1..10000`).
+
+All pictures and counts here come from headless Chromium with software GL (SwiftShader) in a
+cloud container. They are good for what is drawn, not for timing. No frame times are claimed;
+real phone and desktop numbers need the product owner's run list.
+
+![Reference sheet over the live unit, four views](warden-compare-four-views.png)
+
+| Image | What it shows |
+| --- | --- |
+| `warden-compare-four-views.png` | Sheet panels (top) over the unit in the same four views |
+| `warden-{front,side,rear,raised}.png` | The lab page, sheet beside live render |
+| `warden-{walk,attack,die}-side.png` | Clips mid-way |
+| `warden-brace-{front,side,attack}.png` | Shield braced in front: crouched idle, shield bash |
+| `warden-readable-raised.png`, `warden-l1-raised.png` | Team-colour variant; the L1 mesh |
+| `warden-crowd-5000.png` | 5,000 instances in one draw call (the lab's crowd mode) |
+
+## Budgets
+
+| Item | Value | Limit |
+| --- | --- | --- |
+| L0 triangles | 790 | 800 |
+| L1 triangles | 112 | 150 (docs/06 section 3) |
+| Shadow proxy triangles | 36 | 40 |
+| Vertices L0 / L1 | 988 / 141 | VAT width 4,096 |
+| VAT rows (60 frames x 2) | 120 | 4,096 |
+| Bake, L0 and L1 together | about 40 ms desktop, test bound 500 ms | load time, once |
+| Draw calls for N units | 1 per type per LOD (lab crowd of 5,000: 1 unit draw) | |
+
+## Clash with the Warden swapped in (bench, software GL, 10,000 soldiers, medium)
+
+`models=warden` replaces Compact shield infantry only. With default LODs a clash at `fit` and
+`battle` zoom draws L2 impostors, so the swap changes nothing (86,431 and 106,490 triangles,
+14 draw calls, identical either way). To stress the meshes, `lod=` forces every soldier to one
+level (this is not what ships):
+
+| zoom | forced LOD | procedural recipes | Warden swapped in |
+| --- | --- | --- | --- |
+| fit | L0 | 3.23 M | 4.59 M |
+| fit | L1 | 1.12 M | 1.20 M |
+| battle (4,800 drawn) | L0 | 1.44 M | 2.20 M |
+| battle (4,800 drawn) | L1 | 603 k | 657 k |
+
+Reading: the Warden's L0 is about 2.8 times the triangles of the existing shield infantry
+(790 against 278), and its L1 about 40% more (112 against 80). Forced-L1 at battle zoom already sat at
+the 600 k Medium line before the swap; the 54 k the Warden adds is for one of four Compact
+types. If every unit type is built to this standard, the L1 budget needs trimming (existing types sit at 80) or
+the L0/L1 distance thresholds need to move; that is a task for the unit track, not this test unit.
+
+## Team colour coverage (share of silhouette from the game camera, 8 headings)
+
+| Variant | L0 | L1 |
+| --- | --- | --- |
+| Sheet (oxblood is dressing) | 4 to 8% | 4 to 9% |
+| Readable (cloth in team colour) | 33 to 50% | 35 to 64% |
+
+## Not verified
+- Frame time or battery on any real device; the crowd mode reports fps but software GL numbers mean nothing.
+- Sun shadows for the Warden in the full stage (the proxy exists and is tested for size only).
+- Hands-on comparison by the product owner: this is the first unit, and the model is a low-poly
+  likeness at 790 triangles, not the sheet's detail. Close-up fidelity is the open question.

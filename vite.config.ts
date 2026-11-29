@@ -53,6 +53,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         bench: resolve(import.meta.dirname, 'bench/index.html'),
         nav: resolve(import.meta.dirname, 'nav/index.html'),
+        unitLab: resolve(import.meta.dirname, 'unit-lab/index.html'),
       },
     },
   },

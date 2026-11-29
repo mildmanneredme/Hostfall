@@ -33,8 +33,8 @@ export interface Style {
   readonly material?: number;
 }
 
-export interface Placement {
-  readonly role: Role;
+export interface Placement<R extends string = Role> {
+  readonly role: R;
   readonly at: Vec3;
   /** Radians about x, then z, applied to the part about its own origin before `at`. */
   readonly pitch?: number;
@@ -54,20 +54,20 @@ function noise(x: number, y: number, z: number, seed: number): number {
   return ((h >>> 0) / 4294967296) * 2 - 1;
 }
 
-export class Rig {
+export class Rig<R extends string = Role> {
   readonly positions: number[] = [];
   readonly normals: number[] = [];
   readonly colours: number[] = [];
   readonly surf: number[] = [];
   readonly indices: number[] = [];
-  readonly roles: Role[] = [];
+  readonly roles: R[] = [];
 
   get triangles(): number {
     return this.indices.length / 3;
   }
 
   /** Adds one vertex (part space already transformed by `place`). */
-  private push(p: Vec3, n: Vec3, place: Placement, style: Style, t: number): number {
+  private push(p: Vec3, n: Vec3, place: Placement<R>, style: Style, t: number): number {
     const [px, py, pz] = rotate(p, place);
     const [nx, ny, nz] = rotate(n, place);
     const len = Math.hypot(nx, ny, nz) || 1;
@@ -93,7 +93,7 @@ export class Rig {
   lathe(
     profile: readonly (readonly [number, number])[],
     segments: number,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { sx?: number; sz?: number; bulge?: number; seed?: number } = {},
   ): void {
@@ -162,7 +162,7 @@ export class Rig {
     radii: Vec3,
     segments: number,
     rings: number,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { bulge?: number; seed?: number } = {},
   ): void {
@@ -184,7 +184,7 @@ export class Rig {
     r0: number,
     r1: number,
     segments: number,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { capBottom?: number; capTop?: number; sx?: number; sz?: number } = {},
   ): void {
@@ -201,7 +201,7 @@ export class Rig {
     height: number,
     radius: number,
     segments: number,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { sx?: number; sz?: number } = {},
   ): void {
@@ -223,7 +223,7 @@ export class Rig {
    */
   box(
     size: Vec3,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { top?: number; lean?: number; topDepth?: number } = {},
   ): void {
@@ -271,7 +271,7 @@ export class Rig {
   }
 
   /** Bakes the rig into a unit asset. `scale` is the recipe's uniform body scale. */
-  bake(scale: number, pivots: Pivots): UnitAsset {
+  bake(this: Rig<Role>, scale: number, pivots: Pivots): UnitAsset {
     const vertexCount = this.positions.length / 3;
     if (vertexCount > 65535) throw new Error('Too many vertices for 16-bit indices');
     const s = scale;
@@ -294,7 +294,7 @@ function clamp01(x: number): number {
   return Math.min(1, Math.max(0, x));
 }
 
-function rotate(p: Vec3, place: Placement): Vec3 {
+function rotate(p: Vec3, place: { pitch?: number; roll?: number }): Vec3 {
   let [x, y, z] = p;
   if (place.pitch) {
     const c = Math.cos(place.pitch);
