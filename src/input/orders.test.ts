@@ -192,4 +192,35 @@ describe('order tracker', () => {
     expect(t.length(1)).toBe(0);
     expect(t.length(2)).toBe(1);
   });
+
+  it('drops an order the squad came near and then walked away from', () => {
+    const t = createOrderTracker();
+    t.record([1, 2], OrderKind.Move, 100, 100, false);
+    // 1 gets to 5 m and is sent on elsewhere; 2 is simply far and heading somewhere else.
+    for (const [a, b] of [
+      [80, 20],
+      [90, 21],
+      [95, 22],
+      [92, 23],
+      [88, 24],
+      [85, 25],
+    ] as const) {
+      t.onSnapshot(table({ 1: [a, 100], 2: [b, 100] }), a);
+    }
+    expect(t.length(1)).toBe(0);
+    expect(t.length(2)).toBe(1);
+  });
+
+  it('drops an order a squad has made no progress on for a long time, but not a slow approach', () => {
+    const t = createOrderTracker();
+    t.record([1, 2], OrderKind.Move, 500, 100, false);
+    // 1 hovers 60 m out, never coming nearer; 2 creeps in at 3 m per 100 snapshots.
+    for (let i = 0; i < 400; i++) {
+      const w = i % 2 === 0 ? 0 : 5;
+      t.onSnapshot(table({ 1: [440 + w, 100 + w], 2: [200 + (i / 100) * 3, 100 + w] }), 1 + i);
+      if (i === 100) expect(t.length(1)).toBe(1);
+    }
+    expect(t.length(1)).toBe(0);
+    expect(t.length(2)).toBe(1);
+  });
 });

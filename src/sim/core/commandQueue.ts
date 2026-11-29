@@ -21,6 +21,19 @@ import { ORDER_RING, MAX_SQUADS, type World } from './world';
 
 export const COMMAND_CAPACITY = 512;
 
+export type CommandExtension = (
+  w: World,
+  type: number,
+  player: number,
+  squads: Uint16Array,
+  base: number,
+  n: number,
+  x: number,
+  z: number,
+  arg: number,
+  flags: number,
+) => boolean;
+
 export interface CommandQueue {
   used: Uint8Array;
   /** Arrival number of each entry; orders commands within a player. */
@@ -39,6 +52,16 @@ export interface CommandQueue {
   cursor: number;
   nextSeq: number;
   pending: number;
+  /**
+   * Executes the commands the core does not know (Train, Rally, CancelTrain, Build): the economy
+   * installs it. `squads[base .. base + n)` are the ids named by the command.
+   */
+  extension: CommandExtension | null;
+  /**
+   * Squads for which this returns true take no player orders (the economy installs it for
+   * Convoys, whose only order is Halt). Scripted systems use {@link giveOrder} and are unaffected.
+   */
+  locked: ((w: World, id: number) => boolean) | null;
   /** Counts per {@link Reject} reason since creation (applied-stage and submit-stage). */
   rejected: Uint32Array;
   applied: number;
@@ -68,6 +91,8 @@ export function createCommandQueue(): CommandQueue {
     cursor: 0,
     nextSeq: 0,
     pending: 0,
+    extension: null,
+    locked: null,
     rejected: new Uint32Array(16),
     applied: 0,
   };
@@ -184,7 +209,12 @@ export function applyCommands(q: CommandQueue, w: World, mapX: number, mapZ: num
 function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: number): void {
   const type = q.type[e] as number;
   const needsTarget =
-    type !== CommandType.Hold && type !== CommandType.Stance && type !== CommandType.Formation;
+    type !== CommandType.Hold &&
+    type !== CommandType.Stance &&
+    type !== CommandType.Formation &&
+    type !== CommandType.Train &&
+    type !== CommandType.CancelTrain &&
+    type !== CommandType.Halt;
   const x = q.x[e] as number;
   const z = q.z[e] as number;
   if (needsTarget && (x < 0 || z < 0 || x > mapX || z > mapZ)) {
@@ -194,10 +224,33 @@ function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: 
   const queue = ((q.flags[e] as number) & CMD_QUEUE) !== 0;
   const n = q.squadCount[e] as number;
   const base = e * MAX_COMMAND_SQUADS;
+  if (type > CommandType.Face) {
+    const ok =
+      q.extension !== null &&
+      q.extension(
+        w,
+        type,
+        q.player[e] as number,
+        q.squads,
+        base,
+        n,
+        x,
+        z,
+        q.arg[e] as number,
+        q.flags[e] as number,
+      );
+    if (ok) q.applied++;
+    else bump(q, Reject.BadType);
+    return;
+  }
   for (let i = 0; i < n; i++) {
     const id = q.squads[base + i] as number;
     if (w.squads.alive[id] === 0 || w.squads.owner[id] !== q.player[e]) {
       bump(q, Reject.NotOwner);
+      continue;
+    }
+    if (q.locked !== null && q.locked(w, id)) {
+      bump(q, Reject.BadType);
       continue;
     }
     const arg = q.arg[e] as number;

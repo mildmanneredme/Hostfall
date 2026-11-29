@@ -14,6 +14,7 @@ import {
 import { heightAt } from '../nav';
 import type { Combat } from './targeting';
 import { FxKind } from '../snapshot';
+import { moraleHit } from './morale';
 import { WeaponKindId } from './units';
 
 /**
@@ -50,6 +51,9 @@ export const HIGH_GROUND_DAMAGE_PCT = 110;
 /** Veterancy: damage dealt needed for each rank, and the damage bonus per rank. */
 export const VET_THRESHOLDS = [0, 400, 1200, 3000] as const;
 export const VET_DAMAGE_PCT_PER_RANK = 5;
+/** Doctrine: a Column fights at 60% and a Square (the Ring formation) at 50% (docs/02). */
+export const COLUMN_DAMAGE_PCT = 60;
+export const SQUARE_DAMAGE_PCT = 50;
 /** Melee attackers that can reach one defender. */
 export const MELEE_PER_DEFENDER = 2;
 
@@ -61,11 +65,13 @@ export function vetRank(xp: number): number {
 
 /** Which arc of the target the attacker is in, from the target's facing and the bearing to the attacker. */
 export function arcOf(targetFacing: number, bearingToAttacker: number, formation: number): number {
+  // A Square (Ring) has no flanks and no rear: every hit lands on its front.
+  if (formation === Formation.Ring) return Arc.Front;
   const off = Math.abs(angleDiff(targetFacing, bearingToAttacker));
   if (off <= FRONT_HALF_ARC) return Arc.Front;
-  // Ring and blob have no rear: a hit from behind counts as a flank.
+  // A blob has no rear: a hit from behind counts as a flank.
   if (off >= 32_768 - REAR_HALF_ARC) {
-    return formation === Formation.Blob || formation === Formation.Ring ? Arc.Flank : Arc.Rear;
+    return formation === Formation.Blob ? Arc.Flank : Arc.Rear;
   }
   return Arc.Flank;
 }
@@ -79,6 +85,8 @@ export interface Mods {
   /** Attacker has the high ground and the weapon is ranged. */
   highGround: boolean;
   rank: number;
+  /** Attacker's formation: Column fights poorly and a Square (Ring) at half strength. */
+  formation?: number;
 }
 
 /**
@@ -94,6 +102,8 @@ export function attackDamage(contacts: number, weaponDamage: number, m: Mods): n
   if (m.cover) d = Math.trunc((d * COVER_RANGED_PCT) / 100);
   if (m.highGround) d = Math.trunc((d * HIGH_GROUND_DAMAGE_PCT) / 100);
   d = Math.trunc((d * (100 + VET_DAMAGE_PCT_PER_RANK * m.rank)) / 100);
+  if (m.formation === Formation.Column) d = Math.trunc((d * COLUMN_DAMAGE_PCT) / 100);
+  else if (m.formation === Formation.Ring) d = Math.trunc((d * SQUARE_DAMAGE_PCT) / 100);
   return Math.max(1, Math.trunc(d / 100));
 }
 
@@ -113,9 +123,10 @@ export function damageSystem(w: World, c: Combat): void {
     const tc = q.count[t] as number;
     if (ac === 0 || tc === 0) continue;
     const ut = q.unitType[id] as number;
-    if (u.kind[ut] === WeaponKindId.artillery) continue;
+    if (u.kind[ut] === WeaponKindId.artillery || c.routed[id] === 1) continue;
     const cd = u.cooldown[ut] as number;
     if ((w.tick + id) % cd !== 0) continue;
+    if (c.halfRate[id] === 1 && (Math.trunc((w.tick + id) / cd) & 1) === 1) continue;
 
     const ranged = u.kind[ut] === WeaponKindId.ranged;
     const ax = q.centreX[id] as number;
@@ -166,13 +177,16 @@ export function damageSystem(w: World, c: Combat): void {
 
     const cover = ranged && inCover(c, tx, tz);
     const arc = arcOf(q.facing[t] as number, headingOf(ax - tx, az - tz), q.formation[t] as number);
+    // A battle line covers its own flanks (docs/02 Compact mechanic 3).
+    const arcSeen = arc === Arc.Flank && c.battle[t] === 1 ? Arc.Front : arc;
     let pool = attackDamage(contacts, u.damage[ut] as number, {
       damageType: u.damageType[ut] as number,
       armour: u.armour[q.unitType[t] as number] as number,
-      arc,
+      arc: arcSeen,
       cover,
       highGround: high,
       rank: q.vet[id] as number,
+      formation: q.formation[id] as number,
     });
     const dealt = pool;
     if (ranged) pushFx(w, FxKind.Shot, q.owner[id] as number, id, dealt, ax, az, tx, tz);
@@ -224,6 +238,7 @@ export function damageSystem(w: World, c: Combat): void {
         pool = 0;
       }
     }
+    moraleHit(w, c, t, arcSeen, tc - (q.count[t] as number), ax, az);
     c.xp[id] = (c.xp[id] as number) + (dealt - pool);
     q.vet[id] = vetRank(c.xp[id] as number);
     if ((q.count[t] as number) === 0) c.doomed[doomed++] = t;
@@ -244,6 +259,13 @@ export function resetCombatState(c: Combat, id: number): void {
   c.xp[id] = 0;
   c.pursuing[id] = 0;
   c.deployed[id] = 0;
+  c.moraleLost[id] = 0;
+  c.routed[id] = 0;
+  c.lastHit[id] = 0;
+  c.battle[id] = 0;
+  c.host[id] = NONE;
+  c.escorted[id] = 0;
+  c.unsupplied[id] = 0;
 }
 
 function inCover(c: Combat, x: number, z: number): boolean {

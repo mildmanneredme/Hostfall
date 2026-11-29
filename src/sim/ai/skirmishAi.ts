@@ -87,8 +87,13 @@ export function registerSkirmishAi(sim: Sim, ai: SkirmishAi): void {
 }
 
 function aiSystem(w: World, ai: SkirmishAi): void {
-  if (w.tick - ai.startTick < ai.level.opening) return;
   const q = w.squads;
+  // A destroyed squad's id is reused by the next one built: it must not inherit a retreat. Every
+  // tick, because a squad can die and its id be taken again within one think interval.
+  for (let id = 0; id < MAX_SQUADS; id++) {
+    if (q.alive[id] === 0) ai.retreating[id] = 0;
+  }
+  if (w.tick - ai.startTick < ai.level.opening) return;
   const think = ai.level.think;
 
   // The enemy's centre, once per pass of the whole army.

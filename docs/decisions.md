@@ -238,7 +238,7 @@ Interim numbers under the product owner's standing delegation; change freely in 
 
 ## Presentation events in the snapshot (M5-T5, sim side)
 
-- The snapshot gains an event section after the soldiers: `fxEvents` records of 24 bytes (`FxKind`: Shot, Hit, Death, ShellLaunch, ShellImpact), at most 512 per snapshot; extra events in a busy tick are dropped, not queued. `shellEvents` in the header counts the shell launches and impacts among them. Layout and kinds are documented in `src/sim/snapshot.ts`.
+- The snapshot gains an event section after the soldiers: `fxEvents` records of 24 bytes (`FxKind`: Shot, Hit, Death, ShellLaunch, ShellImpact), at most 512 per snapshot; a full queue drops its oldest half so the newest events survive. `shellEvents` in the header counts the shell launches and impacts among them. Layout and kinds are documented in `src/sim/snapshot.ts`.
 - Events are queued by the combat systems in `world.fx` and drained when the snapshot is written. They are presentation only: nothing reads them back and they are not hashed.
 - Events are per volley, not per soldier: one Shot and one Hit per squad attack, one Death per kill. Renderers fan these out into pooled particles.
 - Morale and squad strength bars are not in this change: morale does not exist in the sim until M7 (faction state). Banner health can be derived from soldier counts per squad until then.
@@ -246,3 +246,49 @@ Interim numbers under the product owner's standing delegation; change freely in 
 ## M5-T6 (vision and fog) deferred behind the first playable
 
 Fog needs a per-player visibility grid, a snapshot filter and a terrain shader pass. None of it is needed to play a match against the AI, and the first playable (M8) is the priority, so vision and fog move after M8. The M5 gate in the build plan is met without it on the performance side (docs/perf/M5.md); the "enemies in fog are absent from the snapshot" test arrives with the task. The AI will be allowed to see the whole map until then.
+
+## Economy core and the faction contract (M7-T1)
+
+Interim numbers and choices under the product owner's standing delegation; change freely in a docs PR.
+
+- **Flux** is banked in thousandths (`FLUX_SCALE`) so a per-tick rate stays an integer. Each owned Wellspring emits 2 Flux per second (`DEFAULT_EMIT_PER_TICK` 200). Wellsprings do not deplete yet (`remaining` is unused).
+- **Ownership is derived, not stored by hand.** Every 5 ticks a Wellspring belongs to the owner of the first finished capturing structure within 8 m of it (lowest structure index wins a tie), else nobody. Losing the structure releases it; there is no capture timer. Factions that capture differently (Skein Rootmat, Kilnborn Foundry) will set ownership from their own systems when they arrive.
+- **Emission credits the owner directly.** The Compact's Convoy delivery (M7-T5) replaces this for that faction: a faction system will zero its Wellsprings' direct credit and deliver by convoy instead. The hook for that is a faction-side flag, added when T5 needs it.
+- **Command Points** are `commandPoints` of a full squad pro rata by soldier count, rounded up per squad. `cpCap` per player is set by the match setup (scale tier divided by players, docs/01 section 7). `canFieldSquad` is the check production uses.
+- **Structures** are placed with their cost paid up front and finished by builder squads within footprint + 6 m, one progress tick per builder squad per tick. Unfinished structures capture nothing and do not count as anchors.
+- **Win conditions** run in the WinCheck phase. Annihilation: a player is defeated when they had a finished anchor and now have none, or when their faction's `isDefeated` says so. A player who never had an anchor is not defeated by having none, so the anchor-less skirmish scenario is unaffected. Dominion: more than half of all Wellsprings (exactly half is not enough) held for 1,200 ticks (120 s) in a row; losing the majority resets the count. When one player is left they win; when none is, the match is a draw (`MatchResult.Draw`, -2, outside the player id range). A finished anchor is recorded the moment it is placed or completed, so losing it before the next win check still defeats its owner.
+- **Contract.** `FactionModule` (`sim/factions/contract.ts`) carries unit and structure data, builder unit ids, systems and `initPlayer` / `isDefeated`. Faction-only commands and the AI module are left out of the interface until M7-T7 and M8 need them, rather than shipping untested placeholders. A stub faction plays a match through the core without edits under `sim/core`, `sim/nav` or `sim/combat`.
+- **Not yet connected:** the host still reports the winner of the `?scenario=battle` match from its own squad count; switching it to `Economy.winner` happens with the first scenario that places structures (M7-T3). Structures cannot be damaged by combat yet: `damageStructure` exists and is tested, targeting them is part of M7-T3 with the HUD.
+
+## Production and the structure commands (M7-T3, sim side)
+
+- **Four new commands**: `Train` (8), `Rally` (9), `CancelTrain` (10) and `Build` (11). The first three carry the structure index in `squadIds[0]` (structures number below 512, squads below 1,024, so the existing shape check holds); `Build` names builder squads as usual with the structure kind in `arg` and the spot in x, z. The core command queue does not know them: it hands any type above `Face` to an `extension` hook that `registerProduction` installs, so the core stays free of economy rules.
+- **Units get `cost`, `buildTicks` and `builtAt`** (the structure ids that produce them). The neutral test units have cost 0 and are built nowhere.
+- **Flux is paid at queueing and refunded on cancel** (last queued squad only). Queues hold five squads. The head advances one tick per tick while its structure stands; finished, it waits without losing progress until the owner has the Command Points. A destroyed structure's queue is dropped without refund; the slot is reset when it is reused.
+- **A new squad appears just south of its structure**, soldiers placed in formation, and walks to the rally point if one is set.
+- **Build** pays the structure's cost when the command executes, places it unfinished, and queues a Move to the spot for each named builder squad; builders finish it by standing in reach (M7-T1). One structure per command, however many squads are named.
+- **Not done yet in M7-T3**: the HUD for any of this (waits for the art track's panels, #57), fieldworks (trench, stakes) and Sapper obstacle clearing, and structures being attacked by combat.
+
+## Supply (M7-T4)
+
+- **Interim numbers** (product owner may change): supply radius Bastion 40 m, Depot 30 m, Signal Mast 40 m; ammunition reserve 90 s (900 ticks); reinforcement one soldier per 2 s per squad. All are data or named constants (`supplyRadius`, `AMMO_TICKS`, `REINFORCE_TICKS`).
+- **Links.** A finished structure with a radius is *linked* when a chain of structures of the same owner, each pair within the sum of their radii, reaches a finished anchor. Recomputed every 5 ticks, so cutting a Depot unlinks everything downstream within half a second.
+- **In supply** means the squad centre is inside a linked structure's radius. In supply: reserve full, reinforces for its pro-rata Flux. Out of supply: the reserve runs down; at zero the squad fires every other volley (`Combat.halfRate`) and cannot reinforce. At most four soldiers are added per tick across all squads.
+- **Only players who have ever had a supply source** (`supplyOn`) are affected, so other factions and the anchor-less scenarios are untouched. Supply state is hashed.
+- **Reinforcement** respects the Command Point cap (each added soldier costs its share of the squad's points) and the per-tick limit rotates its starting squad, so no squad is starved. Supply is a structure graph plus radius test, not a nav-grid layer as docs/07 words it, and "linked by a road" (docs/02) is not modelled yet; the M7-T7 overlay will need a grid or texture for both.
+
+## Convoys (M7-T5)
+
+- **Flux held by a convoyed structure (the Depot) waits in its stock** and is the owner's only once a Convoy squad delivers it to an anchor. Wellsprings held by an anchor (the Bastion) still credit directly. The emission rate is unchanged, so convoys move income, not create it.
+- **Automatic routing.** A Convoy at rest takes the lowest-numbered finished Depot of its owner with at least 10 Flux in stock and no Convoy on its way, loads up to 20 Flux per soldier (60 for a full squad), drives to the nearest finished anchor and credits the cargo on arrival. A destroyed Convoy takes its cargo, a destroyed Depot its stock. The only player order is `Halt` (command 12), a toggle: the command queue rejects every other command for a Convoy (`queue.locked`), and the system re-sends the route every 5 s and on resume. Routes are straight Move orders: no roads yet.
+- **Unarmed units.** `UnitDef.unarmed` (Ensign, Convoy) never acquires a target or pursues; they can still be hit. `UnitDef.convoy` marks the carriers. Convoys are produced at the Bastion like any squad.
+- **Not yet:** convoy-hunting bonuses, AI protection of routes, a HUD for stock or Halt, and nav-aware route avoidance.
+
+## Morale, rout, battle lines, officers (M7-T6)
+
+- **Morale** is kept as a loss from full in tenths of a point (0 to 1000 = Morale 100 to 0). A hit costs 1 point plus 4 per soldier killed, doubled for a flank or rear attack, reduced 15% in a battle line and 25% with an officer attached. At 0 the squad **routs**: it drops its target, ignores player orders, runs 40 m from its attacker and drags friendly squads within 25 m down by 15. Recovery is 1 point per second after 5 s without a hit; out of ammunition (`halfRate`) it drains 1 per second instead, but never to a rout on its own. All numbers are named constants in `combat/morale.ts`: interim, the product owner may change them.
+- **Rally** at 40 Morale after 10 s without a hit, when the squad is inside its supply net (`Combat.unsupplied` is 0, set by the supply system; scenarios with no economy are always supplied) or has an officer with it.
+- **Battle line.** Line-formation squads of one owner whose centres are within 48 m, facings within 45 degrees and offset along the facing under 12 m. Each gets +15% morale resistance and its flank hits count as frontal. Recomputed for one tenth of the squads per tick.
+- **Officers** (`UnitDef.officer`, the Ensign): an idle officer attaches to the nearest armed friendly squad within 12 m and follows it. The host gets the 25% resistance and rallies in place. Any order the player gives the officer sets it free.
+- **Officers never rout**: they take no morale loss. **Shell fire** counts: a squad caught in a blast takes one hit per volley (no arc) and its last-hit time updates, so bombardment can break a squad and keeps a routed one from rallying. When supply is wired into the game, `registerSupply` must be given `combat.halfRate` and `combat.unsupplied`.
+- **Doctrine.** Square is the existing Ring formation: no flank or rear arcs, deals 50% damage. Column deals 60%. Line is unchanged (flank +25%, rear +50% already). **Not done:** a Square that cannot move, Column movement speed bonus, and morale in the snapshot and HUD.

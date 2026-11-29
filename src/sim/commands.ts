@@ -34,11 +34,23 @@ export const CommandType = {
    * carried in bits 1 to 7 of `flags`; see {@link frontageFlags}.
    */
   Face: 7,
+  /**
+   * Structure commands carry the structure index in `squadIds[0]`. Train: queue one squad of unit
+   * type `arg` at the structure. Rally: finished squads walk to (x, z). CancelTrain: remove the
+   * last queued squad and refund it.
+   */
+  Train: 8,
+  Rally: 9,
+  CancelTrain: 10,
+  /** Build structure kind `arg` at (x, z): the named builder squads walk there and finish it. */
+  Build: 11,
+  /** Halt or resume the named Convoy squads (they are otherwise not directly orderable). */
+  Halt: 12,
 } as const;
 export type CommandTypeId = (typeof CommandType)[keyof typeof CommandType];
 
 /** Highest command type id the sim knows; M4 and the faction commands extend this. */
-export const MAX_COMMAND_TYPE = 7;
+export const MAX_COMMAND_TYPE = 12;
 
 /** Bit 0 of `flags`: append to the squad's order queue instead of replacing it. */
 export const CMD_QUEUE = 1;

@@ -37,6 +37,7 @@ import {
   overlapChooser,
   simStats,
 } from '../ui';
+import { createHudFeed } from './hudFeed';
 import { createSimBridge } from './simBridge';
 import '../ui/theme.css';
 import './style.css';
@@ -136,6 +137,7 @@ bridge.onSnapshot((reader, ui) => {
   selectionControl.onSnapshot();
   orderTracker.onSnapshot(squadTable, ui.tick);
   groups.onSnapshot();
+  hudFeed.onSnapshot();
   syncRings();
   syncOrderLines();
   lastSnapshotAt = now;
@@ -271,6 +273,22 @@ const groups = createControlGroups(
   () => LOCAL_PLAYER,
   (x, z) => cameraControl.handle({ type: 'cameraJump', point: { x, y: z } }),
 );
+// The art track's HUD panels: selected-squad info and the minimap (draw plus camera jump).
+const mapSizeM = mapDef ? mapDef.cells * mapDef.cellM : 768;
+const hudFeed = createHudFeed({
+  table: squadTable,
+  selection,
+  mapWidthM: mapSizeM,
+  mapDepthM: mapSizeM,
+  localPlayer: LOCAL_PLAYER,
+  view: () => ({
+    x: stage.camera.centreX,
+    z: stage.camera.centreZ,
+    w: stage.camera.width,
+    d: stage.camera.groundDepth,
+  }),
+  jump: (x, z) => cameraControl.handle({ type: 'cameraJump', point: { x, y: z } }),
+});
 /** Short tick on an order where the Vibration API exists and the player turned haptics on. */
 function buzz(): void {
   if (settings.haptics && typeof navigator.vibrate === 'function') navigator.vibrate(12);
@@ -469,6 +487,7 @@ if (params.has('debug')) {
 
 function frame(now: number): void {
   cameraControl.update(now);
+  hudFeed.onFrame();
   if (selection.version !== ringsVersion) syncRings();
   if (hudSelection.value !== selection.size) hudSelection.value = selection.size;
   if (selection.version !== ordersSelectionVersion || orderTracker.version !== ordersTrackerVersion)

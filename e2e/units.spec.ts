@@ -58,8 +58,8 @@ test('instance buffers change only when a snapshot is applied, never per frame',
 });
 
 test('soldier count follows the n parameter and is capped', async ({ page }) => {
-  await page.goto('/?n=2500');
+  await page.goto('/?debug&n=2500');
   await expect(page.getByTestId('debug-stats')).toContainText('2500 soldiers');
-  await page.goto('/?n=999999');
+  await page.goto('/?debug&n=999999');
   await expect(page.getByTestId('debug-stats')).toContainText('16300 soldiers');
 });

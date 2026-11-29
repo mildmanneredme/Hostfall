@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 // stamped and executed by the worker. Order lines appear at once, before the worker has run it.
 
 async function open(page: Page) {
-  await page.goto('/?debug');
+  // Orders do not depend on scale: a small march keeps the runner light and the squads uncrowded.
+  await page.goto('/?debug&n=1000');
   await page.waitForFunction(() => window.hostfall !== undefined);
   await page.waitForFunction(
     () => window.hostfall!.input.selection.squads().length > 0,
@@ -65,8 +66,10 @@ test('right-click orders the selected squad: lines show at once, the worker move
   expect(tracked[0]!.kind).toBe(0);
   await expect.poll(() => page.evaluate(() => window.hostfall!.input.orders.segments())).toBe(3);
 
-  // Run the sim at normal speed: the squad walks to the target (the march scenario then gives it
-  // a fresh order of its own, so catch it on arrival) and the order line goes away.
+  // Run the sim at normal speed: the squad walks to the target and the order line goes away. The
+  // march scenario gives the squad a fresh order of its own on arrival, so it can leave again
+  // before a slow runner samples it at the target; halfway there is a window of many seconds, and
+  // the tracker (which judges arrival from snapshots) is what must then drop the order.
   await page.evaluate(() => {
     window.hostfall!.bridge.setSpeed(2);
     window.hostfall!.bridge.setPaused(false);
@@ -74,7 +77,7 @@ test('right-click orders the selected squad: lines show at once, the worker move
   await page.waitForFunction(
     ([id, tx, tz]) => {
       const s = window.hostfall!.input.selection.squads().find((q) => q.id === id);
-      return s !== undefined && Math.hypot(s.x - tx!, s.z - tz!) < 8;
+      return s !== undefined && Math.hypot(s.x - tx!, s.z - tz!) < 16;
     },
     [sq.id, tracked[0]!.x, tracked[0]!.z] as const,
     { timeout: 60_000, polling: 'raf' },
