@@ -20,7 +20,7 @@ import type { TeamStyle, WardenBone } from './warden';
  * 800-triangle L0 budget. Later revisions are over it and wait on the product owner's decision.
  */
 export const WARDEN_GAME_REVISION = 1;
-export const WARDEN_REVISIONS = 3; // passes released so far (the recipe below already branches to 4)
+export const WARDEN_REVISIONS = 4; // passes released so far
 
 type P = Placement<WardenBone>;
 const at = (
@@ -143,6 +143,7 @@ export function buildRigRev(team: TeamStyle, rev: number): Rig<WardenBone> {
     rig.tube(-0.2, 0.03, 0.062, 0.07, 6, at(fArm, ax + side * 0.03, 1.14, 0), STEEL);
     rig.ellipsoid([0.04, 0.065, 0.035], 5, 4, at(fArm, ax + side * 0.03, 0.9, 0), SKIN);
     if (r3) rig.tube(-0.12, -0.08, 0.066, 0.066, 6, at(fArm, ax + side * 0.03, 1.14, 0), BRASS);
+    if (r4) rig.box([0.022, 0.05, 0.03], at(fArm, ax + side * 0.03 - side * 0.04, 0.92, -0.025), SKIN);
   }
 
   // Tabard skirt in the hips bone (hem at 0.64 m, flared to 0.27 m each side), team hem band.
