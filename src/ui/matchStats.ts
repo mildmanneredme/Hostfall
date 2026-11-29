@@ -3,9 +3,9 @@
 export interface MatchSummary {
   /** "12:34" game time. */
   readonly time: string;
-  /** Per player (0 you, 1 the enemy): Command Points in use, which is the size of the army. */
+  /** [you, the enemy]: Command Points in use, which is the size of the army. */
   readonly army: readonly [number, number];
-  /** Per player: Flux in hand. */
+  /** [you, the enemy]: Flux in hand. */
   readonly flux: readonly [number, number];
 }
 
@@ -17,23 +17,28 @@ export function formatDuration(ticks: number): string {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
+/** The opposing seat in a two-seat match. */
+const foe = (seat: number): number => (seat === 0 ? 1 : 0);
+
 export function matchSummary(
   tick: number,
   eco: {
     readonly flux: readonly number[];
     readonly cpUsed: readonly number[];
   },
+  seat = 0,
 ): MatchSummary {
+  const e = foe(seat);
   return {
     time: formatDuration(tick),
-    army: [eco.cpUsed[0] ?? 0, eco.cpUsed[1] ?? 0],
-    flux: [eco.flux[0] ?? 0, eco.flux[1] ?? 0],
+    army: [eco.cpUsed[seat] ?? 0, eco.cpUsed[e] ?? 0],
+    flux: [eco.flux[seat] ?? 0, eco.flux[e] ?? 0],
   };
 }
 
-/** Headline for the winner: seat 0 is the player. */
-export function resultTitle(winner: number): string {
-  return winner === 0 ? 'Victory' : winner === 1 ? 'Defeat' : 'Draw';
+/** Headline for the winner, seen from the local player's seat. */
+export function resultTitle(winner: number, seat = 0): string {
+  return winner === seat ? 'Victory' : winner === foe(seat) ? 'Defeat' : 'Draw';
 }
 
 /**
@@ -45,7 +50,8 @@ export function latchSummary(
   winner: number,
   tick: number,
   eco: { readonly flux: readonly number[]; readonly cpUsed: readonly number[] },
+  seat = 0,
 ): MatchSummary | null {
   if (current !== null) return current;
-  return winner >= 0 ? matchSummary(tick, eco) : null;
+  return winner >= 0 ? matchSummary(tick, eco, seat) : null;
 }

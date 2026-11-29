@@ -151,10 +151,13 @@ bridge.onSnapshot((reader, ui) => {
   };
   economyState.value = { flux: ui.flux, cpUsed: ui.cpUsed, cpCap: ui.cpCap };
   // The sim keeps running after a winner is set: take the statistics once, at that moment.
-  matchFinal.value = latchSummary(matchFinal.value, ui.winner, ui.tick, {
-    flux: ui.flux,
-    cpUsed: ui.cpUsed,
-  });
+  matchFinal.value = latchSummary(
+    matchFinal.value,
+    ui.winner,
+    ui.tick,
+    { flux: ui.flux, cpUsed: ui.cpUsed },
+    localSeat,
+  );
   squadAbilities.value = ui.squadAbility;
   tickMs = 100 / ui.speed;
   if (feedHeld && !stepWaiter) return;

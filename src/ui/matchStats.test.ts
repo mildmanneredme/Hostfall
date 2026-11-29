@@ -25,6 +25,16 @@ describe('result screen statistics', () => {
     expect(resultTitle(2)).toBe('Draw');
   });
 
+  it('reads both from the local seat, so the second seat sees itself in the You column', () => {
+    expect(matchSummary(0, { flux: [10, 20], cpUsed: [30, 40] }, 1)).toMatchObject({
+      army: [40, 30],
+      flux: [20, 10],
+    });
+    expect(resultTitle(1, 1)).toBe('Victory');
+    expect(resultTitle(0, 1)).toBe('Defeat');
+    expect(resultTitle(2, 1)).toBe('Draw');
+  });
+
   it('takes the statistics once, when the winner first appears, and keeps them', () => {
     const eco = (f: number) => ({ flux: [f, f], cpUsed: [f, f] });
     expect(latchSummary(null, -1, 100, eco(5))).toBeNull();
