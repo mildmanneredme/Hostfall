@@ -45,7 +45,7 @@ const CREAM = style([0.8, 0.7, 0.52], { top: [0.9, 0.8, 0.62] });
 const OXBLOOD = style([0.4, 0.15, 0.16], { top: [0.5, 0.21, 0.22] });
 const STEEL = style([0.3, 0.31, 0.33], { top: [0.54, 0.55, 0.58], material: MATERIAL_METAL });
 const BRASS = style([0.52, 0.38, 0.14], { top: [0.84, 0.67, 0.26], material: MATERIAL_METAL });
-const LEATHER = style([0.3, 0.19, 0.12], { top: [0.4, 0.26, 0.16] });
+const LEATHER = style([0.2, 0.125, 0.08], { top: [0.28, 0.18, 0.11] });
 const BOOT = style([0.28, 0.19, 0.13], { top: [0.4, 0.28, 0.2] });
 const TROUSER = style([0.18, 0.17, 0.15], { top: [0.26, 0.24, 0.22] });
 const SKIN = style([0.72, 0.54, 0.42], { top: [0.8, 0.62, 0.5] });
@@ -150,7 +150,12 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
 
     // Boot: a shaft under the greave, then a foot loft running heel to toe.
     rig.loft(
-      [S(0.07, 0.07, 0.074, 0.004), S(0.11, 0.075, 0.08, 0.002), S(0.15, 0.08, 0.084, 0.002)],
+      [
+        S(0.06, 0.068, 0.072, 0.004),
+        S(0.11, 0.074, 0.078, 0.002),
+        S(0.16, 0.078, 0.082, 0.002),
+        S(0.19, 0.082, 0.086, 0.002),
+      ],
       14,
       at(shin, lx, 0, 0),
       BOOT,
