@@ -29,3 +29,36 @@ standard material, so it shows shape only. Select "Hyper3D (AI mesh, untextured)
 Shaping is much closer to the sheet than any procedural pass: quilted coat channels, yoke with
 roundels, pouch and straps, greaves with buckles, helmet brim and face, the rear shield with its frame.
 Its weaknesses are the missing colour and the budget, not the form.
+
+## Revision 10: the bake onto the game mesh
+
+`tools/warden-bake` turns the export into maps for the 780-triangle game mesh (revision 9 geometry).
+Lab only (`/unit-lab/?v=10`); the game still uses its own revision.
+
+1. `export-low.mjs`: writes the revision 9 rest geometry to JSON.
+2. `unwrap.mjs`: xatlas gives it one non-overlapping UV atlas, 1131 x 1124 (about 350 texels per metre).
+   Seam vertices are duplicated, so 752 vertices become 986; triangles and shape do not change.
+   `emit-unwrap.mjs` writes that as `src/devtools/wardenUnwrap.ts`.
+3. `align-hi.mjs`: the export stands in an A-pose and faces +z. It is turned half a turn and re-posed
+   part by part (arms and legs by bone segment, torso, head and shield by bounding box) so that it
+   lies on the game mesh's rest pose.
+4. `bake.mjs`: for every texel, finds the outermost surface of the matching Hyper3D part along the game
+   mesh's normal (a 5 cm cage), and stores its tangent-space normal (red, green), ambient occlusion
+   (blue, 12 rays within 12 cm) and colour. Colour is not in the export, so it is projected from the
+   approved sheet (front, back and right panels, hidden surfaces skipped, the left side mirrored from the
+   right). Texels where the Hyper3D normal disagrees with the game normal by more than 50 degrees are
+   left flat.
+5. The lab's unit shader samples both maps (a variant of the L0 detail path). Team-mask parts keep the
+   team colour.
+
+Known weaknesses, all visible in the lab:
+- About a third of the texels are flat, mostly hidden faces (the inside of the shield box, the underside
+  of the coat), but also some visible limb and coat areas where the two meshes do not line up.
+- The colour carries the sheet's own shading and some smearing where views blend; limbs are the worst.
+- The game mesh's silhouette is unchanged: boxy yoke, round-section limbs, mitten hands.
+- The maps are 1.1 MB for one unit; a game version would need texture compression and an atlas shared
+  between the three LODs.
+- No frame-time or device data: emulated screenshots only.
+
+Bounding boxes (metres, game rest pose, x y z min then max) used by `align-hi.mjs` for `FIT`:
+`{"torso":[[-0.272,0.635,-0.197],[0.272,1.61,0.157]],"head":[[-0.118,1.57,-0.19],[0.118,1.833,0.09]],"shield":[[-0.29,0.64,0.115],[0.29,1.59,0.313]]}`

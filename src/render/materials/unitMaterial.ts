@@ -2,6 +2,7 @@ import {
   Color,
   type DataArrayTexture,
   type DataTexture,
+  type Texture,
   ShaderMaterial,
   Vector2,
   Vector3,
@@ -65,7 +66,7 @@ vec3 unitAlbedo(vec3 srgb, float mask, vec3 team, float seed) {
  * `uAlpha` and picks the animation frame from `uTime`, so the CPU does nothing per soldier
  * per frame.
  */
-function vertexSource(detail: boolean): string {
+function vertexSource(detail: boolean, bake = false): string {
   return /* glsl */ `
 ${HEIGHT_GLSL}
 ${ANIM_GLSL}
@@ -88,6 +89,7 @@ varying vec3 vWorld;
 varying float vLocalY;
 varying float vClass;
 ${detail ? 'varying vec3 vDetail;' : ''}
+${bake ? 'varying float vMask;' : ''}
 #endif
 
 void main() {
@@ -123,12 +125,13 @@ void main() {
   vWorld = world;
   vLocalY = local.y;
 ${detail ? '  vDetail = aDetail;' : ''}
+${bake ? '  vMask = aSurf.x;' : ''}
 #endif
 }
 `;
 }
 
-function fragmentSource(detail: boolean): string {
+function fragmentSource(detail: boolean, bake = false): string {
   return /* glsl */ `
 precision highp float;
 ${LIGHT_GLSL}
@@ -140,7 +143,33 @@ varying vec3 vNormal;
 varying vec3 vWorld;
 varying float vLocalY;
 ${
-  detail
+  bake
+    ? `precision highp sampler2D;
+uniform sampler2D uBakeN;
+uniform sampler2D uBakeC;
+varying vec3 vDetail;
+varying float vMask;
+// Baked normal (xy in tangent space), ambient occlusion in blue. The frame is the UV derivative
+// tangent made perpendicular to the normal, matching tools/warden-bake/bake.mjs.
+vec3 bakedNormal(vec3 n, vec2 nxy) {
+  vec3 dp1 = dFdx(vWorld);
+  vec3 dp2 = dFdy(vWorld);
+  vec2 duv1 = dFdx(vDetail.xy);
+  vec2 duv2 = dFdy(vDetail.xy);
+  vec3 dp2perp = cross(dp2, n);
+  vec3 dp1perp = cross(n, dp1);
+  vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
+  vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
+  t = normalize(t - n * dot(n, t));
+  vec3 bo = cross(n, t);
+  bo *= (dot(bo, b) < 0.0) ? -1.0 : 1.0;
+  return normalize(t * nxy.x + bo * nxy.y + n * sqrt(max(0.0, 1.0 - dot(nxy, nxy))));
+}
+`
+    : ''
+}
+${
+  detail && !bake
     ? `precision highp sampler2DArray;
 uniform sampler2DArray uDetail;
 varying vec3 vDetail;
@@ -167,7 +196,20 @@ void main() {
   surface.normal = normalize(vNormal);
   float detailAo = 1.0;
 ${
-  detail
+  bake
+    ? `  {
+    vec4 bn = texture(uBakeN, vDetail.xy);
+    vec3 bc = texture(uBakeC, vDetail.xy).rgb;
+    surface.normal = bakedNormal(surface.normal, bn.rg * 2.0 - 1.0);
+    // Team parts keep the team-mask colour; everything else takes the baked colour.
+    surface.albedo = mix(bc, vAlbedo, smoothstep(0.0, 0.5, vMask));
+    detailAo = bn.b;
+  }
+`
+    : ''
+}
+${
+  detail && !bake
     ? `  {
     vec4 dt = texture(uDetail, vec3(vDetail.xy, max(floor(vDetail.z + 0.5), 0.0)));
     float has = step(-0.5, vDetail.z);
@@ -203,6 +245,11 @@ export interface UnitMaterialOptions {
   readonly frameStep?: number;
   /** Detail atlas (see `detail.ts`); only L0 meshes with detail UVs pass one. */
   readonly detail?: DataArrayTexture;
+  /**
+   * Baked maps for a uniquely unwrapped mesh (`tools/warden-bake`): normal in red and green with
+   * ambient occlusion in blue, and albedo (sRGB). Needs `aDetail` UVs; replaces `detail`.
+   */
+  readonly bake?: { readonly normalAo: Texture; readonly albedo: Texture };
 }
 
 /**
@@ -238,10 +285,11 @@ export function createUnitDepthMaterial(
 export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial {
   // The look shares one `defines` object across lit materials, so detail is a separate shader
   // source rather than a define.
-  const detail = options.detail !== undefined;
+  const bake = options.bake !== undefined;
+  const detail = options.detail !== undefined || bake;
   const material = new ShaderMaterial({
-    vertexShader: vertexSource(detail),
-    fragmentShader: fragmentSource(detail),
+    vertexShader: vertexSource(detail, bake),
+    fragmentShader: fragmentSource(detail, bake),
     uniforms: {
       uHeight: { value: options.heightTexture },
       uSamples: { value: new Vector2(options.samples, options.samples) },
@@ -252,7 +300,10 @@ export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial
       uClips: { value: clipUniform(options.clips) },
       uFrameStep: { value: options.frameStep ?? 1 },
       uTeam: { value: TEAM_COLOURS },
-      ...(options.detail ? { uDetail: { value: options.detail } } : {}),
+      ...(options.detail && !bake ? { uDetail: { value: options.detail } } : {}),
+      ...(options.bake
+        ? { uBakeN: { value: options.bake.normalAo }, uBakeC: { value: options.bake.albedo } }
+        : {}),
       ...options.look.uniforms,
     },
   });

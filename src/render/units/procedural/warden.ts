@@ -5,6 +5,7 @@ import { buildRigRev, WARDEN_GAME_REVISION } from './wardenRev';
 import { createDetailAtlas } from '../detail';
 import { buildRigLow } from './wardenLow';
 import { buildRigOrganic } from './wardenOrganic';
+import { unwrapRig, type WardenUnwrap } from './wardenBaked';
 import { bakeSkeleton, type Motion, type PoseBuffer, Skeleton } from './skeleton';
 
 /**
@@ -167,8 +168,24 @@ function buildRigL1(team: TeamStyle): Rig<WardenBone> {
   return rig;
 }
 
+let unwrapTable: WardenUnwrap | undefined;
+/**
+ * Registers the revision 10 UV table (`wardenUnwrap.ts`, about 12 KB gzipped). The lab calls it, so
+ * the game entry does not carry the table.
+ */
+export function setWardenUnwrap(table: WardenUnwrap): void {
+  unwrapTable = table;
+}
+
 function buildRig(lod: Lod, team: TeamStyle, rev: number): Rig<WardenBone> {
   if (lod === 1) return buildRigL1(team);
+  if (rev >= 10) {
+    // Revision 10: the game mesh again, unwrapped for the baked maps.
+    if (!unwrapTable) throw new Error('Warden revision 10 needs setWardenUnwrap() first');
+    const rig = buildRigLow(team);
+    unwrapRig(rig, unwrapTable);
+    return rig;
+  }
   if (rev >= 9) return buildRigLow(team);
   if (rev >= 5) return buildRigOrganic(team, rev);
   if (rev >= 1) return buildRigRev(team, rev);
@@ -532,7 +549,8 @@ export function bakeWarden(
     groundBones: GROUND_BONES,
   });
   // The low revision maps its quilting, weave, grain and wear from the shared detail atlas (L0 only).
-  return rev >= 9 && lod === 0 && baked.uvs ? { ...baked, detail: detailAtlas() } : baked;
+  // Revision 10 samples baked maps instead (the lab binds them), so it carries no shared detail atlas.
+  return rev === 9 && lod === 0 && baked.uvs ? { ...baked, detail: detailAtlas() } : baked;
 }
 
 let atlas: ReturnType<typeof createDetailAtlas> | undefined;

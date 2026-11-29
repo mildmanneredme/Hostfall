@@ -5,7 +5,17 @@ import { CLIP_COUNT, type UnitAsset } from '../vat';
 import { PoseBuffer, Skeleton, bakeSkeleton } from './skeleton';
 import { Rig } from '../kit';
 import { WARDEN_GAME_REVISION, WARDEN_REVISIONS } from './wardenRev';
-import { bakeWarden, buildWarden, buildWardenSet, wardenMotion, WARDEN_SKELETON } from './warden';
+import {
+  bakeWarden,
+  buildWarden,
+  buildWardenSet,
+  setWardenUnwrap,
+  wardenMotion,
+  WARDEN_SKELETON,
+} from './warden';
+import { WARDEN_UNWRAP } from '../../../devtools/wardenUnwrap';
+
+setWardenUnwrap(WARDEN_UNWRAP);
 
 const tris = (a: UnitAsset): number => a.indices.length / 3;
 const MAX_TEXTURE = 4096;
@@ -245,5 +255,31 @@ describe('Warden game mesh with baked detail (revision 9)', () => {
     expect(a.data.length).toBe(a.size * a.size * 4 * a.layers);
     // About 30 ms on a desktop; the bound leaves room for a slow CI machine.
     expect(ms).toBeLessThan(600);
+  });
+});
+
+describe('Warden revision 10 (baked maps on the game mesh)', () => {
+  it('keeps the revision 9 shape, unwrapped into one 0 to 1 atlas', () => {
+    const v9 = buildWarden(0, 'carry', 'sheet', 9);
+    const v10 = buildWarden(0, 'carry', 'sheet', 10);
+    expect(v10.indices.length / 3).toBe(v9.indices.length / 3);
+    expect(v10.vertexCount).toBeGreaterThanOrEqual(v9.vertexCount);
+    expect(v10.vertexCount).toBeLessThanOrEqual(4096);
+    expect(v10.uvs).toBeDefined();
+    expect(v10.detail).toBeUndefined();
+    for (let i = 0; i < v10.uvs!.length; i += 3) {
+      expect(v10.uvs![i]!).toBeGreaterThanOrEqual(0);
+      expect(v10.uvs![i]!).toBeLessThanOrEqual(1);
+      expect(v10.uvs![i + 1]!).toBeGreaterThanOrEqual(0);
+      expect(v10.uvs![i + 1]!).toBeLessThanOrEqual(1);
+      expect(v10.uvs![i + 2]!).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('is deterministic', () => {
+    const a = bakeWarden(0, 'carry', 'sheet', 10);
+    const b = bakeWarden(0, 'carry', 'sheet', 10);
+    expect(Buffer.from(a.positions.buffer).equals(Buffer.from(b.positions.buffer))).toBe(true);
+    expect(Buffer.from(a.frames.buffer).equals(Buffer.from(b.frames.buffer))).toBe(true);
   });
 });
