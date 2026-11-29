@@ -330,3 +330,11 @@ the kind comes from the part of the ability id after the last dot.
 
 Routed squads cannot use abilities and drop Brace and any loaded Volley. These numbers are interim
 and for the product owner to confirm.
+
+Brace holds in any stance (including Skirmish and a stance change after bracing): it uses a locked
+hold (`HALT_LOCKED`) that ignores both the front order and the stance.
+
+**Ability input.** The `ability` intent (`id` = slot) sends the Ability command for the selected
+squads. Desktop keys: Q for slot 0 and E for slot 1, active only while something is selected, in
+the rebindable table (`ability1`, `ability2`). The sandbox UI delta carries per-squad ability flags
+(`AbilityBit`: braced, packed, volley loaded, volley ready) for the HUD buttons.
