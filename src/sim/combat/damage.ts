@@ -116,6 +116,7 @@ export function damageSystem(w: World, c: Combat): void {
     if (u.kind[ut] === WeaponKindId.artillery) continue;
     const cd = u.cooldown[ut] as number;
     if ((w.tick + id) % cd !== 0) continue;
+    if (c.halfRate[id] === 1 && (Math.trunc((w.tick + id) / cd) & 1) === 1) continue;
 
     const ranged = u.kind[ut] === WeaponKindId.ranged;
     const ax = q.centreX[id] as number;

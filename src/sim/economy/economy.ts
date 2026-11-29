@@ -6,6 +6,7 @@ import { Phase, registerSystem, type Sim } from '../core/tick';
 import {
   addStructure,
   removeStructure,
+  MAX_SQUADS,
   MAX_STRUCTURES,
   MAX_WELLSPRINGS,
   type World,
@@ -28,6 +29,8 @@ export const NO_OWNER = 255;
 export const FLUX_SCALE = 1000;
 /** Dominion: ticks (120 s) a player must hold more than half the Wellsprings continuously. */
 export const DOMINION_TICKS = 1200;
+/** Supply: ticks (90 s) of ammunition a squad carries once it is out of supply. */
+export const AMMO_TICKS = 900;
 /** Default emission: 2 Flux per second per owned Wellspring, in banked units per tick. */
 export const DEFAULT_EMIT_PER_TICK = 200;
 /** Squads a structure can have queued at once. */
@@ -91,6 +94,17 @@ export interface Economy {
   readonly structRadius: Int32Array;
   readonly structAnchor: Uint8Array;
   readonly structCaptures: Uint8Array;
+  /** Supply radius per structure kind (Q8, 0 for none). */
+  readonly structSupply: Int32Array;
+  /** Supply (see supply.ts): per structure slot, 1 when linked to an anchor by overlapping radii. */
+  readonly linked: Uint8Array;
+  /** Per squad: 1 when inside the radius of a linked structure of its owner, and ticks of ammunition left. */
+  readonly supplied: Uint8Array;
+  readonly ammo: Int32Array;
+  /** Per player: 1 once they have had a supply source. Supply only matters to them from then on. */
+  readonly supplyOn: Uint8Array;
+  /** Scratch: linked structure slots, for the supply refresh. Not state. */
+  readonly supplyList: Int32Array;
   /** Wellsprings held per player this refresh, and consecutive ticks holding more than half. */
   readonly held: Int32Array;
   readonly dominion: Int32Array;
@@ -135,6 +149,12 @@ export function createEconomy(o: EconomyOptions): Economy {
     structRadius: new Int32Array(ns),
     structAnchor: new Uint8Array(ns),
     structCaptures: new Uint8Array(ns),
+    structSupply: new Int32Array(ns),
+    linked: new Uint8Array(MAX_STRUCTURES),
+    supplied: new Uint8Array(MAX_SQUADS),
+    ammo: new Int32Array(MAX_SQUADS).fill(AMMO_TICKS),
+    supplyOn: new Uint8Array(MAX_PLAYERS),
+    supplyList: new Int32Array(MAX_STRUCTURES),
     held: new Int32Array(MAX_PLAYERS),
     dominion: new Int32Array(MAX_PLAYERS),
     anchors: new Int32Array(MAX_PLAYERS),
@@ -164,6 +184,7 @@ export function createEconomy(o: EconomyOptions): Economy {
     e.structRadius[i] = d.radius;
     e.structAnchor[i] = d.anchor ? 1 : 0;
     e.structCaptures[i] = d.captures ? 1 : 0;
+    e.structSupply[i] = d.supplyRadius ?? 0;
   }
   return e;
 }
@@ -417,9 +438,15 @@ export function registerEconomy(sim: Sim, e: Economy): void {
       h = mix(h, e.cpCap[p] as number);
       h = mix(h, e.dominion[p] as number);
       h = mix(h, e.hadAnchor[p] as number);
+      h = mix(h, e.supplyOn[p] as number);
       h = mix(h, e.defeated[p] as number);
     }
+    for (let k = 0; k < _w.squadOrderLen; k++) {
+      const id = _w.squadOrder[k] as number;
+      h = mix(mix(h, e.ammo[id] as number), e.supplied[id] as number);
+    }
     for (let i = 0; i < MAX_STRUCTURES; i++) {
+      h = mix(h, e.linked[i] as number);
       const n = e.queueLen[i] as number;
       h = mix(mix(h, n), e.queueTicks[i] as number);
       for (let k = 0; k < n; k++) h = mix(h, e.queue[i * QUEUE_LEN + k] as number);

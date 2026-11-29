@@ -20,6 +20,8 @@ export interface StructureDef {
   anchor: boolean;
   /** Claims a Wellspring within {@link CAPTURE_REACH} of it once finished. */
   captures: boolean;
+  /** Projects supply out to this radius once finished, fixed point. Absent or 0: no supply. */
+  supplyRadius?: number;
   render: { mesh: string };
 }
 
@@ -67,6 +69,8 @@ export function validateStructureDefs(defs: readonly StructureDef[]): string[] {
     if (!(d.buildTicks >= 1 && d.buildTicks <= 32_767))
       bad.push(`${d.id}: buildTicks out of range`);
     if (!(d.radius >= 256 && d.radius <= 20 * 256)) bad.push(`${d.id}: radius out of range`);
+    const sr = d.supplyRadius ?? 0;
+    if (!(sr >= 0 && sr <= 100 * 256)) bad.push(`${d.id}: supplyRadius out of range`);
     if (d.render.mesh === '') bad.push(`${d.id}: no mesh`);
   }
   return bad;

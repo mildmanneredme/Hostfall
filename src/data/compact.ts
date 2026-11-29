@@ -187,6 +187,7 @@ export const COMPACT_STRUCTURES: readonly StructureDef[] = [
     radius: 6 * M,
     anchor: true,
     captures: false,
+    supplyRadius: 40 * 256,
     render: { mesh: 'bastion' },
   },
   {
@@ -231,6 +232,7 @@ export const COMPACT_STRUCTURES: readonly StructureDef[] = [
     radius: 3 * M,
     anchor: false,
     captures: true,
+    supplyRadius: 30 * 256,
     render: { mesh: 'depot' },
   },
   {
@@ -253,6 +255,7 @@ export const COMPACT_STRUCTURES: readonly StructureDef[] = [
     radius: 2 * M,
     anchor: false,
     captures: false,
+    supplyRadius: 40 * 256,
     render: { mesh: 'mast' },
   },
 ];

@@ -268,3 +268,10 @@ Interim numbers and choices under the product owner's standing delegation; chang
 - **A new squad appears just south of its structure**, soldiers placed in formation, and walks to the rally point if one is set.
 - **Build** pays the structure's cost when the command executes, places it unfinished, and queues a Move to the spot for each named builder squad; builders finish it by standing in reach (M7-T1). One structure per command, however many squads are named.
 - **Not done yet in M7-T3**: the HUD for any of this (waits for the art track's panels, #57), fieldworks (trench, stakes) and Sapper obstacle clearing, and structures being attacked by combat.
+
+## Supply (M7-T4)
+
+- **Interim numbers** (product owner may change): supply radius Bastion 40 m, Depot 30 m, Signal Mast 40 m; ammunition reserve 90 s (900 ticks); reinforcement one soldier per 2 s per squad. All are data or named constants (`supplyRadius`, `AMMO_TICKS`, `REINFORCE_TICKS`).
+- **Links.** A finished structure with a radius is *linked* when a chain of structures of the same owner, each pair within the sum of their radii, reaches a finished anchor. Recomputed every 5 ticks, so cutting a Depot unlinks everything downstream within half a second.
+- **In supply** means the squad centre is inside a linked structure's radius. In supply: reserve full, reinforces for its pro-rata Flux. Out of supply: the reserve runs down; at zero the squad fires every other volley (`Combat.halfRate`) and cannot reinforce. At most four soldiers are added per tick across all squads.
+- **Only players who have ever had a supply source** (`supplyOn`) are affected, so other factions and the anchor-less scenarios are untouched. Supply state is hashed.
