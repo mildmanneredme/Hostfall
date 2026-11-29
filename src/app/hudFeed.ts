@@ -1,0 +1,122 @@
+import type { SquadTable } from '../input';
+import { MAX_SQUADS } from '../input/squadTable';
+import { minimapCanvas, selectedSquadInfo, type SquadInfo } from '../ui';
+
+/** The input handlers the feed needs, so it does not depend on the camera module. */
+export interface HudFeedDeps {
+  readonly table: SquadTable;
+  readonly selection: { readonly size: number; at(i: number): number; readonly version: number };
+  readonly mapWidthM: number;
+  readonly mapDepthM: number;
+  /** The local player: drawn in the friendly colour. */
+  readonly localPlayer: number;
+  /** The ground rectangle the camera shows: centre and size in metres. */
+  readonly view: () => { x: number; z: number; w: number; d: number };
+  /** Moves the camera to a ground point (a camera-jump Intent). */
+  readonly jump: (x: number, z: number) => void;
+}
+
+const FRIEND = '#4fd1c5';
+const FOE = '#e8574f';
+const OTHER = '#d9b84a';
+
+/**
+ * Feeds the art track's HUD panels from the snapshot-side squad table: the selected-squad info
+ * and the minimap. Runs once per snapshot (10 Hz), so a few small arrays for the panel are fine;
+ * nothing here is per soldier.
+ */
+export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void } {
+  // Squad health is not in the snapshot yet, so strength (live over the largest seen) stands in.
+  const peak = new Uint16Array(MAX_SQUADS);
+  let wired: HTMLCanvasElement | null = null;
+  let ctx: CanvasRenderingContext2D | null = null;
+  let lastKey = '';
+
+  const wire = (canvas: HTMLCanvasElement): void => {
+    wired = canvas;
+    ctx = canvas.getContext('2d');
+    canvas.style.pointerEvents = 'auto';
+    canvas.style.touchAction = 'none';
+    const to = (e: PointerEvent): void => {
+      const r = canvas.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const fz = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      deps.jump(fx * deps.mapWidthM, fz * deps.mapDepthM);
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      to(e);
+      e.stopPropagation();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (canvas.hasPointerCapture(e.pointerId)) to(e);
+    });
+  };
+
+  const updateInfo = (): void => {
+    const t = deps.table;
+    for (let i = 0; i < t.present; i++) {
+      const id = t.active[i] as number;
+      if ((t.count[id] as number) > (peak[id] as number)) peak[id] = t.count[id] as number;
+    }
+    const n = deps.selection.size;
+    let key = '';
+    const next: SquadInfo[] = [];
+    for (let i = 0; i < n; i++) {
+      const id = deps.selection.at(i);
+      if (!t.has(id)) continue;
+      const count = t.count[id] as number;
+      const max = Math.max(count, peak[id] as number);
+      next.push({
+        id,
+        name: `Squad ${id}`,
+        count,
+        maxCount: max,
+        health: max > 0 ? count / max : 0,
+        morale: null,
+      });
+      key += `${id}:${count}/${max},`;
+    }
+    if (key !== lastKey) {
+      lastKey = key;
+      selectedSquadInfo.value = next;
+    }
+  };
+
+  const drawMinimap = (): void => {
+    const canvas = minimapCanvas.peek();
+    if (canvas === null) return;
+    if (canvas !== wired) wire(canvas);
+    if (ctx === null) return;
+    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+    const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    const sx = w / deps.mapWidthM;
+    const sz = h / deps.mapDepthM;
+    const c = ctx;
+    c.fillStyle = '#1b2420';
+    c.fillRect(0, 0, w, h);
+    const t = deps.table;
+    const dot = Math.max(2, Math.round(2.5 * dpr));
+    for (let i = 0; i < t.present; i++) {
+      const id = t.active[i] as number;
+      c.fillStyle =
+        t.owner[id] === deps.localPlayer ? FRIEND : (t.owner[id] as number) < 8 ? FOE : OTHER;
+      c.fillRect(t.centreX(id) * sx - dot / 2, t.centreZ(id) * sz - dot / 2, dot, dot);
+    }
+    const v = deps.view();
+    c.strokeStyle = '#f2e9c9';
+    c.lineWidth = Math.max(1, dpr);
+    c.strokeRect((v.x - v.w / 2) * sx, (v.z - v.d / 2) * sz, v.w * sx, v.d * sz);
+  };
+
+  return {
+    onSnapshot(): void {
+      updateInfo();
+      drawMinimap();
+    },
+  };
+}
