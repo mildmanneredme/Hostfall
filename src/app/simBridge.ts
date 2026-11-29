@@ -25,7 +25,10 @@ export interface SimBridgeOptions {
   /** Sandbox only: the seat the AI plays. */
   readonly aiSeat?: number;
   /** Sandbox only: play these recorded commands back instead of taking orders. */
-  readonly playback?: { readonly commands: readonly ReplayCommand[] };
+  readonly playback?: {
+    readonly commands: readonly ReplayCommand[];
+    readonly checkpoints: readonly (readonly [number, number])[];
+  };
   /** Test hook: per-tick busy-wait in the worker, in milliseconds. */
   readonly slowMs?: number;
 }

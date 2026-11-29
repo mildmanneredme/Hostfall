@@ -305,3 +305,15 @@ body {
   justify-content: center;
   text-decoration: none;
 }
+
+.replay-badge {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(92vw, 520px);
+  padding: 6px 12px;
+  text-align: center;
+  z-index: 20;
+  pointer-events: none;
+}

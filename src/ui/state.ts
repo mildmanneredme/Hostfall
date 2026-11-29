@@ -111,3 +111,9 @@ export const menuOpen = signal(false);
 
 /** Saved matches the main menu offers to play back, newest first; written by app/. */
 export const savedReplays = signal<readonly { readonly id: string; readonly label: string }[]>([]);
+
+/**
+ * Replay playback: 'off' in a live match, 'playing' while a saved match runs, 'drifted' once its
+ * state stops matching the recording (made by another version of the game).
+ */
+export const replayState = signal<'off' | 'playing' | 'drifted'>('off');

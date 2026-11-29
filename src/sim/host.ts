@@ -6,6 +6,7 @@ import {
   SnapshotWriter,
 } from './snapshot';
 import {
+  CHECKPOINT_TICKS,
   clearFreshFlags,
   createSim,
   enableProfiler,
@@ -93,6 +94,7 @@ export class SimHost {
     tickMsMax: 0,
     writeMs: 0,
     hash: 0,
+    replayDrifted: false,
     winner: -1,
     flux: [] as number[],
     cpUsed: [] as number[],
@@ -108,6 +110,8 @@ export class SimHost {
   /** Playback: the recorded commands, and how many have gone in. */
   private playback: readonly ReplayCommand[] | null = null;
   private playNext = 0;
+  private playChecks: readonly (readonly [number, number])[] = [];
+  private drifted = false;
   private combat: Combat | null = null;
   private typeMap: Uint8Array | null = null;
 
@@ -128,6 +132,8 @@ export class SimHost {
         this.typeMap = null;
         this.recorder = null;
         this.playback = null;
+        this.playChecks = [];
+        this.drifted = false;
         this.playNext = 0;
         this.delta.winner = -1;
         this.delta.flux.length = 0;
@@ -177,8 +183,11 @@ export class SimHost {
         }
         this.battle = message.scenario === 'battle';
         if (message.scenario === 'sandbox') {
-          if (message.playback) this.playback = message.playback.commands;
-          else this.recorder = startRecording(sim, { map: map.id, seed: message.seed, players: 2 });
+          if (message.playback) {
+            this.playback = message.playback.commands;
+            this.playChecks = message.playback.checkpoints;
+          } else
+            this.recorder = startRecording(sim, { map: map.id, seed: message.seed, players: 2 });
         }
         const profiler = enableProfiler(sim, this.now);
         this.sim = sim;
@@ -260,6 +269,7 @@ export class SimHost {
       this.feedPlayback(sim);
       stepSim(sim);
       this.recorder?.afterStep(sim);
+      this.checkDrift(sim);
       if (this.slowMs > 0) while (this.now() - t0 < this.slowMs) /* busy wait */ ;
       this.recordTick(this.now() - t0, t);
       this.nextAt += step;
@@ -267,6 +277,15 @@ export class SimHost {
     }
     if (this.nextAt <= t) this.nextAt = t + step; // too far behind: drop the backlog
     if (ran > 0) this.sendSnapshot();
+  }
+
+  /** Playback: at each checkpoint of the recording, compare the state hash and remember a mismatch. */
+  private checkDrift(sim: Sim): void {
+    if (!this.playback || this.drifted) return;
+    const t = sim.world.tick;
+    if (t % CHECKPOINT_TICKS !== 0) return;
+    const want = this.playChecks[t / CHECKPOINT_TICKS - 1];
+    if (want && want[0] === t && want[1] !== simHash(sim)) this.drifted = true;
   }
 
   /** Submits the recorded commands that were given on this tick, as the match did. */
@@ -327,6 +346,7 @@ export class SimHost {
           : this.meanMs;
     d.tickMsMax = Math.max(this.maxMs, this.windowMax);
     d.writeMs = this.writeMs;
+    d.replayDrifted = this.drifted;
     d.hash = sim.world.tick % 50 === 0 ? simHash(sim) : d.hash;
     if (this.battle && d.winner < 0 && sim.world.tick > 20) d.winner = matchWinner(sim.world);
     const econ = this.econ;

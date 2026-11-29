@@ -101,7 +101,10 @@ describe('replays through the host', () => {
     for (let k = 0; k < 20; k++) a.tick();
     expect(a.sent.filter((m) => m.type === 'replay')).toHaveLength(sentReplays);
 
-    const b = start({ ...base, playback: { commands: rec.commands } });
+    const b = start({
+      ...base,
+      playback: { commands: rec.commands, checkpoints: rec.checkpoints },
+    });
     // The player's own orders are ignored during playback.
     b.host.handle({
       type: 'command',
@@ -122,9 +125,23 @@ describe('replays through the host', () => {
     // Hashes ride in the snapshots every 50 ticks: compare the last checkpoint of the recording.
     expect(lastHashAt(b.sent, wanted[0])).toBe(wanted[1]);
     expect(b.sent.some((m) => m.type === 'replay')).toBe(false);
+    expect(lastDrifted(b.sent)).toBe(false);
+
+    // The same log played without its orders stops matching the recording, and says so.
+    const c = start({ ...base, playback: { commands: [], checkpoints: rec.checkpoints } });
+    for (let n = 0; n < rec.ticks; n++) c.tick();
+    expect(lastDrifted(c.sent)).toBe(true);
     expect(lastHash(b.sent)).not.toBe(-1);
   }, 240_000);
 });
+
+function lastDrifted(sent: FromWorker[]): boolean {
+  for (let i = sent.length - 1; i >= 0; i--) {
+    const m = sent[i];
+    if (m?.type === 'snapshot') return m.ui.replayDrifted;
+  }
+  throw new Error('no snapshot');
+}
 
 function lastHashAt(sent: FromWorker[], tick: number): number {
   for (const m of sent) if (m.type === 'snapshot' && m.tick === tick) return m.ui.hash;
