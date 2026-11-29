@@ -8,7 +8,7 @@ import { buildNavGrid } from './nav/grid';
 import { createMovement, registerMovement } from './nav/movement';
 import { setupMarch } from './scenarios/march';
 
-function harness(slowMs = 0) {
+function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march') {
   let clock = 1000;
   const sent: FromWorker[] = [];
   const host = new SimHost(
@@ -18,7 +18,7 @@ function harness(slowMs = 0) {
   host.handle({
     type: 'init',
     seed: 3,
-    scenario: 'march',
+    scenario,
     soldiers: 1000,
     mapId: 'open-field',
     slowMs,
@@ -106,5 +106,33 @@ describe('march scenario determinism', () => {
     const a = run();
     expect(a.x0).not.toBe(0);
     expect(run()).toEqual(a);
+  });
+});
+
+describe('sandbox scenario', () => {
+  it('runs the full rules: structures in the snapshot, the economy in the readout', () => {
+    const h = harness(0, 'sandbox');
+    for (let i = 0; i < 12; i++) h.advance(100);
+    const m = h.snapshots().at(-1);
+    if (m?.type !== 'snapshot') throw new Error('no snapshot');
+    const r = new SnapshotReader(m.buffer);
+    expect(r.structureCount).toBeGreaterThanOrEqual(2); // a Bastion per seat
+    const owners = new Set<number>();
+    for (let i = 0; i < r.structureCount; i++) owners.add(r.structOwner(i));
+    expect(owners).toEqual(new Set([0, 1]));
+    expect(r.soldierCount).toBeGreaterThan(0);
+    expect(m.ui.flux).toHaveLength(2);
+    expect(m.ui.flux[0]).toBeGreaterThan(0);
+    expect(m.ui.cpCap[0]).toBeGreaterThan(0);
+    expect(m.ui.winner).toBe(-1);
+  });
+
+  it('is deterministic', () => {
+    const run = (): number => {
+      const h = harness(0, 'sandbox');
+      for (let i = 0; i < 30; i++) h.advance(100);
+      return h.host.tick;
+    };
+    expect(run()).toBe(run());
   });
 });

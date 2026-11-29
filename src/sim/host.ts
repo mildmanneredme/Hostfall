@@ -1,4 +1,10 @@
-import { createSnapshotBuffer, MAX_FX, MAX_SOLDIERS, SnapshotWriter } from './snapshot';
+import {
+  createSnapshotBuffer,
+  MAX_FX,
+  MAX_SOLDIERS,
+  MAX_STRUCTURE_RECORDS,
+  SnapshotWriter,
+} from './snapshot';
 import {
   clearFreshFlags,
   createSim,
@@ -14,7 +20,9 @@ import { buildNavGrid } from './nav/grid';
 import { createMovement, registerMovement } from './nav/movement';
 import { setupMarch } from './scenarios/march';
 import { setupBattle } from './scenarios/battle';
+import { setupSandbox } from './scenarios/sandbox';
 import { setupSwarm } from './scenarios/swarm';
+import { FLUX_SCALE, MatchResult, writeStructureSnapshot, type Economy } from './economy';
 import { POOL_SIZE, SPEEDS, type FromWorker, type ToWorker, type UiDelta } from './protocol';
 import type { Sim } from './core';
 import type { World } from './core/world';
@@ -74,7 +82,13 @@ export class SimHost {
     writeMs: 0,
     hash: 0,
     winner: -1,
+    flux: [] as number[],
+    cpUsed: [] as number[],
+    cpCap: [] as number[],
   };
+  /** Sandbox scenario: the economy, and the sim unit type to snapshot type map. */
+  private econ: Economy | null = null;
+  private typeMap: Uint8Array | null = null;
 
   constructor(
     private readonly post: Post,
@@ -89,12 +103,32 @@ export class SimHost {
         const sim = createSim({ seed: message.seed, mapX: mapSize * 256, mapZ: mapSize * 256 });
         const mv = createMovement(buildNavGrid(map), MAX_SOLDIERS);
         registerMovement(sim, mv);
-        const info =
-          message.scenario === 'swarm'
-            ? setupSwarm(sim, mv, message.soldiers, mapSize)
-            : message.scenario === 'battle'
-              ? setupBattle(sim, mv, map, message.soldiers, mapSize, message.difficulty ?? 'normal')
-              : setupMarch(sim, mv, message.soldiers, mapSize);
+        this.econ = null;
+        this.typeMap = null;
+        this.delta.winner = -1;
+        this.delta.flux.length = 0;
+        this.delta.cpUsed.length = 0;
+        this.delta.cpCap.length = 0;
+        let info: { squads: number; soldiers: number };
+        if (message.scenario === 'sandbox') {
+          const sandbox = setupSandbox(sim, mv, map, message.soldiers);
+          this.econ = sandbox.econ;
+          this.typeMap = sandbox.typeMap;
+          info = sandbox;
+        } else if (message.scenario === 'swarm') {
+          info = setupSwarm(sim, mv, message.soldiers, mapSize);
+        } else if (message.scenario === 'battle') {
+          info = setupBattle(
+            sim,
+            mv,
+            map,
+            message.soldiers,
+            mapSize,
+            message.difficulty ?? 'normal',
+          );
+        } else {
+          info = setupMarch(sim, mv, message.soldiers, mapSize);
+        }
         this.battle = message.scenario === 'battle';
         const profiler = enableProfiler(sim, this.now);
         this.sim = sim;
@@ -102,7 +136,7 @@ export class SimHost {
         this.nextAt = 0;
         this.pool.length = 0;
         for (let i = 0; i < POOL_SIZE; i++)
-          this.pool.push(createSnapshotBuffer(MAX_SOLDIERS, MAX_FX));
+          this.pool.push(createSnapshotBuffer(MAX_SOLDIERS, MAX_FX, MAX_STRUCTURE_RECORDS));
         this.post(
           {
             type: 'ready',
@@ -202,8 +236,9 @@ export class SimHost {
     if (!sim || !buffer) return;
     const t0 = this.now();
     // A transferred buffer is a new object each trip, so its DataView cannot be reused.
-    const writer = new SnapshotWriter(buffer, MAX_FX);
-    writeWorldSnapshot(sim.world, writer);
+    const writer = new SnapshotWriter(buffer, MAX_FX, MAX_STRUCTURE_RECORDS);
+    writeWorldSnapshot(sim.world, writer, this.typeMap);
+    if (this.econ) writeStructureSnapshot(sim.world, this.econ, writer);
     writer.finish();
     clearFreshFlags(sim.world);
     this.writeMs = this.now() - t0;
@@ -225,6 +260,18 @@ export class SimHost {
     d.writeMs = this.writeMs;
     d.hash = sim.world.tick % 50 === 0 ? simHash(sim) : d.hash;
     if (this.battle && d.winner < 0 && sim.world.tick > 20) d.winner = matchWinner(sim.world);
+    const econ = this.econ;
+    if (econ) {
+      // The economy's own result, in the host's encoding (2 is a draw).
+      if (d.winner < 0 && econ.winner !== MatchResult.Undecided) {
+        d.winner = econ.winner === MatchResult.Draw ? 2 : econ.winner;
+      }
+      for (let p = 0; p < econ.players; p++) {
+        d.flux[p] = Math.trunc((econ.flux[p] as number) / FLUX_SCALE);
+        d.cpUsed[p] = econ.cpUsed[p] as number;
+        d.cpCap[p] = econ.cpCap[p] as number;
+      }
+    }
     const ui: UiDelta = { ...d, systemMs: sim.profiler ? sim.profiler.mean.slice() : [] };
     this.post({ type: 'snapshot', buffer, tick: sim.world.tick, ui }, [buffer]);
   }

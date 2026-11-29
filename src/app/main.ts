@@ -35,6 +35,7 @@ import {
   menuOpen,
   mountOverlay,
   overlapChooser,
+  economyState,
   simStats,
 } from '../ui';
 import { createHudFeed } from './hudFeed';
@@ -91,7 +92,10 @@ const scenarioParam = params.get('scenario');
 const aiParam = params.get('ai');
 const bridge = createSimBridge({
   seed: 1,
-  scenario: scenarioParam === 'battle' || scenarioParam === 'swarm' ? scenarioParam : 'march',
+  scenario:
+    scenarioParam === 'battle' || scenarioParam === 'swarm' || scenarioParam === 'sandbox'
+      ? scenarioParam
+      : 'march',
   soldiers: soldierTarget,
   difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
   mapId: mapDef?.id ?? '',
@@ -129,6 +133,7 @@ bridge.onSnapshot((reader, ui) => {
     systems: systemLine(ui.systemMs),
     winner: ui.winner,
   };
+  economyState.value = { flux: ui.flux, cpUsed: ui.cpUsed, cpCap: ui.cpCap };
   tickMs = 100 / ui.speed;
   if (feedHeld && !stepWaiter) return;
   const now = performance.now();

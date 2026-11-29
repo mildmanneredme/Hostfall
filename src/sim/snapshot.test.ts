@@ -8,6 +8,9 @@ import {
   SnapshotWriter,
   SOLDIER_BYTES,
   snapshotByteLength,
+  STRUCTURE_BYTES,
+  StructureFlag,
+  FxKind,
 } from './snapshot';
 
 /** Small deterministic generator so the test needs no Math.random. */
@@ -179,5 +182,49 @@ describe('typeRanges', () => {
     expect(starts[0]).toBe(0);
     expect(starts[2]).toBe(3);
     expect(starts[3]).toBe(8);
+  });
+});
+
+describe('structure section', () => {
+  it('sits after the soldiers and events and round-trips every field', () => {
+    expect(STRUCTURE_BYTES).toBe(16);
+    const buffer = createSnapshotBuffer(8, 4, 4);
+    const w = new SnapshotWriter(buffer, 4, 4);
+    w.begin(77);
+    w.addSoldier(1, 2, 3, 0, 5, 0, 0, 1, 0, 6);
+    w.addFx(FxKind.Hit, 1, 5, 9, 10, 11, 12, 13);
+    w.addStructure(7, 3, 1, 100.5, -20.25, StructureFlag.Complete | StructureFlag.Linked, 80, 100);
+    w.addStructure(9, 4, 0, 30, 40, StructureFlag.Producing, 250, 33);
+    expect(w.finish()).toBe(snapshotByteLength(1, 1, 2));
+    const r = new SnapshotReader(buffer);
+    expect(r.structureCount).toBe(2);
+    expect(r.soldierCount).toBe(1);
+    expect(r.fxCount).toBe(1);
+    expect(r.fxX(0)).toBe(10);
+    expect(r.structId(0)).toBe(7);
+    expect(r.structKind(0)).toBe(3);
+    expect(r.structOwner(0)).toBe(1);
+    expect(r.structX(0)).toBe(100.5);
+    expect(r.structZ(0)).toBe(-20.25);
+    expect(r.structFlags(0)).toBe(StructureFlag.Complete | StructureFlag.Linked);
+    expect(r.structHp(0)).toBe(80);
+    expect(r.structBuild(0)).toBe(100);
+    expect(r.structHp(1)).toBe(100); // clamped
+    expect(r.structBuild(1)).toBe(33);
+    const h = createSnapshotHeader();
+    r.readHeader(h);
+    expect(h.structureCount).toBe(2);
+  });
+
+  it('refuses records past capacity and is empty after begin', () => {
+    const buffer = createSnapshotBuffer(2, 0, 1);
+    const w = new SnapshotWriter(buffer, 0, 1);
+    w.begin(1);
+    expect(w.addStructure(1, 0, 0, 0, 0, 0, 100, 100)).toBe(true);
+    expect(w.addStructure(2, 0, 0, 0, 0, 0, 100, 100)).toBe(false);
+    w.finish();
+    w.begin(2);
+    w.finish();
+    expect(new SnapshotReader(buffer).structureCount).toBe(0);
   });
 });

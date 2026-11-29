@@ -30,7 +30,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     vision: 12,
     formations: ['line', 'column', 'ring'],
     abilities: ['compact.brace'],
-    render: { mesh: 'wardens', anims: ANIMS },
+    render: { mesh: 'wardens', slot: 1, anims: ANIMS },
   },
   {
     id: 'compact.fusiliers',
@@ -48,7 +48,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     vision: 16,
     formations: ['line', 'column', 'ring'],
     abilities: ['compact.volley'],
-    render: { mesh: 'fusiliers', anims: ANIMS },
+    render: { mesh: 'fusiliers', slot: 0, anims: ANIMS },
   },
   {
     id: 'compact.outriders',
@@ -66,7 +66,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     vision: 16,
     formations: ['line', 'column', 'wedge'],
     abilities: [],
-    render: { mesh: 'outriders', anims: ANIMS },
+    render: { mesh: 'outriders', slot: 2, anims: ANIMS },
   },
   {
     id: 'compact.sappers',
@@ -84,7 +84,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     vision: 12,
     formations: ['line', 'column', 'blob'],
     abilities: [],
-    render: { mesh: 'sappers', anims: ANIMS },
+    render: { mesh: 'sappers', slot: 3, anims: ANIMS },
   },
   {
     id: 'compact.battery',
@@ -112,7 +112,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     vision: 14,
     formations: ['line', 'blob'],
     abilities: ['compact.deploy'],
-    render: { mesh: 'battery', anims: ANIMS },
+    render: { mesh: 'battery', slot: 3, anims: ANIMS },
   },
   {
     id: 'compact.bulwark',
@@ -130,7 +130,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     vision: 10,
     formations: ['line', 'blob'],
     abilities: [],
-    render: { mesh: 'bulwark', anims: ANIMS },
+    render: { mesh: 'bulwark', slot: 1, anims: ANIMS },
   },
   {
     id: 'compact.ensign',
@@ -150,7 +150,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     abilities: [],
     unarmed: true,
     officer: true,
-    render: { mesh: 'ensign', anims: ANIMS },
+    render: { mesh: 'ensign', slot: 2, anims: ANIMS },
   },
   {
     id: 'compact.convoy',
@@ -170,7 +170,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     abilities: [],
     unarmed: true,
     convoy: true,
-    render: { mesh: 'convoy', anims: ANIMS },
+    render: { mesh: 'convoy', slot: 3, anims: ANIMS },
   },
 ];
 

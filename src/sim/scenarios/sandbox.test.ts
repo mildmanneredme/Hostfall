@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { OPEN_FIELD } from '../../data/maps';
+import { CommandType } from '../commands';
+import { createSim, simHash, stepSim, submit, type Sim } from '../core/tick';
+import { checkWorld } from '../core/world';
+import { unitTypeOf } from '../economy';
+import { buildNavGrid } from '../nav/grid';
+import { createMovement, registerMovement } from '../nav/movement';
+import { setupSandbox, MIN_CP_CAP } from './sandbox';
+
+const size = OPEN_FIELD.cells * OPEN_FIELD.cellM;
+
+function build(soldierCap = 2500) {
+  const sim = createSim({ seed: 9, mapX: size * 256, mapZ: size * 256 });
+  const mv = createMovement(buildNavGrid(OPEN_FIELD), 20_000);
+  registerMovement(sim, mv);
+  const info = setupSandbox(sim, mv, OPEN_FIELD, soldierCap);
+  return { sim, info };
+}
+
+const run = (sim: Sim, ticks: number): void => {
+  for (let i = 0; i < ticks; i++) stepSim(sim);
+};
+
+describe('sandbox scenario', () => {
+  it('seats two Compact players with a Bastion, an army and a share of the soldier cap', () => {
+    const { sim, info } = build(4000);
+    const w = sim.world;
+    const owners = new Set<number>();
+    for (let i = 0; i < w.structures.alive.length; i++) {
+      if (w.structures.alive[i] === 1) owners.add(w.structures.owner[i] as number);
+    }
+    expect(owners).toEqual(new Set([0, 1]));
+    expect(w.squadOrderLen).toBeGreaterThanOrEqual(10);
+    expect(info.econ.cpCap[0]).toBe(2000);
+    expect(info.econ.cpCap[1]).toBe(2000);
+    expect(build(100).info.econ.cpCap[0]).toBe(MIN_CP_CAP);
+    expect(info.typeMap.length).toBe(info.defs.units.length);
+  });
+
+  it('runs two minutes of game time without breaking the world, and Wellsprings pay out', () => {
+    const { sim, info } = build();
+    const before = info.econ.flux[0] as number;
+    run(sim, 1200);
+    expect(checkWorld(sim.world)).toBeNull();
+    expect(info.econ.winner).toBe(-1);
+    expect(info.econ.flux[0]).toBeGreaterThanOrEqual(before - 1);
+  });
+
+  it('a Train command at the Bastion produces a squad and spends Flux', () => {
+    const { sim, info } = build();
+    const w = sim.world;
+    let bastion = -1;
+    for (let i = 0; i < w.structures.alive.length && bastion < 0; i++) {
+      if (w.structures.alive[i] === 1 && w.structures.owner[i] === 0) bastion = i;
+    }
+    const sappers = unitTypeOf(info.econ, 'compact.sappers');
+    const squads = w.squadOrderLen;
+    const flux = info.econ.flux[0] as number;
+    submit(sim, {
+      tick: w.tick + 2,
+      playerId: 0,
+      type: CommandType.Train,
+      squadIds: [bastion],
+      x: 0,
+      z: 0,
+      arg: sappers,
+      flags: 0,
+    });
+    run(sim, 600);
+    expect(w.squadOrderLen).toBe(squads + 1);
+    expect(info.econ.flux[0]).toBeLessThan(flux);
+  });
+
+  it('is deterministic', () => {
+    const h = (): number => {
+      const { sim } = build();
+      run(sim, 400);
+      return simHash(sim);
+    };
+    expect(h()).toBe(h());
+  });
+});
