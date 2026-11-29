@@ -1,3 +1,4 @@
+import { CommandType } from '../commands';
 import { isqrt } from '../core/fixed';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import {
@@ -8,6 +9,7 @@ import {
   MAX_SHELLS,
   MAX_SQUADS,
   NONE,
+  ORDER_RING,
   pushFx,
   removeShell,
   type World,
@@ -142,7 +144,11 @@ function fire(w: World, c: Combat): void {
     const ut = q.unitType[id] as number;
     if (u.kind[ut] !== WeaponKindId.artillery) continue;
     // Deploying: counts up while the squad stands still, and resets when it has somewhere to go.
-    if ((q.orderLen[id] as number) > 0) {
+    // A Hold order stays queued while the squad stands: only an order that moves it undeploys it.
+    const moving =
+      (q.orderLen[id] as number) > 0 &&
+      q.orderKind[id * ORDER_RING + (q.orderHead[id] as number)] !== CommandType.Hold;
+    if (moving) {
       c.deployed[id] = 0;
       continue;
     }

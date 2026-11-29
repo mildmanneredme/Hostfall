@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { type MapDef } from '../../data/maps';
 import { TEST_UNITS } from '../../data/units';
-import { Stance } from '../commands';
+import { CommandType, Stance } from '../commands';
+import { giveOrder } from '../core/commandQueue';
 import { hashWorld } from '../core/hash';
 import { createSim, stepSim, type Sim } from '../core/tick';
 import { checkWorld, createSquad } from '../core/world';
@@ -153,6 +154,28 @@ describe('shells', () => {
       return hashWorld(r.sim.world);
     };
     expect(build()).toBe(build());
+  });
+});
+
+describe('artillery behaviour', () => {
+  it('fires from a queued Hold order (holding is standing still)', () => {
+    const r = rig();
+    const gun = r.add(0, MORTAR, 60, 100, Stance.Aggressive, 6);
+    const victim = r.add(1, GUARD, 90, 100, Stance.Passive, 6);
+    giveOrder(r.sim.world, gun, CommandType.Hold, 60 * Q, 100 * Q, 0xffff, false);
+    expect(r.sim.world.squads.orderLen[gun]).toBe(1);
+    const full = hpOf(r, victim);
+    run(r, 200);
+    expect(hpOf(r, victim)).toBeLessThan(full);
+  });
+
+  it('on an aggressive stance sees as far as it can shoot (30 m target, 14 m vision)', () => {
+    const r = rig();
+    r.add(0, MORTAR, 60, 100, Stance.Aggressive, 6);
+    const victim = r.add(1, GUARD, 90, 100, Stance.Passive, 6);
+    const full = hpOf(r, victim);
+    run(r, 200);
+    expect(hpOf(r, victim)).toBeLessThan(full);
   });
 });
 
