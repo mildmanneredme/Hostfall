@@ -62,3 +62,16 @@ the L0/L1 distance thresholds need to move; that is a task for the unit track, n
 - Sun shadows for the Warden in the full stage (the proxy exists and is tested for size only).
 - Hands-on comparison by the product owner: this is the first unit, and the model is a low-poly
   likeness at 790 triangles, not the sheet's detail. Close-up fidelity is the open question.
+
+## Refinement passes (model only, motion on hold)
+
+Silhouette overlap (IoU) against the reference panels, emulated software renders, scratch tooling only.
+
+| Pass | Focus | Front | Side | Rear |
+| --- | --- | --- | --- | --- |
+| v1 | proportions, silhouette | see PR | see PR | see PR |
+| v2 | legs, boots, greaves | | | |
+| v3 | torso, quilted coat, harness | | | |
+| v4 | helmet comb, cheek guards, face, thumbs, shield brackets, boss rays | 0.77 | 0.78 | 0.80 |
+
+Revisions 2 to 4 exceed the 800-triangle L0 budget (v4 about 1,210). The game uses revision 1; the lab exposes all. Raising the budget, and the team colour choice, are product-owner decisions. None of this is real-device or frame-time data.
