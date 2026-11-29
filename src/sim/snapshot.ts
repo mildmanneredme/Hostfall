@@ -7,8 +7,10 @@
  *            shellEvents, fxEvents
  *   soldiers 20 bytes each, written sorted by unit type (see {@link SnapshotWriter})
  *
- * M1 writes the soldier section only; the squad, structure and event counts must be 0
- * until M2 defines those sections. Positions are Float32 metres, converted from the
+ *   events   24 bytes each, after the soldiers: `fxEvents` records (see {@link FxKind}); of
+ *            these `shellEvents` are shell launches and impacts. Presentation only.
+ *
+ * The squad and structure counts stay 0 until later tasks define those sections. Positions are Float32 metres, converted from the
  * sim's fixed-point state at write time. `DataView.setFloat32` is used instead of a
  * Float32Array so this file does not store floats in sim state.
  *
@@ -17,6 +19,22 @@
 
 export const SNAPSHOT_HEADER_BYTES = 24;
 export const SOLDIER_BYTES = 20;
+export const FX_BYTES = 24;
+/** Most events one snapshot carries; extra events in a busy tick are dropped, never queued. */
+export const MAX_FX = 512;
+
+/**
+ * Presentation events from the sim (art doc 1.8: effects launch to match damage already computed).
+ * Record: kind u8, owner u8 (of the source), squad u16 (source), arg u16, pad u16, x f32, z f32,
+ * x2 f32, z2 f32, positions in metres.
+ *
+ * - Shot: a ranged squad fired a volley from (x, z) at (x2, z2). `arg` is the damage dealt.
+ * - Hit: a volley or melee blow landed on the target squad's soldiers at (x, z). `arg` is damage.
+ * - Death: a soldier died at (x, z); `owner` is the victim's owner, `squad` the killer (NONE for shells).
+ * - ShellLaunch: a gun fired from (x, z) at (x2, z2); `arg` is flight ticks.
+ * - ShellImpact: a shell landed at (x, z); `arg` is the blast radius in decimetres.
+ */
+export const FxKind = { Shot: 1, Hit: 2, Death: 3, ShellLaunch: 4, ShellImpact: 5 } as const;
 
 /** Largest soldier count a snapshot may hold (architecture doc 4.2 soldier capacity). */
 export const MAX_SOLDIERS = 16384;
@@ -66,14 +84,14 @@ export function createSnapshotHeader(): SnapshotHeader {
   };
 }
 
-/** Bytes needed for a snapshot holding `soldierCount` soldiers and nothing else. */
-export function snapshotByteLength(soldierCount: number): number {
-  return SNAPSHOT_HEADER_BYTES + soldierCount * SOLDIER_BYTES;
+/** Bytes needed for a snapshot holding `soldierCount` soldiers and `fxCount` events. */
+export function snapshotByteLength(soldierCount: number, fxCount = 0): number {
+  return SNAPSHOT_HEADER_BYTES + soldierCount * SOLDIER_BYTES + fxCount * FX_BYTES;
 }
 
-/** Allocates a buffer big enough for `maxSoldiers`. Done once, then the buffer is pooled. */
-export function createSnapshotBuffer(maxSoldiers: number = MAX_SOLDIERS): ArrayBuffer {
-  return new ArrayBuffer(snapshotByteLength(maxSoldiers));
+/** Allocates a buffer big enough for `maxSoldiers` and `maxFx`. Done once, then the buffer is pooled. */
+export function createSnapshotBuffer(maxSoldiers: number = MAX_SOLDIERS, maxFx = 0): ArrayBuffer {
+  return new ArrayBuffer(snapshotByteLength(maxSoldiers, maxFx));
 }
 
 /**
@@ -83,19 +101,28 @@ export function createSnapshotBuffer(maxSoldiers: number = MAX_SOLDIERS): ArrayB
 export class SnapshotWriter {
   private readonly view: DataView;
   private readonly capacity: number;
+  private readonly fxCapacity: number;
   private count = 0;
+  private fxCount = 0;
+  private shellFx = 0;
   private lastType = 0;
 
-  constructor(buffer: ArrayBuffer) {
+  /** `fxCapacity` events are reserved at the end of the buffer; soldiers get the rest. */
+  constructor(buffer: ArrayBuffer, fxCapacity = 0) {
     this.view = new DataView(buffer);
+    this.fxCapacity = fxCapacity;
     this.capacity = Math.min(
       MAX_SOLDIERS,
-      Math.floor((buffer.byteLength - SNAPSHOT_HEADER_BYTES) / SOLDIER_BYTES),
+      Math.floor(
+        (buffer.byteLength - SNAPSHOT_HEADER_BYTES - fxCapacity * FX_BYTES) / SOLDIER_BYTES,
+      ),
     );
   }
 
   begin(tick: number): void {
     this.count = 0;
+    this.fxCount = 0;
+    this.shellFx = 0;
     this.lastType = 0;
     this.view.setUint32(H_TICK, tick >>> 0, LE);
   }
@@ -139,15 +166,46 @@ export class SnapshotWriter {
     return true;
   }
 
+  /**
+   * Appends one presentation event; call after every soldier is written. Positions are metres.
+   * Returns false, writing nothing, when the event area is full.
+   */
+  addFx(
+    kind: number,
+    owner: number,
+    squad: number,
+    arg: number,
+    x: number,
+    z: number,
+    x2: number,
+    z2: number,
+  ): boolean {
+    if (this.fxCount >= this.fxCapacity) return false;
+    const o = SNAPSHOT_HEADER_BYTES + this.count * SOLDIER_BYTES + this.fxCount * FX_BYTES;
+    const v = this.view;
+    v.setUint8(o, kind);
+    v.setUint8(o + 1, owner);
+    v.setUint16(o + 2, squad, LE);
+    v.setUint16(o + 4, Math.min(65535, arg), LE);
+    v.setUint16(o + 6, 0, LE);
+    v.setFloat32(o + 8, x, LE);
+    v.setFloat32(o + 12, z, LE);
+    v.setFloat32(o + 16, x2, LE);
+    v.setFloat32(o + 20, z2, LE);
+    if (kind === FxKind.ShellLaunch || kind === FxKind.ShellImpact) this.shellFx++;
+    this.fxCount++;
+    return true;
+  }
+
   /** Writes the counts and returns the number of valid bytes to transfer. */
   finish(): number {
     const v = this.view;
     v.setUint32(H_SOLDIERS, this.count, LE);
     v.setUint32(H_SQUADS, 0, LE);
     v.setUint32(H_STRUCTURES, 0, LE);
-    v.setUint32(H_SHELLS, 0, LE);
-    v.setUint32(H_FX, 0, LE);
-    return snapshotByteLength(this.count);
+    v.setUint32(H_SHELLS, this.shellFx, LE);
+    v.setUint32(H_FX, this.fxCount, LE);
+    return snapshotByteLength(this.count, this.fxCount);
   }
 }
 
@@ -155,6 +213,7 @@ export class SnapshotWriter {
 export class SnapshotReader {
   private readonly view: DataView;
   private soldiers = 0;
+  private fxEvents = 0;
 
   constructor(buffer: ArrayBuffer) {
     this.view = new DataView(buffer);
@@ -167,14 +226,48 @@ export class SnapshotReader {
       throw new RangeError('Snapshot shorter than its header');
     }
     const count = this.view.getUint32(H_SOLDIERS, LE);
-    if (snapshotByteLength(count) > this.view.byteLength) {
+    const fx = this.view.getUint32(H_FX, LE);
+    if (snapshotByteLength(count, fx) > this.view.byteLength) {
       throw new RangeError('Snapshot soldier count exceeds the buffer');
     }
     this.soldiers = count;
+    this.fxEvents = fx;
   }
 
   get soldierCount(): number {
     return this.soldiers;
+  }
+
+  /** Number of presentation events (see {@link FxKind}). */
+  get fxCount(): number {
+    return this.fxEvents;
+  }
+  private fxAt(i: number): number {
+    return SNAPSHOT_HEADER_BYTES + this.soldiers * SOLDIER_BYTES + i * FX_BYTES;
+  }
+  fxKind(i: number): number {
+    return this.view.getUint8(this.fxAt(i));
+  }
+  fxOwner(i: number): number {
+    return this.view.getUint8(this.fxAt(i) + 1);
+  }
+  fxSquad(i: number): number {
+    return this.view.getUint16(this.fxAt(i) + 2, LE);
+  }
+  fxArg(i: number): number {
+    return this.view.getUint16(this.fxAt(i) + 4, LE);
+  }
+  fxX(i: number): number {
+    return this.view.getFloat32(this.fxAt(i) + 8, LE);
+  }
+  fxZ(i: number): number {
+    return this.view.getFloat32(this.fxAt(i) + 12, LE);
+  }
+  fxX2(i: number): number {
+    return this.view.getFloat32(this.fxAt(i) + 16, LE);
+  }
+  fxZ2(i: number): number {
+    return this.view.getFloat32(this.fxAt(i) + 20, LE);
   }
 
   /** Tick number from the header. */

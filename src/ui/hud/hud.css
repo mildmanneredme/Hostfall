@@ -1,0 +1,97 @@
+/*
+ * HUD panels (art doc 1.9). Colours, sizes and faces come from theme.css custom properties.
+ * Panels never capture pointer events over the map except where they draw something: the
+ * squad panel is read-only, so it lets everything through.
+ */
+.hf-squad-panel {
+  position: fixed;
+  left: max(var(--hf-gap), env(safe-area-inset-left));
+  /* Above the touch HUD's mode buttons (two 44 px rows on a narrow phone, plus gaps). */
+  bottom: calc(env(safe-area-inset-bottom) + 2 * var(--hf-touch) + 3 * var(--hf-gap));
+  display: grid;
+  gap: 6px;
+  box-sizing: border-box;
+  width: min(220px, calc(50vw - 16px));
+  padding: 10px 12px;
+  pointer-events: none;
+}
+
+.hf-squad-name {
+  font-size: 15px;
+}
+
+.hf-squad-strength {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.hf-meter-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 36px;
+  align-items: center;
+  gap: 6px;
+}
+
+.hf-meter {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--hf-slate);
+  border: var(--hf-edge) solid var(--hf-brass-faint);
+  overflow: hidden;
+}
+
+.hf-meter-fill {
+  height: 100%;
+}
+
+.hf-meter-ok {
+  background: var(--hf-ok);
+}
+
+.hf-meter-warn {
+  background: var(--hf-warn);
+}
+
+.hf-meter-danger {
+  background: var(--hf-danger);
+}
+
+.hf-meter-num {
+  text-align: right;
+  font-size: var(--hf-size-small);
+  color: var(--hf-label);
+}
+
+/* Minimap: top right, a square slot for the canvas. */
+.hf-minimap {
+  position: fixed;
+  /* Below the touch HUD's settings button. */
+  top: calc(env(safe-area-inset-top) + var(--hf-touch) + 2 * var(--hf-gap));
+  right: max(var(--hf-gap), env(safe-area-inset-right));
+  width: 120px;
+  height: 120px;
+  padding: 3px;
+  box-sizing: border-box;
+  /* Empty until the camera owner draws into it: taps go through to the map. The owner sets
+     pointer-events: auto on the canvas when it wires the jump. */
+  pointer-events: none;
+  /* The slot is opaque, so there is nothing to blur; a backdrop blur over the WebGL canvas is a
+     per-frame cost for no visible gain. */
+  backdrop-filter: none;
+}
+
+.hf-minimap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--hf-slate);
+}
+
+@media (min-width: 900px) {
+  .hf-minimap {
+    width: 180px;
+    height: 180px;
+  }
+}

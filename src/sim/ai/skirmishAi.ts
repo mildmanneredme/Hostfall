@@ -1,0 +1,168 @@
+import { CommandType } from '../commands';
+import { mix } from '../core/hash';
+import { giveOrder } from '../core/commandQueue';
+import { isqrt } from '../core/fixed';
+import { Phase, registerSystem, type Sim } from '../core/tick';
+import { MAX_SQUADS, NONE, type World } from '../core/world';
+
+/**
+ * Skirmish AI (M8, first cut). It commands every squad of one player through the same orders a
+ * human gives, thinking in time slices: each squad is looked at once per `thinkTicks`, offset by
+ * its id, so the cost per tick is a small share of a full pass.
+ *
+ * It plays the fight, not an economy (the economy arrives with M7): a squad with no orders
+ * attack-moves at the nearest enemy squad; a squad worn down below `retreatPct` of its full size
+ * falls back to the player's rally point and stays out of the fight; and nothing waits for an
+ * attack signal after `openingTicks`, so the army moves out together. Difficulty changes only how
+ * fast and how well it thinks. There are no hidden bonuses on any level.
+ */
+
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
+interface Level {
+  /** Ticks between looks at one squad. */
+  think: number;
+  /** Ticks the army waits at its start before the first order. */
+  opening: number;
+  /** Squads below this percent of their full size retreat; 0 never retreats. */
+  retreatPct: number;
+  /** Aim at the nearest enemy squad (true) or at the middle of the enemy army (false). */
+  nearest: boolean;
+}
+
+export const LEVELS: Record<Difficulty, Level> = {
+  easy: { think: 60, opening: 400, retreatPct: 0, nearest: false },
+  normal: { think: 20, opening: 150, retreatPct: 20, nearest: true },
+  hard: { think: 10, opening: 50, retreatPct: 35, nearest: true },
+};
+
+export interface SkirmishAi {
+  readonly player: number;
+  readonly level: Level;
+  /** Full squad size by unit type, for strength percentages. */
+  readonly fullSize: ArrayLike<number>;
+  /** Per squad: 1 once it has been sent to the rally point. */
+  readonly retreating: Uint8Array;
+  /** Where retreating squads go, Q8. */
+  readonly rallyX: number;
+  readonly rallyZ: number;
+  /** Centre of the enemy army, refreshed at the start of each think pass. */
+  enemyX: number;
+  enemyZ: number;
+  enemies: number;
+  readonly startTick: number;
+}
+
+export function createSkirmishAi(
+  player: number,
+  difficulty: Difficulty,
+  fullSize: ArrayLike<number>,
+  rallyX: number,
+  rallyZ: number,
+  startTick = 0,
+): SkirmishAi {
+  return {
+    player,
+    level: LEVELS[difficulty],
+    fullSize,
+    retreating: new Uint8Array(MAX_SQUADS),
+    rallyX,
+    rallyZ,
+    enemyX: 0,
+    enemyZ: 0,
+    enemies: 0,
+    startTick,
+  };
+}
+
+/** Registers the AI in the Ai phase and joins its state to the sim hash. */
+export function registerSkirmishAi(sim: Sim, ai: SkirmishAi): void {
+  registerSystem(sim, `ai-${ai.player}`, Phase.Ai, (w) => aiSystem(w, ai));
+  sim.hashers.push((w, h) => {
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      h = mix(h, ai.retreating[w.squadOrder[k] as number] as number);
+    }
+    return mix(mix(h, ai.enemyX), ai.enemyZ);
+  });
+}
+
+function aiSystem(w: World, ai: SkirmishAi): void {
+  const q = w.squads;
+  // A destroyed squad's id is reused by the next one built: it must not inherit a retreat. Every
+  // tick, because a squad can die and its id be taken again within one think interval.
+  for (let id = 0; id < MAX_SQUADS; id++) {
+    if (q.alive[id] === 0) ai.retreating[id] = 0;
+  }
+  if (w.tick - ai.startTick < ai.level.opening) return;
+  const think = ai.level.think;
+
+  // The enemy's centre, once per pass of the whole army.
+  if (w.tick % think === 0) {
+    let sx = 0;
+    let sz = 0;
+    let n = 0;
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      if (q.owner[id] === ai.player) continue;
+      sx += q.centreX[id] as number;
+      sz += q.centreZ[id] as number;
+      n++;
+    }
+    ai.enemies = n;
+    if (n > 0) {
+      ai.enemyX = Math.trunc(sx / n);
+      ai.enemyZ = Math.trunc(sz / n);
+    }
+  }
+  if (ai.enemies === 0) return;
+
+  for (let k = 0; k < w.squadOrderLen; k++) {
+    const id = w.squadOrder[k] as number;
+    if (q.owner[id] !== ai.player || (w.tick + id) % think !== 0) continue;
+    const full = (ai.fullSize[q.unitType[id] as number] as number) || 1;
+    const strength = Math.trunc(((q.count[id] as number) * 100) / full);
+
+    if (ai.retreating[id] === 1) continue; // stays out of the fight
+    if (strength < ai.level.retreatPct) {
+      ai.retreating[id] = 1;
+      giveOrder(w, id, CommandType.Retreat, ai.rallyX, ai.rallyZ, NONE, false);
+      continue;
+    }
+    // Squads already marching (or fighting on an attack-move) keep going unless idle.
+    const idle = (q.orderLen[id] as number) === 0;
+    if (!idle) continue;
+    let tx = ai.enemyX;
+    let tz = ai.enemyZ;
+    if (ai.level.nearest) {
+      const near = nearestEnemySquad(
+        w,
+        ai.player,
+        q.centreX[id] as number,
+        q.centreZ[id] as number,
+      );
+      if (near !== NONE) {
+        tx = q.centreX[near] as number;
+        tz = q.centreZ[near] as number;
+      }
+    }
+    giveOrder(w, id, CommandType.AttackMove, tx, tz, NONE, false);
+  }
+}
+
+function nearestEnemySquad(w: World, player: number, x: number, z: number): number {
+  const q = w.squads;
+  let best = NONE;
+  let bestD = 0x7fffffff;
+  for (let k = 0; k < w.squadOrderLen; k++) {
+    const id = w.squadOrder[k] as number;
+    if (q.owner[id] === player) continue;
+    const dx = (q.centreX[id] as number) - x;
+    const dz = (q.centreZ[id] as number) - z;
+    const d = isqrt(dx * dx + dz * dz);
+    if (d < bestD || (d === bestD && id < best)) {
+      bestD = d;
+      best = id;
+    }
+  }
+  return best;
+}

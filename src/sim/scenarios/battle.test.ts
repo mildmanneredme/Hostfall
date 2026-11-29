@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { OPEN_FIELD } from '../../data/maps';
 import { enableProfiler, createSim, simHash, stepSim } from '../core/tick';
-import { checkWorld } from '../core/world';
+import { CommandType } from '../commands';
+import { checkWorld, compactSoldiers, killSoldier } from '../core/world';
 import { buildNavGrid } from '../nav/grid';
 import { createMovement, registerMovement } from '../nav/movement';
 import { setupBattle } from './battle';
@@ -20,18 +21,82 @@ const run = (sim: ReturnType<typeof build>['sim'], ticks: number): void => {
   for (let i = 0; i < ticks; i++) stepSim(sim);
 };
 
-describe('battle scenario', () => {
-  it('points the scripted side at the player from the very first order', () => {
+describe('skirmish AI', () => {
+  const owned = (sim: ReturnType<typeof build>['sim'], o: number): number => {
+    const w = sim.world;
+    let n = 0;
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      if (w.squads.owner[w.squadOrder[k] as number] === o) n++;
+    }
+    return n;
+  };
+
+  it('waits through its opening, then moves out', () => {
     const { sim } = build(600);
-    run(sim, 2);
+    const w = sim.world;
+    const moving = (): number => {
+      let n = 0;
+      for (let k = 0; k < w.squadOrderLen; k++) {
+        const id = w.squadOrder[k] as number;
+        if (w.squads.owner[id] === 1 && (w.squads.orderLen[id] as number) > 0) n++;
+      }
+      return n;
+    };
+    run(sim, 100);
+    expect(moving()).toBe(0);
+    run(sim, 100);
+    expect(moving()).toBeGreaterThan(0);
+  });
+
+  it('pulls a badly hurt squad back and keeps it out of the fight', () => {
+    const { sim } = build(600);
+    const w = sim.world;
+    let victim = -1;
+    for (let k = 0; k < w.squadOrderLen && victim < 0; k++) {
+      const id = w.squadOrder[k] as number;
+      if (w.squads.owner[id] === 1) victim = id;
+    }
+    while ((w.squads.count[victim] as number) > 1) killSoldier(w, w.squads.first[victim] as number);
+    compactSoldiers(w);
+    run(sim, 300);
+    const at = victim * 8 + (w.squads.orderHead[victim] as number);
+    expect(w.squads.orderKind[at]).toBe(CommandType.Retreat);
+    run(sim, 600);
+    // Never sent back in: its order stays the retreat or nothing.
+    const kind =
+      (w.squads.orderLen[victim] as number) > 0
+        ? w.squads.orderKind[victim * 8 + (w.squads.orderHead[victim] as number)]
+        : CommandType.Retreat;
+    expect(kind).toBe(CommandType.Retreat);
+  });
+
+  it('beats a player who never fights back', () => {
+    const { sim } = build(600);
+    const w = sim.world;
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      if (w.squads.owner[id] === 0) w.squads.stance[id] = 3; // Passive
+    }
+    run(sim, 3000);
+    expect(owned(sim, 0)).toBe(0);
+    expect(owned(sim, 1)).toBeGreaterThan(0);
+    expect(checkWorld(w)).toBeNull();
+  });
+});
+
+describe('battle scenario', () => {
+  it('the AI side marches out after its opening and aims at the player', () => {
+    const { sim } = build(600);
+    run(sim, 200);
     const w = sim.world;
     let checked = 0;
     for (let k = 0; k < w.squadOrderLen; k++) {
       const id = w.squadOrder[k] as number;
       if (w.squads.owner[id] !== 1 || (w.squads.orderLen[id] as number) === 0) continue;
       const at = id * 8 + (w.squads.orderHead[id] as number);
-      // Not the (0, 0) corner: the target is the middle of the player's army.
+      // Aimed at a player squad, in the western half, not at the (0, 0) corner.
       expect(w.squads.orderX[at]).toBeGreaterThan(256 * 10);
+      expect(w.squads.orderX[at]).toBeLessThan(sim.mapX / 2);
       expect(w.squads.orderZ[at]).toBeGreaterThan(256 * 10);
       checked++;
     }

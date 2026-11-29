@@ -6,7 +6,7 @@ test('built app loads and has a canvas', async ({ page }) => {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto('/');
+  await page.goto('/?menu=off');
   await expect(page.locator('canvas#game')).toBeAttached();
   // The renderer is live: a WebGL2 context exists and the canvas has a real size.
   const live = await page.evaluate(() => {

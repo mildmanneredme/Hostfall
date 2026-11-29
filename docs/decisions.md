@@ -225,3 +225,37 @@ that the sim never reads heights.
 
 **Known limits.** Targeting does not use the high-ground range bonus (damage does). Veterancy xp is held in
 the combat state, not the world; only the rank is hashed. Artillery is skipped until shells (M5-T4).
+
+## Shells (M5-T4)
+
+Interim numbers under the product owner's standing delegation; change freely in a docs PR.
+
+- A shell aims at the target squad's centre as it is when the gun fires. A target that walks away from the aim point during the flight is missed.
+- Blast damage falls from 100% of the weapon damage at the centre to 50% at the rim (then times the type-versus-armour percent). No arc, cover, high-ground or veterancy modifiers apply to shells.
+- Friendly fire is on: every soldier inside the radius is hurt, whoever owns it.
+- Deploy: an artillery squad counts up while it has no orders and resets as soon as it has any (pursuit moves included). It fires once the count reaches the unit's `deployTicks`, then every cooldown, only at targets between its minimum range and range.
+- Landing is two-phase: hit points first, reaping after, because the soldier hash is only valid until soldiers are removed.
+
+## Presentation events in the snapshot (M5-T5, sim side)
+
+- The snapshot gains an event section after the soldiers: `fxEvents` records of 24 bytes (`FxKind`: Shot, Hit, Death, ShellLaunch, ShellImpact), at most 512 per snapshot; a full queue drops its oldest half so the newest events survive. `shellEvents` in the header counts the shell launches and impacts among them. Layout and kinds are documented in `src/sim/snapshot.ts`.
+- Events are queued by the combat systems in `world.fx` and drained when the snapshot is written. They are presentation only: nothing reads them back and they are not hashed.
+- Events are per volley, not per soldier: one Shot and one Hit per squad attack, one Death per kill. Renderers fan these out into pooled particles.
+- Morale and squad strength bars are not in this change: morale does not exist in the sim until M7 (faction state). Banner health can be derived from soldier counts per squad until then.
+
+## M5-T6 (vision and fog) deferred behind the first playable
+
+Fog needs a per-player visibility grid, a snapshot filter and a terrain shader pass. None of it is needed to play a match against the AI, and the first playable (M8) is the priority, so vision and fog move after M8. The M5 gate in the build plan is met without it on the performance side (docs/perf/M5.md); the "enemies in fog are absent from the snapshot" test arrives with the task. The AI will be allowed to see the whole map until then.
+
+## Economy core and the faction contract (M7-T1)
+
+Interim numbers and choices under the product owner's standing delegation; change freely in a docs PR.
+
+- **Flux** is banked in thousandths (`FLUX_SCALE`) so a per-tick rate stays an integer. Each owned Wellspring emits 2 Flux per second (`DEFAULT_EMIT_PER_TICK` 200). Wellsprings do not deplete yet (`remaining` is unused).
+- **Ownership is derived, not stored by hand.** Every 5 ticks a Wellspring belongs to the owner of the first finished capturing structure within 8 m of it (lowest structure index wins a tie), else nobody. Losing the structure releases it; there is no capture timer. Factions that capture differently (Skein Rootmat, Kilnborn Foundry) will set ownership from their own systems when they arrive.
+- **Emission credits the owner directly.** The Compact's Convoy delivery (M7-T5) replaces this for that faction: a faction system will zero its Wellsprings' direct credit and deliver by convoy instead. The hook for that is a faction-side flag, added when T5 needs it.
+- **Command Points** are `commandPoints` of a full squad pro rata by soldier count, rounded up per squad. `cpCap` per player is set by the match setup (scale tier divided by players, docs/01 section 7). `canFieldSquad` is the check production uses.
+- **Structures** are placed with their cost paid up front and finished by builder squads within footprint + 6 m, one progress tick per builder squad per tick. Unfinished structures capture nothing and do not count as anchors.
+- **Win conditions** run in the WinCheck phase. Annihilation: a player is defeated when they had a finished anchor and now have none, or when their faction's `isDefeated` says so. A player who never had an anchor is not defeated by having none, so the anchor-less skirmish scenario is unaffected. Dominion: more than half of all Wellsprings (exactly half is not enough) held for 1,200 ticks (120 s) in a row; losing the majority resets the count. When one player is left they win; when none is, the match is a draw (`MatchResult.Draw`, -2, outside the player id range). A finished anchor is recorded the moment it is placed or completed, so losing it before the next win check still defeats its owner.
+- **Contract.** `FactionModule` (`sim/factions/contract.ts`) carries unit and structure data, builder unit ids, systems and `initPlayer` / `isDefeated`. Faction-only commands and the AI module are left out of the interface until M7-T7 and M8 need them, rather than shipping untested placeholders. A stub faction plays a match through the core without edits under `sim/core`, `sim/nav` or `sim/combat`.
+- **Not yet connected:** the host still reports the winner of the `?scenario=battle` match from its own squad count; switching it to `Economy.winner` happens with the first scenario that places structures (M7-T3). Structures cannot be damaged by combat yet: `damageStructure` exists and is tested, targeting them is part of M7-T3 with the HUD.

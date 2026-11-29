@@ -20,6 +20,8 @@ import { createRng, rngNext, type RngState } from './rng';
 export const MAX_SQUADS = 1024;
 export const MAX_STRUCTURES = 512;
 export const MAX_SHELLS = 256;
+/** Presentation events kept between snapshots (matches the snapshot's MAX_FX). */
+export const MAX_FX_EVENTS = 512;
 export const MAX_WELLSPRINGS = 32;
 /** Soldiers per squad: `slot` is a Uint8. */
 export const MAX_SQUAD_SOLDIERS = 255;
@@ -124,6 +126,23 @@ export interface Shells {
   ticksLeft: Uint8Array;
 }
 
+/**
+ * Presentation events (shots, hits, deaths, shell launches and impacts) queued by the combat
+ * systems and drained into each snapshot. Not simulation state: nothing reads them back and they
+ * are not hashed. Positions are Q8; a full queue drops new events.
+ */
+export interface FxQueue {
+  count: number;
+  kind: Uint8Array;
+  owner: Uint8Array;
+  squad: Uint16Array;
+  arg: Uint16Array;
+  x: Int32Array;
+  z: Int32Array;
+  x2: Int32Array;
+  z2: Int32Array;
+}
+
 export interface Wellsprings {
   count: number;
   posX: Int32Array;
@@ -149,6 +168,7 @@ export interface World {
   freeSquads: IdRing;
   structures: Structures;
   shells: Shells;
+  fx: FxQueue;
   wellsprings: Wellsprings;
 }
 
@@ -235,6 +255,17 @@ export function createWorld(seed: number): World {
       kind: new Uint8Array(MAX_SHELLS),
       owner: new Uint8Array(MAX_SHELLS),
       ticksLeft: new Uint8Array(MAX_SHELLS),
+    },
+    fx: {
+      count: 0,
+      kind: new Uint8Array(MAX_FX_EVENTS),
+      owner: new Uint8Array(MAX_FX_EVENTS),
+      squad: new Uint16Array(MAX_FX_EVENTS),
+      arg: new Uint16Array(MAX_FX_EVENTS),
+      x: new Int32Array(MAX_FX_EVENTS),
+      z: new Int32Array(MAX_FX_EVENTS),
+      x2: new Int32Array(MAX_FX_EVENTS),
+      z2: new Int32Array(MAX_FX_EVENTS),
     },
     wellsprings: {
       count: 0,
@@ -521,6 +552,46 @@ export function addShell(
   s.targetZ[i] = targetZ;
   s.ticksLeft[i] = ticksLeft;
   return i;
+}
+
+/**
+ * Queues a presentation event (see `FxKind` in snapshot.ts). When the queue is full (the sim ran
+ * several ticks per snapshot) the oldest half is dropped, so the newest events survive.
+ */
+export function pushFx(
+  w: World,
+  kind: number,
+  owner: number,
+  squad: number,
+  arg: number,
+  x: number,
+  z: number,
+  x2 = 0,
+  z2 = 0,
+): void {
+  const f = w.fx;
+  if (f.count >= MAX_FX_EVENTS) {
+    const half = MAX_FX_EVENTS >> 1;
+    f.kind.copyWithin(0, half);
+    f.owner.copyWithin(0, half);
+    f.squad.copyWithin(0, half);
+    f.arg.copyWithin(0, half);
+    f.x.copyWithin(0, half);
+    f.z.copyWithin(0, half);
+    f.x2.copyWithin(0, half);
+    f.z2.copyWithin(0, half);
+    f.count = MAX_FX_EVENTS - half;
+  }
+  const i = f.count;
+  f.kind[i] = kind;
+  f.owner[i] = owner;
+  f.squad[i] = squad;
+  f.arg[i] = Math.min(65535, Math.max(0, arg));
+  f.x[i] = x;
+  f.z[i] = z;
+  f.x2[i] = x2;
+  f.z2[i] = z2;
+  f.count = i + 1;
 }
 
 export function removeShell(w: World, i: number): void {

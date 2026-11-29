@@ -1,4 +1,4 @@
-import { createSnapshotBuffer, MAX_SOLDIERS, SnapshotWriter } from './snapshot';
+import { createSnapshotBuffer, MAX_FX, MAX_SOLDIERS, SnapshotWriter } from './snapshot';
 import {
   clearFreshFlags,
   createSim,
@@ -93,7 +93,7 @@ export class SimHost {
           message.scenario === 'swarm'
             ? setupSwarm(sim, mv, message.soldiers, mapSize)
             : message.scenario === 'battle'
-              ? setupBattle(sim, mv, map, message.soldiers, mapSize)
+              ? setupBattle(sim, mv, map, message.soldiers, mapSize, message.difficulty ?? 'normal')
               : setupMarch(sim, mv, message.soldiers, mapSize);
         this.battle = message.scenario === 'battle';
         const profiler = enableProfiler(sim, this.now);
@@ -101,7 +101,8 @@ export class SimHost {
         this.slowMs = message.slowMs;
         this.nextAt = 0;
         this.pool.length = 0;
-        for (let i = 0; i < POOL_SIZE; i++) this.pool.push(createSnapshotBuffer());
+        for (let i = 0; i < POOL_SIZE; i++)
+          this.pool.push(createSnapshotBuffer(MAX_SOLDIERS, MAX_FX));
         this.post(
           {
             type: 'ready',
@@ -201,7 +202,7 @@ export class SimHost {
     if (!sim || !buffer) return;
     const t0 = this.now();
     // A transferred buffer is a new object each trip, so its DataView cannot be reused.
-    const writer = new SnapshotWriter(buffer);
+    const writer = new SnapshotWriter(buffer, MAX_FX);
     writeWorldSnapshot(sim.world, writer);
     writer.finish();
     clearFreshFlags(sim.world);

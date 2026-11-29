@@ -14,6 +14,8 @@ export interface InitMessage {
   readonly seed: number;
   readonly scenario: 'march' | 'swarm' | 'battle';
   readonly soldiers: number;
+  /** Skirmish AI level for the battle scenario (normal when absent). */
+  readonly difficulty?: 'easy' | 'normal' | 'hard';
   /** Id of a map in `data/maps` (the first map when unknown). */
   readonly mapId: string;
   /** Test hook: milliseconds each tick busy-waits, to show the main thread stays responsive. */

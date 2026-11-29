@@ -18,6 +18,9 @@ export function MatchResult() {
       >
         Play again
       </button>
+      <a class="hf-button match-result-button" data-testid="match-menu" href={location.pathname}>
+        Main menu
+      </a>
     </div>
   );
 }

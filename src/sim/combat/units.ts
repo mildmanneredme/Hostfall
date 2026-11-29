@@ -19,6 +19,10 @@ export interface UnitTable {
   readonly damageType: Uint8Array;
   /** Defence: ArmourId of the unit's soldiers. */
   readonly armour: Uint8Array;
+  /** Artillery: blast radius (Q8), ticks from firing to landing, ticks to deploy. Zero otherwise. */
+  readonly blast: Int32Array;
+  readonly flight: Uint8Array;
+  readonly deploy: Uint16Array;
 }
 
 export const DamageTypeId = { pierce: 0, crush: 1, burn: 2 } as const;
@@ -37,17 +41,24 @@ export function createUnitTable(defs: readonly UnitDef[]): UnitTable {
     cooldown: new Int32Array(n),
     damageType: new Uint8Array(n),
     armour: new Uint8Array(n),
+    blast: new Int32Array(n),
+    flight: new Uint8Array(n),
+    deploy: new Uint16Array(n),
   };
   for (let i = 0; i < n; i++) {
     const d = defs[i]!;
     t.range[i] = d.weapon.range;
     t.minRange[i] = d.weapon.minRange ?? 0;
-    t.acquire[i] = d.vision * 256;
+    // Artillery must be able to see as far as it can shoot, whatever its crew's own sight.
+    t.acquire[i] = Math.max(d.vision * 256, d.weapon.kind === 'artillery' ? d.weapon.range : 0);
     t.kind[i] = WeaponKindId[d.weapon.kind];
     t.damage[i] = d.weapon.damage;
     t.cooldown[i] = d.weapon.cooldownTicks;
     t.damageType[i] = DamageTypeId[d.weapon.type];
     t.armour[i] = ArmourId[d.armour];
+    t.blast[i] = d.weapon.radius ?? 0;
+    t.flight[i] = d.weapon.flightTicks ?? 0;
+    t.deploy[i] = d.weapon.deployTicks ?? 0;
   }
   return t;
 }
