@@ -100,10 +100,12 @@ let instances = 0;
 
 /** The Hyper3D AI mesh: a static, simplified copy (see docs/perf/art/warden/hyper3d.md). */
 let external: Group | null = null;
+let hyper3dToken = 0;
 async function showHyper3d(): Promise<void> {
+  const token = ++hyper3dToken;
   const [{ GLTFLoader }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js')]);
   const gltf = await new GLTFLoader().loadAsync(hyper3dUrl);
-  if (state.rev !== HYPER3D_REV) return;
+  if (state.rev !== HYPER3D_REV || token !== hyper3dToken) return;
   const group = new Group();
   const lights = new Group();
   lights.add(new HemisphereLight(0xdfe6f0, 0x4a4238, 1.6));
@@ -138,6 +140,7 @@ async function showHyper3d(): Promise<void> {
 }
 
 function build(): void {
+  hyper3dToken++;
   if (external) {
     scene.remove(external);
     external.traverse((o) => {
