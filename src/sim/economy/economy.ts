@@ -1,5 +1,6 @@
 import { BUILD_REACH, CAPTURE_REACH, type StructureDef } from '../../data/structures';
 import type { UnitDef } from '../../data/units';
+import { MAX_PLAYERS } from '../commands';
 import { mix } from '../core/hash';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import { addStructure, removeStructure, MAX_WELLSPRINGS, type World } from '../core/world';
@@ -15,7 +16,6 @@ import { addStructure, removeStructure, MAX_WELLSPRINGS, type World } from '../c
  * rate stays whole. State outside the World joins the state hash through `sim.hashers`.
  */
 
-export const MAX_PLAYERS = 4;
 /** `Wellsprings.owner` value for an unclaimed Wellspring. */
 export const NO_OWNER = 255;
 /** One Flux in banked units. */
