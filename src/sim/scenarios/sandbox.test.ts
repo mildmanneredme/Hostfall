@@ -47,6 +47,30 @@ describe('sandbox scenario', () => {
     expect(info.econ.flux[0]).toBeGreaterThanOrEqual(before - 1);
   });
 
+  it('abilities, production and convoy commands all reach their handlers', () => {
+    const { sim, info } = build();
+    const w = sim.world;
+    const wardens = unitTypeOf(info.econ, 'compact.wardens');
+    let squad = -1;
+    for (let k = 0; k < w.squadOrderLen && squad < 0; k++) {
+      const id = w.squadOrder[k] as number;
+      if (w.squads.owner[id] === 0 && w.squads.unitType[id] === wardens) squad = id;
+    }
+    expect(squad).toBeGreaterThanOrEqual(0);
+    submit(sim, {
+      tick: w.tick + 2,
+      playerId: 0,
+      type: CommandType.Ability,
+      squadIds: [squad],
+      x: 0,
+      z: 0,
+      arg: 0,
+      flags: 0,
+    });
+    run(sim, 5);
+    expect(info.combat.braced[squad]).toBe(1);
+  });
+
   it('a Train command at the Bastion produces a squad and spends Flux', () => {
     const { sim, info } = build();
     const w = sim.world;

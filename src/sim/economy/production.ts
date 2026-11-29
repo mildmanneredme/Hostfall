@@ -187,9 +187,13 @@ function build(
   return true;
 }
 
-/** Registers production and installs the structure commands on the sim's command queue. */
+/**
+ * Registers production and installs the structure commands on the sim's command queue, chained
+ * onto any command extension already installed (abilities, convoys).
+ */
 export function registerProduction(sim: Sim, e: Economy, mv: Movement): void {
   registerSystem(sim, 'production', Phase.Production, (w) => productionSystem(w, e, mv));
+  const prev = sim.queue.extension;
   sim.queue.extension = (w, type, player, squads, base, n, x, z, arg, flags) => {
     const first = squads[base] as number;
     switch (type) {
@@ -202,7 +206,7 @@ export function registerProduction(sim: Sim, e: Economy, mv: Movement): void {
       case CommandType.Build:
         return build(w, e, sim, player, squads, base, n, x, z, arg, (flags & 1) !== 0);
       default:
-        return false;
+        return prev !== null ? prev(w, type, player, squads, base, n, x, z, arg, flags) : false;
     }
   };
 }
