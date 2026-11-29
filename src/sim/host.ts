@@ -131,7 +131,15 @@ export class SimHost {
         let seatStarts: { x: number; z: number }[] | undefined;
         let production: ProductionCatalog | undefined;
         if (message.scenario === 'sandbox') {
-          const sandbox = setupSandbox(sim, mv, map, message.soldiers);
+          const sandbox = setupSandbox(
+            sim,
+            mv,
+            map,
+            message.soldiers,
+            message.aiSeat === undefined
+              ? undefined
+              : { seat: message.aiSeat, difficulty: message.difficulty ?? 'normal' },
+          );
           this.econ = sandbox.econ;
           this.combat = sandbox.combat;
           this.typeMap = sandbox.typeMap;

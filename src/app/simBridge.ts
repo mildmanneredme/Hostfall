@@ -21,6 +21,8 @@ export interface SimBridgeOptions {
   readonly mapId: string;
   readonly scenario?: 'march' | 'swarm' | 'battle' | 'sandbox';
   readonly difficulty?: 'easy' | 'normal' | 'hard';
+  /** Sandbox only: the seat the AI plays. */
+  readonly aiSeat?: number;
   /** Test hook: per-tick busy-wait in the worker, in milliseconds. */
   readonly slowMs?: number;
 }
@@ -89,6 +91,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
     scenario: options.scenario ?? 'march',
     soldiers: options.soldiers,
     difficulty: options.difficulty ?? 'normal',
+    ...(options.aiSeat === undefined ? {} : { aiSeat: options.aiSeat }),
     mapId: options.mapId,
     slowMs: options.slowMs ?? 0,
   };

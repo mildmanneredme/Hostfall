@@ -109,6 +109,8 @@ const bridge = createSimBridge({
       : 'march',
   soldiers: soldierTarget,
   difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
+  // In the sandbox, `?ai=` (any level) puts the AI in seat 1; without it both seats are yours.
+  ...(scenarioParam === 'sandbox' && aiParam !== null ? { aiSeat: 1 } : {}),
   mapId: mapDef?.id ?? '',
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });

@@ -28,12 +28,14 @@ interface Level {
   retreatPct: number;
   /** Aim at the nearest enemy squad (true) or at the middle of the enemy army (false). */
   nearest: boolean;
+  /** Idle squads that must be gathered before the army first moves out (it then keeps attacking). */
+  wave: number;
 }
 
 export const LEVELS: Record<Difficulty, Level> = {
-  easy: { think: 60, opening: 400, retreatPct: 0, nearest: false },
-  normal: { think: 20, opening: 150, retreatPct: 20, nearest: true },
-  hard: { think: 10, opening: 50, retreatPct: 35, nearest: true },
+  easy: { think: 60, opening: 400, retreatPct: 0, nearest: false, wave: 8 },
+  normal: { think: 20, opening: 150, retreatPct: 20, nearest: true, wave: 6 },
+  hard: { think: 10, opening: 50, retreatPct: 35, nearest: true, wave: 4 },
 };
 
 export interface SkirmishAi {
@@ -50,6 +52,8 @@ export interface SkirmishAi {
   enemyX: number;
   enemyZ: number;
   enemies: number;
+  /** 1 once the first wave has moved out; from then on idle squads attack at once. */
+  launched: number;
   readonly startTick: number;
 }
 
@@ -71,6 +75,7 @@ export function createSkirmishAi(
     enemyX: 0,
     enemyZ: 0,
     enemies: 0,
+    launched: 0,
     startTick,
   };
 }
@@ -82,7 +87,7 @@ export function registerSkirmishAi(sim: Sim, ai: SkirmishAi): void {
     for (let k = 0; k < w.squadOrderLen; k++) {
       h = mix(h, ai.retreating[w.squadOrder[k] as number] as number);
     }
-    return mix(mix(h, ai.enemyX), ai.enemyZ);
+    return mix(mix(mix(h, ai.enemyX), ai.enemyZ), ai.launched);
   });
 }
 
@@ -115,6 +120,16 @@ function aiSystem(w: World, ai: SkirmishAi): void {
     }
   }
   if (ai.enemies === 0) return;
+  if (ai.launched === 0) {
+    // Gather first: a trickle of squads attacking one by one would be beaten in detail.
+    let idle = 0;
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      if (q.owner[id] === ai.player && (q.orderLen[id] as number) === 0) idle++;
+    }
+    if (idle < ai.level.wave) return;
+    ai.launched = 1;
+  }
 
   for (let k = 0; k < w.squadOrderLen; k++) {
     const id = w.squadOrder[k] as number;

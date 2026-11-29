@@ -9,7 +9,7 @@ import { buildNavGrid } from './nav/grid';
 import { createMovement, registerMovement } from './nav/movement';
 import { setupMarch } from './scenarios/march';
 
-function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march') {
+function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march', aiSeat?: number) {
   let clock = 1000;
   const sent: FromWorker[] = [];
   const host = new SimHost(
@@ -23,6 +23,7 @@ function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march') {
     soldiers: 1000,
     mapId: 'open-field',
     slowMs,
+    ...(aiSeat === undefined ? {} : { aiSeat }),
   });
   const snapshots = () => sent.filter((m) => m.type === 'snapshot');
   return {
@@ -36,7 +37,39 @@ function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march') {
   };
 }
 
+/** Seats that have something queued at a structure, from the newest snapshot. */
+function queuedSeats(h: ReturnType<typeof harness>): Set<number> {
+  const out = new Set<number>();
+  const m = h.snapshots().at(-1);
+  if (m?.type !== 'snapshot') return out;
+  const r = new SnapshotReader(m.buffer);
+  const owners = new Map<number, number>();
+  for (let i = 0; i < r.structureCount; i++) owners.set(r.structId(i), r.structOwner(i));
+  for (let q = 0; q + 1 < m.ui.structureQueue.length; q += 2) {
+    out.add(owners.get(m.ui.structureQueue[q] as number) ?? -1);
+  }
+  return out;
+}
+
+function run(h: ReturnType<typeof harness>, ticks: number): void {
+  for (let i = 0; i < ticks; i++) {
+    h.advance(100);
+    for (const m of h.snapshots().slice(0, -1))
+      if (m.type === 'snapshot') h.host.handle({ type: 'recycle', buffer: m.buffer });
+  }
+}
+
 describe('SimHost', () => {
+  it('lets the AI seat spend its Flux on squads, while an unassigned seat stays idle', () => {
+    const idle = harness(0, 'sandbox');
+    run(idle, 40);
+    expect(queuedSeats(idle).has(1)).toBe(false);
+    const ai = harness(0, 'sandbox', 1);
+    run(ai, 40);
+    expect(queuedSeats(ai).has(1)).toBe(true);
+    expect(queuedSeats(ai).has(0)).toBe(false); // the human seat is never driven
+  });
+
   it('announces the real soldier count and runs ticks at 10 Hz', () => {
     const h = harness();
     expect(h.sent[0]).toMatchObject({ type: 'ready', soldiers: 1000, squads: 10 });

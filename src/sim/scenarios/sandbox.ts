@@ -6,6 +6,13 @@ import {
   registerCombat,
   type Combat,
 } from '../combat';
+import {
+  createEconomyAi,
+  createSkirmishAi,
+  registerEconomyAi,
+  registerSkirmishAi,
+  type Difficulty,
+} from '../ai';
 import type { Sim } from '../core/tick';
 import type { ProductionCatalog } from '../protocol';
 import {
@@ -79,7 +86,14 @@ export const MIN_CP_CAP = 200;
  * `soldierCap` is the match's soldier cap (the device tier, docs/01 section 7): each player gets an
  * equal share as Command Points (about one point per soldier).
  */
-export function setupSandbox(sim: Sim, mv: Movement, map: MapDef, soldierCap: number): SandboxInfo {
+export function setupSandbox(
+  sim: Sim,
+  mv: Movement,
+  map: MapDef,
+  soldierCap: number,
+  /** Seat the AI plays (it trains and fights through the same rules), or none for two humans. */
+  ai?: { readonly seat: number; readonly difficulty: Difficulty },
+): SandboxInfo {
   const q8 = (m: number): number => Math.round(m * 256);
   const starts = map.starts;
   const seats: Seat[] = [0, 1].map((player) => {
@@ -98,6 +112,18 @@ export function setupSandbox(sim: Sim, mv: Movement, map: MapDef, soldierCap: nu
     econ.cpCap[seat.player] = Math.max(MIN_CP_CAP, Math.floor(soldierCap / seats.length));
   }
   for (const p of map.wellsprings) addWellspring(sim.world, q8(p.x), q8(p.z));
+  if (ai !== undefined) {
+    const seat = seats[ai.seat];
+    if (seat) {
+      registerEconomyAi(sim, createEconomyAi(seat.player, ai.difficulty, econ), econ);
+      const fullSize = defs.units.map((u) => u.squadSize);
+      // Idle squads gather in front of the AI's base and attack from there.
+      registerSkirmishAi(
+        sim,
+        createSkirmishAi(seat.player, ai.difficulty, fullSize, seat.x, seat.z),
+      );
+    }
+  }
   const w = sim.world;
   return {
     squads: w.squadOrderLen,
