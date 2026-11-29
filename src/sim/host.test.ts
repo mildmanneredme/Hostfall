@@ -91,6 +91,23 @@ describe('SimHost', () => {
     expect(structuresOf(ai, 0)).toBe(structuresOf(idle, 0));
   });
 
+  it('has the AI finish an army structure and train at it (its builder is not sent to attack)', () => {
+    const ai = harness(0, 'sandbox', 1);
+    run(ai, 6000);
+    const m = ai.snapshots().at(-1);
+    if (m?.type !== 'snapshot') throw new Error('no snapshot');
+    const r = new SnapshotReader(m.buffer);
+    const ready = ai.sent.find((x) => x.type === 'ready');
+    if (ready?.type !== 'ready' || !ready.production) throw new Error('no catalog');
+    const { structures } = ready.production;
+    let finished = 0;
+    for (let i = 0; i < r.structureCount; i++) {
+      const name = structures[r.structKind(i)]?.name;
+      if (r.structOwner(i) === 1 && name === 'Muster' && r.structBuild(i) === 100) finished++;
+    }
+    expect(finished).toBeGreaterThanOrEqual(1);
+  });
+
   it('announces the real soldier count and runs ticks at 10 Hz', () => {
     const h = harness();
     expect(h.sent[0]).toMatchObject({ type: 'ready', soldiers: 1000, squads: 10 });

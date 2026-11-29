@@ -56,7 +56,14 @@ export interface SkirmishAi {
   launched: number;
   /** Gather `level.wave` idle squads before the first move (for a match with an economy). */
   readonly gather: boolean;
+  /** Per unit type: 1 when the AI fights with it. Absent means every type fights. */
+  readonly army: ArrayLike<number> | null;
   readonly startTick: number;
+}
+
+/** Whether this AI orders the squad to fight (builders and logistics units are left alone). */
+function fights(ai: SkirmishAi, type: number): boolean {
+  return ai.army === null || ai.army[type] === 1;
 }
 
 export function createSkirmishAi(
@@ -67,6 +74,7 @@ export function createSkirmishAi(
   rallyZ: number,
   startTick = 0,
   gather = false,
+  army: ArrayLike<number> | null = null,
 ): SkirmishAi {
   return {
     player,
@@ -80,6 +88,7 @@ export function createSkirmishAi(
     enemies: 0,
     launched: 0,
     gather,
+    army,
     startTick,
   };
 }
@@ -129,7 +138,13 @@ function aiSystem(w: World, ai: SkirmishAi): void {
     let idle = 0;
     for (let k = 0; k < w.squadOrderLen; k++) {
       const id = w.squadOrder[k] as number;
-      if (q.owner[id] === ai.player && (q.orderLen[id] as number) === 0) idle++;
+      if (
+        q.owner[id] === ai.player &&
+        fights(ai, q.unitType[id] as number) &&
+        (q.orderLen[id] as number) === 0
+      ) {
+        idle++;
+      }
     }
     if (idle < ai.level.wave) return;
     ai.launched = 1;
@@ -138,6 +153,7 @@ function aiSystem(w: World, ai: SkirmishAi): void {
   for (let k = 0; k < w.squadOrderLen; k++) {
     const id = w.squadOrder[k] as number;
     if (q.owner[id] !== ai.player || (w.tick + id) % think !== 0) continue;
+    if (!fights(ai, q.unitType[id] as number)) continue;
     const full = (ai.fullSize[q.unitType[id] as number] as number) || 1;
     const strength = Math.trunc(((q.count[id] as number) * 100) / full);
 

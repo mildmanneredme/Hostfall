@@ -1,5 +1,7 @@
 import { mix } from '../core/hash';
 import { Phase, registerSystem, type Sim } from '../core/tick';
+import { giveOrder } from '../core/commandQueue';
+import { CommandType } from '../commands';
 import { MAX_SQUADS, type World } from '../core/world';
 import { QUEUE_LEN, TrainResult, build, enqueueSquad, isComplete, type Economy } from '../economy';
 import type { Difficulty } from './skirmishAi';
@@ -231,7 +233,10 @@ function raise(
   }
   ai.one[0] = builder;
   if (!nearBase) return build(w, e, sim, ai.player, ai.one, 0, 1, x, z, kind, false);
-  for (const [dx, dz] of SITES) {
+  for (let s = 0; s < SITES.length; s++) {
+    const site = SITES[s] as readonly [number, number];
+    const dx = site[0];
+    const dz = site[1];
     if (
       build(
         w,
@@ -303,9 +308,36 @@ function trainsArmy(w: World, e: Economy, ai: EconomyAi): boolean {
   return false;
 }
 
+/**
+ * Gets an unfinished structure of the player finished: sends an idle builder to it, or trains a
+ * builder when none is left (a site is never abandoned when its builder dies).
+ */
+function tend(w: World, e: Economy, ai: EconomyAi): void {
+  const st = w.structures;
+  for (let i = 0; i < st.alive.length; i++) {
+    if (st.alive[i] === 0 || st.owner[i] !== ai.player || isComplete(w, e, i)) continue;
+    const builder = findBuilder(w, e, ai.player);
+    if (builder < 0) {
+      trainBuilder(w, e, ai.player);
+    } else if ((w.squads.orderLen[builder] as number) === 0) {
+      giveOrder(
+        w,
+        builder,
+        CommandType.Move,
+        st.posX[i] as number,
+        st.posZ[i] as number,
+        0xffff,
+        false,
+      );
+    }
+    return;
+  }
+}
+
 /** Income, then a Convoy, then an army structure: one step per call, in that order. */
 function expand(w: World, sim: Sim, ai: EconomyAi, e: Economy): void {
   const player = ai.player;
+  tend(w, e, ai);
   if (ai.incomeKind >= 0) {
     if (!hasKind(w, player, ai.incomeKind)) {
       const ws = nearestWellspring(w, ai);
