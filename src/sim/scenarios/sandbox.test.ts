@@ -76,6 +76,26 @@ describe('sandbox scenario', () => {
     },
   );
 
+  it('an AI never stacks two Depots on one Wellspring', () => {
+    const sim = createSim({ seed: 9, mapX: size * 256, mapZ: size * 256 });
+    const mv = createMovement(buildNavGrid(OPEN_FIELD), 20_000);
+    registerMovement(sim, mv);
+    setupSandbox(sim, mv, OPEN_FIELD, 2500, [{ seat: 0, difficulty: 'hard' }]);
+    run(sim, 8000);
+    const st = sim.world.structures;
+    for (let i = 0; i < st.alive.length; i++) {
+      if (st.alive[i] === 0) continue;
+      for (let j = i + 1; j < st.alive.length; j++) {
+        if (st.alive[j] === 0 || st.kind[j] !== st.kind[i] || st.owner[j] !== st.owner[i]) continue;
+        const near =
+          Math.abs((st.posX[i] as number) - (st.posX[j] as number)) +
+            Math.abs((st.posZ[i] as number) - (st.posZ[j] as number)) <
+          1024;
+        expect(near).toBe(false);
+      }
+    }
+  });
+
   it('runs two minutes of game time without breaking the world, and Wellsprings pay out', () => {
     const { sim, info } = build();
     const before = info.econ.flux[0] as number;

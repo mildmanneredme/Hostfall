@@ -3,7 +3,15 @@ import { Phase, registerSystem, type Sim } from '../core/tick';
 import { giveOrder } from '../core/commandQueue';
 import { CommandType } from '../commands';
 import { MAX_SQUADS, type World } from '../core/world';
-import { QUEUE_LEN, TrainResult, build, enqueueSquad, isComplete, type Economy } from '../economy';
+import {
+  NO_OWNER,
+  QUEUE_LEN,
+  TrainResult,
+  build,
+  enqueueSquad,
+  isComplete,
+  type Economy,
+} from '../economy';
 import type { Difficulty } from './skirmishAi';
 
 /**
@@ -16,6 +24,9 @@ import type { Difficulty } from './skirmishAi';
  * - **Army structure.** Once income is flowing, if it has no structure (finished or not) that
  *   trains army units, it raises the one that gets an army soonest, on the first free site near
  *   its base. A builder squad does the work: it trains one if it has none.
+ * - **More income.** Once an army structure is training, it raises a Depot on the next free
+ *   (neutral) Wellspring until it holds `level.depots` of them, with a Convoy for each. This is
+ *   what separates the levels in a long match: the fights themselves are even.
  * - **Training.** Every `think` ticks, each finished structure with queue room trains the army
  *   unit type the AI has least of, if Flux covers it and the squad fits under the Command Point
  *   cap counting what is already queued (so Flux is never locked up in a stalled queue). Builders
@@ -30,12 +41,14 @@ interface Level {
   think: number;
   /** Squads each structure may have queued at once. */
   queue: number;
+  /** Wellsprings the AI works toward holding (each needs its own Depot and a Convoy). */
+  depots: number;
 }
 
 export const ECONOMY_LEVELS: Record<Difficulty, Level> = {
-  easy: { think: 60, queue: 1 },
-  normal: { think: 20, queue: 2 },
-  hard: { think: 10, queue: 3 },
+  easy: { think: 60, queue: 1, depots: 1 },
+  normal: { think: 20, queue: 2, depots: 3 },
+  hard: { think: 10, queue: 3, depots: 3 },
 };
 
 /** Candidate building sites around the base, in metres. Tried in order. */
@@ -262,13 +275,44 @@ function raise(
   return false;
 }
 
-/** The Wellspring nearest the base that this player does not hold, or -1. */
-function nearestWellspring(w: World, ai: EconomyAi): number {
+/** Own structures of `kind`, finished or not. */
+function countKind(w: World, player: number, kind: number): number {
+  const alive = w.structures.alive;
+  let n = 0;
+  for (let i = 0; i < alive.length; i++) {
+    if (alive[i] === 1 && w.structures.owner[i] === player && w.structures.kind[i] === kind) n++;
+  }
+  return n;
+}
+
+/** Whether this player already has an income structure, finished or not, on the spot. */
+function hasDepotAt(w: World, ai: EconomyAi, x: number, z: number): boolean {
+  const st = w.structures;
+  for (let i = 0; i < st.alive.length; i++) {
+    if (st.alive[i] === 0 || st.owner[i] !== ai.player || st.kind[i] !== ai.incomeKind) continue;
+    const dx = (st.posX[i] as number) - x;
+    const dz = (st.posZ[i] as number) - z;
+    if (Math.abs(dx) + Math.abs(dz) < 1024) return true; // within 4 m
+  }
+  return false;
+}
+
+/**
+ * The Wellspring nearest the base that this player does not hold, or -1. With `neutralOnly`,
+ * Wellsprings the enemy holds are left alone.
+ */
+function nearestWellspring(w: World, ai: EconomyAi, neutralOnly = false): number {
   const ws = w.wellsprings;
   let best = -1;
   let bestD = Infinity;
   for (let i = 0; i < ws.count; i++) {
     if (ws.owner[i] === ai.player) continue;
+    if (
+      neutralOnly &&
+      (ws.owner[i] !== NO_OWNER || hasDepotAt(w, ai, ws.posX[i] as number, ws.posZ[i] as number))
+    ) {
+      continue;
+    }
     const dx = (ws.posX[i] as number) - ai.homeX;
     const dz = (ws.posZ[i] as number) - ai.homeZ;
     const d = Math.abs(dx) + Math.abs(dz); // a cheap stand-in for distance, enough to order sites
@@ -370,6 +414,34 @@ function expand(w: World, sim: Sim, ai: EconomyAi, e: Economy): void {
   }
   if (ai.armyKind >= 0 && !hasKind(w, player, ai.armyKind) && !trainsArmy(w, e, ai)) {
     raise(w, sim, ai, e, ai.armyKind, 0, 0, true);
+    return;
+  }
+  // More income once the army is under way: a Depot on the next free Wellspring, and a Convoy for
+  // every Depot that stands.
+  if (ai.incomeKind < 0 || !trainsArmy(w, e, ai)) return;
+  const depots = countKind(w, player, ai.incomeKind);
+  if (depots < ai.level.depots) {
+    const ws = nearestWellspring(w, ai, true);
+    if (ws >= 0) {
+      raise(
+        w,
+        sim,
+        ai,
+        e,
+        ai.incomeKind,
+        w.wellsprings.posX[ws] as number,
+        w.wellsprings.posZ[ws] as number,
+        false,
+      );
+      return;
+    }
+  }
+  if (ai.convoyType >= 0 && convoys(w, e, ai) < depots) {
+    const alive = w.structures.alive;
+    for (let i = 0; i < alive.length; i++) {
+      if (alive[i] === 0 || w.structures.owner[i] !== player) continue;
+      if (enqueueSquad(w, e, player, i, ai.convoyType) === TrainResult.Ok) return;
+    }
   }
 }
 

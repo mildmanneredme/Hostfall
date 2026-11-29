@@ -25,7 +25,7 @@ export interface MatchOptions {
   readonly mapId?: string;
   /**
    * Squad ids are shifted up by this many before the seats are set up (squads are made and
-   * destroyed first). Matches do not use the seed, so this is the perturbation fairness checks
+   * destroyed first; it is ids that shift, not owners). Matches do not use the seed, so this is the perturbation fairness checks
    * use: it changes which ids each seat gets without changing the rules.
    */
   readonly idShift?: number;
