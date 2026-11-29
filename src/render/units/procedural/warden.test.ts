@@ -3,6 +3,7 @@ import { teamCoverage } from '../teamCoverage.testutil';
 import { CLIP_COUNT, type UnitAsset } from '../vat';
 import { PoseBuffer, Skeleton, bakeSkeleton } from './skeleton';
 import { Rig } from '../kit';
+import { WARDEN_GAME_REVISION, WARDEN_REVISIONS } from './wardenRev';
 import { bakeWarden, buildWarden, buildWardenSet, wardenMotion, WARDEN_SKELETON } from './warden';
 
 const tris = (a: UnitAsset): number => a.indices.length / 3;
@@ -173,6 +174,22 @@ describe('Halden Warden', () => {
         const r = teamCoverage(readable[i]!, (h * Math.PI) / 4);
         expect(r.mask / r.area).toBeGreaterThanOrEqual(0.3);
       }
+    }
+  });
+
+  it('keeps every refinement revision well formed and reports its size', () => {
+    // Revisions above WARDEN_GAME_REVISION are explorations for the product owner (the lab) and
+    // exceed the 800-triangle L0 budget; the game uses the latest revision inside it.
+    expect(tris(buildWarden(0))).toBeLessThanOrEqual(800);
+    expect(WARDEN_GAME_REVISION).toBeLessThanOrEqual(WARDEN_REVISIONS);
+    for (let rev = 0; rev <= WARDEN_REVISIONS; rev++) {
+      const a = buildWarden(0, 'carry', 'sheet', rev);
+      expect(a.frames.every(Number.isFinite)).toBe(true);
+      expect(a.vertexCount).toBeLessThanOrEqual(MAX_TEXTURE);
+      expect(tris(a)).toBeLessThanOrEqual(1300);
+      const b = bakeWarden(0, 'carry', 'sheet', rev);
+      expect(Buffer.from(a.frames.buffer).equals(Buffer.from(b.frames.buffer))).toBe(true);
+      if (rev <= WARDEN_GAME_REVISION) expect(tris(a)).toBeLessThanOrEqual(800);
     }
   });
 

@@ -1,7 +1,7 @@
 import { MATERIAL_METAL, type Placement, type Rgb, Rig, type Style } from '../kit';
 import type { UnitAssetSet } from '../unitRenderer';
 import type { UnitAsset } from '../vat';
-import { buildRigRev, WARDEN_REVISIONS } from './wardenRev';
+import { buildRigRev, WARDEN_GAME_REVISION } from './wardenRev';
 import { bakeSkeleton, type Motion, type PoseBuffer, Skeleton } from './skeleton';
 
 /**
@@ -399,7 +399,7 @@ function legs(out: PoseBuffer, phase: number, stride: number, lift: number): voi
 }
 
 /** The Warden's motions in a given stance (see docs/art/procedural-unit-plan.md). */
-export function wardenMotion(stance: Stance, rev: number = WARDEN_REVISIONS): Motion {
+export function wardenMotion(stance: Stance, rev: number = WARDEN_GAME_REVISION): Motion {
   const braced = stance === 'brace' ? 1 : 0;
   return (clip, p, out) => {
     const th = TAU * p;
@@ -419,9 +419,11 @@ export function wardenMotion(stance: Stance, rev: number = WARDEN_REVISIONS): Mo
           const sign = s === 0 ? 1 : -1;
           if (rev >= 1 && !braced) {
             // The sheet's A-stance: legs and arms angled out (left is -x, so roll the other way).
-            out.addRot(I.thigh[s]!, 0, 0, -sign * 0.11);
+            out.addRot(I.thigh[s]!, 0, 0, -sign * 0.12);
             out.addRot(I.uArm[s]!, 0, 0, -sign * 0.04);
             out.addRot(I.fArm[s]!, 0, 0, -sign * 0.1);
+            // Toes angled out, as on the sheet.
+            if (rev >= 2) out.addRot(I.foot[s]!, 0, sign * 0.22, 0);
           }
           out.addRot(I.uArm[s]!, 0.05 * sign * breath - braced * 0.5, 0, 0);
           out.addRot(I.fArm[s]!, 0.12 + braced * 0.9, 0, 0);
@@ -519,7 +521,7 @@ export function bakeWarden(
   lod: Lod,
   stance: Stance,
   team: TeamStyle = 'sheet',
-  rev: number = WARDEN_REVISIONS,
+  rev: number = WARDEN_GAME_REVISION,
 ): UnitAsset {
   return bakeSkeleton(buildRig(lod, team, rev), WARDEN_SKELETON, wardenMotion(stance, rev), {
     groundBones: GROUND_BONES,
@@ -534,7 +536,7 @@ export function buildWarden(
   lod: Lod = 0,
   stance: Stance = 'carry',
   team: TeamStyle = 'sheet',
-  rev: number = WARDEN_REVISIONS,
+  rev: number = WARDEN_GAME_REVISION,
 ): UnitAsset {
   const key = `${lod}${stance}${team}${rev}`;
   let asset = cache.get(key);
