@@ -137,8 +137,8 @@ export class SimHost {
             map,
             message.soldiers,
             message.aiSeat === undefined
-              ? undefined
-              : { seat: message.aiSeat, difficulty: message.difficulty ?? 'normal' },
+              ? []
+              : [{ seat: message.aiSeat, difficulty: message.difficulty ?? 'normal' }],
           );
           this.econ = sandbox.econ;
           this.combat = sandbox.combat;

@@ -91,8 +91,8 @@ export function setupSandbox(
   mv: Movement,
   map: MapDef,
   soldierCap: number,
-  /** Seat the AI plays (it trains and fights through the same rules), or none for two humans. */
-  ai?: { readonly seat: number; readonly difficulty: Difficulty },
+  /** The seats the AI plays (each trains and fights through the same rules); none for two humans. */
+  ais: readonly { readonly seat: number; readonly difficulty: Difficulty }[] = [],
 ): SandboxInfo {
   const q8 = (m: number): number => Math.round(m * 256);
   const starts = map.starts;
@@ -112,7 +112,7 @@ export function setupSandbox(
     econ.cpCap[seat.player] = Math.max(MIN_CP_CAP, Math.floor(soldierCap / seats.length));
   }
   for (const p of map.wellsprings) addWellspring(sim.world, q8(p.x), q8(p.z));
-  if (ai !== undefined) {
+  for (const ai of ais) {
     const seat = seats[ai.seat];
     if (seat) {
       const economyAi = createEconomyAi(
