@@ -238,7 +238,7 @@ export function damageSystem(w: World, c: Combat): void {
         pool = 0;
       }
     }
-    moraleHit(w, c, t, id, arc, tc - (q.count[t] as number));
+    moraleHit(w, c, t, arcSeen, tc - (q.count[t] as number), ax, az);
     c.xp[id] = (c.xp[id] as number) + (dealt - pool);
     q.vet[id] = vetRank(c.xp[id] as number);
     if ((q.count[t] as number) === 0) c.doomed[doomed++] = t;

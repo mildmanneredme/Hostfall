@@ -9,13 +9,14 @@ import { Formation } from '../nav/formation';
 import { buildNavGrid } from '../nav/grid';
 import { createMovement, placeSquad, registerMovement } from '../nav/movement';
 import { Arc, arcOf } from './damage';
-import { MORALE_MAX, RALLY_AT, RALLY_QUIET } from './morale';
+import { MORALE_MAX, moraleHit, RALLY_AT, RALLY_QUIET } from './morale';
 import { createCombat, registerCombat, type Combat } from './targeting';
 import { createUnitTable } from './units';
 
 const Q = 256;
 const GUARD = 0;
 const RIFLES = 1;
+const MORTAR = 2;
 const BANNER = TEST_UNITS.length;
 const banner: UnitDef = {
   ...(TEST_UNITS[GUARD] as UnitDef),
@@ -249,6 +250,41 @@ describe('morale', () => {
     giveOrder(r.sim.world, flag, CommandType.Move, 20 * Q, 20 * Q, 0, false);
     run(r, 20);
     expect(r.combat.host[flag]).toBe(NONE);
+  });
+
+  it('an officer never routs, however often it is hit', () => {
+    const r = rig();
+    const flag = r.add(1, BANNER, 100, 100, Stance.Passive, 1);
+    for (let k = 0; k < 400; k++)
+      moraleHit(r.sim.world, r.combat, flag, Arc.Rear, 1, 100 * Q, 80 * Q);
+    expect(r.combat.routed[flag]).toBe(0);
+    expect(r.combat.moraleLost[flag]).toBe(0);
+  });
+
+  it('a flank hit on a battle line costs what a frontal hit does', () => {
+    const lossFromFlank = (withNeighbour: boolean): number => {
+      const r = rig();
+      const v = r.add(1, GUARD, 100, 100, Stance.Passive, 30);
+      if (withNeighbour) r.add(1, GUARD, 130, 100, Stance.Passive, 30);
+      run(r, 12);
+      // Squads face north (-z); an attacker due east is on the flank.
+      r.add(0, RIFLES, 125, 100, Stance.Hold, 12);
+      run(r, 60);
+      return r.combat.moraleLost[v] as number;
+    };
+    const lone = lossFromFlank(false);
+    const lined = lossFromFlank(true);
+    expect(lone).toBeGreaterThan(0);
+    expect(lined).toBeLessThan(lone * 0.7);
+  });
+
+  it('shell fire shakes the squad it lands on', () => {
+    const r = rig();
+    const v = r.add(1, GUARD, 100, 100, Stance.Passive, 30);
+    r.add(0, MORTAR, 100, 70, Stance.Hold, 6);
+    run(r, 400);
+    expect(r.combat.lastHit[v]).toBeGreaterThan(0);
+    expect(r.combat.moraleLost[v]).toBeGreaterThan(0);
   });
 
   it('is deterministic', () => {

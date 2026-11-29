@@ -76,6 +76,10 @@ export interface Combat {
   readonly escorted: Uint8Array;
   /** Per squad: 1 when the supply system knows the squad is outside its supply net. */
   readonly unsupplied: Uint8Array;
+  /** Shell impacts this tick: per squad, 1 when hit and where (Q8), for the morale pass in reap. */
+  readonly shellHit: Uint8Array;
+  readonly shellX: Int32Array;
+  readonly shellZ: Int32Array;
   /** Squads that pursued or kited this tick, for tests. */
   looked: number;
 }
@@ -101,6 +105,9 @@ export function createCombat(
     host: new Uint16Array(MAX_SQUADS).fill(NONE),
     escorted: new Uint8Array(MAX_SQUADS),
     unsupplied: new Uint8Array(MAX_SQUADS),
+    shellHit: new Uint8Array(MAX_SQUADS),
+    shellX: new Int32Array(MAX_SQUADS),
+    shellZ: new Int32Array(MAX_SQUADS),
     deployed: new Uint16Array(MAX_SQUADS),
     scratch: new Int32Array(256),
     doomed: new Uint16Array(MAX_SQUADS),

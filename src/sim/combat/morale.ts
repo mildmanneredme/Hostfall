@@ -54,30 +54,36 @@ const STAGGER = 10;
 /** damage.ts `Arc.Front`, repeated here to keep the modules free of an import cycle. */
 const ARC_FRONT = 0;
 
-/** Applies a hit's morale cost to `t` and routs it when it reaches zero. */
+/**
+ * Applies a hit's morale cost to `t` and routs it when it reaches zero. `arc` is the arc the damage
+ * was taken from (after battle-line cover); the point (`fromX`, `fromZ`) is where the hit came from,
+ * the direction a broken squad runs away from. Officers lose no morale: they are banner bearers.
+ */
 export function moraleHit(
   w: World,
   c: Combat,
   t: number,
-  from: number,
   arc: number,
   killed: number,
-) {
+  fromX: number,
+  fromZ: number,
+): void {
   const q = w.squads;
+  c.lastHit[t] = w.tick;
+  if (c.units.officer[q.unitType[t] as number] === 1) return;
   let loss = HIT_LOSS + KILL_LOSS * killed;
   if (arc !== ARC_FRONT) loss *= 2;
   let resist = 0;
   if (c.battle[t] === 1) resist += BATTLE_LINE_RESIST_PCT;
   if (c.escorted[t] === 1) resist += OFFICER_RESIST_PCT;
   loss = Math.max(1, Math.trunc((loss * (100 - resist)) / 100));
-  c.lastHit[t] = w.tick;
   if (c.routed[t] === 1) return;
   const lost = Math.min(MORALE_MAX, (c.moraleLost[t] as number) + loss);
   c.moraleLost[t] = lost;
-  if (lost >= MORALE_MAX) rout(w, c, t, from, q.centreX[from] as number, q.centreZ[from] as number);
+  if (lost >= MORALE_MAX) rout(w, c, t, fromX, fromZ);
 }
 
-function rout(w: World, c: Combat, id: number, _from: number, ax: number, az: number): void {
+function rout(w: World, c: Combat, id: number, ax: number, az: number): void {
   const q = w.squads;
   c.routed[id] = 1;
   q.target[id] = NONE;
