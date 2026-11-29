@@ -1,6 +1,6 @@
 import type { SquadTable } from '../input';
 import { MAX_SQUADS } from '../input/squadTable';
-import { minimapCanvas, selectedSquadInfo, type SquadInfo } from '../ui';
+import { minimapCanvas, selectedSquadInfo, type AbilityName, type SquadInfo } from '../ui';
 
 /** The input handlers the feed needs, so it does not depend on the camera module. */
 export interface HudFeedDeps {
@@ -12,6 +12,8 @@ export interface HudFeedDeps {
   readonly localPlayer: () => number;
   /** The ground rectangle the camera shows: centre and size in metres. */
   readonly view: () => { x: number; z: number; w: number; d: number };
+  /** What ability slots 0 and 1 hold for a squad's unit type (for the ability bar); none when unknown. */
+  readonly abilities?: (squad: number) => readonly (AbilityName | null)[];
   /** Moves the camera to a ground point (a camera-jump Intent). */
   readonly jump: (x: number, z: number) => void;
 }
@@ -77,6 +79,7 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(
         maxCount: max,
         health: max > 0 ? count / max : 0,
         morale: null,
+        ...(deps.abilities ? { abilities: deps.abilities(id) } : {}),
       });
       key += `${id}:${count}/${max},`;
     }

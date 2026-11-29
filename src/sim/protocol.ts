@@ -80,7 +80,13 @@ export interface UiDelta {
  * `ready` (sandbox only). `units` is indexed by sim unit type, `structures` by structure kind.
  */
 export interface ProductionCatalog {
-  readonly units: readonly { readonly name: string; readonly cost: number; readonly cp: number }[];
+  readonly units: readonly {
+    readonly name: string;
+    readonly cost: number;
+    readonly cp: number;
+    /** The `AbilityKind` code in each of the unit's two ability slots (0 none, 1 brace, 2 volley, 3 deploy). */
+    readonly abilities: readonly number[];
+  }[];
   readonly structures: readonly {
     readonly name: string;
     /** Sim unit types the structure can train. */

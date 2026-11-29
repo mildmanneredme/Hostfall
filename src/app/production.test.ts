@@ -11,9 +11,9 @@ import {
 
 const CATALOG: ProductionCatalog = {
   units: [
-    { name: 'Wardens', cost: 100, cp: 20 },
-    { name: 'Fusiliers', cost: 150, cp: 12 },
-    { name: 'Sappers', cost: 60, cp: 8 },
+    { name: 'Wardens', cost: 100, cp: 20, abilities: [1, 0] },
+    { name: 'Fusiliers', cost: 150, cp: 12, abilities: [2, 0] },
+    { name: 'Sappers', cost: 60, cp: 8, abilities: [3, 0] },
   ],
   structures: [
     { name: 'Bastion', trains: [2] },

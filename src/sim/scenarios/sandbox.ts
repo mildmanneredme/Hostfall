@@ -1,5 +1,11 @@
 import type { MapDef } from '../../data/maps';
-import { createCombat, createUnitTable, registerCombat, type Combat } from '../combat';
+import {
+  abilityKindOf,
+  createCombat,
+  createUnitTable,
+  registerCombat,
+  type Combat,
+} from '../combat';
 import type { Sim } from '../core/tick';
 import type { ProductionCatalog } from '../protocol';
 import {
@@ -57,6 +63,7 @@ export function productionCatalog(defs: MatchDefs): ProductionCatalog {
       name: displayName(u.id),
       cost: u.cost,
       cp: u.commandPoints,
+      abilities: [abilityKindOf(u.abilities[0]), abilityKindOf(u.abilities[1])],
     })),
     structures: defs.structures.map((s) => ({
       name: displayName(s.id),

@@ -39,6 +39,11 @@ const ABILITY_BY_NAME: Record<string, number> = {
   deploy: AbilityKind.Deploy,
 };
 
+/** The {@link AbilityKind} an ability id names (the part after the last dot), or 0 for none. */
+export function abilityKindOf(id: string | undefined): number {
+  return id === undefined ? 0 : (ABILITY_BY_NAME[id.slice(id.lastIndexOf('.') + 1)] ?? 0);
+}
+
 export const DamageTypeId = { pierce: 0, crush: 1, burn: 2 } as const;
 export const ArmourId = { light: 0, plated: 1, massive: 2 } as const;
 export const WeaponKindId: Record<WeaponKind, number> = { melee: 0, ranged: 1, artillery: 2 };
@@ -79,9 +84,7 @@ export function createUnitTable(defs: readonly UnitDef[]): UnitTable {
     t.unarmed[i] = d.unarmed ? 1 : 0;
     t.officer[i] = d.officer ? 1 : 0;
     for (let a = 0; a < 2; a++) {
-      const id = d.abilities[a];
-      t.ability[i * 2 + a] =
-        id === undefined ? 0 : (ABILITY_BY_NAME[id.slice(id.lastIndexOf('.') + 1)] ?? 0);
+      t.ability[i * 2 + a] = abilityKindOf(d.abilities[a]);
     }
   }
   return t;
