@@ -9,7 +9,7 @@ export interface HudFeedDeps {
   readonly mapWidthM: number;
   readonly mapDepthM: number;
   /** The local player: drawn in the friendly colour. */
-  readonly localPlayer: number;
+  readonly localPlayer: () => number;
   /** The ground rectangle the camera shows: centre and size in metres. */
   readonly view: () => { x: number; z: number; w: number; d: number };
   /** Moves the camera to a ground point (a camera-jump Intent). */
@@ -106,7 +106,7 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(
     for (let i = 0; i < t.present; i++) {
       const id = t.active[i] as number;
       c.fillStyle =
-        t.owner[id] === deps.localPlayer ? FRIEND : (t.owner[id] as number) < 8 ? FOE : OTHER;
+        t.owner[id] === deps.localPlayer() ? FRIEND : (t.owner[id] as number) < 8 ? FOE : OTHER;
       c.fillRect(t.centreX(id) * sx - dot / 2, t.centreZ(id) * sz - dot / 2, dot, dot);
     }
     const v = deps.view();
