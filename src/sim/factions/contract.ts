@@ -27,7 +27,7 @@ export interface FactionModule {
   /** Economy, production and failure-state systems; registered once per module in a match. */
   readonly systems: readonly FactionSystem[];
   /** Creates the player's starting base and army around (x, z), Q8. */
-  initPlayer(world: World, econ: Economy, player: number, x: number, z: number): void;
+  initPlayer(world: World, econ: Economy, player: number, x: number, z: number, dir?: 1 | -1): void;
   /** The faction's own failure state (docs/02), on top of losing every anchor. */
   isDefeated?(world: World, econ: Economy, player: number): boolean;
 }
@@ -38,6 +38,8 @@ export interface Seat {
   /** Start position, Q8. */
   readonly x: number;
   readonly z: number;
+  /** +1 when the enemy lies toward +x of the start, -1 toward -x (default +1). */
+  readonly dir?: 1 | -1;
 }
 
 /** The unit and structure lists for a match, in the order every table is indexed by. */
@@ -96,7 +98,7 @@ export function seatPlayers(sim: Sim, econ: Economy, seats: readonly Seat[]): vo
       for (const s of m.systems) registerFactionSystem(sim, m, s);
     }
     econ.defeatRule[seat.player] = m.isDefeated ? (w, e, p) => m.isDefeated!(w, e, p) : null;
-    m.initPlayer(sim.world, econ, seat.player, seat.x, seat.z);
+    m.initPlayer(sim.world, econ, seat.player, seat.x, seat.z, seat.dir ?? 1);
   }
 }
 

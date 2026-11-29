@@ -24,7 +24,7 @@ export const compact: FactionModule = {
   structures: COMPACT_STRUCTURES,
   builders: ['compact.sappers'],
   systems: [],
-  initPlayer(w: World, econ: Economy, player: number, x: number, z: number): void {
+  initPlayer(w: World, econ: Economy, player: number, x: number, z: number, dir: 1 | -1 = 1): void {
     grantFlux(econ, player, START_FLUX);
     placeFinished(w, econ, player, structureKindOf(econ, 'compact.bastion'), x, z);
     let row = 0;
@@ -37,7 +37,7 @@ export const compact: FactionModule = {
           unitType: type,
           count: def.squadSize,
           hp: def.hp,
-          x: x + east * M,
+          x: x + dir * east * M,
           z: z + (row++ - 2) * 6 * M,
           facing: 0,
           formation: 0,

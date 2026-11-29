@@ -99,7 +99,9 @@ export function setupSandbox(
   const starts = map.starts;
   const seats: Seat[] = [0, 1].map((player) => {
     const at = starts[player] ?? starts[0] ?? { x: 100, z: 100 };
-    return { module: compact, player, x: q8(at.x), z: q8(at.z) };
+    // The army starts on the side of the base that faces the enemy, from either corner.
+    const dir: 1 | -1 = at.x > (map.cells * map.cellM) / 2 ? -1 : 1;
+    return { module: compact, player, x: q8(at.x), z: q8(at.z), dir };
   });
   const { econ, defs } = economyFor(seats);
   const combat = createCombat(createUnitTable(defs.units), mv, buildHeightGrid(map));
