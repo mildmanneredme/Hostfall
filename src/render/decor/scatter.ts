@@ -47,7 +47,16 @@ export interface ScatterOptions {
   readonly size: number;
   readonly seed: number;
   readonly heightAt: (x: number, z: number) => number;
+  /** Discs kept free of trees and rocks (start bases), each with a soft edge of `CLEARING_EDGE`. */
+  readonly clearings?: readonly {
+    readonly x: number;
+    readonly z: number;
+    readonly radius: number;
+  }[];
 }
+
+/** Width of the soft edge around a clearing, metres. */
+export const CLEARING_EDGE = 10;
 
 function hash01(x: number, y: number, seed: number): number {
   let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(seed, 0x9e3779b1);
@@ -83,6 +92,7 @@ interface Raw {
 
 export function scatterDecor(options: ScatterOptions): DecorSet {
   const { size, seed, heightAt } = options;
+  const clearings = options.clearings ?? [];
   const chunks = Math.max(1, Math.ceil(size / CHUNK_METRES));
   const raw: Record<DecorKind, Raw[]> = { conifer: [], broadleaf: [], rock: [] };
   const cells = Math.floor((size - 2 * BORDER) / CELL);
@@ -102,6 +112,16 @@ export function scatterDecor(options: ScatterOptions): DecorSet {
         ),
       );
 
+      let free = 1;
+      for (const c of clearings) {
+        free = Math.min(
+          free,
+          smooth(
+            Math.min(1, Math.max(0, (Math.hypot(x - c.x, z - c.z) - c.radius) / CLEARING_EDGE)),
+          ),
+        );
+      }
+
       // Forest mask: two octaves of value noise, so stands are tens of metres across.
       const u = x / size;
       const v = z / size;
@@ -118,7 +138,7 @@ export function scatterDecor(options: ScatterOptions): DecorSet {
 
       // Trees: probability from the stand and the open ground; kept when priority is below it.
       if (slope < MAX_TREE_SLOPE) {
-        const p = stand * open * MAX_DENSITY * 0.85;
+        const p = stand * open * free * MAX_DENSITY * 0.85;
         if (priority < p) {
           // Conifers on higher ground, broadleaf in the lowlands, with a mix at the seam.
           const high = Math.min(1, Math.max(0, (heightAt(x, z) - 6) / 14));
@@ -128,7 +148,8 @@ export function scatterDecor(options: ScatterOptions): DecorSet {
         }
       }
       // Rocks: anywhere sparse, thick on steep ground; never in the cleared middle.
-      const rockP = (0.025 + Math.min(1, slope / 0.6) * 0.35) * Math.max(open, 0.1) * MAX_DENSITY;
+      const rockP =
+        (0.025 + Math.min(1, slope / 0.6) * 0.35) * Math.max(open, 0.1) * free * MAX_DENSITY;
       const rockRoll = hash01(i, j, seed + 7);
       if (rockRoll < rockP) {
         raw.rock.push({

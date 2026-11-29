@@ -306,3 +306,11 @@ Interim numbers and choices under the product owner's standing delegation; chang
 - **Officers** (`UnitDef.officer`, the Ensign): an idle officer attaches to the nearest armed friendly squad within 12 m and follows it. The host gets the 25% resistance and rallies in place. Any order the player gives the officer sets it free.
 - **Officers never rout**: they take no morale loss. **Shell fire** counts: a squad caught in a blast takes one hit per volley (no arc) and its last-hit time updates, so bombardment can break a squad and keeps a routed one from rallying. When supply is wired into the game, `registerSupply` must be given `combat.halfRate` and `combat.unsupplied`.
 - **Doctrine.** Square is the existing Ring formation: no flank or rear arcs, deals 50% damage. Column deals 60%. Line is unchanged (flank +25%, rear +50% already). **Not done:** a Square that cannot move, Column movement speed bonus, and morale in the snapshot and HUD.
+
+## Production intents and seat switch (builder, M7)
+
+New intents for the production panel: `train {structure, unitType}`, `cancelTrain {structure}`,
+`rally {structure, point}` (screen point), `halt` (toggles the selected Convoys) and
+`seat {player}` (two players on one device; clears the selection). Train, CancelTrain and Rally
+name the structure in `squadIds[0]`. The panel only emits intents; `orderControl` builds the
+commands. Build placement is a later intent.

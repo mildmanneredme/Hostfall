@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createTestField, fieldSize, sampleHeight } from '../terrain/heightField';
 import {
   CANOPY,
+  CLEARING_EDGE,
   DECOR_KINDS,
   MAX_DENSITY,
   PLACE_FLOATS,
@@ -72,5 +73,31 @@ describe('scatterDecor', () => {
     const s = data[2]!;
     expect(height(data[0]!, data[1]!)).toBeGreaterThan(CANOPY.conifer.height * s * 0.4);
     expect(height(size / 2, size / 2)).toBe(0);
+  });
+
+  it('keeps trees and rocks out of a clearing and leaves the rest of the map alone', () => {
+    const clearing = { x: 40, z: 40, radius: 20 };
+    const base = scatterDecor(options);
+    const cleared = scatterDecor({ ...options, clearings: [clearing] });
+    let removed = 0;
+    for (const kind of DECOR_KINDS) {
+      const d = cleared.kinds[kind].data;
+      for (let i = 0; i < d.length; i += PLACE_FLOATS) {
+        expect(Math.hypot(d[i]! - clearing.x, d[i + 1]! - clearing.z)).toBeGreaterThanOrEqual(
+          clearing.radius,
+        );
+      }
+      removed += base.kinds[kind].data.length - d.length;
+      // Beyond the soft edge nothing changed: same placements, same order.
+      const far = (arr: Float32Array) =>
+        Array.from(arr).filter(
+          (_, k) =>
+            k % PLACE_FLOATS === 0 &&
+            Math.hypot(arr[k]! - clearing.x, arr[k + 1]! - clearing.z) >
+              clearing.radius + CLEARING_EDGE,
+        );
+      expect(far(d)).toEqual(far(base.kinds[kind].data));
+    }
+    expect(removed).toBeGreaterThan(0);
   });
 });
