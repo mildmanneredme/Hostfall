@@ -9,8 +9,10 @@
  *
  *   events   24 bytes each, after the soldiers: `fxEvents` records (see {@link FxKind}); of
  *            these `shellEvents` are shell launches and impacts. Presentation only.
+ *   structures 16 bytes each, after the events: `structureCount` records (see
+ *            {@link STRUCTURE_BYTES}), in ascending structure id.
  *
- * The squad and structure counts stay 0 until later tasks define those sections. Positions are Float32 metres, converted from the
+ * The squad count stays 0 until a later task defines that section. Positions are Float32 metres, converted from the
  * sim's fixed-point state at write time. `DataView.setFloat32` is used instead of a
  * Float32Array so this file does not store floats in sim state.
  *
@@ -20,6 +22,16 @@
 export const SNAPSHOT_HEADER_BYTES = 24;
 export const SOLDIER_BYTES = 20;
 export const FX_BYTES = 24;
+/**
+ * Structure record: x f32, z f32 (metres), kind u16 (index in the match's structure list), id u16
+ * (stable while it stands), owner u8, flags u8 ({@link StructureFlag}), hp u8 and build u8 (percent,
+ * 0 to 100; build is 100 once finished).
+ */
+export const STRUCTURE_BYTES = 16;
+/** Most structures one snapshot carries. */
+export const MAX_STRUCTURE_RECORDS = 512;
+/** Bits of a structure record's flags. */
+export const StructureFlag = { Complete: 1, Linked: 2, Producing: 4 } as const;
 /** Most events one snapshot carries; extra events in a busy tick are dropped, never queued. */
 export const MAX_FX = 512;
 
@@ -64,6 +76,16 @@ const S_OWNER = 16;
 const S_FLAGS = 17;
 const S_UID = 18;
 
+// Structure field offsets within a record.
+const T_X = 0;
+const T_Z = 4;
+const T_KIND = 8;
+const T_ID = 10;
+const T_OWNER = 12;
+const T_FLAGS = 13;
+const T_HP = 14;
+const T_BUILD = 15;
+
 export interface SnapshotHeader {
   tick: number;
   soldierCount: number;
@@ -85,13 +107,22 @@ export function createSnapshotHeader(): SnapshotHeader {
 }
 
 /** Bytes needed for a snapshot holding `soldierCount` soldiers and `fxCount` events. */
-export function snapshotByteLength(soldierCount: number, fxCount = 0): number {
-  return SNAPSHOT_HEADER_BYTES + soldierCount * SOLDIER_BYTES + fxCount * FX_BYTES;
+export function snapshotByteLength(soldierCount: number, fxCount = 0, structureCount = 0): number {
+  return (
+    SNAPSHOT_HEADER_BYTES +
+    soldierCount * SOLDIER_BYTES +
+    fxCount * FX_BYTES +
+    structureCount * STRUCTURE_BYTES
+  );
 }
 
 /** Allocates a buffer big enough for `maxSoldiers` and `maxFx`. Done once, then the buffer is pooled. */
-export function createSnapshotBuffer(maxSoldiers: number = MAX_SOLDIERS, maxFx = 0): ArrayBuffer {
-  return new ArrayBuffer(snapshotByteLength(maxSoldiers, maxFx));
+export function createSnapshotBuffer(
+  maxSoldiers: number = MAX_SOLDIERS,
+  maxFx = 0,
+  maxStructures = 0,
+): ArrayBuffer {
+  return new ArrayBuffer(snapshotByteLength(maxSoldiers, maxFx, maxStructures));
 }
 
 /**
@@ -102,19 +133,29 @@ export class SnapshotWriter {
   private readonly view: DataView;
   private readonly capacity: number;
   private readonly fxCapacity: number;
+  private readonly structureCapacity: number;
   private count = 0;
   private fxCount = 0;
+  private structureCount = 0;
   private shellFx = 0;
   private lastType = 0;
 
-  /** `fxCapacity` events are reserved at the end of the buffer; soldiers get the rest. */
-  constructor(buffer: ArrayBuffer, fxCapacity = 0) {
+  /**
+   * `fxCapacity` events and `structureCapacity` structure records are reserved at the end of the
+   * buffer; soldiers get the rest.
+   */
+  constructor(buffer: ArrayBuffer, fxCapacity = 0, structureCapacity = 0) {
     this.view = new DataView(buffer);
     this.fxCapacity = fxCapacity;
+    this.structureCapacity = structureCapacity;
     this.capacity = Math.min(
       MAX_SOLDIERS,
       Math.floor(
-        (buffer.byteLength - SNAPSHOT_HEADER_BYTES - fxCapacity * FX_BYTES) / SOLDIER_BYTES,
+        (buffer.byteLength -
+          SNAPSHOT_HEADER_BYTES -
+          fxCapacity * FX_BYTES -
+          structureCapacity * STRUCTURE_BYTES) /
+          SOLDIER_BYTES,
       ),
     );
   }
@@ -122,6 +163,7 @@ export class SnapshotWriter {
   begin(tick: number): void {
     this.count = 0;
     this.fxCount = 0;
+    this.structureCount = 0;
     this.shellFx = 0;
     this.lastType = 0;
     this.view.setUint32(H_TICK, tick >>> 0, LE);
@@ -197,15 +239,48 @@ export class SnapshotWriter {
     return true;
   }
 
+  /**
+   * Appends one structure record; call after every soldier and event is written, in ascending id.
+   * Positions are metres, `hp` and `build` percents. Returns false, writing nothing, when full.
+   */
+  addStructure(
+    id: number,
+    kind: number,
+    owner: number,
+    x: number,
+    z: number,
+    flags: number,
+    hp: number,
+    build: number,
+  ): boolean {
+    if (this.structureCount >= this.structureCapacity) return false;
+    const o =
+      SNAPSHOT_HEADER_BYTES +
+      this.count * SOLDIER_BYTES +
+      this.fxCount * FX_BYTES +
+      this.structureCount * STRUCTURE_BYTES;
+    const v = this.view;
+    v.setFloat32(o + T_X, x, LE);
+    v.setFloat32(o + T_Z, z, LE);
+    v.setUint16(o + T_KIND, kind, LE);
+    v.setUint16(o + T_ID, id, LE);
+    v.setUint8(o + T_OWNER, owner);
+    v.setUint8(o + T_FLAGS, flags);
+    v.setUint8(o + T_HP, Math.max(0, Math.min(100, hp)));
+    v.setUint8(o + T_BUILD, Math.max(0, Math.min(100, build)));
+    this.structureCount++;
+    return true;
+  }
+
   /** Writes the counts and returns the number of valid bytes to transfer. */
   finish(): number {
     const v = this.view;
     v.setUint32(H_SOLDIERS, this.count, LE);
     v.setUint32(H_SQUADS, 0, LE);
-    v.setUint32(H_STRUCTURES, 0, LE);
+    v.setUint32(H_STRUCTURES, this.structureCount, LE);
     v.setUint32(H_SHELLS, this.shellFx, LE);
     v.setUint32(H_FX, this.fxCount, LE);
-    return snapshotByteLength(this.count, this.fxCount);
+    return snapshotByteLength(this.count, this.fxCount, this.structureCount);
   }
 }
 
@@ -214,6 +289,7 @@ export class SnapshotReader {
   private readonly view: DataView;
   private soldiers = 0;
   private fxEvents = 0;
+  private structures = 0;
 
   constructor(buffer: ArrayBuffer) {
     this.view = new DataView(buffer);
@@ -227,11 +303,55 @@ export class SnapshotReader {
     }
     const count = this.view.getUint32(H_SOLDIERS, LE);
     const fx = this.view.getUint32(H_FX, LE);
-    if (snapshotByteLength(count, fx) > this.view.byteLength) {
+    const structures = this.view.getUint32(H_STRUCTURES, LE);
+    if (snapshotByteLength(count, fx, structures) > this.view.byteLength) {
       throw new RangeError('Snapshot soldier count exceeds the buffer');
     }
     this.soldiers = count;
     this.fxEvents = fx;
+    this.structures = structures;
+  }
+
+  /** Number of structure records (see {@link STRUCTURE_BYTES}). */
+  get structureCount(): number {
+    return this.structures;
+  }
+  private structAt(i: number): number {
+    return (
+      SNAPSHOT_HEADER_BYTES +
+      this.soldiers * SOLDIER_BYTES +
+      this.fxEvents * FX_BYTES +
+      i * STRUCTURE_BYTES
+    );
+  }
+  structX(i: number): number {
+    return this.view.getFloat32(this.structAt(i) + T_X, LE);
+  }
+  structZ(i: number): number {
+    return this.view.getFloat32(this.structAt(i) + T_Z, LE);
+  }
+  /** Index in the match's structure list (same order as the unit and structure tables). */
+  structKind(i: number): number {
+    return this.view.getUint16(this.structAt(i) + T_KIND, LE);
+  }
+  /** Stable structure id, the handle commands use. */
+  structId(i: number): number {
+    return this.view.getUint16(this.structAt(i) + T_ID, LE);
+  }
+  structOwner(i: number): number {
+    return this.view.getUint8(this.structAt(i) + T_OWNER);
+  }
+  /** Bits of {@link StructureFlag}. */
+  structFlags(i: number): number {
+    return this.view.getUint8(this.structAt(i) + T_FLAGS);
+  }
+  /** Hit points, percent of the maximum. */
+  structHp(i: number): number {
+    return this.view.getUint8(this.structAt(i) + T_HP);
+  }
+  /** Construction progress, percent; 100 when finished. */
+  structBuild(i: number): number {
+    return this.view.getUint8(this.structAt(i) + T_BUILD);
   }
 
   get soldierCount(): number {

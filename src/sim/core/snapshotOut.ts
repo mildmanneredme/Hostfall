@@ -8,10 +8,16 @@ export const MAX_UNIT_TYPES = 16;
  * Writes every live soldier into `writer` sorted by unit type (architecture doc 4.5):
  * one sweep of the squads per type, so soldiers of a squad stay contiguous. Positions
  * go out as metres. Fresh flags are left as they are; the caller clears them with
- * `clearFreshFlags` once the snapshot is actually delivered. Allocation-free.
+ * `clearFreshFlags` once the snapshot is actually delivered. Allocation-free. `typeMap`, when given,
+ * turns a squad's unit type into the type id the snapshot carries (the renderer's), and the
+ * soldiers are sorted by that id.
  * Returns the number of soldiers written.
  */
-export function writeWorldSnapshot(w: World, writer: SnapshotWriter): number {
+export function writeWorldSnapshot(
+  w: World,
+  writer: SnapshotWriter,
+  typeMap: Uint8Array | null = null,
+): number {
   const s = w.soldiers;
   const q = w.squads;
   writer.begin(w.tick);
@@ -19,7 +25,9 @@ export function writeWorldSnapshot(w: World, writer: SnapshotWriter): number {
   for (let type = 0; type < MAX_UNIT_TYPES; type++) {
     for (let k = 0; k < w.squadOrderLen; k++) {
       const id = w.squadOrder[k] as number;
-      if (q.unitType[id] !== type) continue;
+      const sim = q.unitType[id] as number;
+      if ((typeMap !== null ? ((typeMap[sim] as number | undefined) ?? sim) : sim) !== type)
+        continue;
       const first = q.first[id] as number;
       const end = first + (q.count[id] as number);
       const owner = q.owner[id] as number;

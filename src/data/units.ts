@@ -58,7 +58,11 @@ export interface UnitDef {
   officer?: boolean;
   /** Carries Flux from convoyed structures to an anchor on its own (see economy/convoy.ts). */
   convoy?: boolean;
-  render: { mesh: string; anims: readonly string[] };
+  /**
+   * `slot` is the unit type id the snapshot carries for this unit's soldiers (the renderer's
+   * `faction * 4 + role`); when absent the unit's index in the match's unit list is used.
+   */
+  render: { mesh: string; slot?: number; anims: readonly string[] };
 }
 
 const M = 256;

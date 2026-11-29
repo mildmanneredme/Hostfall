@@ -13,7 +13,7 @@ export interface SimBridgeOptions {
   readonly seed: number;
   readonly soldiers: number;
   readonly mapId: string;
-  readonly scenario?: 'march' | 'swarm' | 'battle';
+  readonly scenario?: 'march' | 'swarm' | 'battle' | 'sandbox';
   readonly difficulty?: 'easy' | 'normal' | 'hard';
   /** Test hook: per-tick busy-wait in the worker, in milliseconds. */
   readonly slowMs?: number;

@@ -1,0 +1,79 @@
+import type { MapDef } from '../../data/maps';
+import { createCombat, createUnitTable, registerCombat, type Combat } from '../combat';
+import type { Sim } from '../core/tick';
+import {
+  addWellspring,
+  registerConvoys,
+  registerEconomy,
+  registerProduction,
+  registerSupply,
+  type Economy,
+} from '../economy';
+import { compact } from '../factions/compact';
+import { economyFor, seatPlayers, type MatchDefs, type Seat } from '../factions/contract';
+import { buildHeightGrid } from '../nav/heights';
+import type { Movement } from '../nav/movement';
+
+/**
+ * The `sandbox` scenario (M7): two Halden Compact seats on the full game rules. Economy,
+ * production, supply, convoys and morale are all live, there is no scripted opponent, and the
+ * match ends on the economy's own win conditions. Both seats are meant to be commanded from one
+ * device (the HUD chooses which player a command is for), so a mirror match is playable by two
+ * humans, or by one trying things out.
+ */
+
+export interface SandboxInfo {
+  readonly squads: number;
+  readonly soldiers: number;
+  readonly econ: Economy;
+  readonly combat: Combat;
+  readonly defs: MatchDefs;
+  /** Sim unit type to the type id the snapshot carries (see `UnitDef.render.slot`). */
+  readonly typeMap: Uint8Array;
+}
+
+/** Sim unit type to snapshot type, from each unit's render slot (its own index when it has none). */
+export function snapshotTypeMap(defs: MatchDefs): Uint8Array {
+  const out = new Uint8Array(defs.units.length);
+  for (let i = 0; i < defs.units.length; i++) {
+    out[i] = (defs.units[i] as { render: { slot?: number } }).render.slot ?? i;
+  }
+  return out;
+}
+
+/** Command Points each player gets at least, whatever the tier, so a small match can still build. */
+export const MIN_CP_CAP = 200;
+
+/**
+ * `soldierCap` is the match's soldier cap (the device tier, docs/01 section 7): each player gets an
+ * equal share as Command Points (about one point per soldier).
+ */
+export function setupSandbox(sim: Sim, mv: Movement, map: MapDef, soldierCap: number): SandboxInfo {
+  const q8 = (m: number): number => Math.round(m * 256);
+  const starts = map.starts;
+  const seats: Seat[] = [0, 1].map((player) => {
+    const at = starts[player] ?? starts[0] ?? { x: 100, z: 100 };
+    return { module: compact, player, x: q8(at.x), z: q8(at.z) };
+  });
+  const { econ, defs } = economyFor(seats);
+  const combat = createCombat(createUnitTable(defs.units), mv, buildHeightGrid(map));
+  registerCombat(sim, combat);
+  registerEconomy(sim, econ);
+  registerProduction(sim, econ, mv);
+  registerSupply(sim, econ, combat.halfRate, combat.unsupplied);
+  registerConvoys(sim, econ);
+  seatPlayers(sim, econ, seats);
+  for (const seat of seats) {
+    econ.cpCap[seat.player] = Math.max(MIN_CP_CAP, Math.floor(soldierCap / seats.length));
+  }
+  for (const p of map.wellsprings) addWellspring(sim.world, q8(p.x), q8(p.z));
+  const w = sim.world;
+  return {
+    squads: w.squadOrderLen,
+    soldiers: w.soldierCount,
+    econ,
+    combat,
+    defs,
+    typeMap: snapshotTypeMap(defs),
+  };
+}

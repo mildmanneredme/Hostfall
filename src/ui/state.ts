@@ -19,6 +19,16 @@ export const simStats = signal({
   winner: -1,
 });
 
+/**
+ * Sandbox scenario economy readout, one entry per player (index = player id): Flux in whole
+ * units, Command Points used and the cap. Empty arrays in other scenarios.
+ */
+export const economyState = signal<{
+  readonly flux: readonly number[];
+  readonly cpUsed: readonly number[];
+  readonly cpCap: readonly number[];
+}>({ flux: [], cpUsed: [], cpCap: [] });
+
 export const debugStats = signal({
   soldiers: 0,
   snapshotWrites: 0,

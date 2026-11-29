@@ -35,6 +35,7 @@ import {
   menuOpen,
   mountOverlay,
   overlapChooser,
+  economyState,
   simStats,
 } from '../ui';
 import { createHudFeed } from './hudFeed';
@@ -91,7 +92,10 @@ const scenarioParam = params.get('scenario');
 const aiParam = params.get('ai');
 const bridge = createSimBridge({
   seed: 1,
-  scenario: scenarioParam === 'battle' || scenarioParam === 'swarm' ? scenarioParam : 'march',
+  scenario:
+    scenarioParam === 'battle' || scenarioParam === 'swarm' || scenarioParam === 'sandbox'
+      ? scenarioParam
+      : 'march',
   soldiers: soldierTarget,
   difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
   mapId: mapDef?.id ?? '',
@@ -129,11 +133,17 @@ bridge.onSnapshot((reader, ui) => {
     systems: systemLine(ui.systemMs),
     winner: ui.winner,
   };
+  economyState.value = { flux: ui.flux, cpUsed: ui.cpUsed, cpCap: ui.cpCap };
   tickMs = 100 / ui.speed;
   if (feedHeld && !stepWaiter) return;
   const now = performance.now();
   stage.units.applySnapshot(reader, now / 1000);
   squadTable.update(reader);
+  // The snapshot carries render slots that units share; selection needs the true unit kind.
+  for (let i = 0; i + 1 < ui.squadKinds.length; i += 2) {
+    const id = ui.squadKinds[i]!;
+    if (squadTable.has(id)) squadTable.unitType[id] = ui.squadKinds[i + 1]!;
+  }
   selectionControl.onSnapshot();
   orderTracker.onSnapshot(squadTable, ui.tick);
   groups.onSnapshot();

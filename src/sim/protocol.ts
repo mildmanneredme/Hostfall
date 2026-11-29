@@ -12,7 +12,7 @@ export const SPEEDS = [1, 2, 4] as const;
 export interface InitMessage {
   readonly type: 'init';
   readonly seed: number;
-  readonly scenario: 'march' | 'swarm' | 'battle';
+  readonly scenario: 'march' | 'swarm' | 'battle' | 'sandbox';
   readonly soldiers: number;
   /** Skirmish AI level for the battle scenario (normal when absent). */
   readonly difficulty?: 'easy' | 'normal' | 'hard';
@@ -47,8 +47,20 @@ export interface UiDelta {
   /** Milliseconds the worker spent writing the last snapshot. */
   readonly writeMs: number;
   readonly hash: number;
-  /** Match result: -1 undecided, 0 or 1 the winning player, 2 a draw. Only the battle scenario ends. */
+  /** Match result: -1 undecided, 0 or 1 the winning player, 2 a draw. The battle and sandbox scenarios end. */
   readonly winner: number;
+  /**
+   * Sandbox scenario only: per player (index = player id), Flux in whole units, Command Points used
+   * and the cap. Empty in every other scenario.
+   */
+  readonly flux: readonly number[];
+  readonly cpUsed: readonly number[];
+  readonly cpCap: readonly number[];
+  /**
+   * Sandbox scenario only: flat (squad id, simulation unit type) pairs. The snapshot carries the
+   * renderer's slot, which units share; input needs the true kind. Empty in every other scenario.
+   */
+  readonly squadKinds: readonly number[];
   /** Moving average of milliseconds per profiler slot, in the order of `ready.systemNames`. */
   readonly systemMs: readonly number[];
 }
