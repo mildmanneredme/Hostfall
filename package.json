@@ -19,7 +19,8 @@
     "e2e": "playwright test",
     "shots": "node scripts/shots.mjs",
     "bundle-size": "node scripts/check-bundle-size.mjs",
-    "bench:ab": "node scripts/bench-ab.mjs"
+    "bench:ab": "node scripts/bench-ab.mjs",
+    "match": "node scripts/match.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.11.4",
