@@ -6,6 +6,7 @@ import type {
   ToWorker,
   UiDelta,
 } from '../sim/protocol';
+import type { Replay, ReplayCommand } from '../sim/core/replay';
 import { SnapshotReader } from '../sim/snapshot';
 
 /**
@@ -23,6 +24,8 @@ export interface SimBridgeOptions {
   readonly difficulty?: 'easy' | 'normal' | 'hard';
   /** Sandbox only: the seat the AI plays. */
   readonly aiSeat?: number;
+  /** Sandbox only: play these recorded commands back instead of taking orders. */
+  readonly playback?: { readonly commands: readonly ReplayCommand[] };
   /** Test hook: per-tick busy-wait in the worker, in milliseconds. */
   readonly slowMs?: number;
 }
@@ -36,6 +39,8 @@ export interface ReadyInfo {
   readonly production?: ProductionCatalog | undefined;
 }
 
+export type ReplayListener = (replay: Replay, winner: number) => void;
+
 export type SnapshotListener = (reader: SnapshotReader, ui: UiDelta) => void;
 
 export interface SimBridge {
@@ -44,6 +49,8 @@ export interface SimBridge {
   /** Profiler slot names (commands, systems in order, compact), once ready. */
   systemNames(): readonly string[];
   onSnapshot(listener: SnapshotListener): void;
+  /** Called once, when a sandbox match is decided, with the whole match. */
+  onReplay(listener: ReplayListener): void;
   send(command: Command): void;
   /** Sends a player order; the worker stamps its tick. */
   order(command: Omit<Command, 'tick'>): void;
@@ -57,6 +64,7 @@ export interface SimBridge {
 export function createSimBridge(options: SimBridgeOptions): SimBridge {
   const worker = new Worker(new URL('./simWorker.ts', import.meta.url), { type: 'module' });
   const listeners: SnapshotListener[] = [];
+  const replayListeners: ReplayListener[] = [];
   let latest: UiDelta | null = null;
   let systemNames: readonly string[] = [];
   let resolveReady!: (info: ReadyInfo) => void;
@@ -79,6 +87,10 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
       });
       return;
     }
+    if (m.type === 'replay') {
+      for (const listener of replayListeners) listener(m.replay, m.winner);
+      return;
+    }
     latest = m.ui;
     const reader = new SnapshotReader(m.buffer);
     for (const listener of listeners) listener(reader, m.ui);
@@ -93,6 +105,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
     difficulty: options.difficulty ?? 'normal',
     ...(options.aiSeat === undefined ? {} : { aiSeat: options.aiSeat }),
     mapId: options.mapId,
+    ...(options.playback ? { playback: options.playback } : {}),
     slowMs: options.slowMs ?? 0,
   };
   post(init);
@@ -101,6 +114,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
     ready,
     systemNames: () => systemNames,
     onSnapshot: (listener) => void listeners.push(listener),
+    onReplay: (listener) => void replayListeners.push(listener),
     send: (command) => post({ type: 'command', command }),
     order: (command) => post({ type: 'command', command: { ...command, tick: 0 }, stamp: true }),
     setPaused: (paused) => post({ type: 'pause', paused }),

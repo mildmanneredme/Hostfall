@@ -38,6 +38,7 @@ import {
   overlapChooser,
   economyState,
   matchFinal,
+  savedReplays,
   squadAbilities,
   simStats,
   localSeat as localSeatSignal,
@@ -51,6 +52,8 @@ import { latchSummary } from '../ui/matchStats';
 import { createHudFeed } from './hudFeed';
 import { createProductionFeed } from './production';
 import { createSimBridge } from './simBridge';
+import { findReplay, loadReplays, saveReplay } from './replayStore';
+import { formatDuration, resultTitle } from '../ui/matchStats';
 import '../ui/theme.css';
 import './style.css';
 import { createFpsMeter } from './fps';
@@ -62,7 +65,9 @@ const overlayRoot = document.getElementById('overlay');
 if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in index.html');
 
 // The game runs on a real map: `?map=<id>` picks one, the first is the default.
-const mapDef = MAPS.find((m) => m.id === params.get('map')) ?? MAPS[0];
+// A replay (`?replay=<id>`) brings its own map, so the stage and the worker use the same one.
+const saved = params.has('replay') ? findReplay(params.get('replay') ?? '') : null;
+const mapDef = MAPS.find((m) => m.id === (saved?.setup.mapId ?? params.get('map'))) ?? MAPS[0];
 const stage = createStage(stageRoot, mapDef);
 // Sim combat events (shots, hits, deaths, shells) launch the particle effects.
 const fxFeed = createFxFeed(stage.fx, stage.units.squads);
@@ -104,19 +109,45 @@ const slowSim = Number(params.get('slowSim') ?? 0);
 const scenarioParam = params.get('scenario');
 const aiParam = params.get('ai');
 const aiSeatParam = scenarioParam === 'sandbox' && aiParam !== null ? 1 : -1;
-const bridge = createSimBridge({
+// A replay plays with its own settings and recorded orders, and takes no input.
+const matchSetup = saved?.setup ?? {
   seed: 1,
-  scenario:
-    scenarioParam === 'battle' || scenarioParam === 'swarm' || scenarioParam === 'sandbox'
+  soldiers: soldierTarget,
+  mapId: mapDef?.id ?? '',
+  difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
+  aiSeat: aiSeatParam,
+};
+const bridge = createSimBridge({
+  seed: matchSetup.seed,
+  scenario: saved
+    ? 'sandbox'
+    : scenarioParam === 'battle' || scenarioParam === 'swarm' || scenarioParam === 'sandbox'
       ? scenarioParam
       : 'march',
-  soldiers: soldierTarget,
-  difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
+  soldiers: matchSetup.soldiers,
+  difficulty: matchSetup.difficulty,
   // In the sandbox, `?ai=` (any level) puts the AI in seat 1; without it both seats are yours.
-  ...(aiSeatParam >= 0 ? { aiSeat: aiSeatParam } : {}),
-  mapId: mapDef?.id ?? '',
+  ...(matchSetup.aiSeat >= 0 ? { aiSeat: matchSetup.aiSeat } : {}),
+  mapId: matchSetup.mapId,
+  ...(saved ? { playback: { commands: saved.replay.commands } } : {}),
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });
+// A finished skirmish is kept so the menu can play it back.
+bridge.onReplay((replay, winner) => {
+  saveReplay({
+    id: Date.now().toString(36),
+    savedAt: Date.now(),
+    winner,
+    seat: localSeat,
+    setup: matchSetup,
+    replay,
+  });
+});
+// The menu lists the saved matches, newest first.
+savedReplays.value = loadReplays().map((r) => ({
+  id: r.id,
+  label: `${resultTitle(r.winner, r.seat)} · ${formatDuration(r.replay.ticks)} · ${r.setup.difficulty}`,
+}));
 
 let tickMs = 100; // snapshot interval; shrinks at x2 and x4 so interpolation spans one tick
 let lastSnapshotAt = 0;
