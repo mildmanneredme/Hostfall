@@ -21,7 +21,7 @@ import {
   type Intent,
 } from '../input';
 import { MAX_SOLDIERS } from '../sim/snapshot';
-import { isQualityName } from '../render/quality';
+import { QUALITY_PRESETS, isQualityName, type QualityName } from '../render/quality';
 import { createFxFeed } from '../render/fx';
 import { createStage } from '../render/stage';
 import {
@@ -58,6 +58,7 @@ import { formatDuration, resultTitle } from '../ui/matchStats';
 import '../ui/theme.css';
 import './style.css';
 import { createFpsMeter } from './fps';
+import { createGovernor, startRung, type GovernorChange } from './governor';
 
 const params = new URLSearchParams(location.search);
 
@@ -77,6 +78,54 @@ mountOverlay(overlayRoot);
 // `?quality=low|medium|high` picks a preset (a test hook: software-GL runners draw Medium slowly).
 const qualityParam = params.get('quality');
 if (isQualityName(qualityParam)) stage.setQuality(qualityParam);
+
+// Quality governor (performance doc section 4): starts from the remembered preset or a guess from
+// the hardware, then steps down when frames run long and back up when there is headroom. An
+// explicit `?quality=` pins the preset and turns it off, as does an automated browser (tests want fixed output).
+const QUALITY_KEY = 'hostfall.quality';
+function storedQuality(): QualityName | null {
+  try {
+    const v = localStorage.getItem(QUALITY_KEY);
+    return isQualityName(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+function rememberQuality(name: QualityName): void {
+  try {
+    localStorage.setItem(QUALITY_KEY, name);
+  } catch {
+    // storage unavailable: the governor still works, it just forgets next session
+  }
+}
+const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+const governor =
+  isQualityName(qualityParam) || navigator.webdriver
+    ? null
+    : createGovernor({
+        start: startRung({
+          stored: storedQuality(),
+          coarsePointer,
+          cores: navigator.hardwareConcurrency || 4,
+          memoryGb: (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4,
+        }),
+        cap30: coarsePointer,
+      });
+let frameCap30 = governor?.current().capped30 ?? false;
+function applyGovernor(change: GovernorChange): void {
+  frameCap30 = change.capped30;
+  const preset = QUALITY_PRESETS[change.rung.quality];
+  stage.setQuality(change.rung.quality, preset.pixelRatioCap * change.rung.scale);
+  rememberQuality(change.rung.quality);
+}
+if (governor) applyGovernor(governor.current());
+const GOVERNOR_WARMUP_MS = 4_000;
+const GOVERNOR_WINDOW_MS = 500;
+/** A window slower than this is a hidden tab or a stall, not load: it is not evidence. */
+const GOVERNOR_STALL_MS = 200;
+let govFrames = 0;
+let govTime = 0;
+let lastRenderAt = 0;
 
 // Imported unit models (A-T11): the manifest lists the unit types that replace their procedural
 // recipe; a missing manifest or a failed model leaves the recipe in place. `?models=sample`
@@ -650,7 +699,27 @@ function frame(now: number): void {
   stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.setTime(now / 1000);
   meter(now);
+  // The 30 fps cap skips the draw on alternate display frames (60 Hz screens; 120 Hz draws one in four).
+  if (frameCap30 && now - lastRenderAt < 1000 / 30 - 4) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  const dt = now - lastRenderAt;
+  lastRenderAt = now;
   stage.render();
+  if (governor && now > GOVERNOR_WARMUP_MS && dt < GOVERNOR_STALL_MS * 4) {
+    govFrames++;
+    govTime += dt;
+    if (govTime >= GOVERNOR_WINDOW_MS) {
+      const avg = govTime / govFrames;
+      if (avg < GOVERNOR_STALL_MS) {
+        const change = governor.sample(avg, govTime);
+        if (change) applyGovernor(change);
+      }
+      govFrames = 0;
+      govTime = 0;
+    }
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
