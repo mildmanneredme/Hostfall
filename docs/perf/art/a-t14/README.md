@@ -35,3 +35,13 @@ The Builder wires these to combat events in M5.
 - No real-device cost; software GL only. A big fight emits up to 15 particles per hit-and-death
   pair; the 500 (Low), 1,500 and 4,000 budgets bound the cost.
 - Banner bar legibility at far zoom (see above).
+
+## A-T16: feeding the sim's events to these effects
+
+`createFxFeed(stage.fx, stage.units.squads)` (`src/render/fx/fxFeed.ts`) turns one snapshot's
+combat events into effects: a Shot gives the volley direction, the Hit after it sprays sparks
+back along it in the defender's faction style, a Death bursts in the victim's faction style, a
+ShellImpact is a ring of sprays plus a burst. Call `fxFeed.apply(reader, now / 1000)` right after
+`stage.units.applySnapshot(...)` in the snapshot handler (the squad table must be current). Unit
+tests cover the mapping. Not seen on screen: in software GL the two armies had not reached
+contact in the time measured, so the look of real combat is on the device run list.
