@@ -19,11 +19,19 @@ export interface SimBridgeOptions {
   readonly slowMs?: number;
 }
 
+/** What the worker reports once the scenario is built (the sandbox adds structures and starts). */
+export interface ReadyInfo {
+  readonly soldiers: number;
+  readonly squads: number;
+  readonly structures?: readonly { readonly mesh: string; readonly radius: number }[] | undefined;
+  readonly seatStarts?: readonly { readonly x: number; readonly z: number }[] | undefined;
+}
+
 export type SnapshotListener = (reader: SnapshotReader, ui: UiDelta) => void;
 
 export interface SimBridge {
   /** Resolves with the scenario's real soldier count once the worker has built it. */
-  readonly ready: Promise<{ soldiers: number; squads: number }>;
+  readonly ready: Promise<ReadyInfo>;
   /** Profiler slot names (commands, systems in order, compact), once ready. */
   systemNames(): readonly string[];
   onSnapshot(listener: SnapshotListener): void;
@@ -42,8 +50,8 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
   const listeners: SnapshotListener[] = [];
   let latest: UiDelta | null = null;
   let systemNames: readonly string[] = [];
-  let resolveReady!: (info: { soldiers: number; squads: number }) => void;
-  const ready = new Promise<{ soldiers: number; squads: number }>((r) => (resolveReady = r));
+  let resolveReady!: (info: ReadyInfo) => void;
+  const ready = new Promise<ReadyInfo>((r) => (resolveReady = r));
 
   function post(message: ToWorker, transfer: Transferable[] = []): void {
     worker.postMessage(message, transfer);
@@ -53,7 +61,12 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
     const m = event.data;
     if (m.type === 'ready') {
       systemNames = m.systemNames;
-      resolveReady({ soldiers: m.soldiers, squads: m.squads });
+      resolveReady({
+        soldiers: m.soldiers,
+        squads: m.squads,
+        structures: m.structures,
+        seatStarts: m.seatStarts,
+      });
       return;
     }
     latest = m.ui;

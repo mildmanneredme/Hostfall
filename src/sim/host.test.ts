@@ -110,6 +110,17 @@ describe('march scenario determinism', () => {
 });
 
 describe('sandbox scenario', () => {
+  it('announces its structure kinds and seat starts, and other scenarios do not', () => {
+    const ready = harness(0, 'sandbox').sent[0];
+    if (ready?.type !== 'ready') throw new Error('no ready');
+    expect(ready.structures?.length).toBeGreaterThan(0);
+    expect(ready.structures?.[0]).toMatchObject({ mesh: 'bastion' });
+    expect(ready.seatStarts).toHaveLength(2);
+    const march = harness().sent[0];
+    if (march?.type !== 'ready') throw new Error('no ready');
+    expect(march.structures).toBeUndefined();
+  });
+
   it('runs the full rules: structures in the snapshot, the economy in the readout', () => {
     const h = harness(0, 'sandbox');
     for (let i = 0; i < 12; i++) h.advance(100);

@@ -1,4 +1,3 @@
-import { COMPACT_STRUCTURES } from '../data/compact';
 import { MAPS } from '../data/maps';
 import {
   Selection,
@@ -94,13 +93,6 @@ const soldierTarget = Math.min(
 const slowSim = Number(params.get('slowSim') ?? 0);
 const scenarioParam = params.get('scenario');
 const aiParam = params.get('ai');
-// The sandbox is a Compact mirror match, so its structure kinds are the Compact list, in the
-// order the sim numbers them (the snapshot carries the kind index).
-if (scenarioParam === 'sandbox') {
-  stage.structures.setKinds(
-    COMPACT_STRUCTURES.map((d) => ({ mesh: d.render.mesh, radius: d.radius / 256 })),
-  );
-}
 const bridge = createSimBridge({
   seed: 1,
   scenario:
@@ -200,6 +192,19 @@ const meter = createFpsMeter((value, ms) => {
 // command handlers (T2, T4) subscribe to it; until then the intents are only logged for `?debug`.
 const inputTarget = stageRoot.querySelector<HTMLElement>('canvas#game') ?? stageRoot;
 const cameraControl = createCameraControl(stage.camera);
+// The sandbox tells us its structure kinds and where each seat starts; open on the local seat's base.
+let seatStarts: readonly { readonly x: number; readonly z: number }[] = [];
+const jumpToSeat = (): void => {
+  const at = seatStarts[localSeat];
+  if (at) cameraControl.handle({ type: 'cameraJump', point: { x: at.x, y: at.z } });
+};
+void bridge.ready.then((info) => {
+  if (info.structures) stage.structures.setKinds(info.structures);
+  if (info.seatStarts) {
+    seatStarts = info.seatStarts;
+    jumpToSeat();
+  }
+});
 
 // Picking and selection (M4-T3): the squad table is rebuilt from every snapshot, picking reads it
 // through the camera's ground mapping (no raycasts), and the selection model drives the rings.
@@ -431,6 +436,7 @@ input.bus.subscribe((intent) => {
   if (intent.type === 'seat') {
     localSeat = Math.max(0, Math.min(intent.player, 7));
     selection.clear();
+    jumpToSeat();
     return;
   }
   const hadSelection = selection.size > 0;
