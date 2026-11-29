@@ -458,3 +458,27 @@ out. Replays saved before this change were checkpointed with the old hash and wi
 - The doc's tabletop "full control deck" and the phone-style layouts inside a narrow segment are not
   designed yet: the existing HUD is reused inside the segment. Revisit with the HUD layout work and
   after a real foldable test. The Device Posture API is read only through its media feature.
+
+## M9-T5: save and resume by re-running the log (builder)
+
+Date: 2026-11-29. Status: interim, for the product owner.
+
+- A sandbox match is autosaved as its command log, the same thing a replay is: setup plus the
+  orders and a state hash every 50 ticks. The worker sends what the log gained about every 10
+  seconds of game time and whenever the match pauses (so hiding the tab, which auto-pauses, saves
+  at once). The page keeps the whole log in local storage under one key; starting another match
+  replaces it and a decided match clears it (the finished match is kept as a replay instead).
+  Closing or crashing the tab loses at most the last 10 seconds of game time: the match resumes
+  from the last save, which is a real, consistent earlier state.
+- Resume re-runs the log without drawing, as fast as the worker can, shows a percentage, then waits
+  paused at the saved tick so the player can look around first. It is exact because the sim is
+  deterministic; the log it records while re-running is the same log, so saving carries on without a
+  seam (a test compares the state hash after resume and 300 ticks later with an uninterrupted run).
+  Cost is about the cost of the match so far: an idle 10,000-soldier 3000-tick run re-ran in 0.9 s
+  here; a long busy battle takes as long as its ticks (no real-device numbers).
+- If the sim has changed since the save, a checkpoint hash no longer matches: resume stops and says
+  the match was made by another version, with a button that discards it. No state snapshots are
+  stored (they would be large and would go stale with every sim change); checkpointed snapshots
+  stay an option if re-run time ever hurts.
+- Local storage, not IndexedDB: the log is small (a few hundred KB at most) and the replay store
+  already works this way. A full quota or private window means no autosave, never an error.

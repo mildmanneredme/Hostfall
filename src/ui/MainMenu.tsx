@@ -8,6 +8,7 @@ import {
   graphicsActions,
   graphicsSettings,
   menuOpen,
+  savedMatch,
   savedReplays,
 } from './state';
 
@@ -99,6 +100,15 @@ export function MainMenu() {
           >
             Fullscreen
           </button>
+        )}
+        {savedMatch.value && (
+          <a
+            class="hf-button menu-start"
+            data-testid="menu-resume"
+            href={`${location.pathname}?resume=1`}
+          >
+            Resume match · {savedMatch.value.label}
+          </a>
         )}
         <button type="button" class="hf-button menu-start" data-testid="menu-start" onClick={start}>
           Start skirmish

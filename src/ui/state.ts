@@ -112,6 +112,19 @@ export const menuOpen = signal(false);
 /** Saved matches the main menu offers to play back, newest first; written by app/. */
 export const savedReplays = signal<readonly { readonly id: string; readonly label: string }[]>([]);
 
+/** The autosaved match the main menu offers to resume, if any; written by app/. */
+export const savedMatch = signal<{ readonly label: string } | null>(null);
+
+/**
+ * Set while a saved match is re-run on the way back in: how far it has got (0 to 1), or `failed`
+ * when the sim has changed since the save and the match can no longer be rebuilt. Null otherwise.
+ */
+export const resumeState = signal<{ readonly fraction: number; readonly failed: boolean } | null>(
+  null,
+);
+/** Drops an unusable saved match and goes back to the menu; set by app/. */
+export const resumeActions = { discard: (): void => undefined };
+
 /**
  * Replay playback: 'off' in a live match, 'playing' while a saved match runs, 'drifted' once its
  * state stops matching the recording (made by another version of the game).

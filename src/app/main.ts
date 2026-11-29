@@ -44,6 +44,9 @@ import {
   economyState,
   matchFinal,
   replayState,
+  resumeActions,
+  resumeState,
+  savedMatch,
   savedReplays,
   squadAbilities,
   simStats,
@@ -59,6 +62,8 @@ import { createHudFeed } from './hudFeed';
 import { createProductionFeed } from './production';
 import { createSimBridge } from './simBridge';
 import { findReplay, loadReplays, saveReplay } from './replayStore';
+import { clearAutosave, loadAutosave, mergeAutosave, saveAutosave } from './autosaveStore';
+import type { Replay } from '../sim/core/replay';
 import { formatDuration, resultTitle } from '../ui/matchStats';
 import '../ui/theme.css';
 import './style.css';
@@ -77,7 +82,11 @@ if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in i
 // The game runs on a real map: `?map=<id>` picks one, the first is the default.
 // A replay (`?replay=<id>`) brings its own map, so the stage and the worker use the same one.
 const saved = params.has('replay') ? findReplay(params.get('replay') ?? '') : null;
-const mapDef = MAPS.find((m) => m.id === (saved?.setup.mapId ?? params.get('map'))) ?? MAPS[0];
+// `?resume=1` continues the autosaved match: it brings its own settings and its log so far.
+const resuming = !saved && params.get('resume') === '1' ? loadAutosave() : null;
+const mapDef =
+  MAPS.find((m) => m.id === (saved?.setup.mapId ?? resuming?.setup.mapId ?? params.get('map'))) ??
+  MAPS[0];
 const stage = createStage(stageRoot, mapDef);
 // Sim combat events (shots, hits, deaths, shells) launch the particle effects.
 const fxFeed = createFxFeed(stage.fx, stage.units.squads);
@@ -207,20 +216,22 @@ const scenarioParam = params.get('scenario');
 const aiParam = params.get('ai');
 const aiSeatParam = scenarioParam === 'sandbox' && aiParam !== null ? 1 : -1;
 // A replay plays with its own settings and recorded orders, and takes no input.
-const matchSetup = saved?.setup ?? {
-  seed: 1,
-  soldiers: soldierTarget,
-  mapId: mapDef?.id ?? '',
-  difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
-  aiSeat: aiSeatParam,
-};
+const matchSetup = saved?.setup ??
+  resuming?.setup ?? {
+    seed: 1,
+    soldiers: soldierTarget,
+    mapId: mapDef?.id ?? '',
+    difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
+    aiSeat: aiSeatParam,
+  };
 const bridge = createSimBridge({
   seed: matchSetup.seed,
-  scenario: saved
-    ? 'sandbox'
-    : scenarioParam === 'battle' || scenarioParam === 'swarm' || scenarioParam === 'sandbox'
-      ? scenarioParam
-      : 'march',
+  scenario:
+    saved || resuming
+      ? 'sandbox'
+      : scenarioParam === 'battle' || scenarioParam === 'swarm' || scenarioParam === 'sandbox'
+        ? scenarioParam
+        : 'march',
   soldiers: matchSetup.soldiers,
   difficulty: matchSetup.difficulty,
   // In the sandbox, `?ai=` (any level) puts the AI in seat 1; without it both seats are yours.
@@ -229,12 +240,22 @@ const bridge = createSimBridge({
   ...(saved
     ? { playback: { commands: saved.replay.commands, checkpoints: saved.replay.checkpoints } }
     : {}),
+  ...(resuming
+    ? {
+        resume: {
+          commands: resuming.replay.commands,
+          checkpoints: resuming.replay.checkpoints,
+          ticks: resuming.replay.ticks,
+        },
+      }
+    : {}),
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });
 // The replay controls change at once, not when the first snapshot arrives.
 if (saved) replayState.value = 'playing';
 // A finished skirmish is kept so the menu can play it back.
 bridge.onReplay((replay, winner) => {
+  clearAutosave(); // the match is over: nothing left to resume
   saveReplay({
     id: Date.now().toString(36),
     savedAt: Date.now(),
@@ -244,6 +265,29 @@ bridge.onReplay((replay, winner) => {
     replay,
   });
 });
+// Autosave (M9-T5): the worker streams the growing command log; the whole log is kept so a closed
+// or crashed tab can resume. A replay in playback has no recorder, so it never saves.
+let autosaveLog: Replay | null = null;
+let matchOver = false;
+bridge.onAutosave((m) => {
+  autosaveLog = mergeAutosave(autosaveLog, m);
+  if (matchOver || autosaveLog.ticks < 1) return;
+  saveAutosave({ savedAt: Date.now(), seat: localSeat, setup: matchSetup, replay: autosaveLog });
+});
+bridge.onResume((status) => {
+  resumeState.value = status;
+});
+resumeActions.discard = () => {
+  clearAutosave();
+  location.assign(location.pathname);
+};
+if (resuming) resumeState.value = { fraction: 0, failed: false };
+const autosavedNow = loadAutosave();
+savedMatch.value = autosavedNow
+  ? {
+      label: `${formatDuration(autosavedNow.replay.ticks)} · ${autosavedNow.setup.difficulty}`,
+    }
+  : null;
 // The menu lists the saved matches, newest first.
 savedReplays.value = loadReplays().map((r) => ({
   id: r.id,
@@ -271,6 +315,8 @@ function systemLine(ms: readonly number[]): string {
 }
 
 bridge.onSnapshot((reader, ui) => {
+  if (resumeState.value && !resumeState.value.failed) resumeState.value = null;
+  if (ui.winner >= 0) matchOver = true;
   simStats.value = {
     tick: ui.tick,
     tickMsMean: ui.tickMsMean,

@@ -28,6 +28,7 @@ import { productionCatalog, setupSandbox } from './scenarios/sandbox';
 import { setupSwarm } from './scenarios/swarm';
 import { FLUX_SCALE, MatchResult, writeStructureSnapshot, type Economy } from './economy';
 import {
+  AUTOSAVE_TICKS,
   POOL_SIZE,
   SPEEDS,
   type FromWorker,
@@ -51,6 +52,8 @@ const TICK_MS = 100;
 const MAX_CATCHUP = 8;
 /** Milliseconds a pump may spend on catch-up ticks after its first. */
 const PUMP_BUDGET_MS = 40;
+/** Milliseconds a pump spends re-running a saved match before it looks at its messages again. */
+const RESUME_BUDGET_MS = 30;
 
 export type Post = (message: FromWorker, transfer: ArrayBuffer[]) => void;
 
@@ -112,6 +115,13 @@ export class SimHost {
   private playNext = 0;
   private playChecks: readonly (readonly [number, number])[] = [];
   private drifted = false;
+  /** Resume: the tick the saved match reached; -1 when not resuming (or once caught up). */
+  private resumeTarget = -1;
+  /** How much of the recorder's log the last autosave message already carried. */
+  private savedCommands = 0;
+  private savedCheckpoints = 0;
+  private lastSavedTicks = -1;
+  private lastAutosaveTick = 0;
   private combat: Combat | null = null;
   private typeMap: Uint8Array | null = null;
 
@@ -135,6 +145,11 @@ export class SimHost {
         this.playChecks = [];
         this.drifted = false;
         this.playNext = 0;
+        this.resumeTarget = -1;
+        this.savedCommands = 0;
+        this.savedCheckpoints = 0;
+        this.lastSavedTicks = -1;
+        this.lastAutosaveTick = 0;
         this.delta.winner = -1;
         this.delta.flux.length = 0;
         this.delta.cpUsed.length = 0;
@@ -186,8 +201,15 @@ export class SimHost {
           if (message.playback) {
             this.playback = message.playback.commands;
             this.playChecks = message.playback.checkpoints;
-          } else
+          } else {
             this.recorder = startRecording(sim, { map: map.id, seed: message.seed, players: 2 });
+            if (message.resume) {
+              // The recorder re-records the same log while the saved one is fed back in.
+              this.playback = message.resume.commands;
+              this.playChecks = message.resume.checkpoints;
+              this.resumeTarget = message.resume.ticks;
+            }
+          }
         }
         const profiler = enableProfiler(sim, this.now);
         this.sim = sim;
@@ -245,12 +267,17 @@ export class SimHost {
   pump(): void {
     const sim = this.sim;
     if (!sim) return;
+    if (this.resumeTarget >= 0) {
+      this.catchUp(sim);
+      return;
+    }
     const t = this.now();
     if (this.paused) {
       this.nextAt = 0;
       // Publish the paused state once, without advancing the sim, so the HUD can show it.
       if (this.statePending) {
         this.statePending = false;
+        this.sendAutosave(sim);
         this.sendSnapshot();
       }
       return;
@@ -276,7 +303,84 @@ export class SimHost {
       ran++;
     }
     if (this.nextAt <= t) this.nextAt = t + step; // too far behind: drop the backlog
-    if (ran > 0) this.sendSnapshot();
+    if (ran > 0) {
+      if (this.recorder && sim.world.tick - this.lastAutosaveTick >= AUTOSAVE_TICKS)
+        this.sendAutosave(sim);
+      this.sendSnapshot();
+    }
+  }
+
+  /**
+   * Resume: re-runs the saved match without snapshots, a slice per pump, then hands over to the
+   * player paused at the saved tick. A hash that stops matching the save's checkpoints means the
+   * sim has changed since; the resume is abandoned.
+   */
+  private catchUp(sim: Sim): void {
+    const t0 = this.now();
+    const target = this.resumeTarget;
+    while (sim.world.tick < target && this.now() - t0 < RESUME_BUDGET_MS) {
+      this.feedPlayback(sim);
+      stepSim(sim);
+      this.recorder?.afterStep(sim);
+      this.checkDrift(sim);
+      if (this.drifted) {
+        this.resumeTarget = -1;
+        this.playback = null;
+        this.recorder = null;
+        sim.onAccepted = null;
+        this.post({ type: 'resumeFailed', tick: sim.world.tick }, []);
+        return;
+      }
+    }
+    if (sim.world.tick < target) {
+      this.post({ type: 'resumeProgress', tick: sim.world.tick, target }, []);
+      return;
+    }
+    // Orders given on the very tick the save was taken still have to go in.
+    this.feedPlayback(sim);
+    this.playback = null;
+    this.playChecks = [];
+    this.resumeTarget = -1;
+    this.paused = true;
+    this.statePending = true;
+    this.nextAt = 0;
+    this.lastAutosaveTick = sim.world.tick;
+  }
+
+  /** Sends what the recorder has gained since the last autosave message (nothing: no message). */
+  private sendAutosave(sim: Sim): void {
+    const rec = this.recorder;
+    if (!rec) return;
+    const r = rec.replay;
+    this.lastAutosaveTick = sim.world.tick;
+    if (
+      r.commands.length === this.savedCommands &&
+      r.checkpoints.length === this.savedCheckpoints &&
+      r.ticks === this.lastSavedTicks
+    )
+      return;
+    this.lastSavedTicks = r.ticks;
+    this.post(
+      {
+        type: 'autosave',
+        head: {
+          version: r.version,
+          map: r.map,
+          seed: r.seed,
+          players: r.players,
+          mapX: r.mapX,
+          mapZ: r.mapZ,
+        },
+        fromCommand: this.savedCommands,
+        commands: r.commands.slice(this.savedCommands),
+        fromCheckpoint: this.savedCheckpoints,
+        checkpoints: r.checkpoints.slice(this.savedCheckpoints),
+        ticks: r.ticks,
+      },
+      [],
+    );
+    this.savedCommands = r.commands.length;
+    this.savedCheckpoints = r.checkpoints.length;
   }
 
   /** Playback: at each checkpoint of the recording, compare the state hash and remember a mismatch. */
