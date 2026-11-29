@@ -33,7 +33,7 @@ function rig() {
   const combat = createCombat(createUnitTable(defs.units), mv);
   registerCombat(sim, combat);
   registerEconomy(sim, econ);
-  registerSupply(sim, econ, combat.halfRate);
+  registerSupply(sim, econ, combat.halfRate, combat.unsupplied);
   seatPlayers(sim, econ, seats);
   econ.cpCap[0] = 200;
   econ.cpCap[1] = 200;

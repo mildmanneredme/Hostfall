@@ -1,3 +1,4 @@
+import { moraleHit } from './morale';
 import { CommandType } from '../commands';
 import { isqrt } from '../core/fixed';
 import { Phase, registerSystem, type Sim } from '../core/tick';
@@ -98,6 +99,9 @@ function land(w: World, c: Combat): void {
           d = Math.max(1, Math.trunc(d / 100));
           s.hp[j] = Math.max(0, (s.hp[j] as number) - d);
           hit = true;
+          c.shellHit[sq] = 1;
+          c.shellX[sq] = x;
+          c.shellZ[sq] = z;
         }
       }
     }
@@ -113,7 +117,8 @@ function reap(w: World, c: Combat): void {
   for (let n = 0; n < w.squadOrderLen; n++) {
     const id = w.squadOrder[n] as number;
     const first = q.first[id] as number;
-    for (let i = first + (q.count[id] as number) - 1; i >= first; i--) {
+    const before = q.count[id] as number;
+    for (let i = first + before - 1; i >= first; i--) {
       if (s.hp[i] === 0) {
         pushFx(
           w,
@@ -128,6 +133,19 @@ function reap(w: World, c: Combat): void {
       }
     }
     if ((q.count[id] as number) === 0) c.doomed[doomed++] = id;
+    else if (c.shellHit[id] === 1) {
+      // Bombardment shakes a squad even when nobody dies; shells have no arc.
+      moraleHit(
+        w,
+        c,
+        id,
+        0,
+        before - (q.count[id] as number),
+        c.shellX[id] as number,
+        c.shellZ[id] as number,
+      );
+    }
+    c.shellHit[id] = 0;
   }
   for (let k = 0; k < doomed; k++) {
     const id = c.doomed[k] as number;

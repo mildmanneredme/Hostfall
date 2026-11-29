@@ -201,7 +201,9 @@ function halt(
  */
 export function registerConvoys(sim: Sim, e: Economy): void {
   registerSystem(sim, 'convoys', Phase.Production, (w) => convoySystem(w, e));
-  sim.queue.locked = (w, id) => e.unitConvoy[w.squads.unitType[id] as number] === 1;
+  const prevLock = sim.queue.locked;
+  sim.queue.locked = (w, id) =>
+    e.unitConvoy[w.squads.unitType[id] as number] === 1 || (prevLock !== null && prevLock(w, id));
   const prev = sim.queue.extension;
   sim.queue.extension = (w, type, player, squads, base, n, x, z, arg, flags) => {
     if (type === CommandType.Halt) return halt(w, e, player, squads, base, n);

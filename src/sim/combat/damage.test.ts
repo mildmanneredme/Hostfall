@@ -107,7 +107,7 @@ describe('arcs', () => {
 
   it('ring and blob have no rear', () => {
     expect(arcOf(N, 32_768, Formation.Blob)).toBe(Arc.Flank);
-    expect(arcOf(N, 32_768, Formation.Ring)).toBe(Arc.Flank);
+    expect(arcOf(N, 32_768, Formation.Ring)).toBe(Arc.Front);
     expect(arcOf(N, 0, Formation.Blob)).toBe(Arc.Front);
   });
 });

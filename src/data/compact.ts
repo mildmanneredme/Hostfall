@@ -149,6 +149,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     formations: ['blob'],
     abilities: [],
     unarmed: true,
+    officer: true,
     render: { mesh: 'ensign', anims: ANIMS },
   },
   {

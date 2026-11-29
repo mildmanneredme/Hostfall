@@ -54,6 +54,8 @@ export interface UnitDef {
   abilities: readonly string[];
   /** Never fires or chases (banner bearers, wagons); it can still be hit. */
   unarmed?: boolean;
+  /** Attaches to a squad as its banner: morale aura, and the squad rallies in place (combat/morale.ts). */
+  officer?: boolean;
   /** Carries Flux from convoyed structures to an anchor on its own (see economy/convoy.ts). */
   convoy?: boolean;
   render: { mesh: string; anims: readonly string[] };
