@@ -1,3 +1,4 @@
+import { COMPACT_STRUCTURES } from '../data/compact';
 import { MAPS } from '../data/maps';
 import {
   Selection,
@@ -93,6 +94,13 @@ const soldierTarget = Math.min(
 const slowSim = Number(params.get('slowSim') ?? 0);
 const scenarioParam = params.get('scenario');
 const aiParam = params.get('ai');
+// The sandbox is a Compact mirror match, so its structure kinds are the Compact list, in the
+// order the sim numbers them (the snapshot carries the kind index).
+if (scenarioParam === 'sandbox') {
+  stage.structures.setKinds(
+    COMPACT_STRUCTURES.map((d) => ({ mesh: d.render.mesh, radius: d.radius / 256 })),
+  );
+}
 const bridge = createSimBridge({
   seed: 1,
   scenario:
@@ -141,6 +149,7 @@ bridge.onSnapshot((reader, ui) => {
   if (feedHeld && !stepWaiter) return;
   const now = performance.now();
   stage.units.applySnapshot(reader, now / 1000);
+  stage.structures.apply(reader);
   fxFeed.apply(reader, now / 1000);
   squadTable.update(reader);
   // The snapshot carries render slots that units share; selection needs the true unit kind.
