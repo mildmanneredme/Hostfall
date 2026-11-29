@@ -90,7 +90,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
         S(0.88, 0.125, 0.115, 0),
         S(0.98, 0.115, 0.108, 0),
       ],
-      14,
+      12,
       at(thigh, lx, 0, 0),
       TROUSER,
     );
@@ -104,7 +104,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
         S(0.38, 0.088, 0.09, 0.008),
         S(0.46, 0.09, 0.092, 0.004),
       ],
-      14,
+      12,
       at(shin, lx, 0, 0),
       STEEL,
     );
@@ -119,7 +119,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
             S(0.56, 0.074, 0.06, -0.044),
           ]
         : [S(0.38, 0.092, 0.096, 0), S(0.46, 0.102, 0.1, -0.01), S(0.54, 0.09, 0.088, -0.01)],
-      14,
+      12,
       at(shin, lx, 0, 0),
       STEEL,
     );
@@ -135,14 +135,14 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
             S(sy, rxs + 0.002, rzs + 0.002, 0.008),
             S(sy + 0.015, rxs, rzs, 0.008),
           ],
-          14,
+          12,
           at(shin, lx, 0, 0),
           LEATHER,
         );
         rig.loft(
           [S(sy - 0.012, 0.014, 0.012, 0), S(sy + 0.012, 0.014, 0.012, 0)],
           8,
-          at(shin, lx - side * 0.058 - side * k * 0.03, 0, -0.07 - k * 0.02),
+          at(shin, lx, 0, 0.008 - rzs - 0.004),
           BRASS,
         );
       }
@@ -156,7 +156,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
         S(0.16, 0.078, 0.082, 0.002),
         S(0.19, 0.082, 0.086, 0.002),
       ],
-      14,
+      12,
       at(shin, lx, 0, 0),
       BOOT,
     );
@@ -178,7 +178,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
             S(0.1, 0.056, 0.042, 0.042),
             S(0.22, 0.046, 0.028, 0.028),
           ],
-      14,
+      12,
       at(foot, lx, 0, 0.0, -HALF_PI),
       BOOT,
       { capTop: true, capBottom: true },
@@ -199,7 +199,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
     }
 
     // Sleeve: puffed above the elbow, gathered into an oxblood cuff. Quilted at pass 7.
-    const ridge = p7 ? 0.03 : 0;
+    const ridge = p7 ? 0.045 : 0;
     rig.loft(
       [
         S(1.12, 0.062, 0.062, 0, { colour: OX.colour, rid: 0 }),
@@ -211,10 +211,10 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
         S(1.42, 0.086, 0.09, 0, { rid: 0.6 }),
         S(1.47, 0.072, 0.082, 0, { rid: 0.2 }),
       ],
-      16,
+      p7 ? 24 : 16,
       at(uArm, ax, 0, 0),
       SLEEVE,
-      { ridges: ridge, ridgeCount: 8, grooves: p7 ? 0.35 : 0 },
+      { ridges: ridge, ridgeCount: 6, grooves: p7 ? 0.5 : 0 },
     );
 
     // Vambrace: a steel bracer flaring at the elbow, hugging the wrist.
@@ -225,7 +225,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
         S(1.09, 0.074, 0.07, 0, {}),
         S(1.145, 0.072, 0.07, 0, {}),
       ],
-      14,
+      12,
       at(fArm, ax + side * 0.03, 0, 0),
       STEEL,
     );
@@ -233,7 +233,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       // Brass rim at the elbow end.
       rig.loft(
         [S(1.125, 0.075, 0.072, 0), S(1.148, 0.077, 0.074, 0)],
-        14,
+        12,
         at(fArm, ax + side * 0.03, 0, 0),
         BRASS,
       );
@@ -257,7 +257,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
             S(0.93, 0.042, 0.02, 0),
             S(0.985, 0.03, 0.026, 0),
           ],
-      10,
+      8,
       at(fArm, ax + side * 0.03, 0, 0),
       SKIN,
       { capBottom: true },
@@ -284,13 +284,13 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       S(0.88, 0.222, 0.172, tz),
       S(0.96, 0.2, 0.166, tz),
     ],
-    24,
+    20,
     at('hips', 0, 0, 0),
     OX,
   );
 
   // Coat: cream, hem at 0.845 m flaring to 0.245 m, narrowing to the belt, filling at the chest.
-  const quilt = p7 ? { ridges: 0.022, ridgeCount: 14, grooves: 0.4 } : {};
+  const quilt = p7 ? { ridges: 0.03, ridgeCount: 10, grooves: 0.5 } : {};
   rig.loft(
     [
       S(0.845, 0.248, 0.18, tz, { colour: CREAM.colour, rid: 0.3 }),
@@ -301,7 +301,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       S(1.22, 0.194, 0.156, tz),
       S(1.28, 0.204, 0.152, tz),
     ],
-    28,
+    p7 ? 36 : 28,
     at('spine', 0, 0, 0),
     CREAM,
     { ...quilt, gradY: [0.84, 1.62] },
@@ -314,7 +314,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       S(1.49, 0.17, 0.112, tz, { rid: 0.1 }),
       S(1.52, 0.13, 0.095, tz, { rid: 0 }),
     ],
-    28,
+    p7 ? 36 : 28,
     at('chest', 0, 0, 0),
     CREAM,
     { ...quilt, gradY: [0.84, 1.62] },
@@ -414,7 +414,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
           S(1.7, 0.078, 0.094, -0.044),
         ]
       : [S(1.57, 0.04, 0.05, -0.06), S(1.62, 0.07, 0.085, -0.05), S(1.69, 0.078, 0.094, -0.044)],
-    14,
+    12,
     at('head', 0, 0, 0),
     SKIN,
     { capBottom: true },
@@ -466,8 +466,8 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       );
     }
     const comb: LoftSection[] = [];
-    for (let k = -5; k <= 5; k++) {
-      const s = k * 0.018;
+    for (let k = -3; k <= 3; k++) {
+      const s = k * 0.03;
       comb.push(S(s, 0.007, 0.011, 1.834 - 5.2 * s * s));
     }
     rig.loft(comb, 6, at('head', 0, 0, -0.044, -HALF_PI), BRASS);
@@ -480,7 +480,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
     // Nose.
     rig.loft(
       [S(1.605, 0.012, 0.016, -0.118), S(1.63, 0.011, 0.012, -0.124)],
-      6,
+      5,
       at('head', 0, 0, 0),
       SKIN,
     );
@@ -494,7 +494,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       S(1.58, 0.29, 0.065, 0.18),
       S(1.595, 0.272, 0.058, 0.18),
     ],
-    24,
+    20,
     at('shield', 0, 0, 0),
     STEEL,
     { pow: 6, capBottom: true, capTop: true },
@@ -506,10 +506,10 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       S(1.54, 0.232, 0.018, 0.243, { colour: OX.colour }),
       S(1.55, 0.226, 0.016, 0.243, { colour: OX.colour }),
     ],
-    24,
+    20,
     at('shield', 0, 0, 0),
     OX,
-    { pow: 6, capBottom: true, capTop: true },
+    { pow: 6 },
   );
   rig.loft(
     [
@@ -518,10 +518,10 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       S(1.54, 0.232, 0.02, 0.248, { mask: 1 }),
       S(1.55, 0.226, 0.018, 0.248, { mask: 1 }),
     ],
-    24,
+    20,
     at('shield', 0, 0, 0),
     TEAM,
-    { pow: 6, capBottom: true, capTop: true },
+    { pow: 6 },
   );
   // Brass boss and rays.
   rig.loft(
@@ -531,7 +531,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
       S(0.042, 0.05, 0.05, 0),
       S(0.058, 0.018, 0.018, 0),
     ],
-    14,
+    12,
     at('shield', 0, 1.115, 0.255, HALF_PI),
     BRASS,
     { capTop: true },
@@ -553,7 +553,7 @@ export function buildRigOrganic(team: TeamStyle, rev: number): Rig<WardenBone> {
             S(0.045, 0.045, 0.082, 0),
             S(0.055, 0.04, 0.078, 0),
           ],
-          12,
+          8,
           at('shield', sx * 0.268, 1.115 + sy * 0.465, 0.18),
           BRASS,
           { pow: 4, capBottom: true, capTop: true },

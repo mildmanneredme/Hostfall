@@ -74,4 +74,13 @@ Silhouette overlap (IoU) against the reference panels, emulated software renders
 | v3 | torso, quilted coat, harness | | | |
 | v4 | helmet comb, cheek guards, face, thumbs, shield brackets, boss rays | 0.77 | 0.78 | 0.80 |
 
-Revisions 2 to 4 exceed the 800-triangle L0 budget (v4 about 1,210). The game uses revision 1; the lab exposes all. Raising the budget, and the team colour choice, are product-owner decisions. None of this is real-device or frame-time data.
+Lofted shaping passes (the product owner called passes 1 to 4 blocky, so the method changed from boxes to smooth lofts, budget ignored):
+
+| Pass | Focus | Front | Side | Rear | Vertices / triangles |
+| --- | --- | --- | --- | --- | --- |
+| v5 | every form as a loft: coat, skirt, trousers, greaves, sleeves, head, shield | 0.77 | 0.77 | 0.81 | 2,551 / 3,820 |
+| v6 | legs and hands: knee cops, straps, boots, fingers, thumbs | 0.77 | 0.77 | 0.81 | 3,309 / 4,940 |
+| v7 | torso: quilted channels, yoke, suspenders, belt, pouch | 0.77 | 0.77 | 0.80 | 4,077 / 6,140 |
+| v8 | head and shield: helmet, brim, cheek guards, comb, brackets, rays | 0.76 | 0.75 | 0.79 | at the 4,096 vertex cap |
+
+The VAT width limit of 4,096 vertices is the binding constraint on the lofted model, not triangles. Silhouette overlap does not improve from v5 on and v8 is slightly lower; the passes change how the surface reads, not the outline. Revisions 2 to 4 exceed the 800-triangle L0 budget (v4 about 1,210). The game uses revision 1; the lab exposes all. Raising the budget, and the team colour choice, are product-owner decisions. None of this is real-device or frame-time data.
