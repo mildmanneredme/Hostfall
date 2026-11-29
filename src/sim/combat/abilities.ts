@@ -1,6 +1,7 @@
 import { CommandType } from '../commands';
 import { Phase, registerSystem, type Sim } from '../core/tick';
-import { MAX_SQUADS, ORDER_RING, type World } from '../core/world';
+import { MAX_SQUADS, type World } from '../core/world';
+import { HALT_LOCKED } from '../nav/movement';
 import { AbilityKind } from './units';
 import type { Combat } from './targeting';
 
@@ -75,7 +76,6 @@ function useAbility(
 
 /** Holds braced squads in place and expires unused volleys. Runs before movement. */
 function abilitySystem(w: World, c: Combat): void {
-  const q = w.squads;
   for (let k = 0; k < w.squadOrderLen; k++) {
     const id = w.squadOrder[k] as number;
     if (c.routed[id] === 1) {
@@ -85,14 +85,12 @@ function abilitySystem(w: World, c: Combat): void {
     }
     if (c.volleyLoaded[id] === 1 && w.tick > (c.volleyUntil[id] as number)) c.volleyLoaded[id] = 0;
     if (c.braced[id] === 1) {
-      // The same hold the damage system uses while fighting, kept up every tick and matched to
-      // whatever order is at the front, so a braced squad never moves.
-      const len = q.orderLen[id] as number;
-      const at = id * ORDER_RING + (q.orderHead[id] as number);
+      // A hold that ignores both the front order and the stance (`HALT_LOCKED`), kept up every tick,
+      // so a braced squad never moves, even in the Skirmish stance or after a stance change.
       c.mv.haltUntil[id] = w.tick + 2;
-      c.mv.haltKind[id] = len > 0 ? (q.orderKind[at] as number) : 255;
-      c.mv.haltX[id] = len > 0 ? (q.orderX[at] as number) : 0;
-      c.mv.haltZ[id] = len > 0 ? (q.orderZ[at] as number) : 0;
+      c.mv.haltKind[id] = HALT_LOCKED;
+      c.mv.haltX[id] = 0;
+      c.mv.haltZ[id] = 0;
     }
   }
 }

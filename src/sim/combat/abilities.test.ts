@@ -117,6 +117,32 @@ describe('Brace', () => {
     expect(r.sim.world.squads.centreZ[g] as number).toBeLessThan(z0 - 4 * Q);
   });
 
+  it('holds a Skirmish-stance squad too, including one switched to Skirmish after bracing', () => {
+    const r = rig();
+    const a = r.add(1, 0, 100, 100, Stance.Skirmish, 20);
+    const b = r.add(1, 0, 140, 100, Stance.Passive, 20);
+    ability(r, 1, [a, b]);
+    run(r, 5);
+    submit(r.sim, {
+      tick: r.sim.world.tick + 2,
+      playerId: 1,
+      type: CommandType.Stance,
+      squadIds: [b],
+      x: 0,
+      z: 0,
+      arg: Stance.Skirmish,
+      flags: 0,
+    });
+    run(r, 5);
+    const za = r.sim.world.squads.centreZ[a] as number;
+    const zb = r.sim.world.squads.centreZ[b] as number;
+    move(r, a, 100, 60);
+    move(r, b, 140, 60);
+    run(r, 80);
+    expect(Math.abs((r.sim.world.squads.centreZ[a] as number) - za)).toBeLessThan(2 * Q);
+    expect(Math.abs((r.sim.world.squads.centreZ[b] as number) - zb)).toBeLessThan(2 * Q);
+  });
+
   it('cuts frontal damage but not rear damage', () => {
     const lost = (braced: boolean, attackerZ: number): number => {
       const r = rig();

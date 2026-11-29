@@ -443,9 +443,13 @@ function arrived(w: World, mv: Movement, id: number): void {
   popOrder(w, id);
 }
 
+/** `haltKind` value for a hold that does not depend on the front order or the stance (Brace). */
+export const HALT_LOCKED = 254;
+
 /** True while the squad's halt still matches the order it was set under (and it is not kiting). */
 function haltHolds(w: World, mv: Movement, id: number): boolean {
   const q = w.squads;
+  if (mv.haltKind[id] === HALT_LOCKED) return true;
   if (q.stance[id] === Stance.Skirmish) return false;
   if ((q.orderLen[id] as number) === 0) return mv.haltKind[id] === 255;
   const at = id * ORDER_RING + (q.orderHead[id] as number);
