@@ -14,8 +14,13 @@ import {
  * sends once in `ready`. Runs at 10 Hz; nothing here is per soldier.
  */
 
-/** A tap this far (metres) outside a structure's footprint still picks it. */
-export const PICK_MARGIN_M = 1.5;
+/**
+ * A tap this far (CSS px) outside a structure's drawn footprint still picks it, so the touch
+ * target is at least 2 x this (44 px) even for a small structure.
+ */
+export const PICK_MARGIN_PX = 22;
+/** Projects a ground point to screen pixels, following the terrain height (height-aware). */
+export type Project = (x: number, z: number, out: { x: number; y: number }) => void;
 const MAX = 512;
 
 export interface ProductionFeed {
@@ -23,8 +28,11 @@ export interface ProductionFeed {
   setCatalog(catalog: ProductionCatalog | undefined, radii: readonly number[] | undefined): void;
   /** Call after each snapshot. */
   onSnapshot(reader: SnapshotReader, ui: UiDelta): void;
-  /** The local player's structure at a ground point, or -1. */
-  pick(x: number, z: number): number;
+  /**
+   * The local player's structure under a screen tap, or -1. Done in screen space against the
+   * height-aware projection, so a structure is hit where it is drawn, body and roof included.
+   */
+  pick(px: number, py: number, project: Project): number;
   /** The selected structure id, or -1. */
   selected(): number;
   select(id: number): void;
@@ -88,6 +96,8 @@ export function createProductionFeed(deps: ProductionDeps): ProductionFeed {
   const builds = new Int32Array(MAX);
   const xs = new Float32Array(MAX);
   const zs = new Float32Array(MAX);
+  const a = { x: 0, y: 0 };
+  const b = { x: 0, y: 0 };
   let chosen = -1;
   let lastKey = '';
 
@@ -142,17 +152,26 @@ export function createProductionFeed(deps: ProductionDeps): ProductionFeed {
       chosen = -1; // destroyed or taken
       publish(null);
     },
-    pick(x, z) {
+    pick(px, py, project) {
       const me = deps.localPlayer();
       let best = -1;
       let bestD = Infinity;
       for (let i = 0; i < count; i++) {
         if (owners[i] !== me) continue;
-        const reach = (radii[kinds[i] as number] ?? 0) + PICK_MARGIN_M;
-        const dx = x - (xs[i] as number);
-        const dz = z - (zs[i] as number);
-        const d = dx * dx + dz * dz;
-        if (d <= reach * reach && d < bestD) {
+        const x = xs[i] as number;
+        const z = zs[i] as number;
+        const r = radii[kinds[i] as number] ?? 0;
+        project(x, z, a);
+        project(x + r, z, b);
+        // The footprint's radius on screen; the body rises above the foot by about as much again.
+        const rpx = Math.hypot(b.x - a.x, b.y - a.y) + PICK_MARGIN_PX;
+        const rise = rpx;
+        // Distance from the tap to the segment foot -> top of the body (screen y grows downward).
+        const dx = px - a.x;
+        const t = Math.max(0, Math.min(1, (a.y - py) / rise));
+        const dy = py - (a.y - t * rise);
+        const d = dx * dx + dy * dy;
+        if (d <= rpx * rpx && d < bestD) {
           bestD = d;
           best = ids[i] as number;
         }

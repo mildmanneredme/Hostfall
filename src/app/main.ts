@@ -452,7 +452,8 @@ function syncOrderLines(): void {
   ordersTrackerVersion = orderTracker.version;
 }
 const intentLog: Intent[] = [];
-const pickPoint = { x: 0, z: 0 };
+const projectToScreen = (x: number, z: number, out: { x: number; y: number }): void =>
+  groundView.toScreen(x, z, out);
 input.bus.subscribe((intent) => {
   if (intentLog.length >= 200) intentLog.shift();
   intentLog.push(intent);
@@ -475,8 +476,7 @@ input.bus.subscribe((intent) => {
     if (selection.size > 0) {
       production.clear();
     } else if (intent.type === 'selectAt' && !intent.additive) {
-      orderContext.toWorld(intent.point, pickPoint);
-      const id = production.pick(pickPoint.x, pickPoint.z);
+      const id = production.pick(intent.point.x, intent.point.y, projectToScreen);
       if (id >= 0) production.select(id);
       else production.clear();
     }

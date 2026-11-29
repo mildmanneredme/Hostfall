@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { ProductionCatalog, UiDelta } from '../sim/protocol';
 import { SnapshotReader, SnapshotWriter, StructureFlag, snapshotByteLength } from '../sim/snapshot';
 import { selectedStructure } from '../ui/hud/productionState';
-import { buildStructureInfo, createProductionFeed, PICK_MARGIN_M } from './production';
+import {
+  buildStructureInfo,
+  createProductionFeed,
+  PICK_MARGIN_PX,
+  type Project,
+} from './production';
 
 const CATALOG: ProductionCatalog = {
   units: [
@@ -15,6 +20,15 @@ const CATALOG: ProductionCatalog = {
     { name: 'Muster', trains: [0, 1] },
   ],
 };
+
+// 10 px per metre; terrain rises with x, so a structure is drawn higher on screen than its flat
+// ground point (the case a flat-plane pick misses).
+const rise = (x: number): number => x * 0.5;
+const project: Project = (x, z, out) => {
+  out.x = x * 10;
+  out.y = 2000 - z * 10 - rise(x) * 10;
+};
+const screenOf = (x: number, z: number) => ({ x: x * 10, y: 2000 - z * 10 - rise(x) * 10 });
 
 const READY = StructureFlag.Complete | StructureFlag.Linked;
 
@@ -103,22 +117,42 @@ describe('production feed', () => {
     { id: 9, kind: 0, owner: 1, x: 100, z: 200 },
   ];
 
-  it('picks the local player’s structure within its footprint plus the margin, never an enemy’s', () => {
+  it('picks the local player’s structure where it is drawn, never an enemy’s', () => {
     const { feed } = rig();
     feed.onSnapshot(snapshot(recs), ui(0));
-    expect(feed.pick(100, 100)).toBe(3);
-    expect(feed.pick(100 + 5 + PICK_MARGIN_M - 0.1, 100)).toBe(3);
-    expect(feed.pick(100 + 5 + PICK_MARGIN_M + 0.5, 100)).toBe(-1);
-    expect(feed.pick(100, 200)).toBe(-1); // seat 1's structure
-    expect(feed.pick(130, 101)).toBe(7);
+    const foot = screenOf(100, 100);
+    expect(feed.pick(foot.x, foot.y, project)).toBe(3);
+    // The body and roof, well above the foot on screen, still hit.
+    expect(feed.pick(foot.x, foot.y - 40, project)).toBe(3);
+    // Just inside the footprint plus the margin (5 m is 50 px across and 25 px up the slope).
+    const reach = Math.hypot(50, 25) + PICK_MARGIN_PX;
+    expect(feed.pick(foot.x + reach - 1, foot.y, project)).toBe(3);
+    expect(feed.pick(foot.x + reach + 2, foot.y, project)).toBe(-1);
+    // The flat ground point (no terrain rise) is nowhere near the drawn structure.
+    expect(feed.pick(100 * 10, 2000 - 100 * 10, project)).toBe(-1);
+    const enemy = screenOf(100, 200);
+    expect(feed.pick(enemy.x, enemy.y, project)).toBe(-1); // seat 1's structure
+    const muster = screenOf(130, 100);
+    expect(feed.pick(muster.x, muster.y - 5, project)).toBe(7);
+  });
+
+  it('gives a small structure a touch target of at least 44 px', () => {
+    const { feed } = rig();
+    feed.onSnapshot(snapshot([{ id: 1, kind: 1, owner: 0, x: 50, z: 50 }]), ui(0));
+    feed.setCatalog(CATALOG, [5, 0]); // zero-footprint kind
+    const p = screenOf(50, 50);
+    expect(feed.pick(p.x + 21, p.y, project)).toBe(1);
+    expect(feed.pick(p.x, p.y + 21, project)).toBe(1);
   });
 
   it('picks by the seat being played', () => {
     const { feed, setMe } = rig();
     feed.onSnapshot(snapshot(recs), ui(0));
     setMe(1);
-    expect(feed.pick(100, 200)).toBe(9);
-    expect(feed.pick(100, 100)).toBe(-1);
+    const enemy = screenOf(100, 200);
+    expect(feed.pick(enemy.x, enemy.y, project)).toBe(9);
+    const mine = screenOf(100, 100);
+    expect(feed.pick(mine.x, mine.y, project)).toBe(-1);
   });
 
   it('publishes the selected structure with its queue and Flux, and clears it when it is destroyed', () => {
