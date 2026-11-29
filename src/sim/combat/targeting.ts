@@ -1,6 +1,7 @@
 import { CommandType, Stance } from '../commands';
 import { isqrt } from '../core/fixed';
 import { Phase, registerSystem, type Sim } from '../core/tick';
+import { mix } from '../core/hash';
 import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
 import { HASH_SHIFT, type HeightGrid, type Movement } from '../nav';
 import { damageSystem } from './damage';
@@ -83,6 +84,16 @@ export function createCombat(
 
 /** Registers the targeting system in the Targeting phase. */
 export function registerCombat(sim: Sim, c: Combat): void {
+  sim.hashers.push((w, h) => {
+    // Combat state that is not in the World: damage dealt, the combat halt, and pursuit.
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      h = mix(h, c.xp[id] as number);
+      h = mix(h, c.mv.haltUntil[id] as number);
+      h = mix(h, c.pursuing[id] as number);
+    }
+    return h;
+  });
   registerSystem(sim, 'targeting', Phase.Targeting, (w) => targetingSystem(w, c));
   registerSystem(sim, 'damage', Phase.Damage, (w) => damageSystem(w, c));
 }

@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { FpsCounter } from './FpsCounter';
+import { MatchResult } from './MatchResult';
 import { OverlapChooser } from './OverlapChooser';
 import { Hud } from './hud/Hud';
 import { minimapCanvas, selectedSquadInfo } from './hud/hudState';
@@ -50,6 +51,7 @@ export function mountOverlay(root: HTMLElement): () => void {
       <FpsCounter />
       <OverlapChooser />
       <Hud />
+      <MatchResult />
       <TouchControls />
     </>,
     root,

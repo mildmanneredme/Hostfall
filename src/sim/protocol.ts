@@ -12,7 +12,7 @@ export const SPEEDS = [1, 2, 4] as const;
 export interface InitMessage {
   readonly type: 'init';
   readonly seed: number;
-  readonly scenario: 'march' | 'swarm';
+  readonly scenario: 'march' | 'swarm' | 'battle';
   readonly soldiers: number;
   /** Id of a map in `data/maps` (the first map when unknown). */
   readonly mapId: string;
@@ -45,6 +45,8 @@ export interface UiDelta {
   /** Milliseconds the worker spent writing the last snapshot. */
   readonly writeMs: number;
   readonly hash: number;
+  /** Match result: -1 undecided, 0 or 1 the winning player, 2 a draw. Only the battle scenario ends. */
+  readonly winner: number;
   /** Moving average of milliseconds per profiler slot, in the order of `ready.systemNames`. */
   readonly systemMs: readonly number[];
 }
