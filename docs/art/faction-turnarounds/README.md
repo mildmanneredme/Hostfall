@@ -129,3 +129,137 @@ Use a common axle/undercarriage module, detachable roof ribs, stairs and drawbar
 Lock: Lock wheel count, canvas divisions, drawbar and rear stair before animation.
 
 Review: The roof reads as three canvas sections in side and raised views; use side for axle spacing and rear for the stair. Lock the front and rear glazing, lanterns and seal placement separately.
+
+## Launch sheets added 2026-11-29
+
+Made by the product owner to complete the 36 launch references (`launch-manifest.json` lists all 36). Same layout as above: front, right profile, rear, raised front three-quarter. They are concept references, not measured projections: lock rig, props and footprint in a blockout, and leave an inconsistent panel out of a multi-image Hyper3D job.
+
+## Halden Compact / Fusilier
+[halden-fusilier.png](./halden-fusilier.png) (1536 × 1024)
+
+Review: Lock the stock and bayonet silhouette using the front and raised panels. Make the weapon a separate game prop.
+
+## Halden Compact / Outrider
+[halden-outrider.png](./halden-outrider.png) (1536 × 1024)
+
+Review: Use the side profile for mount proportions and saddle location. Separate the rider rig, tack and mount.
+
+## Halden Compact / Field Battery Gun
+[halden-field-battery.png](./halden-field-battery.png) (1536 × 1024)
+
+Review: Lock two wheels, one stylized barrel, and the trail length in blockout. Crew reuses existing uniforms.
+
+## Halden Compact / Bulwark
+[halden-bulwark.png](./halden-bulwark.png) (1536 × 1024)
+
+Review: Use the side view to lock forward overhang and joint clearance. Keep two legs and one separate ram housing.
+
+## Halden Compact / Ensign
+[halden-ensign.png](./halden-ensign.png) (1536 × 1024)
+
+Review: Lock the standard on the same anatomical side; keep it separate from the officer rig.
+
+## Halden Compact / Bastion
+[halden-bastion.png](./halden-bastion.png) (1536 × 1024)
+
+Review: Use front for the gate and raised view for the four-tower footprint. Verify wagon clearance against the Convoy.
+
+## Halden Compact / Muster Yard
+[halden-muster-yard.png](./halden-muster-yard.png) (1536 × 1024)
+
+Review: Use the raised view for the layout; keep three shelters and lock repeatable stall spacing in blockout.
+
+## Halden Compact / Stables
+[halden-stables.png](./halden-stables.png) (1536 × 1024)
+
+Review: Use the raised view to lock the paddock on one side of the footprint; use front view for the three stalls.
+
+## Halden Compact / Gun Foundry
+[halden-gun-foundry.png](./halden-gun-foundry.png) (1536 × 1024)
+
+Review: Lock twin rear chimneys and the front crane; use the raised view for the roof joins.
+
+## Halden Compact / Watchtower
+[halden-watchtower.png](./halden-watchtower.png) (1536 × 1024)
+
+Review: Use front for the doorway and raised for post positions; make stairs or ladder a fixed blockout decision.
+
+## Halden Compact / Signal Mast
+[halden-signal-mast.png](./halden-signal-mast.png) (1536 × 1024)
+
+Review: Use front for the two crossarms and raised for the braces. Keep signals separate if articulated.
+
+## Halden Compact / Trench Segment
+[halden-trench.png](./halden-trench.png) (1536 × 1024)
+
+Review: Lock a below-grade slot with open ends at the terrain seam; match adjoining segments. The final terrain cut can stay procedural.
+
+## Halden Compact / Stake Barrier
+[halden-stakes.png](./halden-stakes.png) (1536 × 1024)
+
+Review: Keep four stakes, one bar and two support feet; point all four in the same direction in blockout.
+
+## Skein / Spitter
+[skein-spitter.png](./skein-spitter.png) (1536 × 1024)
+
+Review: Use the high profile fluid bladders and front nozzle to distinguish it from the Threadling. Lock three locomotor pairs in blockout.
+
+## Skein / Burrower
+[skein-burrower.png](./skein-burrower.png) (1536 × 1024)
+
+Review: Profile is the plate and wedge guide, not a joint count. Keep a pair of digging claws distinct from two pairs of locomotor limbs.
+
+## Skein / Knot
+[skein-knot.png](./skein-knot.png) (1536 × 1024)
+
+Review: Use the raised view to organize the root bundle and lock three load-bearing leg pairs.
+
+## Skein / Loom
+[skein-loom.png](./skein-loom.png) (1536 × 1024)
+
+Review: Use raised view and blockout to lock four root feet; retain negative space under the torso at Battle zoom.
+
+## Skein / Driftspore
+[skein-driftspore.png](./skein-driftspore.png) (1536 × 1024)
+
+Review: Separate the three lower filaments if animated; use front for the matched pores and side for the mantle shape.
+
+## Skein / Thornbed
+[skein-thornbed.png](./skein-thornbed.png) (1536 × 1024)
+
+Review: Front sets gland facing. Lock the five spines and fixed footprint rather than inferring attachments from the back view.
+
+## Skein / Deepwell
+[skein-deepwell.png](./skein-deepwell.png) (1536 × 1024)
+
+Review: Use raised view as footprint master. Lock the basin depth and three growth bands consistently.
+
+## Kilnborn / Cinder
+[kilnborn-cinder.png](./kilnborn-cinder.png) (1536 × 1024)
+
+Review: Lock the two side fins and one dorsal fin. Use rear for the vent and front for the Core inset.
+
+## Kilnborn / Arbalest
+[kilnborn-arbalest.png](./kilnborn-arbalest.png) (1536 × 1024)
+
+Review: Use front for the fixed lance socket. It is hidden in the shown profile; keep the lance as a separate prop.
+
+## Kilnborn / Crucible
+[kilnborn-crucible.png](./kilnborn-crucible.png) (1536 × 1024)
+
+Review: Use raised view to fix four feet; keep kiln vessel and tilt hinge separate for brace.
+
+## Kilnborn / Emberwake
+[kilnborn-emberwake.png](./kilnborn-emberwake.png) (1536 × 1024)
+
+Review: Use profile for neutral stance and rear for exhaust. Lock four limb pivots and two fins.
+
+## Kilnborn / Core
+[kilnborn-core.png](./kilnborn-core.png) (1536 × 1024)
+
+Review: Use front and rear for the cage and keyed notch. Profile establishes thickness.
+
+## Shared / Wellspring
+[shared-wellspring.png](./shared-wellspring.png) (1536 × 1024)
+
+Review: Use raised view for the oval footprint and fix the three crystal anchors rather than changing them by view.

@@ -8,9 +8,10 @@ pages read on 2026-11-29 (links at the end).
 
 ## 1. Recommendation in short
 
-1. **Fix the input before the output.** Only 10 of the 36 launch models (13 of 39 with the Courts) have a reference sheet. Every
-   other model first gets a four-panel sheet in the same style (front, side, rear, raised), approved by
-   the product owner. Hyper3D is only as good as its input, and the sheets are the art direction.
+1. **Fix the input before the output.** Done 2026-11-29: the product owner made the 26 missing sheets,
+   so all 36 launch models have a four-panel sheet (front, right profile, rear, raised) in
+   `docs/art/faction-turnarounds/`, listed in `launch-manifest.json`. Hyper3D is only as good as its
+   input, and the sheets are the art direction.
 2. **Feed Hyper3D the sheet as labelled views, not the whole sheet.** Crop the four panels and send
    them as a multi-image job (front, side, rear, raised), with a short text prompt naming materials and
    the pose.
@@ -50,49 +51,49 @@ tool rigs. "Parts" are rigid pieces modelled or split separately so they can be 
 | Asset | Kind | Sheet | Budget | Rig | Parts / notes |
 | --- | --- | --- | --- | --- | --- |
 | Warden | Unit | yes | 800 | humanoid | shield (back carry and brace sockets) |
-| Fusilier | Unit | no | 800 | humanoid | rifle with bayonet |
-| Outrider | Unit | no | 800 total | rider humanoid + original mount | the mount is our own design; needs a sheet first |
+| Fusilier | Unit | yes | 800 | humanoid | rifle with bayonet |
+| Outrider | Unit | yes | 800 total | rider humanoid + horse | rider, tack and mount are separate parts |
 | Sapper | Unit | yes | 800 | humanoid | square pack, tools as props |
-| Field Battery gun | Unit | no | 800 | wheels, barrel recoil | crew of 2 to 3 reuse Fusilier or Sapper body |
-| Bulwark | Unit, Massive | no | 2,500 | walker (two legs) | |
-| Ensign | Unit | no | 800 | humanoid | carries the squad standard pole |
+| Field Battery gun | Unit | yes | 800 | wheels, barrel recoil | crew of 2 to 3 reuse Fusilier or Sapper body |
+| Bulwark | Unit, Massive | yes | 2,500 | walker (two legs) | |
+| Ensign | Unit | yes | 800 | humanoid | carries the squad standard pole |
 | Convoy wagon | Unit | yes | 800 | 4 wheel pivots | cyan cargo as a removable module; tow point front |
-| Bastion | Structure, Anchor | no | 3,000 | none | |
-| Muster Yard | Structure | no | 3,000 | none | |
-| Stables | Structure | no | 3,000 | none | |
-| Gun Foundry | Structure | no | 3,000 | none | |
+| Bastion | Structure, Anchor | yes | 3,000 | none | |
+| Muster Yard | Structure | yes | 3,000 | none | |
+| Stables | Structure | yes | 3,000 | none | |
+| Gun Foundry | Structure | yes | 3,000 | none | |
 | Depot | Structure | yes | 3,000 | none | wagon gate must clear the wagon; linked indicator separate |
-| Watchtower | Structure | no | 3,000 | none | |
-| Signal Mast | Structure | no | 3,000 | none | |
-| Trench, stakes | Fieldworks | no | 1,200 each | none | trench may stay procedural (it follows terrain) |
+| Watchtower | Structure | yes | 3,000 | none | |
+| Signal Mast | Structure | yes | 3,000 | none | |
+| Trench, stakes | Fieldworks | yes | 1,200 each | none | trench may stay procedural (it follows terrain) |
 
 ### Skein (M10)
 
 | Asset | Kind | Sheet | Budget | Rig | Parts / notes |
 | --- | --- | --- | --- | --- | --- |
 | Threadling | Unit (48 per squad) | yes | 800, aim for 400 | six legs | squad of 48: the cheapest mesh in the game |
-| Spitter | Unit | no | 800 | six legs, or Threadling variant | |
+| Spitter | Unit | yes | 800 | six legs | its own body: fluid bladders and a front nozzle |
 | Weaver | Unit | yes | 800 | four legs + two arms | three glands above the silhouette |
-| Burrower | Unit | no | 800 | segmented body | |
-| Knot | Unit, merged | no | 800 | heavy six legs | Plated, not Massive, so the 800 cap applies |
-| Loom | Unit, Massive | no | 2,500 | colossus | |
-| Driftspore | Unit, flying | no | 800 | float bob, no legs | |
+| Burrower | Unit | yes | 800 | segmented body | |
+| Knot | Unit, merged | yes | 800 | heavy six legs | Plated, not Massive, so the 800 cap applies |
+| Loom | Unit, Massive | yes | 2,500 | colossus | |
+| Driftspore | Unit, flying | yes | 800 | float bob, no legs | |
 | Heartknot | Structure, Anchor | yes | 3,000 | pulse (shader) | oval footprint, three ribs |
-| Thornbed | Structure | no | 3,000 | none | |
-| Deepwell | Structure | no | 3,000 | none | |
+| Thornbed | Structure | yes | 3,000 | none | |
+| Deepwell | Structure | yes | 3,000 | none | |
 
 ### Kilnborn (M11)
 
 | Asset | Kind | Sheet | Budget | Rig | Parts / notes |
 | --- | --- | --- | --- | --- | --- |
-| Cinder | Unit, drone | no | 800 | hover | |
+| Cinder | Unit, drone | yes | 800 | hover | |
 | Kilnguard | Unit, Massive armour | yes | 2,500 | headless humanoid | segmented plates across joints |
-| Arbalest | Unit | no | 800 | construct biped or quadruped | lance |
+| Arbalest | Unit | yes | 800 | construct biped or quadruped | lance |
 | Glazier | Unit | yes | 800 | four legs + two clamps | Core socket |
-| Crucible | Unit, Massive | no | 2,500 | siege walker | brace pose |
-| Emberwake | Unit | no | 800 | fast walker | |
+| Crucible | Unit, Massive | yes | 2,500 | siege walker | brace pose |
+| Emberwake | Unit | yes | 800 | fast walker | |
 | Walking Foundry | Unit, Anchor, Massive | yes (deployed only) | 2,500 | six legs | packed form not designed yet: a second sheet or a rig pose |
-| Core | Pickup prop | no | 200 | none | left on the ground for 60 s |
+| Core | Pickup prop | yes | 200 | none | left on the ground for 60 s |
 
 ### Vagrant Courts (post-launch proposal)
 
@@ -107,21 +108,21 @@ tool rigs. "Parts" are rigid pieces modelled or split separately so they can be 
 
 | Asset | Plan |
 | --- | --- |
-| Wellspring | Hyper3D, 3,000 triangles, needs a sheet; it is in every match |
+| Wellspring | Hyper3D, 3,000 triangles; sheet added 2026-11-29; it is in every match |
 | Squad standards, banners | stay procedural (they sway as cloth; one draw call) |
 | Trees, rocks, grass | stay procedural (`src/render/decor`); optionally 2 or 3 Hyper3D rocks later |
 | Shells, projectiles, effects | stay procedural |
 
 **Totals for the three launch factions:** 22 units, 12 structures and fieldworks, 2 props/shared = 36
 models (35 if the trench stays procedural), plus the Foundry's packed state and 3 Courts. **10 launch
-models have sheets; 26 need one.**
+models had sheets; the other 26 were added on 2026-11-29, so all 36 now have one.**
 
 ## 3. Input per asset
 
 | Situation | Input to Hyper3D | Why |
 | --- | --- | --- |
-| Has a sheet (13) | The four panels cropped to separate images, labelled with `image_label` (API) or uploaded in order (web): front `F`, side `R` or `L` (whichever the sheet shows), rear `B`, raised three-quarter `?`. Front image first, because Hyper3D uses the first image for materials. Plus a prompt (below). | Multi-view fixes the backside, which a single image has to guess. The Warden was made this way, and its shape was close. |
-| No sheet yet (26) | First make a sheet in the same four-panel style; then as above. | Text-to-3D alone drifts from the art direction and is hard to review. A sheet is cheap to redo; a 3D redo is not. |
+| Every launch model (36) | The four panels cropped to separate images, labelled with `image_label` (API) or uploaded in order (web): front `F`, side `R` or `L` (whichever the sheet shows), rear `B`, raised three-quarter `?`. Front image first, because Hyper3D uses the first image for materials. Plus a prompt (below). | Multi-view fixes the backside, which a single image has to guess. The Warden was made this way, and its shape was close. |
+| Sheet with a title banner or text (the trench) | Crop the panels inside the frame so no lettering reaches Hyper3D. | Text in an input image turns into geometry or texture. |
 | Conflicting panels | Use the panel the sheet README names as the master (for example the Warden's rear shield) as the first image if it carries the material; otherwise front. Drop a panel that contradicts the master rather than sending both. | Hyper3D fuses views; contradictions become lumps. |
 | Big structures | Front and raised panels matter most; add a top view crop if the footprint is unclear (Heartknot). Set a bounding box (`bbox_condition`) to the gameplay footprint. | Keeps the footprint the sim expects. |
 
@@ -238,7 +239,7 @@ Within each batch, assets with sheets go first so generation and sheet-making ov
 | --- | --- |
 | Generations | 39 models x about 1.2 runs (redos) = about 47 runs x 0.5 credit = about 24 credits. If half need a second variant, about 35. Worst case with Extreme High everywhere, about 75. |
 | Money | Covered by Creator over one to two months ($30 to $60), or $120 for one Business month. No extra direct credits expected. |
-| Product owner's time, sheets | 26 new sheets; at about 10 minutes each including redos, about 4.5 hours, the biggest single cost. |
+| Product owner's time, sheets | Done: 26 new sheets made on 2026-11-29. |
 | Product owner's time, generation | Option 1 about 5 to 6 hours; Option 2 about 30 minutes to set up. |
 | Product owner's time, approvals | about 2 minutes per asset in the unit lab, about 1.5 hours total. |
 | Build threads | Batch A: 2 to 3 PRs (tool, Warden, Depot plus Convoy), a few days. Each later asset: about one PR per 3 to 4 assets, mostly config and QA. |
@@ -249,8 +250,7 @@ Within each batch, assets with sheets go first so generation and sheet-making ov
    Units keep the docs/06 caps: 2,500 only for Massive units (Bulwark, Loom, Crucible, Kilnguard,
    Foundry); everything else, including the Field Battery and Knot, stays at 800 unless a separate
    budget change is approved.
-2. **Make the missing sheets** (26) the same way the first 13 were made, or approve sheets the
-   art thread drafts. Approve each sheet before it goes to Hyper3D.
+2. ~~Make the missing sheets~~ Done 2026-11-29 (26 new, 36 in total).
 3. **Run batch A by hand** on Creator: Warden (textured, T-pose), Depot, Convoy wagon, with the crops
    and prompts we prepare; drop the GLBs in the project files. Also one Smart Low-Poly trial of the
    Warden.
