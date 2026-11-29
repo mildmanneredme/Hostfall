@@ -136,3 +136,35 @@ Still not right:
 - Still a static A-pose mesh in a standard material; no frame-time or device data (emulated screenshots).
 
 ![Version 12 (top) and version 13 (bottom): front, side, rear, raised](lofi-clean-compare.png)
+
+
+## Three cleanup cycles (lab versions 14, 15 and 16)
+
+The product owner asked for three more cleanup passes, starting with the shield on the back. Each is its
+own lab version so they can be compared (`/unit-lab/?v=14`, `15`, `16`; 16 is the default). All are 795
+triangles or fewer, static and lab only. Screenshots: `docs/perf/art/warden/cleanup-compare.png`.
+
+Common options (see `tools/warden-bake/README.md` for the command): `--flags Regularize,Prune --sliver 8
+--viewpow 6 --smooth 3 --deshade 1 --aogamma 0.5 --highlights 0.9 --crease 40 --webp 1 --aosize 512`.
+
+| Version | Target | What changed | Triangles, GLB |
+| --- | --- | --- | --- |
+| 14, cycle 1 | The shield on the back | The decimated, fused shield is replaced by a built part: a bevelled box fitted to the shield's extents in the Hyper3D mesh (18 triangles, `--shield box`, bevel 2.5 cm). Frame, centre bar, boss, rivets and the sun emblem come from the bake. Every triangle that touched the shield is dropped from the body, and the 90 triangles it used to cost go to the body (680). Tex density 360 per metre. | 794, 537 KB |
+| 15, cycle 2 | Pale streaks on hem, boots and inner faces; boots and soles | Surfaces no sheet view reaches used to get one flat grey, which showed as pale streaks. They now take the colour of their nearest seen neighbours, grown across the mesh (`--fill 1`). Feet get their own budget like hands (`foot:52`, bones `*Foot*`, `*ToeBase*`, 2 cm overlap), so boots read as boots with soles. | 795, 536 KB |
+| 16, cycle 3 | Smear on slanted surfaces, soft detail | Sheet pixels seen at a grazing angle are stretched over the surface; projection now needs `cos >= 0.35` (`--mincos 0.35`) and `--fill` covers the rest. Texel density rises to 440 per metre (1275 x 1286 atlas). | 795, 631 KB |
+
+Budgets: v14 body 678, shield 18, hands 2 x 49; v15 and v16 body 580, shield 18, hands 2 x 47, feet 52 + 51.
+
+Still not right:
+- Finger tips end in points; fists are otherwise fine.
+- The coat hem is thin cloth and still ragged at its lower edge, and the body has only about 580 triangles
+  for coat, legs and head. The head and face are faceted.
+- Texels at silhouette edges can still pick up a neighbouring surface (outermost-hit ray bake).
+- The built shield is a plain bevelled plate: its frame and boss are only in the normal map, so the
+  silhouette from the side shows no raised rim.
+- The no-flag defaults of `lofi.mjs` are close to, but not exactly, what built version 12: the mirror and
+  grey-fallback thresholds in the colour projection changed (`best < 0.23` instead of `wsum < 0.05`, and
+  `wsum < 1e-6` instead of `wsum < 0.02`). The committed v12 GLB is unchanged.
+- Static A-pose mesh in a standard glTF material; no frame-time or device data (emulated screenshots).
+
+![Version 13 above, version 16 below: front, side, rear, raised](cleanup-compare.png)

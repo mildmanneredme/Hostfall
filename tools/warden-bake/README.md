@@ -39,3 +39,21 @@ node lofi.mjs --hi hyper3d.glb --sheet ../../docs/art/faction-turnarounds/halden
   --split body:590,shield:100,hand:50 --deshade 1 --aogamma 0.5 --highlights 0.9
 cp out/warden-lofi.glb ../../src/devtools/assets/warden-lofi-clean.glb
 ```
+
+Cleanup cycles (lab versions 14 to 16) add four options. Common flags: `--flags Regularize,Prune --sliver 8
+--viewpow 6 --smooth 3 --deshade 1 --aogamma 0.5 --highlights 0.9 --crease 40 --webp 1 --aosize 512`.
+
+| Version | Extra flags |
+| --- | --- |
+| 14 | `--tpu 360 --split body:680,shield:0,hand:50 --shield box` |
+| 15 | `--tpu 360 --split body:585,shield:0,hand:48,foot:52 --shield box --fill 1` |
+| 16 | `--tpu 440 --split body:585,shield:0,hand:48,foot:52 --shield box --fill 1 --mincos 0.35` |
+
+- `--shield box` builds the shield as a bevelled box (`--bevel`, default 0.025 m) fitted to the shield
+  vertices' extents instead of decimating them; its relief is baked.
+- `--split ...,foot:N` also gives each foot its own budget.
+- `--fill 1` grows the colour of seen surfaces into the ones no sheet view reaches.
+- `--mincos` is the smallest view cosine at which the sheet is sampled (default 0.14).
+
+The defaults of `lofi.mjs` still give almost, but not exactly, the version 12 colour: the mirror and
+fallback thresholds changed when `--viewpow` was added. The committed v12 GLB is unchanged.

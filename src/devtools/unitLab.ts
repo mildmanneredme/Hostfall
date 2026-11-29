@@ -38,6 +38,9 @@ import { WARDEN_REVISIONS } from '../render/units/procedural/wardenRev';
 import hyper3dUrl from './assets/hyper3d-warden-lab.glb?url';
 import lofiUrl from './assets/warden-lofi.glb?url';
 import lofiCleanUrl from './assets/warden-lofi-clean.glb?url';
+import lofiC1Url from './assets/warden-lofi-c1.glb?url';
+import lofiC2Url from './assets/warden-lofi-c2.glb?url';
+import lofiC3Url from './assets/warden-lofi-c3.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -61,15 +64,68 @@ type View = (typeof VIEWS)[number];
 const CLIP_NAMES = ['idle', 'walk', 'attack', 'die'] as const;
 const CROWDS = [1, 100, 1000, 5000, 10000];
 
-/** Version slot after the procedural revisions: the Hyper3D mesh Robert generated, shown static. */
 const BAKED_REV = WARDEN_REVISIONS;
 const HYPER3D_REV = WARDEN_REVISIONS + 1;
-/** The low-fi Warden: the Hyper3D mesh decimated to the game budget with its detail baked on. */
-const LOFI_REV = WARDEN_REVISIONS + 2;
-/** The cleaner low-fi: own budgets for hands and shield, hard edges, de-shaded colour, WebP maps. */
-const CLEAN_REV = WARDEN_REVISIONS + 3;
-const isExternal = (rev: number): boolean =>
-  rev === HYPER3D_REV || rev === LOFI_REV || rev === CLEAN_REV;
+
+/** Static GLB versions after the procedural revisions: the Hyper3D mesh and the low-fi cleanups. */
+interface ExternalVersion {
+  rev: number;
+  url: string;
+  /** Version button label. */
+  label: string;
+  /** Pane tag. */
+  tag: string;
+  /** The file carries its own normals and maps (the Hyper3D mesh is untextured and re-lit here). */
+  baked: boolean;
+}
+const EXTERNALS: ExternalVersion[] = [
+  {
+    rev: HYPER3D_REV,
+    url: hyper3dUrl,
+    label: 'Hyper3D (AI mesh, untextured)',
+    tag: 'Hyper3D mesh (static, 35k triangles)',
+    baked: false,
+  },
+  {
+    rev: WARDEN_REVISIONS + 2,
+    url: lofiUrl,
+    label: 'Low-fi from Hyper3D (800 tris, baked)',
+    tag: 'Low-fi from Hyper3D (static, baked)',
+    baked: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 3,
+    url: lofiCleanUrl,
+    label: 'Low-fi cleaner (784 tris)',
+    tag: 'Low-fi cleaner (static, baked)',
+    baked: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 4,
+    url: lofiC1Url,
+    label: 'Cleanup 1: built shield (794 tris)',
+    tag: 'Cleanup 1: built shield (static, baked)',
+    baked: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 5,
+    url: lofiC2Url,
+    label: 'Cleanup 2: no streaks, boots (795 tris)',
+    tag: 'Cleanup 2: no streaks, own boots (static, baked)',
+    baked: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 6,
+    url: lofiC3Url,
+    label: 'Cleanup 3: sharper colour (795 tris)',
+    tag: 'Cleanup 3: sharper colour (static, baked)',
+    baked: true,
+  },
+];
+const externalOf = (rev: number): ExternalVersion | undefined =>
+  EXTERNALS.find((e) => e.rev === rev);
+const isExternal = (rev: number): boolean => externalOf(rev) !== undefined;
+const LAST_REV = EXTERNALS[EXTERNALS.length - 1]!.rev;
 
 const state = {
   view: (VIEWS as readonly string[]).includes(params.get('view') ?? '')
@@ -78,7 +134,7 @@ const state = {
   clip: Math.max(0, CLIP_NAMES.indexOf((params.get('clip') ?? 'idle') as 'idle')),
   stance: (params.get('stance') === 'brace' ? 'brace' : 'carry') as Stance,
   lod: (params.get('lod') === '1' ? 1 : 0) as 0 | 1,
-  rev: Math.min(CLEAN_REV, Math.max(0, Number(params.get('v') ?? CLEAN_REV) || 0)),
+  rev: Math.min(LAST_REV, Math.max(0, Number(params.get('v') ?? LAST_REV) || 0)),
   paused: params.get('pause') === '1',
   pausedT: 1,
   team: (params.get('team') === 'readable' ? 'readable' : 'sheet') as TeamStyle,
@@ -146,11 +202,10 @@ let external: Group | null = null;
 let hyper3dToken = 0;
 async function showExternal(rev: number): Promise<void> {
   const token = ++hyper3dToken;
-  const lofi = rev === LOFI_REV || rev === CLEAN_REV;
+  const ext = externalOf(rev)!;
+  const lofi = ext.baked;
   const [{ GLTFLoader }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js')]);
-  const gltf = await new GLTFLoader().loadAsync(
-    rev === CLEAN_REV ? lofiCleanUrl : lofi ? lofiUrl : hyper3dUrl,
-  );
+  const gltf = await new GLTFLoader().loadAsync(ext.url);
   if (state.rev !== rev || token !== hyper3dToken) return;
   const group = new Group();
   const lights = new Group();
@@ -190,20 +245,10 @@ async function showExternal(rev: number): Promise<void> {
   instances = 1;
 }
 
-const PANE_TAG = [
-  'Procedural game asset (live)',
-  'Hyper3D mesh (static, 35k triangles)',
-  'Low-fi from Hyper3D (static, baked)',
-  'Low-fi cleaner (static, baked)',
-];
 function build(): void {
   hyper3dToken++;
   const tag = document.getElementById('paneTag');
-  if (tag)
-    tag.textContent =
-      PANE_TAG[
-        state.rev === HYPER3D_REV ? 1 : state.rev === LOFI_REV ? 2 : state.rev === CLEAN_REV ? 3 : 0
-      ] ?? PANE_TAG[0]!;
+  if (tag) tag.textContent = externalOf(state.rev)?.tag ?? 'Procedural game asset (live)';
   if (external) {
     scene.remove(external);
     external.traverse((o) => {
@@ -374,7 +419,7 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  Array.from({ length: CLEAN_REV + 1 }, (_, i) => ({
+  Array.from({ length: LAST_REV + 1 }, (_, i) => ({
     text:
       i === 0
         ? 'v0 first cut'
@@ -382,13 +427,7 @@ choice(
           ? 'v9 game mesh + baked detail'
           : i === BAKED_REV
             ? 'v10 baked from Hyper3D'
-            : i === HYPER3D_REV
-              ? 'Hyper3D (AI mesh, untextured)'
-              : i === LOFI_REV
-                ? 'Low-fi from Hyper3D (800 tris, baked)'
-                : i === CLEAN_REV
-                  ? 'Low-fi cleaner (784 tris, baked)'
-                  : `v${i}`,
+            : (externalOf(i)?.label ?? `v${i}`),
     value: i,
   })),
   () => state.rev,
