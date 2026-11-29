@@ -2,6 +2,7 @@ import { MAPS } from '../../data/maps';
 import type { Difficulty } from '../ai';
 import { createSim, simHash, stepSim } from '../core';
 import { MatchResult } from '../economy';
+import { createSquad, destroySquad } from '../core/world';
 import { buildNavGrid } from '../nav/grid';
 import { createMovement, registerMovement } from '../nav/movement';
 import { setupSandbox } from '../scenarios/sandbox';
@@ -22,6 +23,12 @@ export interface MatchOptions {
   readonly maxTicks: number;
   readonly soldiers?: number;
   readonly mapId?: string;
+  /**
+   * Squad ids are shifted up by this many before the seats are set up (squads are made and
+   * destroyed first). Matches do not use the seed, so this is the perturbation fairness checks
+   * use: it changes which ids each seat gets without changing the rules.
+   */
+  readonly idShift?: number;
 }
 
 export interface MatchReport {
@@ -43,6 +50,21 @@ export function runMatch(options: MatchOptions): MatchReport {
   const sim = createSim({ seed: options.seed, mapX: size * 256, mapZ: size * 256 });
   const mv = createMovement(buildNavGrid(map), MAX_SOLDIERS);
   registerMovement(sim, mv);
+  const shift = options.idShift ?? 0;
+  for (let k = 0; k < shift; k++) {
+    const id = createSquad(sim.world, {
+      owner: 0,
+      unitType: 0,
+      count: 1,
+      hp: 1,
+      x: 0,
+      z: 0,
+      facing: 0,
+      formation: 0,
+      stance: 0,
+    });
+    if (id >= 0) destroySquad(sim.world, id);
+  }
   const info = setupSandbox(sim, mv, map, options.soldiers ?? 2000, [
     { seat: 0, difficulty: options.p1 },
     { seat: 1, difficulty: options.p2 },
