@@ -1,7 +1,7 @@
 import { addSoldiers, MAX_SQUADS, MAX_STRUCTURES, type World } from '../core/world';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import { MAX_PLAYERS } from '../commands';
-import { AMMO_TICKS, FLUX_SCALE, isComplete, type Economy } from './economy';
+import { AMMO_TICKS, FLUX_SCALE, isComplete, squadCp, type Economy } from './economy';
 
 /**
  * Supply (docs/02, Halden Compact mechanic 1). Structures with a supply radius project it once
@@ -101,8 +101,12 @@ function supplySystem(w: World, e: Economy, halfRate: Uint8Array | null): void {
   }
 
   // Reinforcement: a squad in supply wins back a soldier now and then, for its share of the cost.
+  // The scan starts at a rotating offset so the per-tick cap does not always favour the same squads.
   let added = 0;
-  for (let k = 0; k < w.squadOrderLen && added < MAX_REINFORCE_PER_TICK; k++) {
+  const len = w.squadOrderLen;
+  const start = len > 0 ? w.tick % len : 0;
+  for (let step = 0; step < len && added < MAX_REINFORCE_PER_TICK; step++) {
+    const k = start + step < len ? start + step : start + step - len;
     const id = w.squadOrder[k] as number;
     if (e.supplied[id] === 0 || (w.tick + id) % REINFORCE_TICKS !== 0) continue;
     const o = q.owner[id] as number;
@@ -110,6 +114,9 @@ function supplySystem(w: World, e: Economy, halfRate: Uint8Array | null): void {
     const full = e.unitSquad[ut] as number;
     const count = q.count[id] as number;
     if (count === 0 || count >= full) continue;
+    // A reinforcement is bound by the Command Point cap like any other soldier.
+    const extraCp = squadCp(e, ut, count + 1) - squadCp(e, ut, count);
+    if ((e.cpUsed[o] as number) + extraCp > (e.cpCap[o] as number)) continue;
     const price = Math.trunc(((e.unitCost[ut] as number) * FLUX_SCALE) / full);
     if ((e.flux[o] as number) < price) continue;
     const got = addSoldiers(
@@ -122,6 +129,7 @@ function supplySystem(w: World, e: Economy, halfRate: Uint8Array | null): void {
     );
     if (got > 0) {
       e.flux[o] = (e.flux[o] as number) - price;
+      e.cpUsed[o] = (e.cpUsed[o] as number) + extraCp;
       added++;
     }
   }

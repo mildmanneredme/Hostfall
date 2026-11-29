@@ -35,6 +35,8 @@ function rig() {
   registerEconomy(sim, econ);
   registerSupply(sim, econ, combat.halfRate);
   seatPlayers(sim, econ, seats);
+  econ.cpCap[0] = 200;
+  econ.cpCap[1] = 200;
   const w = sim.world;
   const bastion = (p: number): number => {
     for (let i = 0; i < w.structures.alive.length; i++)
@@ -116,6 +118,20 @@ describe('reinforcement', () => {
     expect(w.squads.count[id]).toBe(full);
     expect(fluxOf(econ, 0)).toBeLessThan(flux + 40); // paid for three, earned a little
     expect(checkWorld(w)).toBeNull();
+  });
+});
+
+describe('reinforcement and the Command Point cap', () => {
+  it('does not reinforce past the cap', () => {
+    const { sim, econ, w, squadOf } = rig();
+    const id = squadOf(0);
+    grantFlux(econ, 0, 500);
+    const first = w.squads.first[id] as number;
+    for (let k = 0; k < 3; k++) killSoldier(w, first);
+    run(sim, 1); // the economy pass recomputes cpUsed
+    econ.cpCap[0] = econ.cpUsed[0] as number; // exactly full
+    run(sim, 20 * 4);
+    expect(econ.cpUsed[0]).toBeLessThanOrEqual(econ.cpCap[0] as number);
   });
 });
 
