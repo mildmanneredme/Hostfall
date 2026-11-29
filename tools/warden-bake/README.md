@@ -15,3 +15,17 @@ node bake.mjs --low low.json --unwrap unwrap.json --aligned aligned.json --hi hy
 
 `FIT` is the bounding boxes of the game mesh's torso, head and shield (`export-low.mjs` writes the data;
 the boxes used are in `docs/perf/art/warden/hyper3d.md`). The full Hyper3D export is not in the repo.
+
+## Low-fi Warden (lab version 12)
+
+`lofi.mjs` builds the static low-fi mesh straight from the Hyper3D export in one run. It does not use the
+game mesh, `export-low.mjs`, `unwrap.mjs` or `align-hi.mjs`:
+
+```
+node lofi.mjs --hi hyper3d.glb --sheet ../../docs/art/faction-turnarounds/halden-wardens.png --out out/ \
+  --flags Regularize,Prune --sliver 8 --tpu 360
+cp out/warden-lofi.glb ../../src/devtools/assets/
+```
+
+Defaults: 800 triangle target, 6 cm cage, 10 cm reach, colour exposure 1.25. See
+`docs/perf/art/warden/hyper3d.md` for what it does and where it falls short.
