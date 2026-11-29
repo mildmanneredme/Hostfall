@@ -37,6 +37,7 @@ import {
   mountOverlay,
   overlapChooser,
   economyState,
+  squadAbilities,
   simStats,
 } from '../ui';
 import { createHudFeed } from './hudFeed';
@@ -137,6 +138,7 @@ bridge.onSnapshot((reader, ui) => {
     winner: ui.winner,
   };
   economyState.value = { flux: ui.flux, cpUsed: ui.cpUsed, cpCap: ui.cpCap };
+  squadAbilities.value = ui.squadAbility;
   tickMs = 100 / ui.speed;
   if (feedHeld && !stepWaiter) return;
   const now = performance.now();

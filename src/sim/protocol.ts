@@ -61,6 +61,11 @@ export interface UiDelta {
    * renderer's slot, which units share; input needs the true kind. Empty in every other scenario.
    */
   readonly squadKinds: readonly number[];
+  /**
+   * Sandbox scenario only: flat (squad id, {@link AbilityBit} flags) pairs for squads with any
+   * ability state to show. Empty in every other scenario.
+   */
+  readonly squadAbility: readonly number[];
   /** Moving average of milliseconds per profiler slot, in the order of `ready.systemNames`. */
   readonly systemMs: readonly number[];
 }

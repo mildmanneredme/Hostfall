@@ -461,3 +461,6 @@ export class SnapshotReader {
     return SNAPSHOT_HEADER_BYTES + i * SOLDIER_BYTES;
   }
 }
+
+/** Bits of a `UiDelta.squadAbility` entry: what ability state a squad shows (Brace, Deploy, Volley). */
+export const AbilityBit = { Braced: 1, Packed: 2, VolleyLoaded: 4, VolleyReady: 8 } as const;

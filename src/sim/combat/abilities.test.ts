@@ -7,7 +7,8 @@ import { createSquad } from '../core/world';
 import { Formation } from '../nav/formation';
 import { buildNavGrid } from '../nav/grid';
 import { createMovement, placeSquad, registerMovement } from '../nav/movement';
-import { VOLLEY_RECHARGE, VOLLEY_WINDOW } from './abilities';
+import { abilityBits, VOLLEY_RECHARGE, VOLLEY_WINDOW } from './abilities';
+import { AbilityBit } from '../snapshot';
 import { createCombat, registerCombat } from './targeting';
 import { createUnitTable } from './units';
 
@@ -99,6 +100,26 @@ const move = (r: Rig, id: number, xm: number, zm: number): void => {
     flags: 0,
   });
 };
+
+describe('abilityBits', () => {
+  it('shows braced, packed, volley loaded and volley ready', () => {
+    const r = rig();
+    const g = r.add(1, 0, 100, 100, Stance.Passive, 20);
+    const v = r.add(1, 1, 120, 100, Stance.Passive, 12);
+    const m = r.add(1, 2, 140, 100, Stance.Passive, 4);
+    const bits = (id: number, type: number): number =>
+      abilityBits(r.combat, r.sim.world.tick, id, type);
+    expect(bits(g, 0)).toBe(0);
+    expect(bits(v, 1)).toBe(AbilityBit.VolleyReady);
+    ability(r, 1, [g, v, m]);
+    run(r, 5);
+    expect(bits(g, 0)).toBe(AbilityBit.Braced);
+    expect(bits(v, 1)).toBe(AbilityBit.VolleyLoaded);
+    expect(bits(m, 2)).toBe(AbilityBit.Packed);
+    run(r, VOLLEY_RECHARGE + 5);
+    expect(bits(v, 1) & AbilityBit.VolleyReady).toBe(AbilityBit.VolleyReady);
+  });
+});
 
 describe('Brace', () => {
   it('holds a squad in place; a second use lets it go', () => {
