@@ -68,6 +68,8 @@ export interface EconomyAi {
   /** The Convoy unit type, or -1. */
   readonly convoyType: number;
   /** The base the sites are measured from, Q8. */
+  /** +1 or -1: building sites are mirrored through the base for the far corner. */
+  readonly dir: 1 | -1;
   readonly homeX: number;
   readonly homeZ: number;
   /** Scratch for the Build command's squad list. Not state. */
@@ -81,6 +83,7 @@ export function createEconomyAi(
   unarmed: ArrayLike<number>,
   homeX: number,
   homeZ: number,
+  dir: 1 | -1 = 1,
 ): EconomyAi {
   const units = e.unitCost.length;
   const kinds = e.structHp.length;
@@ -123,6 +126,7 @@ export function createEconomyAi(
     incomeKind,
     convoyType,
     homeX,
+    dir,
     homeZ,
     one: new Uint16Array(1),
   };
@@ -246,8 +250,8 @@ function raise(
         ai.one,
         0,
         1,
-        ai.homeX + dx * 256,
-        ai.homeZ + dz * 256,
+        ai.homeX + ai.dir * dx * 256,
+        ai.homeZ + ai.dir * dz * 256,
         kind,
         false,
       )

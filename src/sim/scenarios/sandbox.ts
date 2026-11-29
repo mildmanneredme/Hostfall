@@ -126,6 +126,7 @@ export function setupSandbox(
         combat.units.unarmed,
         seat.x,
         seat.z,
+        seat.dir,
       );
       registerEconomyAi(sim, economyAi, econ);
       const fullSize = defs.units.map((u) => u.squadSize);

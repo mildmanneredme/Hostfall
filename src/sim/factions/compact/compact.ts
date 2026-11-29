@@ -39,7 +39,7 @@ export const compact: FactionModule = {
           hp: def.hp,
           x: x + dir * east * M,
           z: z + (row++ - 2) * 6 * M,
-          facing: 0,
+          facing: dir > 0 ? 16_384 : 49_152,
           formation: 0,
           stance: 0,
         });
