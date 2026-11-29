@@ -181,4 +181,15 @@ describe('order tracker', () => {
     for (let i = 0; i < 13; i++) t.onSnapshot(table({ 2: [0, 0] }), 6 + i);
     expect(t.length(2)).toBe(0); // stood still while time passed
   });
+
+  it('counts a slow shuffle near the goal as still, but not far from it', () => {
+    const t = createOrderTracker();
+    t.record([1, 2], OrderKind.Move, 100, 100, false);
+    for (let i = 0; i < 20; i++) {
+      const w = i % 2 === 0 ? 0 : 0.15; // jitters 0.15 m a snapshot
+      t.onSnapshot(table({ 1: [94 + w, 100], 2: [20 + w, 100] }), 1 + i); // 6 m away, 80 m away
+    }
+    expect(t.length(1)).toBe(0);
+    expect(t.length(2)).toBe(1);
+  });
 });
