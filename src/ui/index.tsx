@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { FpsCounter } from './FpsCounter';
+import { LoadingScreen } from './LoadingScreen';
 import { MainMenu } from './MainMenu';
 import { MatchResult } from './MatchResult';
 import { OverlapChooser } from './OverlapChooser';
@@ -79,6 +80,7 @@ export function mountOverlay(root: HTMLElement): () => void {
       <MatchResult />
       <TouchControls />
       <MainMenu />
+      <LoadingScreen />
     </>,
     root,
   );

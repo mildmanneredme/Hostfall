@@ -350,3 +350,12 @@ Destroying a player's Bastion defeats them, so a match can now end by destructio
 the 4 m reach are interim and for the product owner to confirm.
 
 `npm run match -- --expect 0|1|2|none` exits non-zero when the result differs.
+
+## Skirmish shell on the economy rules; 2v2 map deferred (builder, M8-T4)
+
+The main menu now starts the sandbox scenario (full economy, one human seat, the AI in seat 1)
+instead of the earlier battle scenario. The result screen shows the outcome, game time, army size
+(Command Points in use) and Flux in hand for both sides, with Rematch (same settings) and Main
+menu. A loading panel shows until the first snapshot. The 1v1 maps are the two existing ones. The
+2v2 map is deferred: the sandbox, the economy and the AI are written for two seats, so 2v2 needs
+a seat count and team rules first (a separate task, product owner to confirm the order).

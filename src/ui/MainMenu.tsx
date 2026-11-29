@@ -21,7 +21,7 @@ const map = signal<string>(MAPS[0]?.id ?? '');
 function start(): void {
   const soldiers = SIZES.find((s) => s.id === size.value)?.soldiers ?? 4_000;
   const q = new URLSearchParams({
-    scenario: 'battle',
+    scenario: 'sandbox',
     map: map.value,
     n: String(soldiers),
     ai: level.value,
@@ -92,12 +92,12 @@ export function MainMenu() {
           set={(v) => (map.value = v)}
         />
         <button type="button" class="hf-button menu-start" data-testid="menu-start" onClick={start}>
-          Start battle
+          Start skirmish
         </button>
         <div class="menu-help">
-          You command the west army. Tap or click a squad to select it, then tap or right-click the
-          ground to send it there. Drag to pan; scroll or pinch to zoom. Destroy the enemy army to
-          win.
+          You command the west base. Tap or click a squad to select it, then tap or right-click the
+          ground to send it there. Select a structure to train squads. A Depot on a Wellspring earns
+          Flux. Drag to pan; scroll or pinch to zoom. Destroy the enemy Bastion to win.
         </div>
       </div>
     </div>
