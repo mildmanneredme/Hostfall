@@ -82,27 +82,32 @@ mine to make silently.
   propose accepting that for the test unit (cuffs and plates hide the joints, which is also
   true of the reference) and revisiting two-bone blended skinning only if it reads badly.
 
-## Proposal: baked detail texture and a lifted vertex cap (shaping passes 5 to 8 follow-up)
-Status: proposal. The product owner approved the direction in chat ("Yes", 2026-11-29); it changes
-the unit renderer, so it needs a docs/decisions.md entry and reviewer sign-off before code lands.
+## Proposal: high-to-low bake of the lofted Warden into a detail atlas
+Status: proposal, reviewed. The product owner approved the direction in chat ("Yes",
+2026-11-29). It changes the unit renderer, so it needs a docs/decisions.md entry before code lands.
 
 Why: lofted shaping (passes 5 to 8) removed the boxiness but the unit still reads as flat plastic
 next to the sheet. Surface detail (weave, stitching, rivets, worn metal, creases) is what is
-missing, and it costs textures, not vertices. The lofted model also sits at the 4,096 vertex cap
-of the animation texture (v7 4,077; v8 at the cap), so geometry cannot grow further as is.
+missing, and it costs textures, not vertices. v7 and v8 are about 6,000 or more triangles and
+sit at the 4,096 vertex cap of the animation texture, so they are far over the 800-triangle L0
+budget (2,500 for Massive); a few hundred of them at close zoom would pass 1M triangles, past the
+600k Medium frame line on phones. So the lofted model becomes the **source** mesh, not the game mesh.
 
-1. **UVs on kit parts.** `Rig.loft`, `lathe` and `box` emit a UV (angle round, distance along)
-   per vertex into a new `aUv` attribute, and a part id into the existing surface data.
-2. **Baked detail atlas.** At load, generate (deterministically, outside `src/sim/`) one albedo
-   modulation, one tangent-space normal and one ambient-occlusion layer per part class (quilted
-   cloth, leather, brushed steel, wool, skin). One 1024 x 1024 atlas, L0 only, none at L1 or the proxy.
-3. **Shader.** One extra texture fetch in the L0 fragment shader for detail normal and occlusion.
-   This is the cost to measure; it cannot be measured on a real phone from the cloud container.
-4. **Vertex cap.** Pack the animation texture in rows (frames x vertices in a 2D layout) so the
-   limit becomes texture memory, not width 4,096. Needs a look at `vat.ts` and the shader fetch;
-   I have not yet read them for this and will confirm feasibility before promising a number.
-5. **Budgets.** Triangle and vertex budgets for the hero Warden are still the product owner's
-   call. Instanced crowd LODs (L1, proxy) stay as they are.
+1. **Low mesh.** Rebuild (not decimate) the Warden as an L0 of 800 triangles or fewer from the
+   same loft recipe, with UVs from `Rig.loft`, `lathe` and `box` (angle round, distance along) in
+   a new `aUv` attribute.
+2. **Bake.** Project the v8 source surface onto the low mesh to produce, per texel, normal xy,
+   ambient occlusion and an albedo modulation (quilting, straps, rivets, creases, weave). Pack them
+   into one RGBA8 texel so L0 pays one extra fetch. Generated deterministically at load (worker or
+   OffscreenCanvas), with a measured load-time bound in the tests. Mipmapped (about 5.3 MB, shared
+   across units). Depth and impostor passes do not use it.
+3. **Shader.** Cotangent frame from `dFdx`/`dFdy`, no tangent attribute. L0 only.
+4. **Vertex cap.** Left as is. If a heavier close-up mesh is still wanted, propose a capped "hero
+   L0" (for example the nearest 64 soldiers) in decisions.md with bench numbers. Packing the
+   animation texture in rows (`idx = row * V + gl_VertexID`, width 2,048) is the mechanical route
+   (fetches in `unitMaterial.ts`, `impostor.ts` and the depth variant; about 3.9 MB per type at 4k
+   vertices); it is not needed for this plan.
 
-Verification: bench with `models=warden` at 1,000 and 10,000 units, desktop and a throttled
-emulation; report numbers and say plainly that real-device frame times are not available here.
+Verification: bench with `models=warden` at 1,000 and 10,000 units on desktop and a throttled
+emulation; report triangles at the closest zoom and how many soldiers are at L0. Real-device
+frame times are not available from the cloud container and will be stated as unverified.
