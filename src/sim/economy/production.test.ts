@@ -263,3 +263,35 @@ describe('determinism', () => {
     expect(play()).toBe(play());
   });
 });
+
+describe('spawn and hash details', () => {
+  it('fields a squad on the map even when the structure stands at the southern edge', () => {
+    const { sim, econ, w, size } = rig();
+    const bastionKind = structureKindOf(econ, 'compact.bastion');
+    const b = placeFinished(w, econ, 0, bastionKind, 300 * M, (size - 2) * M);
+    const sappers = unitTypeOf(econ, 'compact.sappers');
+    expect(enqueueSquad(w, econ, 0, b, sappers)).toBe(TrainResult.Ok);
+    run(sim, 125);
+    let top = 0;
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      if (w.squads.owner[id] === 0 && (w.squads.centreX[id] as number) > 250 * M)
+        top = Math.max(top, w.squads.centreZ[id] as number);
+    }
+    expect(top).toBeGreaterThan(0);
+    expect(top).toBeLessThan(size * M);
+  });
+
+  it('hashes a rally point at (0, 0) apart from no rally point', () => {
+    const a = rig();
+    const b = rig();
+    const sa = a.bastion(0);
+    const sb = b.bastion(0);
+    expect(simHash(a.sim)).toBe(simHash(b.sim));
+    a.econ.rallySet[sa] = 1;
+    a.econ.rallyX[sa] = 0;
+    a.econ.rallyZ[sa] = 0;
+    expect(simHash(a.sim)).not.toBe(simHash(b.sim));
+    expect(sb).toBe(sa);
+  });
+});

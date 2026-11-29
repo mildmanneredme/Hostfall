@@ -450,7 +450,7 @@ export function registerEconomy(sim: Sim, e: Economy): void {
       const n = e.queueLen[i] as number;
       h = mix(mix(h, n), e.queueTicks[i] as number);
       for (let k = 0; k < n; k++) h = mix(h, e.queue[i * QUEUE_LEN + k] as number);
-      h = mix(mix(h, e.rallyX[i] as number), e.rallyZ[i] as number);
+      h = mix(mix(mix(h, e.rallySet[i] as number), e.rallyX[i] as number), e.rallyZ[i] as number);
     }
     return mix(h, e.winner);
   });
