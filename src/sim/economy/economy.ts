@@ -52,6 +52,9 @@ export interface EconomyOptions {
 export interface Economy {
   readonly players: number;
   readonly emitPerTick: number;
+  /** Ids in table order, so a faction can find its own indices in a merged match. */
+  readonly unitIds: readonly string[];
+  readonly structureIds: readonly string[];
   /** Banked Flux per player, in 1/{@link FLUX_SCALE}. */
   readonly flux: Int32Array;
   /** Command Points allowed and in use (refreshed every tick) per player. */
@@ -88,6 +91,8 @@ export function createEconomy(o: EconomyOptions): Economy {
   const e: Economy = {
     players: o.players,
     emitPerTick: o.emitPerTick ?? DEFAULT_EMIT_PER_TICK,
+    unitIds: o.units.map((u) => u.id),
+    structureIds: o.structures.map((s) => s.id),
     flux: new Int32Array(MAX_PLAYERS),
     cpCap: new Int32Array(MAX_PLAYERS),
     cpUsed: new Int32Array(MAX_PLAYERS),
@@ -124,6 +129,20 @@ export function createEconomy(o: EconomyOptions): Economy {
     e.structCaptures[i] = d.captures ? 1 : 0;
   }
   return e;
+}
+
+/** Index of a unit type in this match's table; throws for an id that is not in the match. */
+export function unitTypeOf(e: Economy, id: string): number {
+  const at = e.unitIds.indexOf(id);
+  if (at < 0) throw new Error(`unit ${id} is not in this match`);
+  return at;
+}
+
+/** Index of a structure kind in this match's table; throws for an id that is not in the match. */
+export function structureKindOf(e: Economy, id: string): number {
+  const at = e.structureIds.indexOf(id);
+  if (at < 0) throw new Error(`structure ${id} is not in this match`);
+  return at;
 }
 
 /** Adds a Wellspring at (x, z), Q8, unclaimed. Returns its index, or -1 when the map is full. */
