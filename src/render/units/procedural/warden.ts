@@ -2,6 +2,7 @@ import { MATERIAL_METAL, type Placement, type Rgb, Rig, type Style } from '../ki
 import type { UnitAssetSet } from '../unitRenderer';
 import type { UnitAsset } from '../vat';
 import { buildRigRev, WARDEN_GAME_REVISION } from './wardenRev';
+import { buildRigOrganic } from './wardenOrganic';
 import { bakeSkeleton, type Motion, type PoseBuffer, Skeleton } from './skeleton';
 
 /**
@@ -166,6 +167,7 @@ function buildRigL1(team: TeamStyle): Rig<WardenBone> {
 
 function buildRig(lod: Lod, team: TeamStyle, rev: number): Rig<WardenBone> {
   if (lod === 1) return buildRigL1(team);
+  if (rev >= 5) return buildRigOrganic(team, rev);
   if (rev >= 1) return buildRigRev(team, rev);
   const OX = team === 'readable' ? TEAM : OXBLOOD;
   const hi = true;

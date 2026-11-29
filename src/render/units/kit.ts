@@ -33,6 +33,19 @@ export interface Style {
   readonly material?: number;
 }
 
+/** One cross-section of a {@link Rig.loft}: height, half-widths, centre offset, and optional colour. */
+export interface LoftSection {
+  readonly y: number;
+  readonly rx: number;
+  readonly rz: number;
+  readonly cx?: number;
+  readonly cz?: number;
+  readonly colour?: Rgb;
+  readonly mask?: number;
+  /** Scales the quilting ridges at this section (0 gathers the cloth smooth). */
+  readonly rid?: number;
+}
+
 export interface Placement<R extends string = Role> {
   readonly role: R;
   readonly at: Vec3;
@@ -185,6 +198,144 @@ export class Rig<R extends string = Role> {
         }
       }
     }
+  }
+
+  /**
+   * Loft: a smooth skin through elliptical cross-sections stacked up the part's y axis. Each
+   * section sets its own height, half-widths (`rx`, `rz`), centre offset (`cx`, `cz`) and,
+   * optionally, colour and team mask, so a limb, a coat or a boot can follow a traced contour.
+   * Normals come from the neighbouring rings and ring vertices, so the skin shades smoothly.
+   * `pow` squares the cross-section (2 is an ellipse, 4 a rounded rectangle). `ridges`,
+   * `ridgeCount` and `grooves` quilt the surface, scaled by each section's `rid` (default 1).
+   */
+  loft(
+    sections: readonly LoftSection[],
+    segments: number,
+    place: Placement<R>,
+    style: Style,
+    options: {
+      pow?: number;
+      ridges?: number;
+      ridgeCount?: number;
+      grooves?: number;
+      capBottom?: boolean;
+      capTop?: boolean;
+      /** Heights (bottom, top) the colour gradient runs over, so lofts that meet match. */
+      gradY?: readonly [number, number];
+    } = {},
+  ): void {
+    const n = sections.length;
+    if (n < 2) return;
+    const e = 2 / (options.pow ?? 2);
+    const ridges = options.ridges ?? 0;
+    const ridgeCount = options.ridgeCount ?? 8;
+    const grooves = options.grooves ?? 0;
+    const pts: Vec3[][] = [];
+    for (let r = 0; r < n; r++) {
+      const s = sections[r]!;
+      const rid = s.rid ?? 1;
+      const ring: Vec3[] = [];
+      for (let i = 0; i < segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        const c = Math.cos(a);
+        const sn = Math.sin(a);
+        const k = 1 + ridges * rid * Math.cos(ridgeCount * a);
+        ring.push([
+          (s.cx ?? 0) + s.rx * k * Math.sign(c) * Math.abs(c) ** e,
+          s.y,
+          (s.cz ?? 0) + s.rz * k * Math.sign(sn) * Math.abs(sn) ** e,
+        ]);
+      }
+      pts.push(ring);
+    }
+    const yMin = options.gradY?.[0] ?? sections[0]!.y;
+    const yMax = options.gradY?.[1] ?? sections[n - 1]!.y;
+    const base: number[] = [];
+    for (let r = 0; r < n; r++) {
+      const s = sections[r]!;
+      const t = yMax > yMin ? clamp01((s.y - yMin) / (yMax - yMin)) : 0;
+      const a0 = style.colour;
+      const b0 = style.top ?? a0;
+      const colour: Rgb = s.colour ?? [
+        a0[0] + (b0[0] - a0[0]) * t,
+        a0[1] + (b0[1] - a0[1]) * t,
+        a0[2] + (b0[2] - a0[2]) * t,
+      ];
+      const ringStyle: Style = {
+        colour,
+        mask: s.mask ?? style.mask ?? 0,
+        material: style.material ?? MATERIAL_CLOTH,
+      };
+      base.push(this.positions.length / 3);
+      const rid = s.rid ?? 1;
+      for (let i = 0; i < segments; i++) {
+        const p = pts[r]![i]!;
+        const pn = pts[r]![(i + 1) % segments]!;
+        const pp = pts[r]![(i + segments - 1) % segments]!;
+        const lo = pts[Math.max(0, r - 1)]![i]!;
+        const hi = pts[Math.min(n - 1, r + 1)]![i]!;
+        const ta: Vec3 = [pn[0] - pp[0], pn[1] - pp[1], pn[2] - pp[2]];
+        const tu: Vec3 = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+        // Outward normal: up-tangent crossed with the ring tangent (angle runs +x towards +z).
+        const nrm: Vec3 = [
+          tu[1] * ta[2] - tu[2] * ta[1],
+          tu[2] * ta[0] - tu[0] * ta[2],
+          tu[0] * ta[1] - tu[1] * ta[0],
+        ];
+        const a = (i / segments) * Math.PI * 2;
+        this.shade = grooves === 0 ? 1 : 1 - (grooves * rid * (1 - Math.cos(ridgeCount * a))) / 2;
+        this.push(p, nrm, place, ringStyle, t);
+      }
+    }
+    this.shade = 1;
+    for (let r = 0; r + 1 < n; r++) {
+      for (let i = 0; i < segments; i++) {
+        const j = (i + 1) % segments;
+        const l0 = base[r]! + i;
+        const l1 = base[r]! + j;
+        const h0 = base[r + 1]! + i;
+        const h1 = base[r + 1]! + j;
+        this.indices.push(l0, h0, l1, l1, h0, h1);
+      }
+    }
+    const cap = (r: number, up: boolean): void => {
+      const s = sections[r]!;
+      const pole = this.push(
+        [s.cx ?? 0, s.y, s.cz ?? 0],
+        [0, up ? 1 : -1, 0],
+        place,
+        {
+          colour: s.colour ?? style.colour,
+          mask: s.mask ?? style.mask ?? 0,
+          material: style.material ?? MATERIAL_CLOTH,
+        },
+        up ? 1 : 0,
+      );
+      // A cap needs its own rim vertices so the flat face does not smear the side normals.
+      const rim: number[] = [];
+      for (let i = 0; i < segments; i++) {
+        rim.push(
+          this.push(
+            pts[r]![i]!,
+            [0, up ? 1 : -1, 0],
+            place,
+            {
+              colour: s.colour ?? style.colour,
+              mask: s.mask ?? style.mask ?? 0,
+              material: style.material ?? MATERIAL_CLOTH,
+            },
+            up ? 1 : 0,
+          ),
+        );
+      }
+      for (let i = 0; i < segments; i++) {
+        const j = (i + 1) % segments;
+        if (up) this.indices.push(rim[i]!, pole, rim[j]!);
+        else this.indices.push(pole, rim[i]!, rim[j]!);
+      }
+    };
+    if (options.capBottom) cap(0, false);
+    if (options.capTop) cap(n - 1, true);
   }
 
   /** Ellipsoid from radii; `rings` includes both poles. */
