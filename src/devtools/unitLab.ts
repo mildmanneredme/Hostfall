@@ -8,8 +8,13 @@ import {
   InstancedBufferGeometry,
   InstancedInterleavedBuffer,
   InterleavedBufferAttribute,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
   Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
+  DoubleSide,
   PerspectiveCamera,
   Scene,
   SRGBColorSpace,
@@ -20,6 +25,7 @@ import { createUnitMaterial } from '../render/materials/unitMaterial';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildWarden, type Stance, type TeamStyle } from '../render/units/procedural/warden';
 import { WARDEN_REVISIONS } from '../render/units/procedural/wardenRev';
+import hyper3dUrl from './assets/hyper3d-warden-lab.glb?url';
 import {
   clipTable,
   createDetailTexture,
@@ -40,6 +46,9 @@ type View = (typeof VIEWS)[number];
 const CLIP_NAMES = ['idle', 'walk', 'attack', 'die'] as const;
 const CROWDS = [1, 100, 1000, 5000, 10000];
 
+/** Version slot after the procedural revisions: the Hyper3D mesh Robert generated, shown static. */
+const HYPER3D_REV = WARDEN_REVISIONS + 1;
+
 const state = {
   view: (VIEWS as readonly string[]).includes(params.get('view') ?? '')
     ? (params.get('view') as View)
@@ -47,7 +56,7 @@ const state = {
   clip: Math.max(0, CLIP_NAMES.indexOf((params.get('clip') ?? 'idle') as 'idle')),
   stance: (params.get('stance') === 'brace' ? 'brace' : 'carry') as Stance,
   lod: (params.get('lod') === '1' ? 1 : 0) as 0 | 1,
-  rev: Math.min(WARDEN_REVISIONS, Math.max(0, Number(params.get('v') ?? WARDEN_REVISIONS) || 0)),
+  rev: Math.min(HYPER3D_REV, Math.max(0, Number(params.get('v') ?? WARDEN_REVISIONS) || 0)),
   paused: params.get('pause') === '1',
   pausedT: 1,
   team: (params.get('team') === 'readable' ? 'readable' : 'sheet') as TeamStyle,
@@ -89,7 +98,62 @@ let detailTexture: ReturnType<typeof createDetailTexture> | null = null;
 let triangles = 0;
 let instances = 0;
 
+/** The Hyper3D AI mesh: a static, simplified copy (see docs/perf/art/warden/hyper3d.md). */
+let external: Group | null = null;
+async function showHyper3d(): Promise<void> {
+  const [{ GLTFLoader }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js')]);
+  const gltf = await new GLTFLoader().loadAsync(hyper3dUrl);
+  if (state.rev !== HYPER3D_REV) return;
+  const group = new Group();
+  const lights = new Group();
+  lights.add(new HemisphereLight(0xdfe6f0, 0x4a4238, 1.6));
+  const sun = new DirectionalLight(0xfff1dc, 3);
+  sun.position.set(-3, 6, -4);
+  lights.add(sun);
+  gltf.scene.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    o.geometry.computeVertexNormals();
+    // The export's winding is inward-facing for computed normals, so flip them.
+    const n = o.geometry.getAttribute('normal').array as Float32Array;
+    for (let k = 0; k < n.length; k++) n[k] = -n[k]!;
+    o.material = new MeshStandardMaterial({
+      color: 0x9a9690,
+      roughness: 0.6,
+      metalness: 0.05,
+      side: DoubleSide,
+    });
+  });
+  group.add(gltf.scene, lights);
+  group.position.set(MAP / 2, 0, MAP / 2);
+  // The export faces +z; the lab's front camera looks from -z.
+  group.rotation.y = Math.PI;
+  external = group;
+  scene.add(group);
+  let tris = 0;
+  gltf.scene.traverse((o) => {
+    if (o instanceof Mesh) tris += (o.geometry.index?.count ?? 0) / 3;
+  });
+  triangles = tris;
+  instances = 1;
+}
+
 function build(): void {
+  if (external) {
+    scene.remove(external);
+    external.traverse((o) => {
+      if (o instanceof Mesh) {
+        o.geometry.dispose();
+        (o.material as MeshStandardMaterial).dispose();
+      }
+    });
+    external = null;
+  }
+  if (state.rev === HYPER3D_REV) {
+    if (mesh) mesh.visible = false;
+    void showHyper3d();
+    return;
+  }
+  if (mesh) mesh.visible = true;
   if (mesh) {
     scene.remove(mesh);
     mesh.geometry.dispose();
@@ -240,8 +304,15 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => ({
-    text: i === 0 ? 'v0 first cut' : i === 9 ? 'v9 game mesh + baked detail' : `v${i}`,
+  Array.from({ length: HYPER3D_REV + 1 }, (_, i) => ({
+    text:
+      i === 0
+        ? 'v0 first cut'
+        : i === 9
+          ? 'v9 game mesh + baked detail'
+          : i === HYPER3D_REV
+            ? 'Hyper3D (AI mesh, untextured)'
+            : `v${i}`,
     value: i,
   })),
   () => state.rev,
@@ -357,7 +428,7 @@ function frame(): void {
   const t = state.frozen ?? (state.paused ? state.pausedT : now - state.start);
   if (!state.paused) state.pausedT = t;
   // Clips start at time 0 on each build, so the shader clock is the time since the build.
-  material!.uniforms['uTime']!.value = t;
+  if (material && state.rev !== HYPER3D_REV) material.uniforms['uTime']!.value = t;
   controls.update();
   const t0 = performance.now();
   renderer.render(scene, camera);
