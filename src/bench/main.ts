@@ -4,6 +4,7 @@ import { createSimBridge } from '../app/simBridge';
 import { createStage } from '../render/stage';
 import { TEAM_COLOURS } from '../render/materials/unitMaterial';
 import { forceLodThresholds } from '../render/units/lod';
+import { UNIT_TYPES } from '../render/units/unitTypes';
 import { MAPS } from '../data/maps';
 import { LIVE_SCENES, parseBenchParams } from './params';
 import { startBench, type BenchResult } from './run';
@@ -37,11 +38,20 @@ const stage = createStage(
   params.water === undefined ? {} : { waterLevel: params.water },
 );
 stage.setQuality(params.quality, params.dpr);
-// `models=sample` loads the sample unit manifest before the run starts (see `ready`).
+// `models=sample` loads the sample unit manifest before the run starts (see `ready`);
+// `models=warden` swaps the procedural Halden Warden (docs/art/procedural-unit-plan.md) in for
+// the Compact shield-infantry type, to measure it in a clash. Its code loads only on request.
 const modelsReady =
   params.models === 'sample'
     ? stage.loadModels('../assets/units/sample-manifest.json')
-    : Promise.resolve(undefined);
+    : params.models === 'warden'
+      ? import('../render/units/procedural/warden').then(({ buildWardenSet }) => {
+          stage.units.setUnitAssets(
+            UNIT_TYPES.findIndex((t) => t.name === 'compact-shield'),
+            buildWardenSet(),
+          );
+        })
+      : Promise.resolve(undefined);
 if (params.lod !== undefined) stage.units.setLodThresholds(forceLodThresholds(params.lod));
 const scene = createScene(
   params.scene,

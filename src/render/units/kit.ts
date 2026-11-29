@@ -33,8 +33,21 @@ export interface Style {
   readonly material?: number;
 }
 
-export interface Placement {
-  readonly role: Role;
+/** One cross-section of a {@link Rig.loft}: height, half-widths, centre offset, and optional colour. */
+export interface LoftSection {
+  readonly y: number;
+  readonly rx: number;
+  readonly rz: number;
+  readonly cx?: number;
+  readonly cz?: number;
+  readonly colour?: Rgb;
+  readonly mask?: number;
+  /** Scales the quilting ridges at this section (0 gathers the cloth smooth). */
+  readonly rid?: number;
+}
+
+export interface Placement<R extends string = Role> {
+  readonly role: R;
   readonly at: Vec3;
   /** Radians about x, then z, applied to the part about its own origin before `at`. */
   readonly pitch?: number;
@@ -54,20 +67,24 @@ function noise(x: number, y: number, z: number, seed: number): number {
   return ((h >>> 0) / 4294967296) * 2 - 1;
 }
 
-export class Rig {
+export class Rig<R extends string = Role> {
   readonly positions: number[] = [];
   readonly normals: number[] = [];
   readonly colours: number[] = [];
   readonly surf: number[] = [];
   readonly indices: number[] = [];
-  readonly roles: Role[] = [];
+  readonly roles: R[] = [];
+  /** Detail mapping, three per vertex: u, v (tile units) and atlas layer (negative: none). */
+  readonly uvs: number[] = [];
+  /** Colour multiplier for the next vertices pushed (set by `lathe` for grooves, else 1). */
+  private shade = 1;
 
   get triangles(): number {
     return this.indices.length / 3;
   }
 
   /** Adds one vertex (part space already transformed by `place`). */
-  private push(p: Vec3, n: Vec3, place: Placement, style: Style, t: number): number {
+  private push(p: Vec3, n: Vec3, place: Placement<R>, style: Style, t: number, uv?: Vec3): number {
     const [px, py, pz] = rotate(p, place);
     const [nx, ny, nz] = rotate(n, place);
     const len = Math.hypot(nx, ny, nz) || 1;
@@ -76,12 +93,19 @@ export class Rig {
     this.normals.push(nx / len, ny / len, nz / len);
     const a = style.colour;
     const b = style.top ?? a;
-    this.colours.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+    const shade = this.shade;
+    this.colours.push(
+      (a[0] + (b[0] - a[0]) * t) * shade,
+      (a[1] + (b[1] - a[1]) * t) * shade,
+      (a[2] + (b[2] - a[2]) * t) * shade,
+    );
     const m = style.mask ?? 0;
     const ny01 = ny / len;
     const mask = m === 'up' ? clamp01(ny01 * 1.7 - 0.05) : m;
     this.surf.push(mask, style.material ?? MATERIAL_CLOTH);
     this.roles.push(place.role);
+    if (uv) this.uvs.push(uv[0], uv[1], uv[2]);
+    else this.uvs.push(0, 0, -1);
     return k;
   }
 
@@ -93,10 +117,23 @@ export class Rig {
   lathe(
     profile: readonly (readonly [number, number])[],
     segments: number,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
-    options: { sx?: number; sz?: number; bulge?: number; seed?: number } = {},
+    options: {
+      sx?: number;
+      sz?: number;
+      bulge?: number;
+      seed?: number;
+      /** Radial scallop amplitude (fraction of radius) with `ridgeCount` lobes: quilted channels. */
+      ridges?: number;
+      ridgeCount?: number;
+      /** Darkens the colour in the grooves between ridges, 0 to 1 (0.35 reads as stitched quilting). */
+      grooves?: number;
+    } = {},
   ): void {
+    const ridges = options.ridges ?? 0;
+    const ridgeCount = options.ridgeCount ?? 6;
+    const grooves = options.grooves ?? 0;
     const sx = options.sx ?? 1;
     const sz = options.sz ?? 1;
     const bulge = options.bulge ?? 0;
@@ -120,14 +157,23 @@ export class Rig {
         const a = (i / segments) * Math.PI * 2;
         const ca = Math.cos(a);
         const sa = Math.sin(a);
-        const jitter = pole ? 1 : 1 + bulge * noise(ca, y, sa, seed);
+        const lobe = pole ? 0 : ridges * Math.cos(ridgeCount * a);
+        const jitter = pole ? 1 : 1 + bulge * noise(ca, y, sa, seed) + lobe;
         const rr = radius * jitter;
+        // Tilt the normal across a lobe (exaggerated 4x so the channels read in the lighting).
+        const tilt =
+          pole || ridges === 0 ? 0 : (4 * ridges * ridgeCount * Math.sin(ridgeCount * a)) / jitter;
         // Outward normal of a profile curve (r(y)): (dy, -dr) rotated into the ring.
         const nOut = pole ? 0 : dy;
         const nUp = pole ? (y >= (yMin + yMax) / 2 ? 1 : -1) : -dr;
+        this.shade = pole || grooves === 0 ? 1 : 1 - (grooves * (1 - Math.cos(ridgeCount * a))) / 2;
         this.push(
           [rr * ca * sx, y, rr * sa * sz],
-          [(nOut * ca) / Math.max(sx, 1e-3), nUp, (nOut * sa) / Math.max(sz, 1e-3)],
+          [
+            (nOut * (ca - tilt * sa)) / Math.max(sx, 1e-3),
+            nUp,
+            (nOut * (sa + tilt * ca)) / Math.max(sz, 1e-3),
+          ],
           place,
           style,
           t,
@@ -135,6 +181,7 @@ export class Rig {
       }
       base.push(first);
     }
+    this.shade = 1;
     for (let r = 0; r + 1 < rings; r++) {
       const lowPole = profile[r]![0] < 1e-6;
       const highPole = profile[r + 1]![0] < 1e-6;
@@ -157,12 +204,171 @@ export class Rig {
     }
   }
 
+  /**
+   * Loft: a smooth skin through elliptical cross-sections stacked up the part's y axis. Each
+   * section sets its own height, half-widths (`rx`, `rz`), centre offset (`cx`, `cz`) and,
+   * optionally, colour and team mask, so a limb, a coat or a boot can follow a traced contour.
+   * Normals come from the neighbouring rings and ring vertices, so the skin shades smoothly.
+   * `pow` squares the cross-section (2 is an ellipse, 4 a rounded rectangle). `ridges`,
+   * `ridgeCount` and `grooves` quilt the surface, scaled by each section's `rid` (default 1).
+   */
+  loft(
+    sections: readonly LoftSection[],
+    segments: number,
+    place: Placement<R>,
+    style: Style,
+    options: {
+      pow?: number;
+      ridges?: number;
+      ridgeCount?: number;
+      grooves?: number;
+      capBottom?: boolean;
+      capTop?: boolean;
+      /** Heights (bottom, top) the colour gradient runs over, so lofts that meet match. */
+      gradY?: readonly [number, number];
+      /**
+       * Detail mapping: the atlas layer and how many tiles run round the part (an integer, so the
+       * seam closes) and per metre along it. Adds a seam vertex per ring.
+       */
+      detail?: { layer: number; repeatU: number; repeatV: number };
+    } = {},
+  ): void {
+    const n = sections.length;
+    if (n < 2) return;
+    const e = 2 / (options.pow ?? 2);
+    const ridges = options.ridges ?? 0;
+    const ridgeCount = options.ridgeCount ?? 8;
+    const grooves = options.grooves ?? 0;
+    const pts: Vec3[][] = [];
+    for (let r = 0; r < n; r++) {
+      const s = sections[r]!;
+      const rid = s.rid ?? 1;
+      const ring: Vec3[] = [];
+      for (let i = 0; i < segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        const c = Math.cos(a);
+        const sn = Math.sin(a);
+        const k = 1 + ridges * rid * Math.cos(ridgeCount * a);
+        ring.push([
+          (s.cx ?? 0) + s.rx * k * Math.sign(c) * Math.abs(c) ** e,
+          s.y,
+          (s.cz ?? 0) + s.rz * k * Math.sign(sn) * Math.abs(sn) ** e,
+        ]);
+      }
+      pts.push(ring);
+    }
+    const yMin = options.gradY?.[0] ?? sections[0]!.y;
+    const yMax = options.gradY?.[1] ?? sections[n - 1]!.y;
+    const vAt: number[] = [0];
+    for (let r = 1; r < n; r++) {
+      const a = sections[r - 1]!;
+      const b = sections[r]!;
+      vAt.push(
+        vAt[r - 1]! +
+          Math.hypot(b.y - a.y, 0.5 * (b.rx - a.rx + (b.rz - a.rz)), (b.cz ?? 0) - (a.cz ?? 0)),
+      );
+    }
+    const base: number[] = [];
+    for (let r = 0; r < n; r++) {
+      const s = sections[r]!;
+      const t = yMax > yMin ? clamp01((s.y - yMin) / (yMax - yMin)) : 0;
+      const a0 = style.colour;
+      const b0 = style.top ?? a0;
+      const colour: Rgb = s.colour ?? [
+        a0[0] + (b0[0] - a0[0]) * t,
+        a0[1] + (b0[1] - a0[1]) * t,
+        a0[2] + (b0[2] - a0[2]) * t,
+      ];
+      const ringStyle: Style = {
+        colour,
+        mask: s.mask ?? style.mask ?? 0,
+        material: style.material ?? MATERIAL_CLOTH,
+      };
+      base.push(this.positions.length / 3);
+      const rid = s.rid ?? 1;
+      const ringCount = options.detail ? segments + 1 : segments;
+      const v = options.detail ? vAt[r]! * options.detail.repeatV : 0;
+      for (let k = 0; k < ringCount; k++) {
+        const i = k % segments;
+        const p = pts[r]![i]!;
+        const pn = pts[r]![(i + 1) % segments]!;
+        const pp = pts[r]![(i + segments - 1) % segments]!;
+        const lo = pts[Math.max(0, r - 1)]![i]!;
+        const hi = pts[Math.min(n - 1, r + 1)]![i]!;
+        const ta: Vec3 = [pn[0] - pp[0], pn[1] - pp[1], pn[2] - pp[2]];
+        const tu: Vec3 = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+        // Outward normal: up-tangent crossed with the ring tangent (angle runs +x towards +z).
+        const nrm: Vec3 = [
+          tu[1] * ta[2] - tu[2] * ta[1],
+          tu[2] * ta[0] - tu[0] * ta[2],
+          tu[0] * ta[1] - tu[1] * ta[0],
+        ];
+        const a = (i / segments) * Math.PI * 2;
+        this.shade = grooves === 0 ? 1 : 1 - (grooves * rid * (1 - Math.cos(ridgeCount * a))) / 2;
+        const uv: Vec3 | undefined = options.detail
+          ? [(k / segments) * options.detail.repeatU, v, options.detail.layer]
+          : undefined;
+        this.push(p, nrm, place, ringStyle, t, uv);
+      }
+    }
+    this.shade = 1;
+    for (let r = 0; r + 1 < n; r++) {
+      for (let i = 0; i < segments; i++) {
+        // With a seam vertex per ring the last quad reads it instead of wrapping to the first.
+        const j = options.detail ? i + 1 : (i + 1) % segments;
+        const l0 = base[r]! + i;
+        const l1 = base[r]! + j;
+        const h0 = base[r + 1]! + i;
+        const h1 = base[r + 1]! + j;
+        this.indices.push(l0, h0, l1, l1, h0, h1);
+      }
+    }
+    const cap = (r: number, up: boolean): void => {
+      const s = sections[r]!;
+      const pole = this.push(
+        [s.cx ?? 0, s.y, s.cz ?? 0],
+        [0, up ? 1 : -1, 0],
+        place,
+        {
+          colour: s.colour ?? style.colour,
+          mask: s.mask ?? style.mask ?? 0,
+          material: style.material ?? MATERIAL_CLOTH,
+        },
+        up ? 1 : 0,
+      );
+      // A cap needs its own rim vertices so the flat face does not smear the side normals.
+      const rim: number[] = [];
+      for (let i = 0; i < segments; i++) {
+        rim.push(
+          this.push(
+            pts[r]![i]!,
+            [0, up ? 1 : -1, 0],
+            place,
+            {
+              colour: s.colour ?? style.colour,
+              mask: s.mask ?? style.mask ?? 0,
+              material: style.material ?? MATERIAL_CLOTH,
+            },
+            up ? 1 : 0,
+          ),
+        );
+      }
+      for (let i = 0; i < segments; i++) {
+        const j = (i + 1) % segments;
+        if (up) this.indices.push(rim[i]!, pole, rim[j]!);
+        else this.indices.push(pole, rim[i]!, rim[j]!);
+      }
+    };
+    if (options.capBottom) cap(0, false);
+    if (options.capTop) cap(n - 1, true);
+  }
+
   /** Ellipsoid from radii; `rings` includes both poles. */
   ellipsoid(
     radii: Vec3,
     segments: number,
     rings: number,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { bulge?: number; seed?: number } = {},
   ): void {
@@ -184,7 +390,7 @@ export class Rig {
     r0: number,
     r1: number,
     segments: number,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { capBottom?: number; capTop?: number; sx?: number; sz?: number } = {},
   ): void {
@@ -201,7 +407,7 @@ export class Rig {
     height: number,
     radius: number,
     segments: number,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { sx?: number; sz?: number } = {},
   ): void {
@@ -223,7 +429,7 @@ export class Rig {
    */
   box(
     size: Vec3,
-    place: Placement,
+    place: Placement<R>,
     style: Style,
     options: { top?: number; lean?: number; topDepth?: number } = {},
   ): void {
@@ -271,7 +477,7 @@ export class Rig {
   }
 
   /** Bakes the rig into a unit asset. `scale` is the recipe's uniform body scale. */
-  bake(scale: number, pivots: Pivots): UnitAsset {
+  bake(this: Rig<Role>, scale: number, pivots: Pivots): UnitAsset {
     const vertexCount = this.positions.length / 3;
     if (vertexCount > 65535) throw new Error('Too many vertices for 16-bit indices');
     const s = scale;
@@ -294,7 +500,7 @@ function clamp01(x: number): number {
   return Math.min(1, Math.max(0, x));
 }
 
-function rotate(p: Vec3, place: Placement): Vec3 {
+function rotate(p: Vec3, place: { pitch?: number; roll?: number }): Vec3 {
   let [x, y, z] = p;
   if (place.pitch) {
     const c = Math.cos(place.pitch);

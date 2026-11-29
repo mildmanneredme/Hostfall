@@ -1,4 +1,11 @@
-import { Color, type DataTexture, ShaderMaterial, Vector2, Vector3 } from 'three';
+import {
+  Color,
+  type DataArrayTexture,
+  type DataTexture,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+} from 'three';
 import type { Look } from '../look/look';
 import { ANIM_GLSL, clipUniform } from './animationGlsl';
 import { HEIGHT_GLSL } from './heightSampling';
@@ -58,7 +65,8 @@ vec3 unitAlbedo(vec3 srgb, float mask, vec3 team, float seed) {
  * `uAlpha` and picks the animation frame from `uTime`, so the CPU does nothing per soldier
  * per frame.
  */
-const vertexShader = /* glsl */ `
+function vertexSource(detail: boolean): string {
+  return /* glsl */ `
 ${HEIGHT_GLSL}
 ${ANIM_GLSL}
 ${UNIT_SURFACE_GLSL}
@@ -67,6 +75,7 @@ attribute vec4 aMeta;
 attribute vec4 aAnim;
 attribute vec3 aColour; // authored sRGB, converted below
 attribute vec2 aSurf;   // team mask, material class
+${detail ? 'attribute vec3 aDetail; // detail tile u, v and atlas layer (negative: none)' : ''}
 
 uniform float uAlpha;
 uniform highp sampler2D uVat;
@@ -78,6 +87,7 @@ varying vec3 vNormal;
 varying vec3 vWorld;
 varying float vLocalY;
 varying float vClass;
+${detail ? 'varying vec3 vDetail;' : ''}
 #endif
 
 void main() {
@@ -112,11 +122,14 @@ void main() {
   vNormal = nrm;
   vWorld = world;
   vLocalY = local.y;
+${detail ? '  vDetail = aDetail;' : ''}
 #endif
 }
 `;
+}
 
-const fragmentShader = /* glsl */ `
+function fragmentSource(detail: boolean): string {
+  return /* glsl */ `
 precision highp float;
 ${LIGHT_GLSL}
 ${UNIT_SURFACE_GLSL}
@@ -126,21 +139,57 @@ varying vec3 vAlbedo;
 varying vec3 vNormal;
 varying vec3 vWorld;
 varying float vLocalY;
+${
+  detail
+    ? `precision highp sampler2DArray;
+uniform sampler2DArray uDetail;
+varying vec3 vDetail;
+// Detail layer sampled once: normal xy, ambient occlusion, albedo multiplier. The normal is
+// perturbed in a cotangent frame built from screen-space derivatives (no tangent attribute).
+vec3 detailNormal(vec3 n, vec2 nxy) {
+  vec3 dp1 = dFdx(vWorld);
+  vec3 dp2 = dFdy(vWorld);
+  vec2 duv1 = dFdx(vDetail.xy);
+  vec2 duv2 = dFdy(vDetail.xy);
+  vec3 dp2perp = cross(dp2, n);
+  vec3 dp1perp = cross(n, dp1);
+  vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
+  vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
+  float inv = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-12));
+  return normalize(mat3(t * inv, b * inv, n) * vec3(nxy, sqrt(max(0.0, 1.0 - dot(nxy, nxy)))));
+}
+`
+    : ''
+}
 void main() {
   Surface surface;
   surface.albedo = vAlbedo;
   surface.normal = normalize(vNormal);
+  float detailAo = 1.0;
+${
+  detail
+    ? `  {
+    vec4 dt = texture(uDetail, vec3(vDetail.xy, max(floor(vDetail.z + 0.5), 0.0)));
+    float has = step(-0.5, vDetail.z);
+    surface.normal = detailNormal(surface.normal, (dt.rg * 2.0 - 1.0) * has);
+    surface.albedo *= mix(1.0, 0.6 + 0.8 * dt.a, has);
+    detailAo = mix(1.0, dt.b, has);
+  }
+`
+    : ''
+}
   float glow;
   classSurface(vClass, surface.roughness, surface.metalness, glow);
   // Feet darker: a cheap stand-in for baked ambient occlusion until the light bake lands.
   vec2 baked = bakedLight(vWorld.xz);
-  surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0)) * mix(0.7, 1.0, baked.y);
+  surface.ao = mix(0.55, 1.0, clamp(vLocalY / 1.2, 0.0, 1.0)) * mix(0.7, 1.0, baked.y) * detailAo;
   surface.sunVis = mix(1.0, baked.x, 0.85) * shadowVis(vWorld, surface.normal);
   surface.emissive = vAlbedo * glow;
   gl_FragColor = vec4(shadePbr(surface, cameraDirection(), vWorld), 1.0);
 ${LOOK_OUTPUT_GLSL}
 }
 `;
+}
 
 export interface UnitMaterialOptions {
   readonly look: Look;
@@ -152,6 +201,8 @@ export interface UnitMaterialOptions {
   readonly clips: Float32Array;
   /** Frames per animation update: 2 for L1's half frame rate (performance doc section 3). */
   readonly frameStep?: number;
+  /** Detail atlas (see `detail.ts`); only L0 meshes with detail UVs pass one. */
+  readonly detail?: DataArrayTexture;
 }
 
 /**
@@ -164,7 +215,7 @@ export function createUnitDepthMaterial(
   overrides: { frameStep?: number; vat?: DataTexture } = {},
 ): ShaderMaterial {
   return new ShaderMaterial({
-    vertexShader,
+    vertexShader: vertexSource(false),
     fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
     // Only the frame step and the animation texture may differ from the source; every other
     // uniform is the same object.
@@ -185,9 +236,12 @@ export function createUnitDepthMaterial(
 
 /** Instanced soldier material. `uniforms.uAlpha.value` is the only per-frame input. */
 export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial {
+  // The look shares one `defines` object across lit materials, so detail is a separate shader
+  // source rather than a define.
+  const detail = options.detail !== undefined;
   const material = new ShaderMaterial({
-    vertexShader,
-    fragmentShader,
+    vertexShader: vertexSource(detail),
+    fragmentShader: fragmentSource(detail),
     uniforms: {
       uHeight: { value: options.heightTexture },
       uSamples: { value: new Vector2(options.samples, options.samples) },
@@ -198,6 +252,7 @@ export function createUnitMaterial(options: UnitMaterialOptions): ShaderMaterial
       uClips: { value: clipUniform(options.clips) },
       uFrameStep: { value: options.frameStep ?? 1 },
       uTeam: { value: TEAM_COLOURS },
+      ...(options.detail ? { uDetail: { value: options.detail } } : {}),
       ...options.look.uniforms,
     },
   });

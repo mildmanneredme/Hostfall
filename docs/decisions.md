@@ -3,6 +3,20 @@
 Dated one-paragraph records of changes to design, architecture or budgets.
 Newest first. See [08-workflow.md](08-workflow.md) "Changing the plan".
 
+## 2026-11-29: Warden detail comes from a baked atlas, not more vertices
+
+The product owner judged the lofted Warden (passes 5 to 8) still far from the concept art and
+approved a baked detail texture. Reviewed plan (docs/art/procedural-unit-plan.md, "Proposal:
+high-to-low bake"): the lofted v8 model is a source and a comparison, not the game mesh. The
+game L0 is rebuilt from the same loft recipe at 800 triangles or fewer, with UVs, and gets its
+quilting, weave, grain and metal wear from one RGBA8 detail atlas (normal xy, ambient occlusion,
+albedo modulation) sampled once in the L0 fragment shader. L1, the shadow proxy, the impostor
+and the depth pass do not use it. The L0 and L1 triangle budgets and the 4,096 vertex limit of
+the animation texture are unchanged. Detail for the first version is generated from procedural
+height fields per material class, tiled by the loft's UVs, rather than ray-projected from the
+high mesh; a true projected bake and a capped "hero L0" tier stay open and would need their own
+entry with bench numbers.
+
 ## 2026-11-28: Art target raised to high fidelity; AI-generated models
 
 The product owner reviewed the "living relief map" mockup and found it still

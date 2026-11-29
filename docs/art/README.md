@@ -11,6 +11,8 @@ Reference material for the look in [art doc section 1](../06-art-and-audio.md).
 
 See the [faction turnarounds](./faction-turnarounds/README.md) for 13 full-resolution modeling sheets with attachment, scale and blockout notes.
 
+See the [procedural unit plan](./procedural-unit-plan.md) for how the first unit (Halden Warden) is built from a skeleton and baked into the game's vertex-animation renderer, and `/unit-lab/` (run `npm run dev`) for the live comparison against its sheet.
+
 The mockups are throwaway sketches to agree the look. It is not production
 code and does not follow the repository's rules (it allocates freely, has no
 LOD, animation or sim, and bakes its light texture on the main thread). Use
