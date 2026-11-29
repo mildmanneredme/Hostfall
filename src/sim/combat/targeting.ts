@@ -5,6 +5,7 @@ import { mix } from '../core/hash';
 import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
 import { HASH_SHIFT, type HeightGrid, type Movement } from '../nav';
 import { damageSystem } from './damage';
+import { registerMorale } from './morale';
 import { registerShells } from './shells';
 import type { UnitTable } from './units';
 
@@ -64,6 +65,17 @@ export interface Combat {
   readonly doomed: Uint16Array;
   /** Per squad: 1 when it fires at half rate (out of ammunition); the supply system sets it. */
   readonly halfRate: Uint8Array;
+  /** Morale lost per squad, 0 (full) to 1000 (routed); see morale.ts. */
+  readonly moraleLost: Int16Array;
+  readonly routed: Uint8Array;
+  /** Tick of the last hit taken, and 1 when the squad stands in a battle line. */
+  readonly lastHit: Uint32Array;
+  readonly battle: Uint8Array;
+  /** Per officer squad: the squad it is attached to, or NONE. Per squad: 1 when an officer is with it. */
+  readonly host: Uint16Array;
+  readonly escorted: Uint8Array;
+  /** Per squad: 1 when the supply system knows the squad is outside its supply net. */
+  readonly unsupplied: Uint8Array;
   /** Squads that pursued or kited this tick, for tests. */
   looked: number;
 }
@@ -82,6 +94,13 @@ export function createCombat(
     heights,
     xp: new Int32Array(MAX_SQUADS),
     halfRate: new Uint8Array(MAX_SQUADS),
+    moraleLost: new Int16Array(MAX_SQUADS),
+    routed: new Uint8Array(MAX_SQUADS),
+    lastHit: new Uint32Array(MAX_SQUADS),
+    battle: new Uint8Array(MAX_SQUADS),
+    host: new Uint16Array(MAX_SQUADS).fill(NONE),
+    escorted: new Uint8Array(MAX_SQUADS),
+    unsupplied: new Uint8Array(MAX_SQUADS),
     deployed: new Uint16Array(MAX_SQUADS),
     scratch: new Int32Array(256),
     doomed: new Uint16Array(MAX_SQUADS),
@@ -102,11 +121,15 @@ export function registerCombat(sim: Sim, c: Combat): void {
       h = mix(h, c.mv.haltKind[id] as number);
       h = mix(h, c.mv.haltX[id] as number);
       h = mix(h, c.mv.haltZ[id] as number);
+      h = mix(mix(h, c.moraleLost[id] as number), c.routed[id] as number);
+      h = mix(mix(h, c.lastHit[id] as number), c.battle[id] as number);
+      h = mix(mix(h, c.host[id] as number), c.escorted[id] as number);
     }
     return h;
   });
   registerSystem(sim, 'targeting', Phase.Targeting, (w) => targetingSystem(w, c));
   registerShells(sim, c);
+  registerMorale(sim, c);
   registerSystem(sim, 'damage', Phase.Damage, (w) => damageSystem(w, c));
 }
 
@@ -219,8 +242,8 @@ function targetingSystem(w: World, c: Combat): void {
     if (q.alive[id] === 0 || (q.count[id] as number) === 0) continue;
     c.looked++;
     const ut = q.unitType[id] as number;
-    if (c.units.unarmed[ut] === 1) {
-      // Wagons and banner bearers never look for a fight; they can still be hit.
+    if (c.units.unarmed[ut] === 1 || c.routed[id] === 1) {
+      // Wagons, banner bearers and routed squads never look for a fight; they can still be hit.
       q.target[id] = NONE;
       dropPursuit(w, c, id);
       continue;

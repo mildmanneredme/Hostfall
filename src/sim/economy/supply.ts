@@ -60,7 +60,12 @@ function refreshLinks(w: World, e: Economy): number {
   return n;
 }
 
-function supplySystem(w: World, e: Economy, halfRate: Uint8Array | null): void {
+function supplySystem(
+  w: World,
+  e: Economy,
+  halfRate: Uint8Array | null,
+  unsupplied: Uint8Array | null,
+): void {
   const q = w.squads;
   if (w.tick % SUPPLY_REFRESH === 0) {
     const n = refreshLinks(w, e);
@@ -71,6 +76,7 @@ function supplySystem(w: World, e: Economy, halfRate: Uint8Array | null): void {
         e.ammo[id] = AMMO_TICKS;
         e.supplied[id] = 0;
         if (halfRate !== null) halfRate[id] = 0;
+        if (unsupplied !== null) unsupplied[id] = 0;
       }
     }
     for (let k = 0; k < w.squadOrderLen; k++) {
@@ -94,6 +100,9 @@ function supplySystem(w: World, e: Economy, halfRate: Uint8Array | null): void {
         e.ammo[id] = AMMO_TICKS;
       }
       e.supplied[id] = inSupply;
+      if (unsupplied !== null) {
+        unsupplied[id] = o < MAX_PLAYERS && e.supplyOn[o] === 1 && inSupply === 0 ? 1 : 0;
+      }
       if (halfRate !== null) {
         halfRate[id] = o < MAX_PLAYERS && e.supplyOn[o] === 1 && e.ammo[id] === 0 ? 1 : 0;
       }
@@ -139,8 +148,13 @@ function supplySystem(w: World, e: Economy, halfRate: Uint8Array | null): void {
  * Registers the supply system in the Economy phase. `halfRate` is the combat system's per-squad
  * fire gate (`Combat.halfRate`), or null when there is no combat to slow.
  */
-export function registerSupply(sim: Sim, e: Economy, halfRate: Uint8Array | null = null): void {
-  registerSystem(sim, 'supply', Phase.Economy, (w) => supplySystem(w, e, halfRate));
+export function registerSupply(
+  sim: Sim,
+  e: Economy,
+  halfRate: Uint8Array | null = null,
+  unsupplied: Uint8Array | null = null,
+): void {
+  registerSystem(sim, 'supply', Phase.Economy, (w) => supplySystem(w, e, halfRate, unsupplied));
 }
 
 /** Slots of structures currently linked to an anchor, for overlays and tests. */
