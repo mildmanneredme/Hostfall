@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 // stamped and executed by the worker. Order lines appear at once, before the worker has run it.
 
 async function open(page: Page) {
-  await page.goto('/?debug');
+  // Orders do not depend on scale: a small march keeps the runner light and the squads uncrowded.
+  await page.goto('/?debug&n=1000');
   await page.waitForFunction(() => window.hostfall !== undefined);
   await page.waitForFunction(
     () => window.hostfall!.input.selection.squads().length > 0,
