@@ -5,7 +5,9 @@
   "description": "Offline Warden bake tools (not part of the game build)",
   "dependencies": {
     "@gltf-transform/core": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "pngjs": "7.0.0",
+    "sharp": "0.35.6",
     "three": "0.187.0",
     "three-mesh-bvh": "0.10.0",
     "xatlasjs": "0.2.0"

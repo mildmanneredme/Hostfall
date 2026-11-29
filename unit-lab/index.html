@@ -113,7 +113,7 @@
       </div>
       <div class="pane">
         <canvas id="view"></canvas>
-        <span class="tag">Procedural game asset (live)</span>
+        <span class="tag" id="paneTag">Procedural game asset (live)</span>
       </div>
     </div>
     <div class="bar" id="bar"></div>
@@ -121,7 +121,8 @@
       Left: the approved reference sheet (front, side, rear, raised). Right: the unit as the game
       renders it, with the real instanced unit shader, vertex-animation clips and lighting. Use
       <b>View</b> to match the sheet panels, <b>Motion</b> to play a clip, <b>Crowd</b> to draw
-      thousands of copies in the same draw call.
+      thousands of copies in the same draw call. The two Hyper3D versions are static meshes: they
+      show the model only, with no clips, crowd or team colour.
     </p>
     <script type="module" src="/src/devtools/unitLab.ts"></script>
   </body>
