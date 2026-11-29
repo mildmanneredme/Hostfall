@@ -22,6 +22,7 @@ import {
 } from '../input';
 import { MAX_SOLDIERS } from '../sim/snapshot';
 import { isQualityName } from '../render/quality';
+import { createFxFeed } from '../render/fx';
 import { createStage } from '../render/stage';
 import {
   chooserActions,
@@ -53,6 +54,8 @@ if (!stageRoot || !overlayRoot) throw new Error('Missing #stage or #overlay in i
 // The game runs on a real map: `?map=<id>` picks one, the first is the default.
 const mapDef = MAPS.find((m) => m.id === params.get('map')) ?? MAPS[0];
 const stage = createStage(stageRoot, mapDef);
+// Sim combat events (shots, hits, deaths, shells) launch the particle effects.
+const fxFeed = createFxFeed(stage.fx, stage.units.squads);
 mountOverlay(overlayRoot);
 
 // `?quality=low|medium|high` picks a preset (a test hook: software-GL runners draw Medium slowly).
@@ -138,6 +141,7 @@ bridge.onSnapshot((reader, ui) => {
   if (feedHeld && !stepWaiter) return;
   const now = performance.now();
   stage.units.applySnapshot(reader, now / 1000);
+  fxFeed.apply(reader, now / 1000);
   squadTable.update(reader);
   // The snapshot carries render slots that units share; selection needs the true unit kind.
   for (let i = 0; i + 1 < ui.squadKinds.length; i += 2) {
