@@ -1,4 +1,13 @@
-import { hudActions, hudModes, hudSelection, hudSettings, type HudModes } from './state';
+import { ChoiceRow } from './ChoiceRow';
+import {
+  graphicsActions,
+  graphicsSettings,
+  hudActions,
+  hudModes,
+  hudSelection,
+  hudSettings,
+  type HudModes,
+} from './state';
 
 /**
  * Minimal temporary touch HUD (M4-T5, docs/05 section 3): the sticky mode buttons, attack-move,
@@ -11,6 +20,17 @@ const MODES: readonly { name: keyof HudModes; label: string; hint: string }[] = 
   { name: 'multi', label: 'Multi', hint: 'Taps add to the selection' },
   { name: 'paint', label: 'Paint', hint: 'Then drag a path' },
   { name: 'queue', label: 'Queue', hint: 'Orders are added to the queue' },
+];
+
+const GRAPHICS = [
+  { id: 'auto', label: 'Auto' },
+  { id: 'low', label: 'Low' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'high', label: 'High' },
+];
+const FRAME_RATES = [
+  { id: '30', label: '30 fps' },
+  { id: '60', label: '60 fps' },
 ];
 
 export function TouchControls() {
@@ -110,6 +130,20 @@ export function TouchControls() {
           />
           Haptics
         </label>
+        <ChoiceRow
+          title="Graphics"
+          test="hud-quality"
+          value={graphicsSettings.value.quality}
+          choices={GRAPHICS}
+          set={(v) => graphicsActions.setQuality(v)}
+        />
+        <ChoiceRow
+          title="Frame rate"
+          test="hud-fps"
+          value={graphicsSettings.value.fps60 ? '60' : '30'}
+          choices={FRAME_RATES}
+          set={(v) => graphicsActions.setFps60(v === '60')}
+        />
       </details>
     </>
   );

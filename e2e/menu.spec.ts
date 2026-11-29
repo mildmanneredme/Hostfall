@@ -95,3 +95,15 @@ test.describe('phone', () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
   });
 });
+
+test('graphics choices on the menu are remembered across a reload', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('menu-quality-auto')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('menu-quality-low').click();
+  await page.getByTestId('menu-fps-30').click();
+  await expect(page.getByTestId('menu-quality-low')).toHaveAttribute('aria-checked', 'true');
+  await page.reload();
+  await expect(page.getByTestId('menu-quality-low')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('menu-fps-30')).toHaveAttribute('aria-checked', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('hostfall.graphics'))).toContain('"low"');
+});

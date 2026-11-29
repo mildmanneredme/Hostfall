@@ -29,6 +29,8 @@ import {
   debugStats,
   fps,
   frameMs,
+  graphicsActions,
+  graphicsSettings,
   hudActions,
   hudModes,
   hudSelection,
@@ -58,7 +60,8 @@ import { formatDuration, resultTitle } from '../ui/matchStats';
 import '../ui/theme.css';
 import './style.css';
 import { createFpsMeter } from './fps';
-import { createGovernor, startRung, type GovernorChange } from './governor';
+import { loadGraphics, saveGraphics, type GraphicsChoice } from './graphicsStore';
+import { createGovernor, rungIndexFor, startRung, type GovernorChange } from './governor';
 
 const params = new URLSearchParams(location.search);
 
@@ -98,6 +101,7 @@ function rememberQuality(name: QualityName): void {
     // storage unavailable: the governor still works, it just forgets next session
   }
 }
+let graphics: GraphicsChoice = loadGraphics(browserStorage());
 const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 const governor =
   isQualityName(qualityParam) || navigator.webdriver
@@ -112,13 +116,19 @@ const governor =
         cap30: coarsePointer,
       });
 let frameCap30 = governor?.current().capped30 ?? false;
+graphicsSettings.value = {
+  quality: isQualityName(qualityParam) ? qualityParam : (graphics.quality ?? 'auto'),
+  fps60: !frameCap30,
+};
 function applyGovernor(change: GovernorChange): void {
   frameCap30 = change.capped30;
   govFrames = 0; // a setQuality hitch is not evidence
   govTime = 0;
   const preset = QUALITY_PRESETS[change.rung.quality];
   stage.setQuality(change.rung.quality, preset.pixelRatioCap * change.rung.scale);
-  rememberQuality(change.rung.quality);
+  if (!graphics.quality) rememberQuality(change.rung.quality);
+  if (graphics.fps60 === null)
+    graphicsSettings.value = { ...graphicsSettings.value, fps60: !change.capped30 };
 }
 const GOVERNOR_WARMUP_MS = 4_000;
 const GOVERNOR_WINDOW_MS = 500;
@@ -127,7 +137,34 @@ const GOVERNOR_STALL_MS = 200;
 let govFrames = 0;
 let govTime = 0;
 let lastRenderAt = 0;
-if (governor) applyGovernor(governor.current());
+// Settings choices: a fixed preset pins the ladder, a frame-rate choice locks the cap. Without a
+// governor (`?quality=`, automation) a fixed preset is applied straight to the stage.
+function applyGraphics(): void {
+  if (governor) {
+    if (graphics.quality) governor.pin(rungIndexFor(graphics.quality));
+    else governor.unpin();
+    if (graphics.fps60 !== null) governor.setCap30(!graphics.fps60);
+    applyGovernor(governor.current());
+  } else {
+    if (graphics.quality) stage.setQuality(graphics.quality);
+    if (graphics.fps60 !== null) frameCap30 = !graphics.fps60;
+  }
+  graphicsSettings.value = {
+    quality: graphics.quality ?? 'auto',
+    fps60: governor ? !governor.current().capped30 : !frameCap30,
+  };
+}
+function chooseGraphics(patch: Partial<GraphicsChoice>): void {
+  graphics = { ...graphics, ...patch };
+  saveGraphics(graphics, browserStorage());
+  applyGraphics();
+}
+graphicsActions.setQuality = (v) => chooseGraphics({ quality: isQualityName(v) ? v : null });
+graphicsActions.setFps60 = (on) => chooseGraphics({ fps60: on });
+if (governor) {
+  if (graphics.quality || graphics.fps60 !== null) applyGraphics();
+  else applyGovernor(governor.current());
+}
 
 // Imported unit models (A-T11): the manifest lists the unit types that replace their procedural
 // recipe; a missing manifest or a failed model leaves the recipe in place. `?models=sample`

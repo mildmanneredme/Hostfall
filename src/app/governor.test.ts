@@ -75,6 +75,18 @@ describe('governor', () => {
   });
 });
 
+describe('governor pin', () => {
+  it('a pinned rung holds under any load and unpin resumes stepping', () => {
+    const g = createGovernor({ start: 0 });
+    g.pin(2);
+    expect(run(g, 80, 30)).toEqual([]);
+    expect(g.current().rung).toEqual(LADDER[2]);
+    g.unpin();
+    expect(run(g, 80, 3)).toHaveLength(1);
+    expect(g.current().rung).toEqual(LADDER[3]);
+  });
+});
+
 describe('governor as main.ts builds it', () => {
   it('a phone and a desktop both reach the 30 fps fallback under sustained load', () => {
     for (const coarse of [true, false]) {

@@ -1,6 +1,8 @@
 import { signal } from '@preact/signals';
 import { MAPS } from '../data/maps';
-import { menuOpen, savedReplays } from './state';
+import { ChoiceRow as Row } from './ChoiceRow';
+import { QUALITY_NAMES } from '../render/quality';
+import { graphicsActions, graphicsSettings, menuOpen, savedReplays } from './state';
 
 /** Army sizes the setup offers: soldiers in total, both sides together. */
 const SIZES = [
@@ -13,6 +15,15 @@ const LEVELS = [
   { id: 'normal', label: 'Normal' },
   { id: 'hard', label: 'Hard' },
 ] as const;
+
+const GRAPHICS = [
+  { id: 'auto', label: 'Auto' },
+  ...QUALITY_NAMES.map((n) => ({ id: n, label: n.charAt(0).toUpperCase() + n.slice(1) })),
+];
+const FRAME_RATES = [
+  { id: '30', label: '30 fps' },
+  { id: '60', label: '60 fps' },
+];
 
 const level = signal<string>('normal');
 const size = signal<string>('medium');
@@ -27,39 +38,6 @@ function start(): void {
     ai: level.value,
   });
   location.assign(`${location.pathname}?${q.toString()}`);
-}
-
-interface Choice {
-  readonly id: string;
-  readonly label: string;
-}
-
-function Row(props: {
-  title: string;
-  value: string;
-  choices: readonly Choice[];
-  set: (id: string) => void;
-  test: string;
-}) {
-  return (
-    <div class="menu-row">
-      <div class="menu-label">{props.title}</div>
-      <div class="menu-choices" role="radiogroup" aria-label={props.title}>
-        {props.choices.map((c) => (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={props.value === c.id}
-            class={`hf-button menu-choice${props.value === c.id ? ' menu-choice-on' : ''}`}
-            data-testid={`menu-${props.test}-${c.id}`}
-            onClick={() => props.set(c.id)}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 /** Main menu and skirmish setup: shown over the empty battlefield when the page opens with no parameters. */
@@ -90,6 +68,20 @@ export function MainMenu() {
           value={map.value}
           choices={MAPS.map((m) => ({ id: m.id, label: m.name }))}
           set={(v) => (map.value = v)}
+        />
+        <Row
+          title="Graphics"
+          test="quality"
+          value={graphicsSettings.value.quality}
+          choices={GRAPHICS}
+          set={(v) => graphicsActions.setQuality(v)}
+        />
+        <Row
+          title="Frame rate"
+          test="fps"
+          value={graphicsSettings.value.fps60 ? '60' : '30'}
+          choices={FRAME_RATES}
+          set={(v) => graphicsActions.setFps60(v === '60')}
         />
         <button type="button" class="hf-button menu-start" data-testid="menu-start" onClick={start}>
           Start skirmish
