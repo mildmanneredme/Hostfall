@@ -55,7 +55,12 @@ function snapshot(recs: Rec[]): SnapshotReader {
 }
 
 const ui = (flux: number, queue: number[] = []): UiDelta =>
-  ({ flux: [flux, flux], structureQueue: queue }) as unknown as UiDelta;
+  ({
+    flux: [flux, flux],
+    structureQueue: queue,
+    cpUsed: [0, 0],
+    cpCap: [1000, 1000],
+  }) as unknown as UiDelta;
 
 describe('buildStructureInfo', () => {
   it('lists what the structure trains and marks what the player can afford', () => {
@@ -77,6 +82,20 @@ describe('buildStructureInfo', () => {
     expect(info?.options.map((o) => [o.name, o.available])).toEqual([
       ['Wardens', true],
       ['Fusiliers', false],
+    ]);
+  });
+
+  it('marks an option unavailable when it would pass the command-point cap', () => {
+    const info = buildStructureInfo(
+      CATALOG,
+      { id: 4, kind: 1, flags: READY, hp: 80, build: 100 },
+      0,
+      999,
+      15,
+    );
+    expect(info?.options.map((o) => [o.name, o.available])).toEqual([
+      ['Wardens', false], // 20 CP > 15 free
+      ['Fusiliers', true], // 12 CP
     ]);
   });
 
