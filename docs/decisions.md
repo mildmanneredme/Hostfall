@@ -338,3 +338,15 @@ hold (`HALT_LOCKED`) that ignores both the front order and the stance.
 squads. Desktop keys: Q for slot 0 and E for slot 1, active only while something is selected, in
 the rebindable table (`ability1`, `ability2`). The sandbox UI delta carries per-squad ability flags
 (`AbilityBit`: braced, packed, volley loaded, volley ready) for the HUD buttons.
+
+## Structures can be destroyed (builder, M8)
+
+Squads now fight structures. A squad that is not engaged with enemy soldiers and stands within
+its weapon range plus 4 m (the structure's footprint) of an enemy structure hits it once per
+weapon cooldown, for its soldiers times their weapon damage, scaled by 20% (`SIEGE_PCT`) because
+structures have far more hit points than soldiers (a Bastion 4000, a Muster 1200). Nothing here
+moves a squad. The skirmish AI marches on the nearest enemy structure once no enemy squad is left.
+Destroying a player's Bastion defeats them, so a match can now end by destruction. The 20% and
+the 4 m reach are interim and for the product owner to confirm.
+
+`npm run match -- --expect 0|1|2|none` exits non-zero when the result differs.

@@ -20,6 +20,7 @@ import {
   registerConvoys,
   registerEconomy,
   registerProduction,
+  registerSiege,
   registerSupply,
   type Economy,
 } from '../economy';
@@ -107,6 +108,7 @@ export function setupSandbox(
   registerProduction(sim, econ, mv);
   registerSupply(sim, econ, combat.halfRate, combat.unsupplied);
   registerConvoys(sim, econ);
+  registerSiege(sim, econ, combat.units, combat.routed, combat.halfRate);
   seatPlayers(sim, econ, seats);
   for (const seat of seats) {
     econ.cpCap[seat.player] = Math.max(MIN_CP_CAP, Math.floor(soldierCap / seats.length));

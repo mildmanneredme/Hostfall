@@ -1,4 +1,4 @@
-import { it } from 'vitest';
+import { expect, it } from 'vitest';
 import type { Difficulty } from '../src/sim/ai';
 import { runMatch } from '../src/sim/match/runMatch';
 
@@ -8,6 +8,8 @@ const args = JSON.parse(process.env.MATCH_ARGS ?? '{}') as {
   p2?: Difficulty;
   seed?: number;
   maxTicks?: number;
+  /** Winner seat, 2 for a draw, -1 for no result: the run fails when the result differs. */
+  expect?: number;
 };
 
 it('match', () => {
@@ -35,4 +37,5 @@ it('match', () => {
     const c = r.curve[i]!;
     out.write(`  t=${String(c.tick / 10).padStart(5)} s  ${c.value[0]} | ${c.value[1]}\n`);
   }
+  if (args.expect !== undefined) expect(r.winner).toBe(args.expect);
 });
