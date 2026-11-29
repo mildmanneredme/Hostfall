@@ -23,6 +23,8 @@ export interface UnitTable {
   readonly blast: Int32Array;
   readonly flight: Uint8Array;
   readonly deploy: Uint16Array;
+  /** 1 for units that never fire or chase. */
+  readonly unarmed: Uint8Array;
 }
 
 export const DamageTypeId = { pierce: 0, crush: 1, burn: 2 } as const;
@@ -44,6 +46,7 @@ export function createUnitTable(defs: readonly UnitDef[]): UnitTable {
     blast: new Int32Array(n),
     flight: new Uint8Array(n),
     deploy: new Uint16Array(n),
+    unarmed: new Uint8Array(n),
   };
   for (let i = 0; i < n; i++) {
     const d = defs[i]!;
@@ -59,6 +62,7 @@ export function createUnitTable(defs: readonly UnitDef[]): UnitTable {
     t.blast[i] = d.weapon.radius ?? 0;
     t.flight[i] = d.weapon.flightTicks ?? 0;
     t.deploy[i] = d.weapon.deployTicks ?? 0;
+    t.unarmed[i] = d.unarmed ? 1 : 0;
   }
   return t;
 }

@@ -207,7 +207,8 @@ function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: 
     type !== CommandType.Stance &&
     type !== CommandType.Formation &&
     type !== CommandType.Train &&
-    type !== CommandType.CancelTrain;
+    type !== CommandType.CancelTrain &&
+    type !== CommandType.Halt;
   const x = q.x[e] as number;
   const z = q.z[e] as number;
   if (needsTarget && (x < 0 || z < 0 || x > mapX || z > mapZ)) {

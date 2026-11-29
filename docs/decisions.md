@@ -276,3 +276,10 @@ Interim numbers and choices under the product owner's standing delegation; chang
 - **In supply** means the squad centre is inside a linked structure's radius. In supply: reserve full, reinforces for its pro-rata Flux. Out of supply: the reserve runs down; at zero the squad fires every other volley (`Combat.halfRate`) and cannot reinforce. At most four soldiers are added per tick across all squads.
 - **Only players who have ever had a supply source** (`supplyOn`) are affected, so other factions and the anchor-less scenarios are untouched. Supply state is hashed.
 - **Reinforcement** respects the Command Point cap (each added soldier costs its share of the squad's points) and the per-tick limit rotates its starting squad, so no squad is starved. Supply is a structure graph plus radius test, not a nav-grid layer as docs/07 words it, and "linked by a road" (docs/02) is not modelled yet; the M7-T7 overlay will need a grid or texture for both.
+
+## Convoys (M7-T5)
+
+- **Flux held by a convoyed structure (the Depot) waits in its stock** and is the owner's only once a Convoy squad delivers it to an anchor. Wellsprings held by an anchor (the Bastion) still credit directly. The emission rate is unchanged, so convoys move income, not create it.
+- **Automatic routing.** A Convoy at rest takes the lowest-numbered finished Depot of its owner with at least 10 Flux in stock and no Convoy on its way, loads up to 20 Flux per soldier (60 for a full squad), drives to the nearest finished anchor and credits the cargo on arrival. A destroyed Convoy takes its cargo, a destroyed Depot its stock. The only player order is `Halt` (command 12), a toggle; the system re-sends the route every 5 s, so a Move order does not last. Routes are straight Move orders: no roads yet.
+- **Unarmed units.** `UnitDef.unarmed` (Ensign, Convoy) never acquires a target or pursues; they can still be hit. `UnitDef.convoy` marks the carriers. Convoys are produced at the Bastion like any squad.
+- **Not yet:** convoy-hunting bonuses, AI protection of routes, a HUD for stock or Halt, and nav-aware route avoidance.
