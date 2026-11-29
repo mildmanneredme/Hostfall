@@ -399,3 +399,19 @@ clears when it writes a snapshot, so a recording and its playback could hash dif
 because snapshots were delivered at different times. The hash now leaves that presentation bit
 out. Replays saved before this change were checkpointed with the old hash and will show the
 "another version" notice.
+
+## M9-T1: quality governor instead of a hidden start-up benchmark
+
+- The doc 04 start-up probe (2 s hidden render) is replaced by a start-rung guess (remembered
+  preset, else coarse pointer / core count / device memory) plus the runtime governor, which
+  corrects a wrong guess within seconds. A hidden benchmark delays first paint and measures a
+  cold shader cache; the governor measures the real match. Revisit if reference-device runs show
+  the first seconds are too rough.
+- Governor ladder: High, High at 0.8 resolution, Medium, Medium 0.8, Low, Low 0.8, Low 0.6
+  (doc floor). Down after 2 s over 1.15x target, up after 10 s under 1.05x target; a rung that
+  failed soon after a step up is not retried. Past the last rung it turns on the 30 fps cap.
+- Phones (coarse pointer) start with the 30 fps cap. The 60 fps toggle and the manual quality
+  override arrive with the Settings screen (M9-T2). The scale tier is not touched mid-match.
+- Off under `?quality=` and under automation (`navigator.webdriver`), so tests render a fixed
+  preset. Rendering stops when the page is hidden (requestAnimationFrame); stalled windows are
+  not counted as load.
