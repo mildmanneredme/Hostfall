@@ -33,10 +33,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* The default readout: one small chip, out of the way of the map and the touch HUD. */
+.fps-chip {
+  padding: 2px 8px;
+  pointer-events: none;
+}
+
 .fps-counter > div:first-child {
   color: var(--hf-parchment);
   font-size: var(--hf-size-body);
   letter-spacing: 0.02em;
+}
+
+.fps-chip.fps-counter > div:first-child {
+  font-size: var(--hf-size-small);
+  color: var(--hf-label);
 }
 
 .fps-counter .debug-line {
