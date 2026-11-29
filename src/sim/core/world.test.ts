@@ -12,6 +12,8 @@ import {
   createWorld,
   destroySquad,
   killSoldier,
+  pushFx,
+  MAX_FX_EVENTS,
   MAX_SHELLS,
   MAX_SQUAD_SOLDIERS,
   MAX_SQUADS,
@@ -327,5 +329,20 @@ describe('property: random create, grow, kill, compact and destroy', () => {
     expect(kills).toBeGreaterThan(100);
     expect(moves).toBeGreaterThan(10);
     expect(w.squadOrderLen).toBe(live.size);
+  });
+});
+
+describe('fx queue', () => {
+  it('keeps the newest events when it overflows, oldest dropped first', () => {
+    const w = createWorld(1);
+    const total = MAX_FX_EVENTS + 40;
+    for (let i = 0; i < total; i++) pushFx(w, 1, 0, 0, i, i, 0);
+    expect(w.fx.count).toBeLessThanOrEqual(MAX_FX_EVENTS);
+    expect(w.fx.count).toBeGreaterThan(MAX_FX_EVENTS / 2);
+    // The last event pushed is the last one queued, and the queue stays in order.
+    expect(w.fx.arg[w.fx.count - 1]).toBe(total - 1);
+    for (let i = 1; i < w.fx.count; i++) {
+      expect(w.fx.arg[i]).toBe((w.fx.arg[i - 1] as number) + 1);
+    }
   });
 });
