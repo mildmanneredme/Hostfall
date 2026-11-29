@@ -17,7 +17,9 @@ import {
 } from 'three';
 import { createLook } from '../render/look/look';
 import { createUnitMaterial } from '../render/materials/unitMaterial';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildWarden, type Stance, type TeamStyle } from '../render/units/procedural/warden';
+import { WARDEN_REVISIONS } from '../render/units/procedural/wardenRev';
 import { clipTable, createVatTexture, type UnitAsset } from '../render/units/vat';
 
 /**
@@ -40,6 +42,9 @@ const state = {
   clip: Math.max(0, CLIP_NAMES.indexOf((params.get('clip') ?? 'idle') as 'idle')),
   stance: (params.get('stance') === 'brace' ? 'brace' : 'carry') as Stance,
   lod: (params.get('lod') === '1' ? 1 : 0) as 0 | 1,
+  rev: Math.min(WARDEN_REVISIONS, Math.max(0, Number(params.get('v') ?? WARDEN_REVISIONS) || 0)),
+  paused: params.get('pause') === '1',
+  pausedT: 1,
   team: (params.get('team') === 'readable' ? 'readable' : 'sheet') as TeamStyle,
   crowd: Math.max(1, Number(params.get('crowd') ?? 1) || 1),
   neutral: params.get('neutral') === '1',
@@ -84,7 +89,7 @@ function build(): void {
     material?.uniforms['uVat']?.value.dispose();
     material?.dispose();
   }
-  const asset: UnitAsset = buildWarden(state.lod, state.stance, state.team);
+  const asset: UnitAsset = buildWarden(state.lod, state.stance, state.team, state.rev);
   const vat = createVatTexture(asset);
   material = createUnitMaterial({
     look,
@@ -136,8 +141,14 @@ function build(): void {
   material.uniforms['uAlpha']!.value = 1;
 }
 
-/** Camera placements that match the four sheet panels (subject centre about 0.95 m). */
-function placeCamera(timeS: number): void {
+const controls = new OrbitControls(camera, canvas);
+controls.enablePan = false;
+controls.minDistance = 1.2;
+controls.maxDistance = 60;
+controls.touches = { ONE: 0, TWO: 2 }; // one finger rotates, two pinch to zoom
+
+/** Camera presets that match the four sheet panels (subject centre about 0.95 m). */
+function placeCamera(): void {
   const cx = MAP / 2;
   const cz = MAP / 2;
   const span = state.crowd === 1 ? 1 : Math.sqrt(state.crowd) * 1.6;
@@ -145,25 +156,12 @@ function placeCamera(timeS: number): void {
   const target = state.crowd === 1 ? 0.95 : 0.4;
   let az = 0;
   let el = 0.04;
-  switch (state.view) {
-    case 'front':
-      az = 0;
-      break;
-    case 'side':
-      az = Math.PI / 2;
-      break;
-    case 'rear':
-      az = Math.PI;
-      break;
-    case 'raised':
-      az = -0.62;
-      el = 0.4;
-      break;
-    case 'turntable':
-      az = timeS * 0.5;
-      el = 0.12;
-      break;
-  }
+  if (state.view === 'side') az = Math.PI / 2;
+  else if (state.view === 'rear') az = Math.PI;
+  else if (state.view === 'raised') {
+    az = -0.62;
+    el = 0.4;
+  } else if (state.view === 'turntable') el = 0.12;
   // az 0 looks from the front (-z) towards the unit; az +90 degrees looks from its right (+x).
   camera.position.set(
     cx + dist * Math.cos(el) * Math.sin(az),
@@ -171,9 +169,12 @@ function placeCamera(timeS: number): void {
     cz - dist * Math.cos(el) * Math.cos(az),
   );
   // The far plane must reach the back of a large crowd.
-  camera.far = dist + span + 50;
+  camera.far = dist * 2 + span + 50;
   camera.updateProjectionMatrix();
-  camera.lookAt(cx, target, cz);
+  controls.target.set(cx, target, cz);
+  controls.autoRotate = state.view === 'turntable';
+  controls.autoRotateSpeed = 3;
+  controls.update();
 }
 
 function resize(): void {
@@ -222,6 +223,18 @@ function choice<T extends string | number>(
   refresh();
 }
 choice(
+  'Version',
+  Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => ({
+    text: i === 0 ? 'v0 first cut' : `v${i}`,
+    value: i,
+  })),
+  () => state.rev,
+  (v) => {
+    state.rev = v;
+    build();
+  },
+);
+choice(
   'View',
   [
     { text: 'Front', value: 'front' as View },
@@ -231,7 +244,10 @@ choice(
     { text: 'Turntable', value: 'turntable' as View },
   ],
   () => state.view,
-  (v) => (state.view = v),
+  (v) => {
+    state.view = v;
+    placeCamera();
+  },
 );
 choice(
   'Motion',
@@ -285,21 +301,36 @@ choice(
   (v) => {
     state.crowd = v;
     build();
+    placeCamera();
   },
 );
+{
+  const g = group('Model');
+  const b = document.createElement('button');
+  b.className = 'hf-button';
+  b.textContent = 'Pause pose';
+  b.setAttribute('aria-pressed', String(state.paused));
+  b.onclick = () => {
+    state.paused = !state.paused;
+    b.setAttribute('aria-pressed', String(state.paused));
+  };
+  g.append(b);
+}
 
 // Loop ------------------------------------------------------------------------------------
 resize();
 build();
+placeCamera();
 let frames = 0;
 let last = performance.now();
 let ms = 0;
 function frame(): void {
   const now = performance.now() / 1000;
-  const t = state.frozen ?? now - state.start;
+  const t = state.frozen ?? (state.paused ? state.pausedT : now - state.start);
+  if (!state.paused) state.pausedT = t;
   // Clips start at time 0 on each build, so the shader clock is the time since the build.
   material!.uniforms['uTime']!.value = t;
-  placeCamera(t);
+  controls.update();
   const t0 = performance.now();
   renderer.render(scene, camera);
   ms += performance.now() - t0;

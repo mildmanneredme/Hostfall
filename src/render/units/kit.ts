@@ -95,8 +95,18 @@ export class Rig<R extends string = Role> {
     segments: number,
     place: Placement<R>,
     style: Style,
-    options: { sx?: number; sz?: number; bulge?: number; seed?: number } = {},
+    options: {
+      sx?: number;
+      sz?: number;
+      bulge?: number;
+      seed?: number;
+      /** Radial scallop amplitude (fraction of radius) with `ridgeCount` lobes: quilted channels. */
+      ridges?: number;
+      ridgeCount?: number;
+    } = {},
   ): void {
+    const ridges = options.ridges ?? 0;
+    const ridgeCount = options.ridgeCount ?? 6;
     const sx = options.sx ?? 1;
     const sz = options.sz ?? 1;
     const bulge = options.bulge ?? 0;
@@ -120,14 +130,22 @@ export class Rig<R extends string = Role> {
         const a = (i / segments) * Math.PI * 2;
         const ca = Math.cos(a);
         const sa = Math.sin(a);
-        const jitter = pole ? 1 : 1 + bulge * noise(ca, y, sa, seed);
+        const lobe = pole ? 0 : ridges * Math.cos(ridgeCount * a);
+        const jitter = pole ? 1 : 1 + bulge * noise(ca, y, sa, seed) + lobe;
         const rr = radius * jitter;
+        // Tilt the normal across a lobe (exaggerated 4x so the channels read in the lighting).
+        const tilt =
+          pole || ridges === 0 ? 0 : (4 * ridges * ridgeCount * Math.sin(ridgeCount * a)) / jitter;
         // Outward normal of a profile curve (r(y)): (dy, -dr) rotated into the ring.
         const nOut = pole ? 0 : dy;
         const nUp = pole ? (y >= (yMin + yMax) / 2 ? 1 : -1) : -dr;
         this.push(
           [rr * ca * sx, y, rr * sa * sz],
-          [(nOut * ca) / Math.max(sx, 1e-3), nUp, (nOut * sa) / Math.max(sz, 1e-3)],
+          [
+            (nOut * (ca - tilt * sa)) / Math.max(sx, 1e-3),
+            nUp,
+            (nOut * (sa + tilt * ca)) / Math.max(sz, 1e-3),
+          ],
           place,
           style,
           t,

@@ -1,6 +1,7 @@
 import { MATERIAL_METAL, type Placement, type Rgb, Rig, type Style } from '../kit';
 import type { UnitAssetSet } from '../unitRenderer';
 import type { UnitAsset } from '../vat';
+import { buildRigRev, WARDEN_REVISIONS } from './wardenRev';
 import { bakeSkeleton, type Motion, type PoseBuffer, Skeleton } from './skeleton';
 
 /**
@@ -163,8 +164,9 @@ function buildRigL1(team: TeamStyle): Rig<WardenBone> {
   return rig;
 }
 
-function buildRig(lod: Lod, team: TeamStyle): Rig<WardenBone> {
+function buildRig(lod: Lod, team: TeamStyle, rev: number): Rig<WardenBone> {
   if (lod === 1) return buildRigL1(team);
+  if (rev >= 1) return buildRigRev(team, rev);
   const OX = team === 'readable' ? TEAM : OXBLOOD;
   const hi = true;
   const rig = new Rig<WardenBone>();
@@ -397,7 +399,7 @@ function legs(out: PoseBuffer, phase: number, stride: number, lift: number): voi
 }
 
 /** The Warden's motions in a given stance (see docs/art/procedural-unit-plan.md). */
-export function wardenMotion(stance: Stance): Motion {
+export function wardenMotion(stance: Stance, rev: number = WARDEN_REVISIONS): Motion {
   const braced = stance === 'brace' ? 1 : 0;
   return (clip, p, out) => {
     const th = TAU * p;
@@ -415,6 +417,12 @@ export function wardenMotion(stance: Stance): Motion {
         out.addPos(I.hips, 0.012 * Math.sin(th), 0, 0);
         for (let s = 0; s < 2; s++) {
           const sign = s === 0 ? 1 : -1;
+          if (rev >= 1 && !braced) {
+            // The sheet's A-stance: legs and arms angled out (left is -x, so roll the other way).
+            out.addRot(I.thigh[s]!, 0, 0, -sign * 0.11);
+            out.addRot(I.uArm[s]!, 0, 0, -sign * 0.04);
+            out.addRot(I.fArm[s]!, 0, 0, -sign * 0.1);
+          }
           out.addRot(I.uArm[s]!, 0.05 * sign * breath - braced * 0.5, 0, 0);
           out.addRot(I.fArm[s]!, 0.12 + braced * 0.9, 0, 0);
           out.addRot(I.thigh[s]!, 0.04 + braced * 0.35, 0, 0);
@@ -507,8 +515,13 @@ export function wardenMotion(stance: Stance): Motion {
 const cache = new Map<string, UnitAsset>();
 
 /** Bakes the Warden without the cache (tests compare two fresh bakes byte for byte). */
-export function bakeWarden(lod: Lod, stance: Stance, team: TeamStyle = 'sheet'): UnitAsset {
-  return bakeSkeleton(buildRig(lod, team), WARDEN_SKELETON, wardenMotion(stance), {
+export function bakeWarden(
+  lod: Lod,
+  stance: Stance,
+  team: TeamStyle = 'sheet',
+  rev: number = WARDEN_REVISIONS,
+): UnitAsset {
+  return bakeSkeleton(buildRig(lod, team, rev), WARDEN_SKELETON, wardenMotion(stance, rev), {
     groundBones: GROUND_BONES,
   });
 }
@@ -521,11 +534,12 @@ export function buildWarden(
   lod: Lod = 0,
   stance: Stance = 'carry',
   team: TeamStyle = 'sheet',
+  rev: number = WARDEN_REVISIONS,
 ): UnitAsset {
-  const key = `${lod}${stance}${team}`;
+  const key = `${lod}${stance}${team}${rev}`;
   let asset = cache.get(key);
   if (!asset) {
-    asset = bakeWarden(lod, stance, team);
+    asset = bakeWarden(lod, stance, team, rev);
     cache.set(key, asset);
   }
   return asset;

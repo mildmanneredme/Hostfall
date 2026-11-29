@@ -15,6 +15,8 @@ const flag = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 const out = resolve(flag('out', 'docs/perf/art'));
+const rev = flag('rev', '4');
+const only = flag('only', '');
 let base = flag('base', '');
 mkdirSync(out, { recursive: true });
 
@@ -60,21 +62,21 @@ const shots = [
   ['crowd-5000', 'view=raised&clip=walk&crowd=5000&t=3'],
 ];
 try {
-  for (const [name, query] of shots) {
+  for (const [name, query] of shots.filter(([n]) => !only || only.split(',').includes(n))) {
     const page = await browser.newPage({
       viewport: { width: 1500, height: 560 },
       deviceScaleFactor: 1,
     });
     page.on('pageerror', (e) => console.error('pageerror', e.message));
     page.on('console', (m) => m.type() === 'error' && console.error('console', m.text()));
-    await page.goto(`${base}/unit-lab/?${query}`);
+    await page.goto(`${base}/unit-lab/?${query}&v=${rev}`);
     await page.waitForFunction(() => document.getElementById('stats')?.textContent, null, {
       timeout: 30000,
     });
     await page.waitForTimeout(800);
-    await page.locator('#panes').screenshot({ path: `${out}/warden-${name}.png` });
+    await page.locator('#panes').screenshot({ path: `${out}/warden-v${rev}-${name}.png` });
     await page.addStyleTag({ content: '.tag{display:none}' });
-    await page.locator('#view').screenshot({ path: `${out}/live-${name}.png` });
+    await page.locator('#view').screenshot({ path: `${out}/live-v${rev}-${name}.png` });
     await page.close();
     console.log('saved', name);
   }
@@ -82,7 +84,7 @@ try {
   const sheet = readFileSync(resolve('docs/art/faction-turnarounds/halden-wardens.png')).toString(
     'base64',
   );
-  const live = (n) => readFileSync(`${out}/live-${n}.png`).toString('base64');
+  const live = (n) => readFileSync(`${out}/live-v${rev}-${n}.png`).toString('base64');
   const quad = (x, y) =>
     `<div class="q" style="background:url(data:image/png;base64,${sheet}) -${x / 2}px -${y / 2}px / 768px 512px no-repeat"></div>`;
   const img = (n) => `<img src="data:image/png;base64,${live(n)}" />`;
@@ -96,9 +98,10 @@ try {
     <div class="g">${['front', 'side', 'rear', 'raised'].map(img).join('')}</div>`;
   const board = await browser.newPage({ viewport: { width: 1576, height: 600 } });
   await board.setContent(html);
-  await board.screenshot({ path: `${out}/warden-compare-four-views.png`, fullPage: true });
+  await board.screenshot({ path: `${out}/warden-v${rev}-compare-four-views.png`, fullPage: true });
   // The live canvases were only inputs to the board.
-  for (const f of readdirSync(out)) if (f.startsWith('live-')) rmSync(`${out}/${f}`);
+  if (!args.includes('--keep-live'))
+    for (const f of readdirSync(out)) if (f.startsWith('live-')) rmSync(`${out}/${f}`);
 } finally {
   await browser.close();
   server?.kill();

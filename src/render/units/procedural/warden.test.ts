@@ -171,9 +171,6 @@ describe('Halden Warden', () => {
         expect(sheet.area).toBeGreaterThan(100);
         expect(sheet.mask / sheet.area).toBeGreaterThan(0.005);
         const r = teamCoverage(readable[i]!, (h * Math.PI) / 4);
-        process.stderr.write(
-          `cov L${i} h${h} sheet ${(sheet.mask / sheet.area).toFixed(3)} readable ${(r.mask / r.area).toFixed(3)}\n`,
-        );
         expect(r.mask / r.area).toBeGreaterThanOrEqual(0.3);
       }
     }
