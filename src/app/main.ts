@@ -485,6 +485,7 @@ input.bus.subscribe((intent) => {
     if (intent.op === 'assign') groups.assign(intent.n);
     else if (intent.op === 'jump') groups.jump(intent.n);
     else groups.press(intent.n, performance.now());
+    if (intent.op !== 'assign' && selection.size > 0) production.clear();
     return;
   }
   if (intent.type === 'seat') {
