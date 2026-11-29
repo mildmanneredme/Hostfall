@@ -99,7 +99,14 @@
 .hf-button:focus-visible {
   border-color: var(--hf-brass);
   background: var(--hf-brass-faint);
-  outline: none;
+}
+
+/* Keyboard focus is always visible: a ring that stands out on every panel colour. */
+.hf-button:focus-visible,
+.menu a:focus-visible,
+.menu summary:focus-visible {
+  outline: 2px solid var(--hf-parchment);
+  outline-offset: 2px;
 }
 
 .hf-button[aria-pressed='true'] {

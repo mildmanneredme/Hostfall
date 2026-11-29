@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import { MAPS } from '../data/maps';
+import { AccessibilityRows } from './AccessibilityRows';
 import { ChoiceRow as Row } from './ChoiceRow';
 import { QUALITY_NAMES } from '../render/quality';
 import {
@@ -48,6 +49,14 @@ function start(): void {
   location.assign(`${location.pathname}?${q.toString()}`);
 }
 
+// The menu opens once, with the page: put the keyboard on its main button so Enter starts a match.
+let startFocused = false;
+const focusStart = (el: HTMLButtonElement | null): void => {
+  if (!el || startFocused) return;
+  startFocused = true;
+  el.focus({ preventScroll: true });
+};
+
 /** Main menu and skirmish setup: shown over the empty battlefield when the page opens with no parameters. */
 export function MainMenu() {
   if (!menuOpen.value) return null;
@@ -91,6 +100,7 @@ export function MainMenu() {
           choices={FRAME_RATES}
           set={(v) => graphicsActions.setFps60(v === '60')}
         />
+        <AccessibilityRows prefix="" />
         {fullscreenAvailable.value && (
           <button
             type="button"
@@ -110,7 +120,13 @@ export function MainMenu() {
             Resume match · {savedMatch.value.label}
           </a>
         )}
-        <button type="button" class="hf-button menu-start" data-testid="menu-start" onClick={start}>
+        <button
+          type="button"
+          class="hf-button menu-start"
+          data-testid="menu-start"
+          ref={focusStart}
+          onClick={start}
+        >
           Start skirmish
         </button>
         {savedReplays.value.length > 0 && (

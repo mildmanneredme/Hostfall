@@ -18,7 +18,7 @@ export function linearColour(srgb: Vector3): Vector3 {
   return new Vector3(c.r, c.g, c.b);
 }
 
-const TEAM_SRGB: readonly Vector3[] = [
+export const TEAM_SRGB: readonly Vector3[] = [
   new Vector3(0.25, 0.55, 0.95),
   new Vector3(0.9, 0.3, 0.25),
   new Vector3(0.95, 0.8, 0.25),

@@ -131,6 +131,26 @@ export const resumeActions = { discard: (): void => undefined };
  */
 export const replayState = signal<'off' | 'playing' | 'drifted'>('off');
 
+/**
+ * Accessibility options the Settings rows show (ids as strings, as the choice rows use them):
+ * the team palette, the HUD scale in percent (80 to 140) and the motion choice. Written by app/.
+ */
+export const accessibilitySettings = signal<{
+  readonly palette: string;
+  readonly uiScale: string;
+  readonly motion: string;
+}>({ palette: 'default', uiScale: '100', motion: 'auto' });
+
+export const accessibilityActions: {
+  setPalette(id: string): void;
+  setUiScale(id: string): void;
+  setMotion(id: string): void;
+} = {
+  setPalette: () => undefined,
+  setUiScale: () => undefined,
+  setMotion: () => undefined,
+};
+
 /** Graphics options the Settings rows show: 'auto' lets the quality governor pick. Written by app/. */
 export const graphicsSettings = signal<{ readonly quality: string; readonly fps60: boolean }>({
   quality: 'auto',

@@ -12,6 +12,7 @@ import {
 import type { Look } from '../look/look';
 import { HEIGHT_GLSL } from '../materials/heightSampling';
 import { LOOK_OUTPUT_GLSL } from '../materials/lightingGlsl';
+import { CALM_UNIFORM } from '../motion';
 
 /**
  * Pooled instanced particles (art doc 1.8 and 4): one fixed ring of quads, one draw call for
@@ -43,6 +44,7 @@ attribute vec4 aA;
 attribute vec4 aB;
 attribute vec4 aC;
 uniform float uTime;
+uniform float uCalm;
 
 varying vec2 vQuad;
 varying vec4 vColour;
@@ -75,7 +77,7 @@ void main() {
   vec2 xz = aA.xy + aB.xz * age;
   float h = aA.z + aB.y * age + 0.5 * LIFT[kind] * age * age;
   // Motes meander; the others hold the emitted course.
-  if (kind == 0) {
+  if (kind == 0 && uCalm < 0.5) {
     xz += 0.35 * vec2(sin(uTime * 0.8 + aC.z * 6.28), cos(uTime * 0.6 + aC.z * 17.0));
     h += 0.2 * sin(uTime * 1.1 + aC.z * 11.0);
   }
@@ -85,7 +87,7 @@ void main() {
   view.xy += position.xy * size * 0.5;
   gl_Position = projectionMatrix * view;
   float fade = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.55, 1.0, t));
-  float flicker = kind == 3 ? 0.7 + 0.3 * sin(uTime * 17.0 + aC.z * 40.0) : 1.0;
+  float flicker = kind == 3 ? 0.7 + 0.3 * mix(sin(uTime * 17.0 + aC.z * 40.0), 0.0, uCalm) : 1.0;
   vColour = vec4(COLOURS[kind] * flicker, OPACITY[kind] * fade);
 }
 `;
@@ -180,6 +182,7 @@ export function createParticles(options: ParticleOptions): Particles {
       uSamples: { value: new Vector2(options.samples, options.samples) },
       uMapSize: { value: (options.samples - 1) * options.cellSize },
       uTime: { value: 0 },
+      uCalm: CALM_UNIFORM,
       ...options.look.uniforms,
     },
   });

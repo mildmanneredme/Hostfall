@@ -31,6 +31,8 @@ import {
   frameMs,
   fullscreenActions,
   fullscreenAvailable,
+  accessibilityActions,
+  accessibilitySettings,
   graphicsActions,
   graphicsSettings,
   hudActions,
@@ -69,6 +71,17 @@ import '../ui/theme.css';
 import './style.css';
 import { createFpsMeter } from './fps';
 import { watchFold } from './foldable';
+import {
+  isMotionChoice,
+  isUiScale,
+  loadAccessibility,
+  motionReduced,
+  saveAccessibility,
+  type AccessibilityChoice,
+} from './accessibilityStore';
+import { CALM_UNIFORM, setCalmMotion } from '../render/motion';
+import { TEAM_COLOURS } from '../render/materials/unitMaterial';
+import { activeTeamPalette, applyTeamPalette, isTeamPaletteName } from '../render/teamPalette';
 import { acceptUpdate, fullscreenSupported, registerOfflineWorker, toggleFullscreen } from './pwa';
 import { loadGraphics, saveGraphics, type GraphicsChoice } from './graphicsStore';
 import { createGovernor, rungIndexFor, startRung, type GovernorChange } from './governor';
@@ -182,6 +195,39 @@ if (governor && graphics.quality === null && graphics.fps60 === null) {
 } else {
   applyGraphics(true);
 }
+
+// Accessibility (M9-T6): team palette, HUD size (CSS zoom on the overlay) and reduced motion, which
+// follows the operating system until the player chooses. Applied before the first frame.
+let access: AccessibilityChoice = loadAccessibility(browserStorage());
+const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+function applyAccessibility(): void {
+  applyTeamPalette(access.palette);
+  setCalmMotion(motionReduced(access.motion, motionQuery?.matches ?? false));
+  overlayRoot?.style.setProperty('--hf-ui-scale', String(access.uiScale));
+  accessibilitySettings.value = {
+    palette: access.palette,
+    uiScale: String(Math.round(access.uiScale * 100)),
+    motion: access.motion,
+  };
+}
+function chooseAccessibility(patch: Partial<AccessibilityChoice>): void {
+  access = { ...access, ...patch };
+  saveAccessibility(access, browserStorage());
+  applyAccessibility();
+  hudFeed.redrawMinimap();
+}
+accessibilityActions.setPalette = (id) => {
+  if (isTeamPaletteName(id)) chooseAccessibility({ palette: id });
+};
+accessibilityActions.setUiScale = (id) => {
+  const v = Number(id) / 100;
+  if (isUiScale(v)) chooseAccessibility({ uiScale: v });
+};
+accessibilityActions.setMotion = (id) => {
+  if (isMotionChoice(id)) chooseAccessibility({ motion: id });
+};
+motionQuery?.addEventListener?.('change', () => applyAccessibility());
+applyAccessibility();
 
 // Imported unit models (A-T11): the manifest lists the unit types that replace their procedural
 // recipe; a missing manifest or a failed model leaves the recipe in place. `?models=sample`
@@ -737,6 +783,14 @@ if (params.has('debug')) {
         stepWaiter = resolve;
       }),
     bridge,
+    // What the accessibility choices did: the palette in force, whether ambient motion is held
+    // still, the first two seats' team colours (linear) and the overlay's zoom.
+    accessibility: () => ({
+      palette: activeTeamPalette(),
+      calm: CALM_UNIFORM.value === 1,
+      team: [0, 1].map((s) => TEAM_COLOURS[s]!.toArray()),
+      zoom: overlayRoot?.style.getPropertyValue('--hf-ui-scale') ?? '',
+    }),
     input: {
       intents: intentLog,
       mapper: input.mapper,

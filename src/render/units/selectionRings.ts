@@ -8,6 +8,7 @@ import {
   ShaderMaterial,
 } from 'three';
 import { HEIGHT_GLSL } from '../materials/heightSampling';
+import { CALM_UNIFORM } from '../motion';
 import { heightUniforms, type GroundingOptions } from './grounding';
 
 /**
@@ -55,12 +56,13 @@ void main() {
 const fragment = /* glsl */ `
 precision highp float;
 uniform float uTime;
+uniform float uCalm;
 varying vec2 vQuad;
 void main() {
   float d = length(vQuad);
   // A thin band with a soft edge, broken into slowly turning dashes so it reads as selection.
   float band = smoothstep(0.80, 0.86, d) * (1.0 - smoothstep(0.96, 1.0, d));
-  float ang = atan(vQuad.y, vQuad.x) + uTime * 0.6;
+  float ang = atan(vQuad.y, vQuad.x) + uTime * 0.6 * (1.0 - uCalm);
   float dash = 0.55 + 0.45 * step(0.0, sin(ang * 12.0));
   float a = band * dash;
   if (a < 0.02) discard;
@@ -96,6 +98,7 @@ export function createSelectionRings(options: GroundingOptions): SelectionRings 
     fragmentShader: fragment,
     uniforms: {
       ...heightUniforms(options),
+      uCalm: CALM_UNIFORM,
       uPixelsPerMetre: { value: 10 },
       uMinRadiusPx: { value: MIN_RING_RADIUS_PX },
     },

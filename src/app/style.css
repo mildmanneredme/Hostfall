@@ -19,6 +19,13 @@ body {
 }
 
 #overlay {
+  /* Interface size (docs/05 section 7): the whole HUD scales together. The overlay keeps filling
+     its box, so panels and cqw sizes resolve inside the zoomed space. */
+  zoom: var(--hf-ui-scale, 1);
+  /* Below 100% the zoom would shrink touch targets under 44 px on screen: raise the floor to match. */
+  --hf-touch: calc(44px / min(1, var(--hf-ui-scale, 1)));
+}
+#overlay {
   /* The overlay is the container the HUD sizes against (cqw) and the containing block for its
      fixed-position panels, so a foldable segment can host the whole HUD (see data-layout below). */
   container-type: size;
@@ -173,6 +180,16 @@ body {
   right: calc(env(safe-area-inset-right) + var(--hf-gap));
   pointer-events: auto;
   text-align: right;
+}
+
+.hud-settings-body {
+  /* The panel grows with the interface size: it scrolls rather than leave the screen. */
+  max-height: calc(
+    100dvh / var(--hf-ui-scale, 1) - var(--hf-touch) - 3 * var(--hf-gap) -
+      env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .hud-settings summary {
@@ -356,11 +373,12 @@ body {
 #app[data-layout='spanned'] #overlay,
 #app[data-layout='tabletop'] #overlay {
   inset: auto;
-  left: var(--fold-overlay-x);
-  top: var(--fold-overlay-y);
-  width: var(--fold-overlay-width);
-  height: var(--fold-overlay-height);
+  left: calc(var(--fold-overlay-x) / var(--hf-ui-scale, 1));
+  top: calc(var(--fold-overlay-y) / var(--hf-ui-scale, 1));
+  width: calc(var(--fold-overlay-width) / var(--hf-ui-scale, 1));
+  height: calc(var(--fold-overlay-height) / var(--hf-ui-scale, 1));
   box-sizing: border-box;
+  /* The overlay is zoomed, which scales its own box too: divide so it fills its segment exactly. */
   /* Segments have their own edges; the device safe-area insets apply to the screen's. */
   padding: 0;
 }
