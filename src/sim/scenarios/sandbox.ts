@@ -115,12 +115,16 @@ export function setupSandbox(
   if (ai !== undefined) {
     const seat = seats[ai.seat];
     if (seat) {
-      registerEconomyAi(sim, createEconomyAi(seat.player, ai.difficulty, econ), econ);
+      registerEconomyAi(
+        sim,
+        createEconomyAi(seat.player, ai.difficulty, econ, combat.units.unarmed, seat.x, seat.z),
+        econ,
+      );
       const fullSize = defs.units.map((u) => u.squadSize);
       // Idle squads gather in front of the AI's base and attack from there.
       registerSkirmishAi(
         sim,
-        createSkirmishAi(seat.player, ai.difficulty, fullSize, seat.x, seat.z),
+        createSkirmishAi(seat.player, ai.difficulty, fullSize, seat.x, seat.z, 0, true),
       );
     }
   }

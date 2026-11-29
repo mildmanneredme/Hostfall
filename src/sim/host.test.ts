@@ -51,6 +51,16 @@ function queuedSeats(h: ReturnType<typeof harness>): Set<number> {
   return out;
 }
 
+/** Structures of `owner` in the newest snapshot, as [kind, count] pairs by kind. */
+function structuresOf(h: ReturnType<typeof harness>, owner: number): number {
+  const m = h.snapshots().at(-1);
+  if (m?.type !== 'snapshot') return 0;
+  const r = new SnapshotReader(m.buffer);
+  let n = 0;
+  for (let i = 0; i < r.structureCount; i++) if (r.structOwner(i) === owner) n++;
+  return n;
+}
+
 function run(h: ReturnType<typeof harness>, ticks: number): void {
   for (let i = 0; i < ticks; i++) {
     h.advance(100);
@@ -66,8 +76,19 @@ describe('SimHost', () => {
     expect(queuedSeats(idle).has(1)).toBe(false);
     const ai = harness(0, 'sandbox', 1);
     run(ai, 40);
-    expect(queuedSeats(ai).has(1)).toBe(true);
+    // It queued a builder or has already placed its army structure.
+    expect(queuedSeats(ai).has(1) || structuresOf(ai, 1) > structuresOf(idle, 1)).toBe(true);
     expect(queuedSeats(ai).has(0)).toBe(false); // the human seat is never driven
+  });
+
+  it('has the AI raise an army structure, since its Bastion trains only builders and logistics', () => {
+    const idle = harness(0, 'sandbox');
+    run(idle, 700);
+    const before = structuresOf(idle, 1);
+    const ai = harness(0, 'sandbox', 1);
+    run(ai, 700);
+    expect(structuresOf(ai, 1)).toBeGreaterThan(before);
+    expect(structuresOf(ai, 0)).toBe(structuresOf(idle, 0));
   });
 
   it('announces the real soldier count and runs ticks at 10 Hz', () => {

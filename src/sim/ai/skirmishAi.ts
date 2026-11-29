@@ -54,6 +54,8 @@ export interface SkirmishAi {
   enemies: number;
   /** 1 once the first wave has moved out; from then on idle squads attack at once. */
   launched: number;
+  /** Gather `level.wave` idle squads before the first move (for a match with an economy). */
+  readonly gather: boolean;
   readonly startTick: number;
 }
 
@@ -64,6 +66,7 @@ export function createSkirmishAi(
   rallyX: number,
   rallyZ: number,
   startTick = 0,
+  gather = false,
 ): SkirmishAi {
   return {
     player,
@@ -76,6 +79,7 @@ export function createSkirmishAi(
     enemyZ: 0,
     enemies: 0,
     launched: 0,
+    gather,
     startTick,
   };
 }
@@ -120,7 +124,7 @@ function aiSystem(w: World, ai: SkirmishAi): void {
     }
   }
   if (ai.enemies === 0) return;
-  if (ai.launched === 0) {
+  if (ai.gather && ai.launched === 0) {
     // Gather first: a trickle of squads attacking one by one would be beaten in detail.
     let idle = 0;
     for (let k = 0; k < w.squadOrderLen; k++) {

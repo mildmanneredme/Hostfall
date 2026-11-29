@@ -101,6 +101,7 @@ const soldierTarget = Math.min(
 const slowSim = Number(params.get('slowSim') ?? 0);
 const scenarioParam = params.get('scenario');
 const aiParam = params.get('ai');
+const aiSeatParam = scenarioParam === 'sandbox' && aiParam !== null ? 1 : -1;
 const bridge = createSimBridge({
   seed: 1,
   scenario:
@@ -110,7 +111,7 @@ const bridge = createSimBridge({
   soldiers: soldierTarget,
   difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
   // In the sandbox, `?ai=` (any level) puts the AI in seat 1; without it both seats are yours.
-  ...(scenarioParam === 'sandbox' && aiParam !== null ? { aiSeat: 1 } : {}),
+  ...(aiSeatParam >= 0 ? { aiSeat: aiSeatParam } : {}),
   mapId: mapDef?.id ?? '',
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });
@@ -219,7 +220,8 @@ void bridge.ready.then((info) => {
     info.production,
     info.structures?.map((s) => s.radius),
   );
-  twoSeats.value = info.production !== undefined; // the sandbox lets one device command both seats
+  // The sandbox lets one device command both seats, unless the AI plays one of them.
+  twoSeats.value = info.production !== undefined && aiSeatParam < 0;
   if (info.seatStarts) {
     seatStarts = info.seatStarts;
     jumpToSeat();
@@ -502,6 +504,7 @@ input.bus.subscribe((intent) => {
     return;
   }
   if (intent.type === 'seat') {
+    if (intent.player === aiSeatParam) return; // the AI's seat is not yours to command
     localSeat = Math.max(0, Math.min(intent.player, 7));
     localSeatSignal.value = localSeat;
     selection.clear();
