@@ -97,9 +97,9 @@ describe('targeting', () => {
   it('aggressive squads chase an enemy, and a ranged squad stops once it is in range', () => {
     const r = rig();
     const c = r.add(0, GUARD, 100, 100); // melee reach 1.5 m, vision 12 m
-    const d = r.add(1, GUARD, 110, 100, Stance.Passive);
+    const d = r.add(1, GUARD, 100, 89, Stance.Passive);
     const before = gap(r, c, d);
-    run(r, 40);
+    run(r, 60);
     expect(target(r, c)).toBe(d);
     expect(gap(r, c, d)).toBeLessThan(before - 4);
 

@@ -15,6 +15,8 @@ export const simStats = signal({
   paused: false,
   speed: 1,
   systems: '',
+  /** -1 undecided, 0 or 1 the winner, 2 a draw. */
+  winner: -1,
 });
 
 export const debugStats = signal({

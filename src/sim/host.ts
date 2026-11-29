@@ -13,9 +13,11 @@ import { MAPS } from '../data/maps';
 import { buildNavGrid } from './nav/grid';
 import { createMovement, registerMovement } from './nav/movement';
 import { setupMarch } from './scenarios/march';
+import { setupBattle } from './scenarios/battle';
 import { setupSwarm } from './scenarios/swarm';
 import { POOL_SIZE, SPEEDS, type FromWorker, type ToWorker, type UiDelta } from './protocol';
 import type { Sim } from './core';
+import type { World } from './core/world';
 
 /**
  * The worker's brain, separate from the `self.onmessage` wiring so it can be driven from
@@ -31,6 +33,18 @@ const PUMP_BUDGET_MS = 40;
 
 export type Post = (message: FromWorker, transfer: ArrayBuffer[]) => void;
 
+/** The battle ends when a side has no squads left: its rival wins, or 2 when both are gone. */
+function matchWinner(w: World): number {
+  let a = 0;
+  let b = 0;
+  for (let k = 0; k < w.squadOrderLen; k++) {
+    if (w.squads.owner[w.squadOrder[k] as number] === 0) a++;
+    else b++;
+  }
+  if (a > 0 && b > 0) return -1;
+  return a > 0 ? 0 : b > 0 ? 1 : 2;
+}
+
 export class SimHost {
   private sim: Sim | null = null;
   private paused = false;
@@ -38,6 +52,7 @@ export class SimHost {
   private statePending = false;
   private speed = 1;
   private slowMs = 0;
+  private battle = false;
   private nextAt = 0;
   private readonly pool: ArrayBuffer[] = [];
   private writeMs = 0;
@@ -58,6 +73,7 @@ export class SimHost {
     tickMsMax: 0,
     writeMs: 0,
     hash: 0,
+    winner: -1,
   };
 
   constructor(
@@ -76,7 +92,10 @@ export class SimHost {
         const info =
           message.scenario === 'swarm'
             ? setupSwarm(sim, mv, message.soldiers, mapSize)
-            : setupMarch(sim, mv, message.soldiers, mapSize);
+            : message.scenario === 'battle'
+              ? setupBattle(sim, mv, map, message.soldiers, mapSize)
+              : setupMarch(sim, mv, message.soldiers, mapSize);
+        this.battle = message.scenario === 'battle';
         const profiler = enableProfiler(sim, this.now);
         this.sim = sim;
         this.slowMs = message.slowMs;
@@ -204,6 +223,7 @@ export class SimHost {
     d.tickMsMax = Math.max(this.maxMs, this.windowMax);
     d.writeMs = this.writeMs;
     d.hash = sim.world.tick % 50 === 0 ? simHash(sim) : d.hash;
+    if (this.battle && d.winner < 0 && sim.world.tick > 20) d.winner = matchWinner(sim.world);
     const ui: UiDelta = { ...d, systemMs: sim.profiler ? sim.profiler.mean.slice() : [] };
     this.post({ type: 'snapshot', buffer, tick: sim.world.tick, ui }, [buffer]);
   }

@@ -8,7 +8,7 @@ import { ORDER_RING, type IdRing, type World } from './world';
  * live ranges are not state and are not hashed. No allocation.
  */
 
-function mix(h: number, v: number): number {
+export function mix(h: number, v: number): number {
   const x = Math.imul(h ^ (v | 0), 0x9e3779b1);
   return x ^ (x >>> 15);
 }

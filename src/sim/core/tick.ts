@@ -78,6 +78,11 @@ export interface Sim {
   /** Called with each accepted command at submission; the replay recorder hooks here. */
   onAccepted: ((cmd: Command) => void) | null;
   profiler: Profiler | null;
+  /**
+   * State that lives outside the World (a system's own typed arrays) joins the hash through
+   * these: each takes the running hash and returns it mixed with that state.
+   */
+  readonly hashers: ((w: World, h: number) => number)[];
 }
 
 export function createSim(options: SimOptions): Sim {
@@ -89,6 +94,7 @@ export function createSim(options: SimOptions): Sim {
     systems: [],
     onAccepted: null,
     profiler: null,
+    hashers: [],
   };
 }
 
@@ -197,5 +203,8 @@ export function stepSim(sim: Sim): void {
 
 /** State hash of the sim, for replay checks. */
 export function simHash(sim: Sim): number {
-  return hashWorld(sim.world);
+  let h = hashWorld(sim.world);
+  for (let i = 0; i < sim.hashers.length; i++)
+    h = (sim.hashers[i] as (w: World, h: number) => number)(sim.world, h);
+  return h >>> 0;
 }
