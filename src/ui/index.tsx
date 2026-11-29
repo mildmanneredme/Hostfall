@@ -5,6 +5,7 @@ import { MatchResult } from './MatchResult';
 import { OverlapChooser } from './OverlapChooser';
 import { Hud } from './hud/Hud';
 import { minimapCanvas, selectedSquadInfo } from './hud/hudState';
+import { localSeat, productionActions, selectedStructure, twoSeats } from './hud/productionState';
 import { TouchControls } from './TouchControls';
 import {
   chooserActions,
@@ -23,8 +24,16 @@ import {
   type HudModes,
 } from './state';
 
-export { minimapCanvas, selectedSquadInfo };
+export {
+  localSeat,
+  minimapCanvas,
+  productionActions,
+  selectedSquadInfo,
+  selectedStructure,
+  twoSeats,
+};
 export type { SquadInfo } from './hud/hudState';
+export type { ProductionOption, StructureInfo } from './hud/productionState';
 export {
   menuOpen,
   chooserActions,
@@ -49,6 +58,11 @@ export function mountOverlay(root: HTMLElement): () => void {
     (window as unknown as { hostfallHud?: unknown }).hostfallHud = {
       selectedSquadInfo,
       minimapCanvas,
+      selectedStructure,
+      productionActions,
+      localSeat,
+      twoSeats,
+      economyState,
     };
   }
   render(
