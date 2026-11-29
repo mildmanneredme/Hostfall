@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SimHost } from './host';
 import { POOL_SIZE, type FromWorker } from './protocol';
-import { SnapshotReader } from './snapshot';
+import { AbilityBit, SnapshotReader } from './snapshot';
 import { simHash, createSim, stepSim } from './core';
 import { OPEN_FIELD } from '../data/maps';
 import { buildNavGrid } from './nav/grid';
@@ -146,6 +146,21 @@ describe('sandbox scenario', () => {
     const kinds = m.ui.squadKinds;
     expect(kinds.length).toBeGreaterThan(0);
     expect(kinds.length % 2).toBe(0);
+  });
+
+  it('reports only well-formed ability pairs, volley ready at the start', () => {
+    const h = harness(0, 'sandbox');
+    for (let i = 0; i < 3; i++) h.advance(100);
+    const last = () => {
+      const m = h.snapshots().at(-1);
+      if (m?.type !== 'snapshot') throw new Error('no snapshot');
+      return m.ui;
+    };
+    const ui0 = last();
+    // Before any use, only "volley ready" shows (for units that have a Volley).
+    for (let i = 1; i < ui0.squadAbility.length; i += 2) {
+      expect(ui0.squadAbility[i]).toBe(AbilityBit.VolleyReady);
+    }
   });
 
   it('is deterministic', () => {

@@ -177,6 +177,13 @@ export function createOrderControl(ctx: OrderContext): OrderControl {
           if (ids.length > 0) send(ids, CommandType.Halt, 0, 0, 0, 0);
           break;
         }
+        case 'ability': {
+          // `id` is the ability slot (0 or 1) of each selected squad's unit; the sim looks up what
+          // that slot does for the squad's own type, so a mixed selection works.
+          const ids = selected();
+          if (ids.length > 0) send(ids, CommandType.Ability, 0, 0, intent.id, 0);
+          break;
+        }
         default:
           break;
       }

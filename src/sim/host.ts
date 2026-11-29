@@ -24,6 +24,8 @@ import { setupSandbox } from './scenarios/sandbox';
 import { setupSwarm } from './scenarios/swarm';
 import { FLUX_SCALE, MatchResult, writeStructureSnapshot, type Economy } from './economy';
 import { POOL_SIZE, SPEEDS, type FromWorker, type ToWorker, type UiDelta } from './protocol';
+import { abilityBits } from './combat/abilities';
+import type { Combat } from './combat';
 import type { Sim } from './core';
 import type { World } from './core/world';
 
@@ -86,9 +88,11 @@ export class SimHost {
     cpUsed: [] as number[],
     cpCap: [] as number[],
     squadKinds: [] as number[],
+    squadAbility: [] as number[],
   };
   /** Sandbox scenario: the economy, and the sim unit type to snapshot type map. */
   private econ: Economy | null = null;
+  private combat: Combat | null = null;
   private typeMap: Uint8Array | null = null;
 
   constructor(
@@ -111,12 +115,15 @@ export class SimHost {
         this.delta.cpUsed.length = 0;
         this.delta.cpCap.length = 0;
         this.delta.squadKinds.length = 0;
+        this.delta.squadAbility.length = 0;
+        this.combat = null;
         let info: { squads: number; soldiers: number };
         let structures: { mesh: string; radius: number }[] | undefined;
         let seatStarts: { x: number; z: number }[] | undefined;
         if (message.scenario === 'sandbox') {
           const sandbox = setupSandbox(sim, mv, map, message.soldiers);
           this.econ = sandbox.econ;
+          this.combat = sandbox.combat;
           this.typeMap = sandbox.typeMap;
           info = sandbox;
           structures = sandbox.defs.structures.map((d) => ({
@@ -287,6 +294,15 @@ export class SimHost {
       for (let k = 0; k < w.squadOrderLen; k++) {
         const id = w.squadOrder[k] as number;
         d.squadKinds.push(id, w.squads.unitType[id] as number);
+      }
+      const c = this.combat;
+      d.squadAbility.length = 0;
+      if (c) {
+        for (let k = 0; k < w.squadOrderLen; k++) {
+          const id = w.squadOrder[k] as number;
+          const bits = abilityBits(c, w.tick, id, w.squads.unitType[id] as number);
+          if (bits !== 0) d.squadAbility.push(id, bits);
+        }
       }
     }
     const ui: UiDelta = { ...d, systemMs: sim.profiler ? sim.profiler.mean.slice() : [] };

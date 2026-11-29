@@ -2,6 +2,7 @@ import { CommandType } from '../commands';
 import { Phase, registerSystem, type Sim } from '../core/tick';
 import { MAX_SQUADS, type World } from '../core/world';
 import { HALT_LOCKED } from '../nav/movement';
+import { AbilityBit } from '../snapshot';
 import { AbilityKind } from './units';
 import type { Combat } from './targeting';
 
@@ -72,6 +73,22 @@ function useAbility(
     }
   }
   return any;
+}
+
+/**
+ * The ability state a squad shows the HUD, as {@link AbilityBit} flags: braced, packed, volley
+ * loaded, and volley ready (only for units that have a Volley, and off while recharging).
+ */
+export function abilityBits(c: Combat, tick: number, id: number, type: number): number {
+  let bits = 0;
+  if (c.braced[id] === 1) bits |= AbilityBit.Braced;
+  if (c.packed[id] === 1) bits |= AbilityBit.Packed;
+  if (c.volleyLoaded[id] === 1) bits |= AbilityBit.VolleyLoaded;
+  const hasVolley =
+    c.units.ability[type * 2] === AbilityKind.Volley ||
+    c.units.ability[type * 2 + 1] === AbilityKind.Volley;
+  if (hasVolley && tick >= (c.volleyReady[id] as number)) bits |= AbilityBit.VolleyReady;
+  return bits;
 }
 
 /** Holds braced squads in place and expires unused volleys. Runs before movement. */

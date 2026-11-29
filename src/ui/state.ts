@@ -29,6 +29,9 @@ export const economyState = signal<{
   readonly cpCap: readonly number[];
 }>({ flux: [], cpUsed: [], cpCap: [] });
 
+/** Flat (squad id, `AbilityBit` flags) pairs from the sandbox snapshot; empty elsewhere. */
+export const squadAbilities = signal<readonly number[]>([]);
+
 export const debugStats = signal({
   soldiers: 0,
   snapshotWrites: 0,

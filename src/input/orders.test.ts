@@ -33,6 +33,24 @@ function setup(hit: HitKind = 'none') {
   return { sent, selection, tracker, ctx, control: createOrderControl(ctx) };
 }
 
+describe('ability intent', () => {
+  it('sends the slot for every selected squad', () => {
+    const g = setup();
+    g.selection.add(3);
+    g.selection.add(5);
+    g.control.handle({ type: 'ability', id: 1 });
+    expect(g.sent).toEqual([
+      { playerId: 0, type: CommandType.Ability, squadIds: [3, 5], x: 0, z: 0, arg: 1, flags: 0 },
+    ]);
+  });
+
+  it('does nothing with an empty selection', () => {
+    const g = setup();
+    g.control.handle({ type: 'ability', id: 0 });
+    expect(g.sent).toEqual([]);
+  });
+});
+
 describe('production intents', () => {
   it('train, cancel and rally name the structure, not the selection', () => {
     const g = setup();
