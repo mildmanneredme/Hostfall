@@ -1,5 +1,6 @@
 import './hud.css';
 import './production.css';
+import { AbilityBar } from './AbilityBar';
 import { Minimap } from './Minimap';
 import { ProductionPanel } from './ProductionPanel';
 import { ResourceBar } from './ResourceBar';
@@ -11,6 +12,7 @@ export function Hud() {
     <>
       <Minimap />
       <SquadPanel />
+      <AbilityBar />
       <ProductionPanel />
       <ResourceBar />
     </>

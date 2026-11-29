@@ -4,6 +4,7 @@ import { MainMenu } from './MainMenu';
 import { MatchResult } from './MatchResult';
 import { OverlapChooser } from './OverlapChooser';
 import { Hud } from './hud/Hud';
+import { abilityActions } from './hud/abilityState';
 import { minimapCanvas, selectedSquadInfo } from './hud/hudState';
 import { localSeat, productionActions, selectedStructure, twoSeats } from './hud/productionState';
 import { TouchControls } from './TouchControls';
@@ -26,6 +27,7 @@ import {
 } from './state';
 
 export {
+  abilityActions,
   localSeat,
   minimapCanvas,
   productionActions,
@@ -33,7 +35,7 @@ export {
   selectedStructure,
   twoSeats,
 };
-export type { SquadInfo } from './hud/hudState';
+export type { AbilityName, SquadInfo } from './hud/hudState';
 export type { ProductionOption, StructureInfo } from './hud/productionState';
 export {
   menuOpen,
@@ -65,6 +67,8 @@ export function mountOverlay(root: HTMLElement): () => void {
       localSeat,
       twoSeats,
       economyState,
+      squadAbilities,
+      abilityActions,
     };
   }
   render(

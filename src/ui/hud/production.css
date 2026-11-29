@@ -131,3 +131,30 @@
     padding: 0 4px;
   }
 }
+
+/* Ability bar (A-T20): bottom right, above the touch HUD's order buttons, clear of the squad panel. */
+.hf-ability-bar {
+  position: fixed;
+  right: max(var(--hf-gap), env(safe-area-inset-right));
+  bottom: calc(env(safe-area-inset-bottom) + 2 * var(--hf-touch) + 3 * var(--hf-gap));
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.hf-ability {
+  pointer-events: auto;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.hf-ability:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .hf-ability-bar {
+    bottom: calc(env(safe-area-inset-bottom) + 148px + 2 * var(--hf-gap));
+  }
+}
