@@ -105,6 +105,20 @@ export interface Economy {
   readonly supplyOn: Uint8Array;
   /** Scratch: linked structure slots, for the supply refresh. Not state. */
   readonly supplyList: Int32Array;
+  /** Convoys (see convoy.ts). Per structure kind: Flux from Wellsprings it captures waits in its stock. */
+  readonly structConvoyed: Uint8Array;
+  /** Per unit type: 1 for a unit that carries Flux. */
+  readonly unitConvoy: Uint8Array;
+  /** Per Wellspring: the structure that captured it this refresh, or -1. */
+  readonly wsCapturer: Int16Array;
+  /** Per structure slot: undelivered Flux (1/{@link FLUX_SCALE}) and the Convoy squad on its way. */
+  readonly depotStock: Int32Array;
+  readonly depotCarrier: Uint16Array;
+  /** Per squad: 0 idle, 1 driving to a depot, 2 carrying to an anchor; target structure; cargo; halted. */
+  readonly convPhase: Uint8Array;
+  readonly convTarget: Uint16Array;
+  readonly convCargo: Int32Array;
+  readonly convHalt: Uint8Array;
   /** Wellsprings held per player this refresh, and consecutive ticks holding more than half. */
   readonly held: Int32Array;
   readonly dominion: Int32Array;
@@ -155,6 +169,15 @@ export function createEconomy(o: EconomyOptions): Economy {
     ammo: new Int32Array(MAX_SQUADS).fill(AMMO_TICKS),
     supplyOn: new Uint8Array(MAX_PLAYERS),
     supplyList: new Int32Array(MAX_STRUCTURES),
+    structConvoyed: new Uint8Array(ns),
+    unitConvoy: new Uint8Array(nu),
+    wsCapturer: new Int16Array(MAX_WELLSPRINGS).fill(-1),
+    depotStock: new Int32Array(MAX_STRUCTURES),
+    depotCarrier: new Uint16Array(MAX_STRUCTURES).fill(0xffff),
+    convPhase: new Uint8Array(MAX_SQUADS),
+    convTarget: new Uint16Array(MAX_SQUADS),
+    convCargo: new Int32Array(MAX_SQUADS),
+    convHalt: new Uint8Array(MAX_SQUADS),
     held: new Int32Array(MAX_PLAYERS),
     dominion: new Int32Array(MAX_PLAYERS),
     anchors: new Int32Array(MAX_PLAYERS),
@@ -170,6 +193,7 @@ export function createEconomy(o: EconomyOptions): Economy {
     e.unitHp[i] = d.hp;
     e.unitCost[i] = d.cost;
     e.unitBuild[i] = d.buildTicks;
+    e.unitConvoy[i] = d.convoy ? 1 : 0;
     for (const at of d.builtAt) {
       const kind = o.structures.findIndex((st) => st.id === at);
       if (kind >= 0) e.canBuild[i * ns + kind] = 1;
@@ -185,6 +209,7 @@ export function createEconomy(o: EconomyOptions): Economy {
     e.structAnchor[i] = d.anchor ? 1 : 0;
     e.structCaptures[i] = d.captures ? 1 : 0;
     e.structSupply[i] = d.supplyRadius ?? 0;
+    e.structConvoyed[i] = d.convoyed ? 1 : 0;
   }
   return e;
 }
@@ -255,6 +280,8 @@ function resetProduction(e: Economy, i: number): void {
   e.rallySet[i] = 0;
   e.rallyX[i] = 0;
   e.rallyZ[i] = 0;
+  e.depotStock[i] = 0;
+  e.depotCarrier[i] = 0xffff;
 }
 
 export const isComplete = (w: World, e: Economy, i: number): boolean =>
@@ -325,14 +352,19 @@ function refreshOwners(w: World, e: Economy): void {
   e.held.fill(0);
   for (let k = 0; k < wp.count; k++) {
     let owner = NO_OWNER;
+    let by = -1;
     for (let i = 0; i < st.alive.length && owner === NO_OWNER; i++) {
       if (st.alive[i] === 0 || e.structCaptures[st.kind[i] as number] === 0) continue;
       if (!isComplete(w, e, i)) continue;
       const dx = (st.posX[i] as number) - (wp.posX[k] as number);
       const dz = (st.posZ[i] as number) - (wp.posZ[k] as number);
-      if (dx * dx + dz * dz <= CAPTURE_REACH * CAPTURE_REACH) owner = st.owner[i] as number;
+      if (dx * dx + dz * dz <= CAPTURE_REACH * CAPTURE_REACH) {
+        owner = st.owner[i] as number;
+        by = i;
+      }
     }
     wp.owner[k] = owner;
+    e.wsCapturer[k] = by;
     if (owner < MAX_PLAYERS) e.held[owner] = (e.held[owner] as number) + 1;
   }
 }
@@ -342,7 +374,14 @@ function economySystem(w: World, e: Economy): void {
   if (w.tick % OWNER_REFRESH === 0) refreshOwners(w, e);
   for (let k = 0; k < wp.count; k++) {
     const o = wp.owner[k] as number;
-    if (o < e.players) e.flux[o] = (e.flux[o] as number) + e.emitPerTick;
+    if (o >= e.players) continue;
+    const by = e.wsCapturer[k] as number;
+    if (by >= 0 && e.structConvoyed[w.structures.kind[by] as number] === 1) {
+      // Held by a Depot: the Flux waits there until a Convoy delivers it.
+      e.depotStock[by] = (e.depotStock[by] as number) + e.emitPerTick;
+    } else {
+      e.flux[o] = (e.flux[o] as number) + e.emitPerTick;
+    }
   }
   e.cpUsed.fill(0);
   const q = w.squads;
@@ -444,9 +483,15 @@ export function registerEconomy(sim: Sim, e: Economy): void {
     for (let k = 0; k < _w.squadOrderLen; k++) {
       const id = _w.squadOrder[k] as number;
       h = mix(mix(h, e.ammo[id] as number), e.supplied[id] as number);
+      h = mix(
+        mix(h, e.convPhase[id] as number),
+        mix(e.convCargo[id] as number, e.convHalt[id] as number),
+      );
+      h = mix(h, e.convTarget[id] as number);
     }
     for (let i = 0; i < MAX_STRUCTURES; i++) {
-      h = mix(h, e.linked[i] as number);
+      h = mix(mix(h, e.linked[i] as number), e.depotStock[i] as number);
+      h = mix(h, e.depotCarrier[i] as number);
       const n = e.queueLen[i] as number;
       h = mix(mix(h, n), e.queueTicks[i] as number);
       for (let k = 0; k < n; k++) h = mix(h, e.queue[i * QUEUE_LEN + k] as number);

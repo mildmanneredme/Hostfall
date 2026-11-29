@@ -57,6 +57,11 @@ export interface CommandQueue {
    * installs it. `squads[base .. base + n)` are the ids named by the command.
    */
   extension: CommandExtension | null;
+  /**
+   * Squads for which this returns true take no player orders (the economy installs it for
+   * Convoys, whose only order is Halt). Scripted systems use {@link giveOrder} and are unaffected.
+   */
+  locked: ((w: World, id: number) => boolean) | null;
   /** Counts per {@link Reject} reason since creation (applied-stage and submit-stage). */
   rejected: Uint32Array;
   applied: number;
@@ -87,6 +92,7 @@ export function createCommandQueue(): CommandQueue {
     nextSeq: 0,
     pending: 0,
     extension: null,
+    locked: null,
     rejected: new Uint32Array(16),
     applied: 0,
   };
@@ -207,7 +213,8 @@ function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: 
     type !== CommandType.Stance &&
     type !== CommandType.Formation &&
     type !== CommandType.Train &&
-    type !== CommandType.CancelTrain;
+    type !== CommandType.CancelTrain &&
+    type !== CommandType.Halt;
   const x = q.x[e] as number;
   const z = q.z[e] as number;
   if (needsTarget && (x < 0 || z < 0 || x > mapX || z > mapZ)) {
@@ -240,6 +247,10 @@ function executeEntry(q: CommandQueue, w: World, e: number, mapX: number, mapZ: 
     const id = q.squads[base + i] as number;
     if (w.squads.alive[id] === 0 || w.squads.owner[id] !== q.player[e]) {
       bump(q, Reject.NotOwner);
+      continue;
+    }
+    if (q.locked !== null && q.locked(w, id)) {
+      bump(q, Reject.BadType);
       continue;
     }
     const arg = q.arg[e] as number;

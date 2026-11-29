@@ -52,6 +52,10 @@ export interface UnitDef {
   vision: number;
   formations: readonly FormationName[];
   abilities: readonly string[];
+  /** Never fires or chases (banner bearers, wagons); it can still be hit. */
+  unarmed?: boolean;
+  /** Carries Flux from convoyed structures to an anchor on its own (see economy/convoy.ts). */
+  convoy?: boolean;
   render: { mesh: string; anims: readonly string[] };
 }
 

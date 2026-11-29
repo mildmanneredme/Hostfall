@@ -148,6 +148,7 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     vision: 12,
     formations: ['blob'],
     abilities: [],
+    unarmed: true,
     render: { mesh: 'ensign', anims: ANIMS },
   },
   {
@@ -166,6 +167,8 @@ export const COMPACT_UNITS: readonly UnitDef[] = [
     vision: 10,
     formations: ['column'],
     abilities: [],
+    unarmed: true,
+    convoy: true,
     render: { mesh: 'convoy', anims: ANIMS },
   },
 ];
@@ -233,6 +236,7 @@ export const COMPACT_STRUCTURES: readonly StructureDef[] = [
     anchor: false,
     captures: true,
     supplyRadius: 30 * 256,
+    convoyed: true,
     render: { mesh: 'depot' },
   },
   {

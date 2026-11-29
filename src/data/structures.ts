@@ -22,6 +22,8 @@ export interface StructureDef {
   captures: boolean;
   /** Projects supply out to this radius once finished, fixed point. Absent or 0: no supply. */
   supplyRadius?: number;
+  /** Flux from Wellsprings it captures waits here until a Convoy delivers it to an anchor. */
+  convoyed?: boolean;
   render: { mesh: string };
 }
 

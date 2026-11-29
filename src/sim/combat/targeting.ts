@@ -219,6 +219,12 @@ function targetingSystem(w: World, c: Combat): void {
     if (q.alive[id] === 0 || (q.count[id] as number) === 0) continue;
     c.looked++;
     const ut = q.unitType[id] as number;
+    if (c.units.unarmed[ut] === 1) {
+      // Wagons and banner bearers never look for a fight; they can still be hit.
+      q.target[id] = NONE;
+      dropPursuit(w, c, id);
+      continue;
+    }
     const stance = q.stance[id] as number;
     const x = q.centreX[id] as number;
     const z = q.centreZ[id] as number;
