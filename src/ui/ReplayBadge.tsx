@@ -13,7 +13,7 @@ export function ReplayBadge() {
       {state === 'drifted' && (
         <span data-testid="replay-drifted">
           {' '}
-          This match was recorded on an older version of the game, so it no longer plays out the
+          This match was recorded on another version of the game, so it no longer plays out the
           same.
         </span>
       )}

@@ -393,3 +393,9 @@ Date: 2026-11-29. Status: interim, for the product owner.
   version number (which would go stale), playback compares its own state hash with the recording's
   checkpoints and shows a notice at the first mismatch. A replay shows a "Replay" badge and hides
   the production and ability controls.
+
+Note (same entry): the state hash used to include the soldiers' "fresh" flag, which the worker
+clears when it writes a snapshot, so a recording and its playback could hash differently just
+because snapshots were delivered at different times. The hash now leaves that presentation bit
+out. Replays saved before this change were checkpointed with the old hash and will show the
+"another version" notice.

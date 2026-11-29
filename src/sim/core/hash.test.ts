@@ -3,6 +3,7 @@ import { hashWorld } from './hash';
 import { rngNext } from './rng';
 import {
   addShell,
+  clearFreshFlags,
   addStructure,
   compactSoldiers,
   createSquad,
@@ -58,6 +59,16 @@ describe('hashWorld', () => {
     expect(hashWorld(w)).toBe(hashWorld(w));
     expect(a).toBeGreaterThanOrEqual(0);
     expect(a).toBeLessThan(2 ** 32);
+  });
+
+  it('does not depend on whether a snapshot has cleared the fresh flags', () => {
+    // The worker clears them when it writes a snapshot, which depends on delivery, not on the sim.
+    const w = build();
+    expect(w.soldiers.flags[0]).not.toBe(0); // newly created soldiers are fresh
+    const before = hashWorld(w);
+    clearFreshFlags(w);
+    expect(w.soldiers.flags[0]).toBe(0);
+    expect(hashWorld(w)).toBe(before);
   });
 
   it('differs for a different seed (the RNG state is hashed)', () => {

@@ -1,3 +1,4 @@
+import { FLAG_FRESH } from '../snapshot';
 import { ORDER_RING, type IdRing, type World } from './world';
 
 /**
@@ -49,7 +50,9 @@ export function hashWorld(w: World): number {
   h = hashRange(h, s.slot, 0, n);
   h = hashRange(h, s.animState, 0, n);
   h = hashRange(h, s.animSeed, 0, n);
-  h = hashRange(h, s.flags, 0, n);
+  // The "fresh" bit is presentation: the worker clears it when a snapshot is written, so whether a
+  // snapshot was delivered in time must not change the state hash (replays compare it).
+  for (let i = 0; i < n; i++) h = mix(h, (s.flags[i] as number) & ~FLAG_FRESH);
 
   h = mix(h, w.squadOrderLen);
   h = hashRange(h, w.squadOrder, 0, w.squadOrderLen);

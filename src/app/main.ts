@@ -135,6 +135,8 @@ const bridge = createSimBridge({
     : {}),
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });
+// The replay controls change at once, not when the first snapshot arrives.
+if (saved) replayState.value = 'playing';
 // A finished skirmish is kept so the menu can play it back.
 bridge.onReplay((replay, winner) => {
   saveReplay({
