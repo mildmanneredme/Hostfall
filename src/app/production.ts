@@ -55,6 +55,8 @@ export function buildStructureInfo(
   },
   queued: number,
   flux: number,
+  /** Command points still free under the player's cap; unlimited when omitted. */
+  cpRoom: number = Infinity,
 ): StructureInfo | null {
   const def = catalog.structures[rec.kind];
   if (!def) return null;
@@ -68,7 +70,7 @@ export function buildStructureInfo(
       name: u.name,
       cost: u.cost,
       cp: u.cp,
-      available: flux >= u.cost,
+      available: flux >= u.cost && u.cp <= cpRoom,
     });
   }
   return {
@@ -146,6 +148,7 @@ export function createProductionFeed(deps: ProductionDeps): ProductionFeed {
             },
             queued,
             ui.flux[me] ?? 0,
+            (ui.cpCap[me] ?? Infinity) - (ui.cpUsed[me] ?? 0),
           ),
         );
       }
