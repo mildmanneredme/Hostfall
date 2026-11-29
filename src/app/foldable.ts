@@ -2,7 +2,7 @@ import { planFold, samePlan, type FoldPlan, type Rect } from '../ui/foldLayout';
 
 /**
  * Applies the foldable layout (M9-T4). It reads the viewport segments where the browser has them
- * (`visualViewport.segments`, or the older `getWindowSegments()`), sets `data-layout` and the
+ * (`window.viewport.segments`, or the older `visualViewport.segments` / `getWindowSegments()`), sets `data-layout` and the
  * segment rectangles on `#app`, and calls `onChange` when the arrangement changes so the match can
  * pause for the moment of the fold (the initial layout is applied silently). Every read is feature-detected: without the API nothing is
  * set and the size-based layouts in the CSS apply.
@@ -14,6 +14,9 @@ interface SegmentSource {
 
 function readSegments(): readonly Rect[] | null {
   try {
+    // Shipped location first (Chrome 138+), then the earlier proposals.
+    const shipped = (window as unknown as { viewport?: SegmentSource }).viewport;
+    if (shipped && Array.isArray(shipped.segments)) return shipped.segments;
     const vv = window.visualViewport as (VisualViewport & SegmentSource) | null;
     if (vv && Array.isArray(vv.segments)) return vv.segments;
     const legacy = (window as unknown as { getWindowSegments?: () => readonly Rect[] })

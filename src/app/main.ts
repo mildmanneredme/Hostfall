@@ -810,8 +810,10 @@ if (appRoot) {
       bridge.setPaused(true);
       pausedByFold = true;
       setTimeout(() => {
-        if (pausedByFold && !document.hidden) bridge.setPaused(false);
         pausedByFold = false;
+        // Hidden meanwhile: the visibility handler now owns the pause and resumes on return.
+        if (document.hidden) pausedByHide = true;
+        else bridge.setPaused(false);
       }, 600);
     }
   });

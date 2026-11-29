@@ -1,14 +1,29 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The Viewport Segments API is not in the test browser, so these specs stand in for it by giving
-// `visualViewport` a `segments` list and firing a resize, which is what a fold does.
+// the shipped location (`window.viewport.segments`, Chrome 138+) or the older one
+// (`visualViewport.segments`) a list and firing a resize, which is what a fold does.
 type Seg = { x: number; y: number; width: number; height: number };
 
-async function setSegments(page: Page, segments: Seg[] | null): Promise<void> {
-  await page.evaluate((segs) => {
-    Object.defineProperty(window.visualViewport, 'segments', { value: segs, configurable: true });
-    window.visualViewport?.dispatchEvent(new Event('resize'));
-  }, segments);
+async function setSegments(
+  page: Page,
+  segments: Seg[] | null,
+  where: 'viewport' | 'visualViewport' = 'viewport',
+): Promise<void> {
+  await page.evaluate(
+    ([segs, loc]) => {
+      const target = loc === 'viewport' ? window : window.visualViewport;
+      const holder = loc === 'viewport' ? { segments: segs } : null;
+      if (holder) Object.defineProperty(window, 'viewport', { value: holder, configurable: true });
+      else {
+        // This Chromium ships window.viewport already; hide it so the older location is read.
+        Object.defineProperty(window, 'viewport', { value: undefined, configurable: true });
+        Object.defineProperty(target, 'segments', { value: segs, configurable: true });
+      }
+      window.visualViewport?.dispatchEvent(new Event('resize'));
+    },
+    [segments, where] as const,
+  );
 }
 
 const LEFT = { x: 0, y: 0, width: 540, height: 720 };
@@ -18,6 +33,13 @@ const BOTTOM = { x: 0, y: 440, width: 720, height: 400 };
 
 test.describe('foldable layouts', () => {
   test.use({ viewport: { width: 1120, height: 720 }, hasTouch: true });
+
+  test('the older visualViewport.segments location still works', async ({ page }) => {
+    await page.goto('/?scenario=sandbox&map=open-field&n=1000&ai=easy');
+    await expect(page.locator('canvas#game')).toBeVisible();
+    await setSegments(page, [LEFT, RIGHT], 'visualViewport');
+    await expect(page.locator('#app')).toHaveAttribute('data-layout', 'spanned');
+  });
 
   test('spanned across a vertical hinge: battlefield left, controls right, none under the hinge', async ({
     page,
