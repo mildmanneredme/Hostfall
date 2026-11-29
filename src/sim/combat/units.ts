@@ -49,7 +49,8 @@ export function createUnitTable(defs: readonly UnitDef[]): UnitTable {
     const d = defs[i]!;
     t.range[i] = d.weapon.range;
     t.minRange[i] = d.weapon.minRange ?? 0;
-    t.acquire[i] = d.vision * 256;
+    // Artillery must be able to see as far as it can shoot, whatever its crew's own sight.
+    t.acquire[i] = Math.max(d.vision * 256, d.weapon.kind === 'artillery' ? d.weapon.range : 0);
     t.kind[i] = WeaponKindId[d.weapon.kind];
     t.damage[i] = d.weapon.damage;
     t.cooldown[i] = d.weapon.cooldownTicks;
