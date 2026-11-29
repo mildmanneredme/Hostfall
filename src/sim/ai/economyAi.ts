@@ -8,15 +8,19 @@ import type { Difficulty } from './skirmishAi';
  * The AI's economy (M8-T2, first cut). It spends Flux the way a human does: through the same
  * calls the Train and Build commands make, never faster and with no hidden income.
  *
- * - **Army structure.** If it has no structure (finished or not) that trains army units, it
- *   trains one builder and sends it to raise the cheapest structure that does, on the first free
- *   site near its base.
+ * - **Income first.** Flux comes from Wellsprings, so before anything else it raises the cheapest
+ *   structure that captures one on the Wellspring nearest its base, and trains one Convoy to carry
+ *   the Flux home (Convoys then work on their own).
+ * - **Army structure.** Once income is flowing, if it has no structure (finished or not) that
+ *   trains army units, it raises the one that gets an army soonest, on the first free site near
+ *   its base. A builder squad does the work: it trains one if it has none.
  * - **Training.** Every `think` ticks, each finished structure with queue room trains the army
  *   unit type the AI has least of, if Flux covers it and the squad fits under the Command Point
  *   cap counting what is already queued (so Flux is never locked up in a stalled queue). Builders
  *   and unarmed logistics units are not army.
  *
- * It does not claim Wellsprings yet, so its income is the starting Flux.
+ * It claims one Wellspring; further expansion, defence of the Depot and attacking structures come
+next.
  */
 
 interface Level {
@@ -55,8 +59,12 @@ export interface EconomyAi {
   readonly trained: Uint32Array;
   /** Per unit type: 1 for army (armed, not a builder). */
   readonly army: Uint8Array;
-  /** The cheapest structure kind that trains army units, or -1. */
+  /** The structure kind that gets an army soonest (see `createEconomyAi`), or -1. */
   readonly armyKind: number;
+  /** The cheapest structure kind that captures Wellsprings, or -1. */
+  readonly incomeKind: number;
+  /** The Convoy unit type, or -1. */
+  readonly convoyType: number;
   /** The base the sites are measured from, Q8. */
   readonly homeX: number;
   readonly homeZ: number;
@@ -78,26 +86,40 @@ export function createEconomyAi(
   for (let u = 0; u < units; u++) {
     army[u] = e.builder[u] === 0 && unarmed[u] === 0 ? 1 : 0;
   }
+  // The structure that gets an army fastest: cheapest structure plus its cheapest army unit.
   let armyKind = -1;
+  let best = Infinity;
   for (let k = 0; k < kinds; k++) {
     if (e.structAnchor[k] === 1) continue;
-    let trainsArmy = false;
+    let cheapest = Infinity;
     for (let u = 0; u < units; u++) {
-      if (army[u] === 1 && e.canBuild[u * kinds + k] === 1) trainsArmy = true;
+      if (army[u] === 1 && e.canBuild[u * kinds + k] === 1) {
+        cheapest = Math.min(cheapest, e.unitCost[u] as number);
+      }
     }
-    if (
-      trainsArmy &&
-      (armyKind < 0 || (e.structCost[k] as number) < (e.structCost[armyKind] as number))
-    ) {
+    const total = (e.structCost[k] as number) + cheapest;
+    if (total < best) {
+      best = total;
       armyKind = k;
     }
   }
+  let incomeKind = -1;
+  for (let k = 0; k < kinds; k++) {
+    if (e.structCaptures[k] !== 1) continue;
+    if (incomeKind < 0 || (e.structCost[k] as number) < (e.structCost[incomeKind] as number)) {
+      incomeKind = k;
+    }
+  }
+  let convoyType = -1;
+  for (let u = 0; u < units && convoyType < 0; u++) if (e.unitConvoy[u] === 1) convoyType = u;
   return {
     player,
     level: ECONOMY_LEVELS[difficulty],
     trained: new Uint32Array(units),
     army,
     armyKind,
+    incomeKind,
+    convoyType,
     homeX,
     homeZ,
     one: new Uint16Array(1),
@@ -162,59 +184,163 @@ function builderQueued(w: World, e: Economy, player: number): boolean {
   return false;
 }
 
-/** Makes sure an army structure exists or is on its way: builder first, then the structure. */
-function ensureArmyStructure(w: World, sim: Sim, ai: EconomyAi, e: Economy): void {
-  const player = ai.player;
-  if (ai.armyKind < 0 || hasKind(w, player, ai.armyKind)) return;
-  // Some structure that already trains army units counts (an anchor that does, for instance).
-  const kinds = e.structHp.length;
+/** Whether the player has a finished structure of `kind`. */
+function hasFinished(w: World, e: Economy, player: number, kind: number): boolean {
+  const alive = w.structures.alive;
+  for (let i = 0; i < alive.length; i++) {
+    if (
+      alive[i] === 1 &&
+      w.structures.owner[i] === player &&
+      w.structures.kind[i] === kind &&
+      isComplete(w, e, i)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Trains one builder at a structure that can, unless one is alive or queued. */
+function trainBuilder(w: World, e: Economy, player: number): void {
+  if (builderQueued(w, e, player)) return;
   const alive = w.structures.alive;
   for (let i = 0; i < alive.length; i++) {
     if (alive[i] === 0 || w.structures.owner[i] !== player) continue;
-    for (let u = 0; u < ai.army.length; u++) {
-      if (ai.army[u] === 1 && e.canBuild[u * kinds + (w.structures.kind[i] as number)] === 1) {
-        return;
-      }
+    for (let u = 0; u < e.builder.length; u++) {
+      if (e.builder[u] !== 1) continue;
+      if (enqueueSquad(w, e, player, i, u) === TrainResult.Ok) return;
     }
   }
-  const builder = findBuilder(w, e, player);
+}
+
+/** Sends a builder to raise `kind` at the first site that takes it; false when none does. */
+function raise(
+  w: World,
+  sim: Sim,
+  ai: EconomyAi,
+  e: Economy,
+  kind: number,
+  x: number,
+  z: number,
+  nearBase: boolean,
+): boolean {
+  const builder = findBuilder(w, e, ai.player);
   if (builder < 0) {
-    if (builderQueued(w, e, player)) return;
-    for (let i = 0; i < alive.length; i++) {
-      if (alive[i] === 0 || w.structures.owner[i] !== player) continue;
-      for (let u = 0; u < ai.army.length; u++) {
-        if (e.builder[u] !== 1) continue;
-        if (enqueueSquad(w, e, player, i, u) === TrainResult.Ok) return;
-      }
-    }
-    return;
+    trainBuilder(w, e, ai.player);
+    return false;
   }
   ai.one[0] = builder;
+  if (!nearBase) return build(w, e, sim, ai.player, ai.one, 0, 1, x, z, kind, false);
   for (const [dx, dz] of SITES) {
     if (
       build(
         w,
         e,
         sim,
-        player,
+        ai.player,
         ai.one,
         0,
         1,
         ai.homeX + dx * 256,
         ai.homeZ + dz * 256,
-        ai.armyKind,
+        kind,
         false,
       )
     ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The Wellspring nearest the base that this player does not hold, or -1. */
+function nearestWellspring(w: World, ai: EconomyAi): number {
+  const ws = w.wellsprings;
+  let best = -1;
+  let bestD = Infinity;
+  for (let i = 0; i < ws.count; i++) {
+    if (ws.owner[i] === ai.player) continue;
+    const dx = (ws.posX[i] as number) - ai.homeX;
+    const dz = (ws.posZ[i] as number) - ai.homeZ;
+    const d = Math.abs(dx) + Math.abs(dz); // a cheap stand-in for distance, enough to order sites
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  }
+  return best;
+}
+
+/** Number of live squads of the player's Convoy type, and whether one is queued. */
+function convoys(w: World, e: Economy, ai: EconomyAi): number {
+  let n = 0;
+  const q = w.squads;
+  for (let id = 0; id < MAX_SQUADS; id++) {
+    if (q.alive[id] === 1 && q.owner[id] === ai.player && q.unitType[id] === ai.convoyType) n++;
+  }
+  const alive = w.structures.alive;
+  for (let i = 0; i < alive.length; i++) {
+    if (alive[i] === 0 || w.structures.owner[i] !== ai.player) continue;
+    for (let k = 0; k < (e.queueLen[i] as number); k++) {
+      if (e.queue[i * QUEUE_LEN + k] === ai.convoyType) n++;
+    }
+  }
+  return n;
+}
+
+/** Whether some structure of the player already trains army units. */
+function trainsArmy(w: World, e: Economy, ai: EconomyAi): boolean {
+  const kinds = e.structHp.length;
+  const alive = w.structures.alive;
+  for (let i = 0; i < alive.length; i++) {
+    if (alive[i] === 0 || w.structures.owner[i] !== ai.player) continue;
+    for (let u = 0; u < ai.army.length; u++) {
+      if (ai.army[u] === 1 && e.canBuild[u * kinds + (w.structures.kind[i] as number)] === 1) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Income, then a Convoy, then an army structure: one step per call, in that order. */
+function expand(w: World, sim: Sim, ai: EconomyAi, e: Economy): void {
+  const player = ai.player;
+  if (ai.incomeKind >= 0) {
+    if (!hasKind(w, player, ai.incomeKind)) {
+      const ws = nearestWellspring(w, ai);
+      if (ws >= 0) {
+        raise(
+          w,
+          sim,
+          ai,
+          e,
+          ai.incomeKind,
+          w.wellsprings.posX[ws] as number,
+          w.wellsprings.posZ[ws] as number,
+          false,
+        );
+      }
       return;
     }
+    if (!hasFinished(w, e, player, ai.incomeKind)) return;
+    if (ai.convoyType >= 0 && convoys(w, e, ai) === 0) {
+      const alive = w.structures.alive;
+      for (let i = 0; i < alive.length; i++) {
+        if (alive[i] === 0 || w.structures.owner[i] !== player) continue;
+        if (enqueueSquad(w, e, player, i, ai.convoyType) === TrainResult.Ok) return;
+      }
+    }
+  }
+  if (ai.armyKind >= 0 && !hasKind(w, player, ai.armyKind) && !trainsArmy(w, e, ai)) {
+    raise(w, sim, ai, e, ai.armyKind, 0, 0, true);
   }
 }
 
 function economySystem(w: World, sim: Sim, ai: EconomyAi, e: Economy): void {
   if (w.tick % ai.level.think !== 0) return;
   const player = ai.player;
-  ensureArmyStructure(w, sim, ai, e);
+  expand(w, sim, ai, e);
   const kinds = e.structHp.length;
   const units = e.unitCost.length;
   let reserved = (e.cpUsed[player] as number) + queuedCp(w, e, player);

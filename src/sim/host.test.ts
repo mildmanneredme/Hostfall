@@ -81,7 +81,7 @@ describe('SimHost', () => {
     expect(queuedSeats(ai).has(0)).toBe(false); // the human seat is never driven
   });
 
-  it('has the AI raise an army structure, since its Bastion trains only builders and logistics', () => {
+  it('has the AI claim a Wellspring first (a Depot), since its starting Flux does not pay for an army', () => {
     const idle = harness(0, 'sandbox');
     run(idle, 700);
     const before = structuresOf(idle, 1);
