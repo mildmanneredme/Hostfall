@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { OPEN_FIELD } from '../../data/maps';
 import { createCombat, createUnitTable, registerCombat } from '../combat';
+import { Stance } from '../commands';
 import { createSim, stepSim, type Sim } from '../core/tick';
 import { compact } from '../factions/compact';
 import { economyFor, seatPlayers } from '../factions/contract';
@@ -24,7 +25,7 @@ function rig() {
   const combat = createCombat(createUnitTable(defs.units), mv);
   registerCombat(sim, combat);
   registerEconomy(sim, econ);
-  registerSiege(sim, econ, combat.units, combat.routed, combat.halfRate);
+  registerSiege(sim, econ, combat.units, combat);
   seatPlayers(sim, econ, seats);
   const w = sim.world;
   let squad = -1;
@@ -80,5 +81,23 @@ describe('siege', () => {
     run(sim, 60);
     expect(w.structures.alive[st]).toBe(0);
     expect(nearestEnemyStructure(w, 0, x, z, SIEGE_PAD)).toBe(-1);
+  });
+
+  it('a Passive squad holds fire', () => {
+    const { sim, econ, w, squad } = rig();
+    // Every squad of the seat holds fire (the start has several beside each other).
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      w.squads.stance[w.squadOrder[k] as number] = Stance.Passive;
+    }
+    const st = placeFinished(
+      w,
+      econ,
+      1,
+      1,
+      w.squads.centreX[squad] as number,
+      w.squads.centreZ[squad] as number,
+    );
+    run(sim, 60);
+    expect(w.structures.hp[st]).toBe(econ.structHp[1]);
   });
 });
