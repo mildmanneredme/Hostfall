@@ -53,8 +53,14 @@ describe('governor', () => {
     expect(run(g, 37, 30)).toEqual([]);
   });
 
-  it('a manual cap choice is never changed by the governor', () => {
+  it('an initial cap choice stays under the governor: a desktop start can still fall back to 30 fps', () => {
     const g = createGovernor({ start: 6, cap30: false });
+    run(g, 60, 30);
+    expect(g.current().capped30).toBe(true);
+  });
+
+  it('a manual cap choice is never changed by the governor', () => {
+    const g = createGovernor({ start: 6 });
     g.setCap30(false);
     run(g, 60, 30);
     expect(g.current().capped30).toBe(false);
@@ -66,5 +72,18 @@ describe('governor', () => {
     expect(startRung({ ...base, coarsePointer: true })).toBe(rungIndexFor('low'));
     expect(startRung({ ...base })).toBe(rungIndexFor('medium'));
     expect(startRung({ ...base, cores: 12 })).toBe(rungIndexFor('high'));
+  });
+});
+
+describe('governor as main.ts builds it', () => {
+  it('a phone and a desktop both reach the 30 fps fallback under sustained load', () => {
+    for (const coarse of [true, false]) {
+      const g = createGovernor({
+        start: startRung({ stored: null, coarsePointer: coarse, cores: 8, memoryGb: 8 }),
+        cap30: coarse,
+      });
+      run(g, 60, 60);
+      expect(g.current().capped30).toBe(true);
+    }
   });
 });

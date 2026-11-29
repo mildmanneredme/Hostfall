@@ -114,11 +114,12 @@ const governor =
 let frameCap30 = governor?.current().capped30 ?? false;
 function applyGovernor(change: GovernorChange): void {
   frameCap30 = change.capped30;
+  govFrames = 0; // a setQuality hitch is not evidence
+  govTime = 0;
   const preset = QUALITY_PRESETS[change.rung.quality];
   stage.setQuality(change.rung.quality, preset.pixelRatioCap * change.rung.scale);
   rememberQuality(change.rung.quality);
 }
-if (governor) applyGovernor(governor.current());
 const GOVERNOR_WARMUP_MS = 4_000;
 const GOVERNOR_WINDOW_MS = 500;
 /** A window slower than this is a hidden tab or a stall, not load: it is not evidence. */
@@ -126,6 +127,7 @@ const GOVERNOR_STALL_MS = 200;
 let govFrames = 0;
 let govTime = 0;
 let lastRenderAt = 0;
+if (governor) applyGovernor(governor.current());
 
 // Imported unit models (A-T11): the manifest lists the unit types that replace their procedural
 // recipe; a missing manifest or a failed model leaves the recipe in place. `?models=sample`
@@ -698,16 +700,16 @@ function frame(now: number): void {
   stage.selection.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.units.setFrame(lastSnapshotAt === 0 ? 0 : (now - lastSnapshotAt) / tickMs, now / 1000);
   stage.setTime(now / 1000);
-  meter(now);
   // The 30 fps cap skips the draw on alternate display frames (60 Hz screens; 120 Hz draws one in four).
   if (frameCap30 && now - lastRenderAt < 1000 / 30 - 4) {
     requestAnimationFrame(frame);
     return;
   }
+  meter(now); // counts drawn frames, so the FPS readout is the real rate under the cap
   const dt = now - lastRenderAt;
   lastRenderAt = now;
   stage.render();
-  if (governor && now > GOVERNOR_WARMUP_MS && dt < GOVERNOR_STALL_MS * 4) {
+  if (governor && lastSnapshotAt !== 0 && now > GOVERNOR_WARMUP_MS && dt < GOVERNOR_STALL_MS * 4) {
     govFrames++;
     govTime += dt;
     if (govTime >= GOVERNOR_WINDOW_MS) {

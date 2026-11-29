@@ -57,7 +57,7 @@ export function createGovernor(options: {
 }): Governor {
   let index = Math.max(0, Math.min(LADDER.length - 1, options.start));
   let capped30 = options.cap30 ?? false;
-  let capLocked = options.cap30 !== undefined;
+  let capLocked = false;
   let over = 0;
   let under = 0;
   /** Best rung allowed: raised each time a step up fails, so it cannot flap. */
