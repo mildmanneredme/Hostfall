@@ -5,7 +5,7 @@
 // Software GL in a container draws the same pixels as a GPU up to filtering: fine for the
 // look, not for timing. PW_CHROMIUM_PATH points at a pre-installed Chromium.
 import { spawn } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 
