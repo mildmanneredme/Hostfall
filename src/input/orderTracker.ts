@@ -19,6 +19,9 @@ export const MAX_TRACKED_ORDERS = 8;
 export const ARRIVE_M = 4;
 const STILL_SNAPSHOTS = 12;
 const STILL_M = 0.05;
+/** Close to its goal a squad shuffles into formation or fights; a slow drift there counts as still. */
+const SETTLE_M = 0.25;
+const SETTLE_NEAR_M = 2 * ARRIVE_M;
 
 export interface OrderTracker {
   /** Bumps whenever the tracked orders change, so the overlay knows to redraw. */
@@ -103,10 +106,11 @@ export function createOrderTracker(): OrderTracker {
         const moved = Math.hypot(cx - (lastX[id] as number), cz - (lastZ[id] as number));
         lastX[id] = cx;
         lastZ[id] = cz;
-        if (moved >= STILL_M) still[id] = 0;
-        else if (advanced) still[id] = Math.min(255, (still[id] as number) + 1);
         const base = id * MAX_TRACKED_ORDERS;
-        const near = Math.hypot(cx - (xs[base] as number), cz - (zs[base] as number)) <= ARRIVE_M;
+        const dist = Math.hypot(cx - (xs[base] as number), cz - (zs[base] as number));
+        const near = dist <= ARRIVE_M;
+        if (moved >= (dist <= SETTLE_NEAR_M ? SETTLE_M : STILL_M)) still[id] = 0;
+        else if (advanced) still[id] = Math.min(255, (still[id] as number) + 1);
         if (near || (still[id] as number) >= STILL_SNAPSHOTS) dropFront(id);
       }
     },
