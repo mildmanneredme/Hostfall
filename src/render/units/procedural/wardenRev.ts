@@ -20,7 +20,7 @@ import type { TeamStyle, WardenBone } from './warden';
  * 800-triangle L0 budget. Later revisions are over it and wait on the product owner's decision.
  */
 export const WARDEN_GAME_REVISION = 1;
-export const WARDEN_REVISIONS = 2; // passes released so far (the recipe below already branches to 4)
+export const WARDEN_REVISIONS = 3; // passes released so far (the recipe below already branches to 4)
 
 type P = Placement<WardenBone>;
 const at = (
@@ -40,13 +40,13 @@ const style = (colour: Rgb, rest: Omit<Style, 'colour'> = {}): Style => ({ colou
 const HALF_PI = Math.PI / 2;
 
 // Palette matched to the sheet's materials (authored sRGB; lit values come out darker).
-const CREAM = style([0.74, 0.66, 0.52], { top: [0.84, 0.76, 0.62] });
-const OXBLOOD = style([0.36, 0.11, 0.13], { top: [0.47, 0.16, 0.18] });
+const CREAM = style([0.8, 0.7, 0.52], { top: [0.9, 0.8, 0.62] });
+const OXBLOOD = style([0.4, 0.15, 0.16], { top: [0.5, 0.21, 0.22] });
 const STEEL = style([0.3, 0.31, 0.33], { top: [0.54, 0.55, 0.58], material: MATERIAL_METAL });
 const BRASS = style([0.52, 0.38, 0.14], { top: [0.84, 0.67, 0.26], material: MATERIAL_METAL });
 const LEATHER = style([0.3, 0.19, 0.12], { top: [0.4, 0.26, 0.16] });
 const BOOT = style([0.28, 0.19, 0.13], { top: [0.4, 0.28, 0.2] });
-const TROUSER = style([0.14, 0.13, 0.12], { top: [0.22, 0.21, 0.19] });
+const TROUSER = style([0.18, 0.17, 0.15], { top: [0.26, 0.24, 0.22] });
 const SKIN = style([0.72, 0.54, 0.42]);
 const TEAM = style([0.5, 0.5, 0.5], { top: [0.74, 0.74, 0.74], mask: 1 });
 
@@ -134,9 +134,10 @@ export function buildRigRev(team: TeamStyle, rev: number): Rig<WardenBone> {
         [0.07, -0.26],
         [0.062, -0.3],
       ],
-      6,
+      r3 ? 8 : 6,
       at(uArm, ax, 1.46, 0),
       SLEEVE,
+      r3 ? { ridges: 0.008, ridgeCount: 4, grooves: 0.4 } : {},
     );
     rig.tube(-0.36, -0.29, 0.066, 0.068, 6, at(uArm, ax, 1.46, 0), TEAM);
     rig.tube(-0.2, 0.03, 0.062, 0.07, 6, at(fArm, ax + side * 0.03, 1.14, 0), STEEL);
@@ -169,7 +170,8 @@ export function buildRigRev(team: TeamStyle, rev: number): Rig<WardenBone> {
   );
   // Quilted coat: cream, hem at 0.86 m, half-width about 0.2 m. Rev 3 scallops it into channels.
   const coatSeg = r3 ? 12 : 8;
-  const channel = r3 ? 0.012 : 0;
+  const channel = r3 ? 0.01 : 0;
+  const groove = r3 ? 0.3 : 0;
   rig.lathe(
     [
       [0.225, 0.86],
@@ -179,7 +181,7 @@ export function buildRigRev(team: TeamStyle, rev: number): Rig<WardenBone> {
     coatSeg,
     at('spine', 0, 0, tz),
     CREAM,
-    { ...body, ridges: channel, ridgeCount: 6 },
+    { ...body, ridges: channel, ridgeCount: 6, grooves: groove },
   );
   rig.lathe(
     [
@@ -190,11 +192,12 @@ export function buildRigRev(team: TeamStyle, rev: number): Rig<WardenBone> {
     coatSeg,
     at('chest', 0, 0, tz),
     CREAM,
-    { ...body, ridges: channel, ridgeCount: 6 },
+    { ...body, ridges: channel, ridgeCount: 6, grooves: groove },
   );
   // Belt at 1.08 to 1.14 m, buckle, and the pouch on the right hip.
   rig.tube(1.08, 1.14, 0.21, 0.21, 8, at('spine', 0, 0, tz), LEATHER, body);
-  rig.box([r3 ? 0.085 : 0.07, 0.075, 0.02], at('spine', 0, 1.11, -0.17), BRASS);
+  rig.box([r3 ? 0.1 : 0.07, r3 ? 0.085 : 0.075, 0.02], at('spine', 0, 1.11, -0.17), BRASS);
+  if (r3) rig.box([0.05, 0.05, 0.024], at('spine', 0, 1.11, -0.17), LEATHER);
   rig.box([0.13, 0.16, 0.075], at('spine', 0.2, 1.03, -0.17), LEATHER);
   if (r3) rig.box([0.135, 0.05, 0.08], at('spine', 0.2, 1.1, -0.17), LEATHER);
 

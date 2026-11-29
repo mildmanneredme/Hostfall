@@ -61,6 +61,8 @@ export class Rig<R extends string = Role> {
   readonly surf: number[] = [];
   readonly indices: number[] = [];
   readonly roles: R[] = [];
+  /** Colour multiplier for the next vertices pushed (set by `lathe` for grooves, else 1). */
+  private shade = 1;
 
   get triangles(): number {
     return this.indices.length / 3;
@@ -76,7 +78,12 @@ export class Rig<R extends string = Role> {
     this.normals.push(nx / len, ny / len, nz / len);
     const a = style.colour;
     const b = style.top ?? a;
-    this.colours.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+    const shade = this.shade;
+    this.colours.push(
+      (a[0] + (b[0] - a[0]) * t) * shade,
+      (a[1] + (b[1] - a[1]) * t) * shade,
+      (a[2] + (b[2] - a[2]) * t) * shade,
+    );
     const m = style.mask ?? 0;
     const ny01 = ny / len;
     const mask = m === 'up' ? clamp01(ny01 * 1.7 - 0.05) : m;
@@ -103,10 +110,13 @@ export class Rig<R extends string = Role> {
       /** Radial scallop amplitude (fraction of radius) with `ridgeCount` lobes: quilted channels. */
       ridges?: number;
       ridgeCount?: number;
+      /** Darkens the colour in the grooves between ridges, 0 to 1 (0.35 reads as stitched quilting). */
+      grooves?: number;
     } = {},
   ): void {
     const ridges = options.ridges ?? 0;
     const ridgeCount = options.ridgeCount ?? 6;
+    const grooves = options.grooves ?? 0;
     const sx = options.sx ?? 1;
     const sz = options.sz ?? 1;
     const bulge = options.bulge ?? 0;
@@ -139,6 +149,7 @@ export class Rig<R extends string = Role> {
         // Outward normal of a profile curve (r(y)): (dy, -dr) rotated into the ring.
         const nOut = pole ? 0 : dy;
         const nUp = pole ? (y >= (yMin + yMax) / 2 ? 1 : -1) : -dr;
+        this.shade = pole || grooves === 0 ? 1 : 1 - (grooves * (1 - Math.cos(ridgeCount * a))) / 2;
         this.push(
           [rr * ca * sx, y, rr * sa * sz],
           [
@@ -153,6 +164,7 @@ export class Rig<R extends string = Role> {
       }
       base.push(first);
     }
+    this.shade = 1;
     for (let r = 0; r + 1 < rings; r++) {
       const lowPole = profile[r]![0] < 1e-6;
       const highPole = profile[r + 1]![0] < 1e-6;
