@@ -2,7 +2,14 @@ import { signal } from '@preact/signals';
 import { MAPS } from '../data/maps';
 import { ChoiceRow as Row } from './ChoiceRow';
 import { QUALITY_NAMES } from '../render/quality';
-import { graphicsActions, graphicsSettings, menuOpen, savedReplays } from './state';
+import {
+  fullscreenActions,
+  fullscreenAvailable,
+  graphicsActions,
+  graphicsSettings,
+  menuOpen,
+  savedReplays,
+} from './state';
 
 /** Army sizes the setup offers: soldiers in total, both sides together. */
 const SIZES = [
@@ -83,6 +90,16 @@ export function MainMenu() {
           choices={FRAME_RATES}
           set={(v) => graphicsActions.setFps60(v === '60')}
         />
+        {fullscreenAvailable.value && (
+          <button
+            type="button"
+            class="hf-button menu-choice"
+            data-testid="menu-fullscreen"
+            onClick={() => fullscreenActions.toggle()}
+          >
+            Fullscreen
+          </button>
+        )}
         <button type="button" class="hf-button menu-start" data-testid="menu-start" onClick={start}>
           Start skirmish
         </button>

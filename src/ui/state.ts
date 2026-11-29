@@ -132,3 +132,12 @@ export const graphicsActions: {
   setQuality: () => undefined,
   setFps60: () => undefined,
 };
+
+/** A new version of the game is installed and waiting for the player to accept it. */
+export const updateReady = signal(false);
+
+/** True where the browser can go fullscreen (not iPhone Safari); written by app/. */
+export const fullscreenAvailable = signal(false);
+
+/** What the Fullscreen button does; app/ fills this in. */
+export const fullscreenActions: { toggle(): void } = { toggle: () => undefined };

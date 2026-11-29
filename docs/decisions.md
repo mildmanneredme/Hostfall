@@ -426,3 +426,17 @@ out. Replays saved before this change were checkpointed with the old hash and wi
   plan's wording) buys nothing for a few bytes; it joins when saved matches need it (M9-T5).
 - Key remapping has no screen yet: bindings exist and persist, the editor is deferred to the
   accessibility pass (M9-T6) where keyboard-navigable menus are built.
+
+## M9-T3: installable, offline, auto-pause
+
+- Manifest (`display: fullscreen`, landscape, maskable icon) and a service worker written by the
+  build (`offlineWorker` in vite.config.ts): it precaches the game (entry, chunks, sim worker,
+  High's post chunk, unit manifest, icons) and leaves the bench, nav and unit-lab pages and their
+  models out, so the install stays small. Cache version is a hash of the files' contents.
+- New versions install in the background and wait; an "update ready, Reload" prompt swaps them in
+  only when the player accepts (never mid-match). The worker is off under `?nosw` and under
+  automation, so tests never see a stale cached build.
+- Hiding the page pauses the sim and resumes it on return unless the player had paused it.
+- Fullscreen button on the menu where the browser supports it (not iPhone Safari, which relies
+  on the home-screen install); landscape is locked where the API allows.
+- Not done: a custom install prompt (the browser's own is used), push or background sync.

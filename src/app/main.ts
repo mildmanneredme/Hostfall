@@ -29,9 +29,12 @@ import {
   debugStats,
   fps,
   frameMs,
+  fullscreenActions,
+  fullscreenAvailable,
   graphicsActions,
   graphicsSettings,
   hudActions,
+  updateActions,
   hudModes,
   hudSelection,
   hudSettings,
@@ -60,6 +63,7 @@ import { formatDuration, resultTitle } from '../ui/matchStats';
 import '../ui/theme.css';
 import './style.css';
 import { createFpsMeter } from './fps';
+import { acceptUpdate, fullscreenSupported, registerOfflineWorker, toggleFullscreen } from './pwa';
 import { loadGraphics, saveGraphics, type GraphicsChoice } from './graphicsStore';
 import { createGovernor, rungIndexFor, startRung, type GovernorChange } from './governor';
 
@@ -771,3 +775,25 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// Installable and offline (M9-T3).
+registerOfflineWorker();
+updateActions.accept = acceptUpdate;
+fullscreenAvailable.value = fullscreenSupported();
+fullscreenActions.toggle = () => void toggleFullscreen();
+
+// A hidden page stops drawing by itself; the sim stops too, and resumes only if the player had
+// not paused it already.
+let pausedByHide = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    const state = bridge.latest();
+    if (state && !state.paused) {
+      bridge.setPaused(true);
+      pausedByHide = true;
+    }
+  } else if (pausedByHide) {
+    pausedByHide = false;
+    bridge.setPaused(false);
+  }
+});

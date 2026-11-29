@@ -1,5 +1,7 @@
 import preact from '@preact/preset-vite';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { defineConfig, type Connect, type Plugin } from 'vite';
 
 /** `/bench?scene=clash` works like on Vercel (see vercel.json): it redirects to the `/bench/` page. */
@@ -20,8 +22,52 @@ function benchRedirect(): Plugin {
   };
 }
 
+/**
+ * Writes `sw.js` next to the built game: the template plus the list of every file the game needs
+ * offline (the dev pages bench, nav and unit-lab with their chunks and models, and source maps, are left out) and a version
+ * hash of their contents, so a new build is a new cache and triggers the update prompt.
+ */
+export function offlineWorker(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'offline-worker',
+    apply: 'build',
+    configResolved: (config) => void (outDir = resolve(config.root, config.build.outDir)),
+    closeBundle() {
+      const files: string[] = [];
+      const walk = (dir: string): void => {
+        for (const name of readdirSync(dir).sort()) {
+          const path = join(dir, name);
+          if (statSync(path).isDirectory()) walk(path);
+          else files.push(relative(outDir, path).split('\\').join('/'));
+        }
+      };
+      walk(outDir);
+      const wanted = files.filter(
+        (f) =>
+          f !== 'sw.js' &&
+          !f.endsWith('.map') &&
+          !/^(bench|nav|unit-lab)\//.test(f) &&
+          !f.startsWith('assets/unit-lab/') &&
+          !/^assets\/(bench|nav|unitLab|hyper3d|warden)-/.test(f) &&
+          !f.startsWith('assets/units/sample-'),
+      );
+      const hash = createHash('sha1');
+      for (const f of wanted) hash.update(f).update(readFileSync(join(outDir, f)));
+      const list = ['./', ...wanted].map((f) => (f === './' ? f : `./${f}`));
+      const template = readFileSync(resolve(import.meta.dirname, 'scripts/sw.template.js'), 'utf8');
+      writeFileSync(
+        join(outDir, 'sw.js'),
+        template
+          .replace('__VERSION__', hash.digest('hex').slice(0, 12))
+          .replace('__PRECACHE__', JSON.stringify(list, null, 2)),
+      );
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [preact(), benchRedirect()],
+  plugins: [preact(), benchRedirect(), offlineWorker()],
   // Relative base so the build works from any static host path.
   base: './',
   // The sim worker is an ES module worker (it imports shared sim code).

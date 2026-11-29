@@ -317,3 +317,16 @@ body {
   z-index: 20;
   pointer-events: none;
 }
+
+.update-prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  pointer-events: auto;
+  z-index: 40;
+}
