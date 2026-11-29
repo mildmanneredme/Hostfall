@@ -285,6 +285,18 @@ function countKind(w: World, player: number, kind: number): number {
   return n;
 }
 
+/** Whether this player already has an income structure, finished or not, on the spot. */
+function hasDepotAt(w: World, ai: EconomyAi, x: number, z: number): boolean {
+  const st = w.structures;
+  for (let i = 0; i < st.alive.length; i++) {
+    if (st.alive[i] === 0 || st.owner[i] !== ai.player || st.kind[i] !== ai.incomeKind) continue;
+    const dx = (st.posX[i] as number) - x;
+    const dz = (st.posZ[i] as number) - z;
+    if (Math.abs(dx) + Math.abs(dz) < 1024) return true; // within 4 m
+  }
+  return false;
+}
+
 /**
  * The Wellspring nearest the base that this player does not hold, or -1. With `neutralOnly`,
  * Wellsprings the enemy holds are left alone.
@@ -295,7 +307,12 @@ function nearestWellspring(w: World, ai: EconomyAi, neutralOnly = false): number
   let bestD = Infinity;
   for (let i = 0; i < ws.count; i++) {
     if (ws.owner[i] === ai.player) continue;
-    if (neutralOnly && ws.owner[i] !== NO_OWNER) continue;
+    if (
+      neutralOnly &&
+      (ws.owner[i] !== NO_OWNER || hasDepotAt(w, ai, ws.posX[i] as number, ws.posZ[i] as number))
+    ) {
+      continue;
+    }
     const dx = (ws.posX[i] as number) - ai.homeX;
     const dz = (ws.posZ[i] as number) - ai.homeZ;
     const d = Math.abs(dx) + Math.abs(dz); // a cheap stand-in for distance, enough to order sites
@@ -416,8 +433,8 @@ function expand(w: World, sim: Sim, ai: EconomyAi, e: Economy): void {
         w.wellsprings.posZ[ws] as number,
         false,
       );
+      return;
     }
-    return;
   }
   if (ai.convoyType >= 0 && convoys(w, e, ai) < depots) {
     const alive = w.structures.alive;
