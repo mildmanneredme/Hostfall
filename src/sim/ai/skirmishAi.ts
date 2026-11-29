@@ -1,4 +1,4 @@
-import { CommandType } from '../commands';
+import { CommandType, MAX_PLAYERS } from '../commands';
 import { mix } from '../core/hash';
 import { giveOrder } from '../core/commandQueue';
 import { isqrt } from '../core/fixed';
@@ -135,7 +135,13 @@ function aiSystem(w: World, ai: SkirmishAi): void {
       // No enemy squad left: the army marches on the enemy's structures instead.
       const st = w.structures;
       for (let i = 0; i < st.alive.length; i++) {
-        if (st.alive[i] === 0 || st.owner[i] === ai.player) continue;
+        if (
+          st.alive[i] === 0 ||
+          st.owner[i] === ai.player ||
+          (st.owner[i] as number) >= MAX_PLAYERS
+        ) {
+          continue;
+        }
         sx += st.posX[i] as number;
         sz += st.posZ[i] as number;
         n++;
@@ -210,7 +216,9 @@ function nearestStructure(w: World, player: number, x: number, z: number): numbe
   let best = -1;
   let bestD = 0x7fffffff;
   for (let i = 0; i < st.alive.length; i++) {
-    if (st.alive[i] === 0 || st.owner[i] === player) continue;
+    if (st.alive[i] === 0 || st.owner[i] === player || (st.owner[i] as number) >= MAX_PLAYERS) {
+      continue;
+    }
     const dx = (st.posX[i] as number) - x;
     const dz = (st.posZ[i] as number) - z;
     const d = isqrt(dx * dx + dz * dz);
