@@ -440,3 +440,21 @@ out. Replays saved before this change were checkpointed with the old hash and wi
 - Fullscreen button on the menu where the browser supports it (not iPhone Safari, which relies
   on the home-screen install); landscape is locked where the API allows.
 - Not done: a custom install prompt (the browser's own is used), push or background sync.
+
+## M9-T4: foldable layouts
+
+- `app/foldable.ts` reads the viewport segments (`visualViewport.segments`, else the older
+  `getWindowSegments()`), feature-detected and re-read on resize, on the segment and posture media
+  queries' change events. `ui/foldLayout.ts` (pure, unit-tested) turns them into a plan.
+- Two segments side by side (a vertical hinge): the battlefield takes the first, every control the
+  second. Stacked (tabletop): battlefield on top, controls below. Nothing is placed in the gap, so
+  nothing interactive sits under the hinge. No API, or anything else: one surface, and the
+  size-based layouts apply unchanged (they already fit the cover and inner screens).
+- To make a segment host the whole HUD, `#overlay` is now a layout-contained size container: HUD
+  panels that were `position: fixed` resolve against it, and their `vw` widths became `cqw`. In a
+  single layout the overlay is the viewport, so nothing moves there.
+- Fold and unfold are a resize: no reload, state kept. In single-player the sim pauses for 600 ms
+  around the change and resumes unless the player had paused it.
+- The doc's tabletop "full control deck" and the phone-style layouts inside a narrow segment are not
+  designed yet: the existing HUD is reused inside the segment. Revisit with the HUD layout work and
+  after a real foldable test. The Device Posture API is read only through its media feature.

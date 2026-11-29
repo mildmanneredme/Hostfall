@@ -2,7 +2,14 @@ import { expect, test } from '@playwright/test';
 
 // The service worker is off under automation, so this spec starts Chromium without the automation
 // flag. It is the only test that exercises the offline cache (M9-T3).
-test.use({ launchOptions: { args: ['--disable-blink-features=AutomationControlled'] } });
+// `test.use` replaces the config's launchOptions, so the sandbox browser path is repeated here.
+const executablePath = process.env['PW_CHROMIUM_PATH'];
+test.use({
+  launchOptions: {
+    ...(executablePath ? { executablePath } : {}),
+    args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'],
+  },
+});
 
 test('after one visit the game launches with the network off', async ({ page, context }) => {
   await page.goto('/');

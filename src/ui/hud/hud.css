@@ -11,7 +11,7 @@
   display: grid;
   gap: 6px;
   box-sizing: border-box;
-  width: min(220px, calc(50vw - 16px));
+  width: min(220px, calc(50cqw - 16px));
   padding: 10px 12px;
   pointer-events: none;
 }
