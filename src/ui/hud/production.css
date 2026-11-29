@@ -13,6 +13,7 @@
   gap: 6px;
   box-sizing: border-box;
   max-width: calc(100vw - 2 * 96px);
+  overflow: hidden;
   /* With the 44 px seat button the bar is 48 px tall: clear of the minimap, which starts at 60 px. */
   padding: 2px 10px;
   white-space: nowrap;
@@ -112,5 +113,21 @@
 @media (max-width: 640px) {
   .hf-production {
     bottom: calc(env(safe-area-inset-bottom) + 148px + 2 * var(--hf-gap));
+  }
+}
+
+/* Phones: the FPS chip and settings button leave about 262 px; four-digit readouts and the seat button fit. */
+@media (max-width: 640px) {
+  .hf-resource-bar {
+    max-width: calc(100vw - 2 * 64px);
+    gap: 2px;
+    padding: 2px 4px;
+  }
+  .hf-resource-bar .hf-num {
+    font-size: 12px;
+  }
+  .hf-seat-button {
+    margin-left: 0;
+    padding: 0 4px;
   }
 }

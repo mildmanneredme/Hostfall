@@ -118,6 +118,32 @@ for (const viewport of [
       expect(small).toBe(0);
     });
 
+    test('four-digit readouts and the seat button stay inside the bar', async ({ page }) => {
+      await open(page);
+      await page.evaluate(() => {
+        (window.hostfallHud as Hud).twoSeats.value = true;
+      });
+      await expect(page.getByTestId('seat-switch')).toBeVisible();
+      // Worst-case text, measured in the same frame (the next snapshot would re-render it).
+      const r = await page.evaluate(() => {
+        document.querySelector('[data-testid="flux"]')!.textContent = '9999.9';
+        document.querySelector('[data-testid="cp"]')!.textContent = '9999/9999';
+        const bar = document.querySelector('[data-testid="resource-bar"]')!;
+        const b = bar.getBoundingClientRect();
+        const st = document.querySelector('[data-testid="hud-settings"]')?.getBoundingClientRect();
+        const kids = [...bar.children].map((c) => c.getBoundingClientRect());
+        return {
+          clipped: kids.some((k) => k.left < b.left - 0.5 || k.right > b.right + 0.5),
+          scroll: bar.scrollWidth > bar.clientWidth,
+          barRight: b.right,
+          settingsLeft: st ? st.left : null,
+        };
+      });
+      expect(r.clipped).toBe(false);
+      expect(r.scroll).toBe(false);
+      if (r.settingsLeft !== null) expect(r.barRight).toBeLessThanOrEqual(r.settingsLeft);
+    });
+
     test('buttons call the actions; a disabled one does nothing', async ({ page }) => {
       await open(page);
       await page.getByTestId('train-button').nth(1).click();
