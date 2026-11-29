@@ -164,6 +164,87 @@ describe('convoys', () => {
     expect(w.squads.centreX[id]).toBeGreaterThan((x as number) + 3 * M);
   });
 
+  const halt = (sim: Sim, id: number): void => {
+    submit(sim, {
+      tick: sim.world.tick + 2,
+      playerId: 0,
+      type: CommandType.Halt,
+      squadIds: [id],
+      x: 0,
+      z: 0,
+      arg: 0,
+      flags: 0,
+    });
+  };
+
+  it('a Convoy with any id resumes at once after a second Halt', () => {
+    const { sim, econ, w, spawn } = rig();
+    const wardens = unitTypeOf(econ, 'compact.wardens');
+    for (let k = 0; k < 4; k++) {
+      createSquad(w, {
+        owner: 0,
+        unitType: wardens,
+        count: 4,
+        hp: econ.unitHp[wardens] as number,
+        x: 40 * M,
+        z: 60 * M,
+        facing: 0,
+        formation: 0,
+        stance: 0,
+      });
+    }
+    const id = spawn();
+    expect(id % 5).not.toBe(0);
+    run(sim, 100);
+    halt(sim, id);
+    run(sim, 10);
+    expect(econ.convHalt[id]).toBe(1);
+    halt(sim, id);
+    run(sim, 3);
+    expect(econ.convHalt[id]).toBe(0);
+    expect(w.squads.orderKind[id * 8 + (w.squads.orderHead[id] as number)]).toBe(CommandType.Move);
+  });
+
+  it('a halted Convoy releases its claim on the Depot', () => {
+    const { sim, econ, w, depot, spawn } = rig();
+    const a = spawn();
+    run(sim, 100);
+    expect(econ.depotCarrier[depot]).toBe(a);
+    halt(sim, a);
+    const b = spawn();
+    run(sim, 20);
+    expect(econ.convTarget[b]).toBe(depot);
+    expect(econ.convPhase[b]).toBe(1);
+    expect(w.squads.alive[b]).toBe(1);
+  });
+
+  it('players cannot order a Convoy anywhere but Halt', () => {
+    const { sim, w, spawn } = rig();
+    const id = spawn();
+    submit(sim, {
+      tick: w.tick + 2,
+      playerId: 0,
+      type: CommandType.Move,
+      squadIds: [id],
+      x: 10 * M,
+      z: 10 * M,
+      arg: 0,
+      flags: 0,
+    });
+    const before = w.squads.orderLen[id];
+    run(sim, 3);
+    expect(w.squads.orderLen[id]).toBe(before);
+  });
+
+  it('the economy hash covers where each Convoy is headed', () => {
+    const { sim, econ, spawn } = rig();
+    const id = spawn();
+    run(sim, 100);
+    const h = simHash(sim);
+    econ.convTarget[id] = (econ.convTarget[id] as number) + 1;
+    expect(simHash(sim)).not.toBe(h);
+  });
+
   it('an enemy cannot Halt my Convoy', () => {
     const { sim, econ, w, spawn } = rig();
     const id = spawn();

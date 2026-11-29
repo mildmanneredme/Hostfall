@@ -15,8 +15,8 @@ import { FLUX_SCALE, isComplete, type Economy } from './economy';
  * - to the anchor (phase 2): picks the nearest finished anchor and credits the cargo on arrival.
  *
  * A Convoy that is destroyed takes its cargo with it; a Depot that is destroyed takes its stock.
- * The only order a player may give a Convoy is Halt (toggle). A Move order is overridden within
- * {@link REORDER_TICKS} because the system re-sends the route.
+ * The only order a player may give a Convoy is Halt (toggle): the command queue rejects every other
+ * command for Convoy squads. Resuming from Halt re-drives the route at once.
  */
 
 /** Flux (whole) a single soldier of a Convoy squad carries. */
@@ -24,8 +24,9 @@ export const CARRY_PER_SOLDIER = 20;
 /** Smallest stock worth a trip, in Flux units (1/{@link FLUX_SCALE}). */
 export const MIN_LOAD = 10 * FLUX_SCALE;
 export const CONVOY_REFRESH = 5;
-/** Ticks between route re-sends to a moving, un-halted Convoy. */
+/** Ticks between route re-sends to a moving, un-halted Convoy (a multiple of {@link CONVOY_REFRESH}). */
 export const REORDER_TICKS = 50;
+const REORDER_SLOTS = REORDER_TICKS / CONVOY_REFRESH;
 /** A Convoy has arrived within this many metres (Q8) of a structure's edge. */
 const ARRIVE = 8 * 256;
 
@@ -79,6 +80,7 @@ function carrierValid(w: World, e: Economy, depot: number): boolean {
     c < MAX_SQUADS &&
     w.squads.alive[c] === 1 &&
     e.convPhase[c] === 1 &&
+    e.convHalt[c] === 0 &&
     e.convTarget[c] === depot &&
     e.unitConvoy[w.squads.unitType[c] as number] === 1
   );
@@ -139,7 +141,7 @@ function convoySystem(w: World, e: Economy): void {
           e.convPhase[id] = 2;
           e.convTarget[id] = NO_STRUCT;
         }
-      } else if ((w.tick + id) % REORDER_TICKS === 0) {
+      } else if ((w.tick / CONVOY_REFRESH + id) % REORDER_SLOTS === 0) {
         drive(w, id, d);
       }
     } else {
@@ -156,7 +158,7 @@ function convoySystem(w: World, e: Economy): void {
           e.flux[owner] = (e.flux[owner] as number) + (e.convCargo[id] as number);
           e.convCargo[id] = 0;
           e.convPhase[id] = 0;
-        } else if ((w.tick + id) % REORDER_TICKS === 0) {
+        } else if ((w.tick / CONVOY_REFRESH + id) % REORDER_SLOTS === 0) {
           drive(w, id, a);
         }
       }
@@ -179,7 +181,15 @@ function halt(
     if (id >= MAX_SQUADS || w.squads.alive[id] === 0 || w.squads.owner[id] !== player) continue;
     if (e.unitConvoy[w.squads.unitType[id] as number] === 0) continue;
     e.convHalt[id] = e.convHalt[id] === 1 ? 0 : 1;
-    if (e.convHalt[id] === 1) giveOrder(w, id, CommandType.Hold, 0, 0, 0xffff, false);
+    if (e.convHalt[id] === 1) {
+      giveOrder(w, id, CommandType.Hold, 0, 0, 0xffff, false);
+    } else {
+      const t = e.convTarget[id] as number;
+      const ph = e.convPhase[id] as number;
+      if ((ph === 1 || ph === 2) && t < MAX_STRUCTURES && w.structures.alive[t] === 1) {
+        drive(w, id, t);
+      }
+    }
     any = true;
   }
   return any;
@@ -191,6 +201,7 @@ function halt(
  */
 export function registerConvoys(sim: Sim, e: Economy): void {
   registerSystem(sim, 'convoys', Phase.Production, (w) => convoySystem(w, e));
+  sim.queue.locked = (w, id) => e.unitConvoy[w.squads.unitType[id] as number] === 1;
   const prev = sim.queue.extension;
   sim.queue.extension = (w, type, player, squads, base, n, x, z, arg, flags) => {
     if (type === CommandType.Halt) return halt(w, e, player, squads, base, n);

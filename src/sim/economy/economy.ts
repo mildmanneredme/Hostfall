@@ -487,9 +487,11 @@ export function registerEconomy(sim: Sim, e: Economy): void {
         mix(h, e.convPhase[id] as number),
         mix(e.convCargo[id] as number, e.convHalt[id] as number),
       );
+      h = mix(h, e.convTarget[id] as number);
     }
     for (let i = 0; i < MAX_STRUCTURES; i++) {
       h = mix(mix(h, e.linked[i] as number), e.depotStock[i] as number);
+      h = mix(h, e.depotCarrier[i] as number);
       const n = e.queueLen[i] as number;
       h = mix(mix(h, n), e.queueTicks[i] as number);
       for (let k = 0; k < n; k++) h = mix(h, e.queue[i * QUEUE_LEN + k] as number);
