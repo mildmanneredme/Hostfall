@@ -328,6 +328,7 @@ export class SimHost {
         this.playback = null;
         this.recorder = null;
         sim.onAccepted = null;
+        this.paused = true; // nothing to play: the page offers to discard the save
         this.post({ type: 'resumeFailed', tick: sim.world.tick }, []);
         return;
       }

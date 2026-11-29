@@ -48,6 +48,8 @@ test('a match closed mid-game is offered on the menu and resumes at the saved ti
     )
     .toEqual({ tick: saved, paused: true });
   await expect(page.getByTestId('loading')).toHaveCount(0);
+  // The AI's seat stays the AI's: no seat switch is offered against it.
+  await expect(page.getByTestId('seat-switch')).toHaveCount(0);
   // Un-pausing carries the match on from there.
   await page.evaluate(() => window.hostfall?.bridge.setPaused(false));
   await expect

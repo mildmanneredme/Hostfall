@@ -410,7 +410,7 @@ void bridge.ready.then((info) => {
     info.structures?.map((s) => s.radius),
   );
   // The sandbox lets one device command both seats, unless the AI plays one of them.
-  twoSeats.value = info.production !== undefined && aiSeatParam < 0;
+  twoSeats.value = info.production !== undefined && matchSetup.aiSeat < 0;
   if (info.seatStarts) {
     seatStarts = info.seatStarts;
     jumpToSeat();
@@ -693,7 +693,7 @@ input.bus.subscribe((intent) => {
     return;
   }
   if (intent.type === 'seat') {
-    if (intent.player === aiSeatParam) return; // the AI's seat is not yours to command
+    if (intent.player === matchSetup.aiSeat) return; // the AI's seat is not yours to command
     localSeat = Math.max(0, Math.min(intent.player, 7));
     localSeatSignal.value = localSeat;
     selection.clear();
