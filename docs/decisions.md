@@ -359,3 +359,20 @@ instead of the earlier battle scenario. The result screen shows the outcome, gam
 menu. A loading panel shows until the first snapshot. The 1v1 maps are the two existing ones. The
 2v2 map is deferred: the sandbox, the economy and the AI are written for two seats, so 2v2 needs
 a seat count and team rules first (a separate task, product owner to confirm the order).
+
+## Skirmish AI levels differ in income, not only in speed (builder, M8)
+
+Matches between the AI levels were stalemates: the fights are even (the levels differ only in how
+fast and how well they think, with no hidden bonuses), so a hard AI could not finish an easy one
+(hard v easy: 2 of 10 matches reached 30000 ticks with no result, the rest took 22 to 40 minutes
+of game time). Targeting the Bastion earlier did not help. What separates the levels is now
+income: after its army structure is training, the AI raises Depots on free Wellsprings, up to 1
+(easy), 3 (normal) and 3 (hard), with a Convoy for each. Hard and normal now beat easy in every
+run of a 10-shift tally from either seat, in 9000 to 12500 ticks (15 to 21 minutes). The numbers
+are interim and for the product owner to confirm. Known gap: equal-level matches can still
+stalemate (normal v normal 2 of 8 and hard v hard 2 of 10 reached the cap), and hard is only a
+little ahead of normal because both take the free Wellsprings; a harder hard needs a design
+choice (for example contested Wellsprings or an earlier second army structure).
+
+`npm run match -- --shifts N` tallies seat wins over N perturbed runs; the seed does not change a
+match.
