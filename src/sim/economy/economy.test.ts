@@ -195,6 +195,21 @@ describe('win conditions', () => {
     expect(econ.winner).toBe(MatchResult.Draw);
   });
 
+  it('an anchor lost before the first win check still defeats its owner', () => {
+    const { sim, econ, w } = rig();
+    placeFinished(w, econ, 0, KEEP, 50 * M, 50 * M);
+    const k = placeFinished(w, econ, 1, KEEP, 350 * M, 350 * M);
+    damageStructure(w, k, 99_999); // before any tick has run
+    run(sim, 3);
+    expect(econ.defeated[1]).toBe(1);
+    expect(econ.winner).toBe(0);
+  });
+
+  it('a draw is not a player id', () => {
+    expect(MatchResult.Draw).toBeLessThan(0);
+    expect(MatchResult.Draw).not.toBe(MatchResult.Undecided);
+  });
+
   it('a faction failure rule can defeat a player', () => {
     const { sim, econ } = rig();
     econ.defeatRule[1] = () => true;

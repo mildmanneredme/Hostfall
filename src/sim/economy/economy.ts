@@ -28,7 +28,7 @@ export const DEFAULT_EMIT_PER_TICK = 200;
 const OWNER_REFRESH = 5;
 
 /** `Economy.winner` values: a player id, or one of these. */
-export const MatchResult = { Undecided: -1, Draw: 2 } as const;
+export const MatchResult = { Undecided: -1, Draw: -2 } as const;
 
 export const PlaceResult = {
   BadKind: -1,
@@ -208,7 +208,11 @@ export function placeFinished(
   z: number,
 ): number {
   const i = addStructure(w, kind, player, x, z, e.structHp[kind] as number);
-  if (i >= 0) w.structures.progress[i] = e.structBuild[kind] as number;
+  if (i >= 0) {
+    w.structures.progress[i] = e.structBuild[kind] as number;
+    // Recorded now, not at the next win check: losing it before then must still count.
+    if (e.structAnchor[kind] === 1 && player >= 0 && player < MAX_PLAYERS) e.hadAnchor[player] = 1;
+  }
   return i;
 }
 
@@ -282,7 +286,12 @@ function constructionSystem(w: World, e: Economy): void {
       const dz = (q.centreZ[id] as number) - (st.posZ[i] as number);
       if (dx * dx + dz * dz <= reach * reach) work++;
     }
-    if (work > 0) st.progress[i] = Math.min(need, (st.progress[i] as number) + work);
+    if (work > 0) {
+      st.progress[i] = Math.min(need, (st.progress[i] as number) + work);
+      const o = st.owner[i] as number;
+      if (st.progress[i] === need && e.structAnchor[kind] === 1 && o < MAX_PLAYERS)
+        e.hadAnchor[o] = 1;
+    }
   }
 }
 
