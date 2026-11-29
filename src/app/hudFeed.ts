@@ -118,7 +118,9 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(
   // While the sim is paused no snapshots arrive, so selection and camera changes are picked up
   // here, once per frame, from the cached squad table.
   let seenSelection = -1;
-  let seenView = '';
+  let seenX = Number.NaN;
+  let seenZ = Number.NaN;
+  let seenW = Number.NaN;
   return {
     onSnapshot(): void {
       seenSelection = deps.selection.version;
@@ -127,14 +129,17 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(
     },
     onFrame(): void {
       const v = deps.view();
-      const view = `${Math.round(v.x)},${Math.round(v.z)},${Math.round(v.w)}`;
+      const moved =
+        Math.round(v.x) !== seenX || Math.round(v.z) !== seenZ || Math.round(v.w) !== seenW;
       const selectionChanged = deps.selection.version !== seenSelection;
       if (selectionChanged) {
         seenSelection = deps.selection.version;
         updateInfo();
       }
-      if (selectionChanged || view !== seenView) {
-        seenView = view;
+      if (selectionChanged || moved) {
+        seenX = Math.round(v.x);
+        seenZ = Math.round(v.z);
+        seenW = Math.round(v.w);
         drawMinimap();
       }
     },

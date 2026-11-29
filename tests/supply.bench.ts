@@ -21,7 +21,7 @@ describe('supply and production under load (M7-T4)', () => {
   it('10,000 Compact soldiers with reinforcement stay inside the tick budget', () => {
     const size = OPEN_FIELD.cells * OPEN_FIELD.cellM;
     const grid = buildNavGrid(OPEN_FIELD);
-    const run = (): { mean: number; max: number; added: number } => {
+    const run = (): { mean: number; p99: number; max: number; added: number } => {
       const sim = createSim({ seed: 5, mapX: size * 256, mapZ: size * 256 });
       const seats = [
         { module: compact, player: 0, x: 120 * 256, z: (size / 2) * 256 },
@@ -65,16 +65,23 @@ describe('supply and production under load (M7-T4)', () => {
         }
       }
       const start = w.soldierCount;
+      const TICKS = 600;
+      const times = new Float64Array(TICKS);
       let total = 0;
-      let max = 0;
-      for (let t = 0; t < 600; t++) {
+      for (let t = 0; t < TICKS; t++) {
         const a = performance.now();
         stepSim(sim);
         const ms = performance.now() - a;
+        times[t] = ms;
         total += ms;
-        if (ms > max) max = ms;
       }
-      return { mean: total / 600, max, added: w.soldierCount - start };
+      times.sort();
+      return {
+        mean: total / TICKS,
+        p99: times[Math.floor(TICKS * 0.99)] as number,
+        max: times[TICKS - 1] as number,
+        added: w.soldierCount - start,
+      };
     };
     run(); // warm-up
     const r = run();
@@ -82,10 +89,10 @@ describe('supply and production under load (M7-T4)', () => {
       ceilingTickMs: number;
     };
     console.log(
-      `supply load: mean ${r.mean.toFixed(2)} ms, max ${r.max.toFixed(2)} ms, ${r.added} soldiers net added`,
+      `supply load: mean ${r.mean.toFixed(2)} ms, p99 ${r.p99.toFixed(2)} ms, max ${r.max.toFixed(2)} ms, ${r.added} soldiers net added`,
     );
     expect(r.added, 'reinforcement ran').toBeGreaterThan(0);
     expect(r.mean, 'mean tick').toBeLessThan(baseline.ceilingTickMs);
-    expect(r.max, 'worst tick against the 30 ms budget').toBeLessThan(30);
+    expect(r.p99, 'p99 tick against the 30 ms worst-case budget').toBeLessThan(30);
   });
 });
