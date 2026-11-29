@@ -127,6 +127,16 @@ describe('sandbox scenario', () => {
     expect(m.ui.winner).toBe(-1);
   });
 
+  it('reports each squad’s true unit kind beside the shared render slot', () => {
+    const h = harness(0, 'sandbox');
+    for (let i = 0; i < 12; i++) h.advance(100);
+    const m = h.snapshots().at(-1);
+    if (m?.type !== 'snapshot') throw new Error('no snapshot');
+    const kinds = m.ui.squadKinds;
+    expect(kinds.length).toBeGreaterThan(0);
+    expect(kinds.length % 2).toBe(0);
+  });
+
   it('is deterministic', () => {
     const run = (): number => {
       const h = harness(0, 'sandbox');

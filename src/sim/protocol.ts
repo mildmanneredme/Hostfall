@@ -56,6 +56,11 @@ export interface UiDelta {
   readonly flux: readonly number[];
   readonly cpUsed: readonly number[];
   readonly cpCap: readonly number[];
+  /**
+   * Sandbox scenario only: flat (squad id, simulation unit type) pairs. The snapshot carries the
+   * renderer's slot, which units share; input needs the true kind. Empty in every other scenario.
+   */
+  readonly squadKinds: readonly number[];
   /** Moving average of milliseconds per profiler slot, in the order of `ready.systemNames`. */
   readonly systemMs: readonly number[];
 }

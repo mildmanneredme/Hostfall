@@ -85,6 +85,7 @@ export class SimHost {
     flux: [] as number[],
     cpUsed: [] as number[],
     cpCap: [] as number[],
+    squadKinds: [] as number[],
   };
   /** Sandbox scenario: the economy, and the sim unit type to snapshot type map. */
   private econ: Economy | null = null;
@@ -109,6 +110,7 @@ export class SimHost {
         this.delta.flux.length = 0;
         this.delta.cpUsed.length = 0;
         this.delta.cpCap.length = 0;
+        this.delta.squadKinds.length = 0;
         let info: { squads: number; soldiers: number };
         if (message.scenario === 'sandbox') {
           const sandbox = setupSandbox(sim, mv, map, message.soldiers);
@@ -270,6 +272,12 @@ export class SimHost {
         d.flux[p] = Math.trunc((econ.flux[p] as number) / FLUX_SCALE);
         d.cpUsed[p] = econ.cpUsed[p] as number;
         d.cpCap[p] = econ.cpCap[p] as number;
+      }
+      const w = sim.world;
+      d.squadKinds.length = 0;
+      for (let k = 0; k < w.squadOrderLen; k++) {
+        const id = w.squadOrder[k] as number;
+        d.squadKinds.push(id, w.squads.unitType[id] as number);
       }
     }
     const ui: UiDelta = { ...d, systemMs: sim.profiler ? sim.profiler.mean.slice() : [] };

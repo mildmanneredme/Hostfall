@@ -139,6 +139,11 @@ bridge.onSnapshot((reader, ui) => {
   const now = performance.now();
   stage.units.applySnapshot(reader, now / 1000);
   squadTable.update(reader);
+  // The snapshot carries render slots that units share; selection needs the true unit kind.
+  for (let i = 0; i + 1 < ui.squadKinds.length; i += 2) {
+    const id = ui.squadKinds[i]!;
+    if (squadTable.has(id)) squadTable.unitType[id] = ui.squadKinds[i + 1]!;
+  }
   selectionControl.onSnapshot();
   orderTracker.onSnapshot(squadTable, ui.tick);
   groups.onSnapshot();
