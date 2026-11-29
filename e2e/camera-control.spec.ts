@@ -110,9 +110,10 @@ test.describe('phone', () => {
       await page.waitForTimeout(16);
     }
     await touches('touchEnd', []);
+    // Dragging left moves the ground left, so the view centre moves right. The pan lands on the
+    // next drawn frame, which software GL on a slow runner can take seconds to produce.
+    await expect.poll(async () => (await cam(page)).x).toBeGreaterThan(start.x + 5);
     const lifted = await cam(page);
-    // Dragging left moves the ground left, so the view centre moves right.
-    expect(lifted.x).toBeGreaterThan(start.x + 5);
     // Inertia keeps the camera moving after the finger lifts, then it settles.
     await expect.poll(async () => (await cam(page)).x).toBeGreaterThan(lifted.x + 1);
     // A slow frame advances the fling by at most 100 ms, and software GL on CI draws only a few
