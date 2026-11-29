@@ -1,5 +1,11 @@
 import type { Command } from '../sim/commands';
-import type { FromWorker, InitMessage, ToWorker, UiDelta } from '../sim/protocol';
+import type {
+  FromWorker,
+  InitMessage,
+  ProductionCatalog,
+  ToWorker,
+  UiDelta,
+} from '../sim/protocol';
 import { SnapshotReader } from '../sim/snapshot';
 
 /**
@@ -25,6 +31,7 @@ export interface ReadyInfo {
   readonly squads: number;
   readonly structures?: readonly { readonly mesh: string; readonly radius: number }[] | undefined;
   readonly seatStarts?: readonly { readonly x: number; readonly z: number }[] | undefined;
+  readonly production?: ProductionCatalog | undefined;
 }
 
 export type SnapshotListener = (reader: SnapshotReader, ui: UiDelta) => void;
@@ -66,6 +73,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
         squads: m.squads,
         structures: m.structures,
         seatStarts: m.seatStarts,
+        production: m.production,
       });
       return;
     }

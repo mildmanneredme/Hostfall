@@ -20,10 +20,17 @@ import { buildNavGrid } from './nav/grid';
 import { createMovement, registerMovement } from './nav/movement';
 import { setupMarch } from './scenarios/march';
 import { setupBattle } from './scenarios/battle';
-import { setupSandbox } from './scenarios/sandbox';
+import { productionCatalog, setupSandbox } from './scenarios/sandbox';
 import { setupSwarm } from './scenarios/swarm';
 import { FLUX_SCALE, MatchResult, writeStructureSnapshot, type Economy } from './economy';
-import { POOL_SIZE, SPEEDS, type FromWorker, type ToWorker, type UiDelta } from './protocol';
+import {
+  POOL_SIZE,
+  SPEEDS,
+  type FromWorker,
+  type ProductionCatalog,
+  type ToWorker,
+  type UiDelta,
+} from './protocol';
 import { abilityBits } from './combat/abilities';
 import type { Combat } from './combat';
 import type { Sim } from './core';
@@ -89,6 +96,7 @@ export class SimHost {
     cpCap: [] as number[],
     squadKinds: [] as number[],
     squadAbility: [] as number[],
+    structureQueue: [] as number[],
   };
   /** Sandbox scenario: the economy, and the sim unit type to snapshot type map. */
   private econ: Economy | null = null;
@@ -116,10 +124,12 @@ export class SimHost {
         this.delta.cpCap.length = 0;
         this.delta.squadKinds.length = 0;
         this.delta.squadAbility.length = 0;
+        this.delta.structureQueue.length = 0;
         this.combat = null;
         let info: { squads: number; soldiers: number };
         let structures: { mesh: string; radius: number }[] | undefined;
         let seatStarts: { x: number; z: number }[] | undefined;
+        let production: ProductionCatalog | undefined;
         if (message.scenario === 'sandbox') {
           const sandbox = setupSandbox(sim, mv, map, message.soldiers);
           this.econ = sandbox.econ;
@@ -131,6 +141,7 @@ export class SimHost {
             radius: d.radius / 256,
           }));
           seatStarts = sandbox.seatStarts.map((p) => ({ x: p.x, z: p.z }));
+          production = productionCatalog(sandbox.defs);
         } else if (message.scenario === 'swarm') {
           info = setupSwarm(sim, mv, message.soldiers, mapSize);
         } else if (message.scenario === 'battle') {
@@ -161,6 +172,7 @@ export class SimHost {
             systemNames: profiler.names.slice(),
             structures,
             seatStarts,
+            production,
           },
           [],
         );
@@ -294,6 +306,12 @@ export class SimHost {
       for (let k = 0; k < w.squadOrderLen; k++) {
         const id = w.squadOrder[k] as number;
         d.squadKinds.push(id, w.squads.unitType[id] as number);
+      }
+      d.structureQueue.length = 0;
+      const alive = w.structures.alive;
+      for (let i = 0; i < alive.length; i++) {
+        const n = econ.queueLen[i] as number;
+        if (alive[i] === 1 && n > 0) d.structureQueue.push(i, n);
       }
       const c = this.combat;
       d.squadAbility.length = 0;

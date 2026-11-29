@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SimHost } from './host';
 import { POOL_SIZE, type FromWorker } from './protocol';
+import { CommandType } from './commands';
 import { AbilityBit, SnapshotReader } from './snapshot';
 import { simHash, createSim, stepSim } from './core';
 import { OPEN_FIELD } from '../data/maps';
@@ -161,6 +162,53 @@ describe('sandbox scenario', () => {
     for (let i = 1; i < ui0.squadAbility.length; i += 2) {
       expect(ui0.squadAbility[i]).toBe(AbilityBit.VolleyReady);
     }
+  });
+
+  it('sends a production catalog and reports the queue of a structure that trains', () => {
+    const h = harness(0, 'sandbox');
+    const ready = h.sent.find((m) => m.type === 'ready');
+    if (ready?.type !== 'ready' || !ready.production) throw new Error('no production catalog');
+    const { units, structures } = ready.production;
+    expect(structures.some((st) => st.name === 'Muster' && st.trains.length > 0)).toBe(true);
+    expect(units.every((u) => u.name !== '' && u.cost >= 0)).toBe(true);
+    // Queue one squad at seat 0's first structure that trains something.
+    for (let i = 0; i < 3; i++) h.advance(100);
+    const first = h.snapshots().at(-1);
+    if (first?.type !== 'snapshot') throw new Error('no snapshot');
+    const r = new SnapshotReader(first.buffer);
+    let target = -1;
+    let unit = -1;
+    for (let i = 0; i < r.structureCount; i++) {
+      const trains = structures[r.structKind(i)]?.trains ?? [];
+      if (r.structOwner(i) === 0 && trains.length > 0) {
+        target = r.structId(i);
+        unit = trains[0] as number;
+        break;
+      }
+    }
+    expect(target).toBeGreaterThanOrEqual(0);
+    expect(first.ui.structureQueue).toEqual([]);
+    h.host.handle({
+      type: 'command',
+      command: {
+        tick: 0,
+        playerId: 0,
+        type: CommandType.Train,
+        squadIds: [target],
+        x: 0,
+        z: 0,
+        arg: unit,
+        flags: 0,
+      },
+      stamp: true,
+    });
+    for (const m of h.snapshots())
+      if (m.type === 'snapshot') h.host.handle({ type: 'recycle', buffer: m.buffer });
+    h.sent.length = 0;
+    for (let i = 0; i < 4; i++) h.advance(100);
+    const last = h.snapshots().at(-1);
+    if (last?.type !== 'snapshot') throw new Error('no snapshot');
+    expect(last.ui.structureQueue).toEqual([target, 1]);
   });
 
   it('is deterministic', () => {
