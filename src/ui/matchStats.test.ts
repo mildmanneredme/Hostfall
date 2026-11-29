@@ -12,6 +12,7 @@ describe('result screen statistics', () => {
 
   it('summarises the army and Flux of both sides, zero when a side is missing', () => {
     expect(matchSummary(1200, { flux: [10, 20], cpUsed: [30, 40] })).toEqual({
+      seat: 0,
       time: '2:00',
       army: [30, 40],
       flux: [10, 20],
@@ -27,6 +28,7 @@ describe('result screen statistics', () => {
 
   it('reads both from the local seat, so the second seat sees itself in the You column', () => {
     expect(matchSummary(0, { flux: [10, 20], cpUsed: [30, 40] }, 1)).toMatchObject({
+      seat: 1,
       army: [40, 30],
       flux: [20, 10],
     });

@@ -1,6 +1,8 @@
 /** Statistics shown on the result screen, from the last snapshot's readout. Pure, so it can be tested. */
 
 export interface MatchSummary {
+  /** The seat the figures are read from; the title must use the same one. */
+  readonly seat: number;
   /** "12:34" game time. */
   readonly time: string;
   /** [you, the enemy]: Command Points in use, which is the size of the army. */
@@ -30,6 +32,7 @@ export function matchSummary(
 ): MatchSummary {
   const e = foe(seat);
   return {
+    seat,
     time: formatDuration(tick),
     army: [eco.cpUsed[seat] ?? 0, eco.cpUsed[e] ?? 0],
     flux: [eco.flux[seat] ?? 0, eco.flux[e] ?? 0],
