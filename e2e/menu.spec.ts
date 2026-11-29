@@ -107,3 +107,22 @@ test('graphics choices on the menu are remembered across a reload', async ({ pag
   await expect(page.getByTestId('menu-fps-30')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => localStorage.getItem('hostfall.graphics'))).toContain('"low"');
 });
+
+test('the game is installable: manifest and icons are served', async ({ page, request }) => {
+  await page.goto('/');
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  expect(href).toBeTruthy();
+  const manifest = (await (
+    await request.get(new URL(href ?? '', page.url()).toString())
+  ).json()) as {
+    display: string;
+    icons: { src: string; sizes: string }[];
+  };
+  expect(manifest.display).toBe('fullscreen');
+  expect(manifest.icons.some((i) => i.sizes === '192x192')).toBe(true);
+  expect(manifest.icons.some((i) => i.sizes === '512x512')).toBe(true);
+  for (const icon of manifest.icons) {
+    const res = await request.get(new URL(icon.src, page.url()).toString());
+    expect(res.ok()).toBe(true);
+  }
+});

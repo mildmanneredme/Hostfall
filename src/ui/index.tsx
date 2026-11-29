@@ -6,6 +6,7 @@ import { MatchResult } from './MatchResult';
 import { OverlapChooser } from './OverlapChooser';
 import { Hud } from './hud/Hud';
 import { ReplayBadge } from './ReplayBadge';
+import { UpdatePrompt, updateActions } from './UpdatePrompt';
 import { abilityActions } from './hud/abilityState';
 import { minimapCanvas, selectedSquadInfo } from './hud/hudState';
 import { localSeat, productionActions, selectedStructure, twoSeats } from './hud/productionState';
@@ -16,6 +17,8 @@ import {
   matchFinal,
   fps,
   frameMs,
+  fullscreenActions,
+  fullscreenAvailable,
   graphicsActions,
   graphicsSettings,
   hudActions,
@@ -34,6 +37,7 @@ import {
 } from './state';
 
 export {
+  updateActions,
   abilityActions,
   localSeat,
   minimapCanvas,
@@ -51,6 +55,8 @@ export {
   debugStats,
   fps,
   frameMs,
+  fullscreenActions,
+  fullscreenAvailable,
   graphicsActions,
   graphicsSettings,
   hudActions,
@@ -89,6 +95,7 @@ export function mountOverlay(root: HTMLElement): () => void {
       <OverlapChooser />
       <Hud />
       <ReplayBadge />
+      <UpdatePrompt />
       <MatchResult />
       <TouchControls />
       <MainMenu />
