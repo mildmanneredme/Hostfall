@@ -1,9 +1,8 @@
 import { TEST_UNITS } from '../../data/units';
+import { createSkirmishAi, registerSkirmishAi, type Difficulty } from '../ai';
 import { createCombat, createUnitTable, registerCombat } from '../combat';
-import { CommandType } from '../commands';
-import { giveOrder } from '../core/commandQueue';
-import { Phase, registerSystem, type Sim } from '../core/tick';
-import { createSquad, MAX_SQUADS, NONE } from '../core/world';
+import type { Sim } from '../core/tick';
+import { createSquad, MAX_SQUADS } from '../core/world';
 import { FORMATION_COUNT } from '../nav/formation';
 import { buildHeightGrid } from '../nav/heights';
 import { findOpenSpot, placeSquad, type Movement } from '../nav/movement';
@@ -13,10 +12,9 @@ import type { MarchInfo } from './march';
 /**
  * The `battle` scenario (M5): two armies on the real combat sim. Each side is a block of squads
  * of the neutral test units (guards, rifles, bulwarks), spread across the map's west and east.
- * Player 0 commands the west army; every squad of player 1 with no orders left attack-moves to
- * the middle of the player's army, and targeting and damage do the rest. The match ends when one
- * side has no squads left (the host reports the winner). There is no economy yet: it exists to
- * show, measure and play combat.
+ * Player 0 commands the west army; player 1 is the skirmish AI (`sim/ai`), and targeting and
+ * damage do the rest. The match ends when one side has no squads left (the host reports the
+ * winner). There is no economy yet: it exists to show, measure and play combat.
  */
 
 /** Test units used, by index into TEST_UNITS (guard, rifles, bulwark; the mortar waits for shells). */
@@ -24,7 +22,6 @@ const ROSTER = [0, 1, 0, 1, 3] as const;
 const SPACING_M = 13;
 /** The human side; the scripted side is the other one. */
 const PLAYER = 0;
-const REORDER_TICKS = 20;
 
 export function setupBattle(
   sim: Sim,
@@ -32,6 +29,7 @@ export function setupBattle(
   map: MapDef,
   soldiers: number,
   mapSizeM: number,
+  difficulty: Difficulty = 'normal',
 ): MarchInfo {
   const w = sim.world;
   const table = createUnitTable(TEST_UNITS);
@@ -84,49 +82,17 @@ export function setupBattle(
     }
   }
 
-  const aimX = new Int32Array(2);
-  const aimZ = new Int32Array(2);
-  let aimed = false;
-  const sx = new Int32Array(2);
-  const sz = new Int32Array(2);
-  const n = new Int32Array(2);
-  registerSystem(sim, 'battle-script', Phase.Orders, (world, tick) => {
-    const q = world.squads;
-    if (!aimed || tick % REORDER_TICKS === 1) {
-      aimed = true;
-      // Aim each side at the centroid of the other.
-      sx.fill(0);
-      sz.fill(0);
-      n.fill(0);
-      for (let k = 0; k < world.squadOrderLen; k++) {
-        const id = world.squadOrder[k] as number;
-        const o = (q.owner[id] as number) & 1;
-        sx[o] = (sx[o] as number) + (q.centreX[id] as number);
-        sz[o] = (sz[o] as number) + (q.centreZ[id] as number);
-        n[o] = (n[o] as number) + 1;
-      }
-      for (let o = 0; o < 2; o++) {
-        const other = 1 - o;
-        const m = n[other] as number;
-        aimX[o] = m > 0 ? Math.trunc((sx[other] as number) / m) : (mapSizeM * 256) >> 1;
-        aimZ[o] = m > 0 ? Math.trunc((sz[other] as number) / m) : (mapSizeM * 256) >> 1;
-      }
-    }
-    for (let k = 0; k < world.squadOrderLen; k++) {
-      const id = world.squadOrder[k] as number;
-      // Player 0 is the human's: only the other side's squads are scripted.
-      if ((q.orderLen[id] as number) > 0 || q.owner[id] === PLAYER) continue;
-      const o = (q.owner[id] as number) & 1;
-      giveOrder(
-        world,
-        id,
-        CommandType.AttackMove,
-        aimX[o] as number,
-        aimZ[o] as number,
-        NONE,
-        false,
-      );
-    }
-  });
+  // The other side is the AI's: it fights through the same orders a human gives.
+  const fullSize = new Uint16Array(TEST_UNITS.length);
+  for (let i = 0; i < TEST_UNITS.length; i++)
+    fullSize[i] = (TEST_UNITS[i] as { squadSize: number }).squadSize;
+  const ai = createSkirmishAi(
+    1 - PLAYER,
+    difficulty,
+    fullSize,
+    Math.round(0.9 * mapSizeM * 256),
+    Math.round(0.5 * mapSizeM * 256),
+  );
+  registerSkirmishAi(sim, ai);
   return { squads: made, soldiers: count };
 }

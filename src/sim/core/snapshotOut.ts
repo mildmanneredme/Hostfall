@@ -41,5 +41,22 @@ export function writeWorldSnapshot(w: World, writer: SnapshotWriter): number {
       }
     }
   }
+  const f = w.fx;
+  for (let i = 0; i < f.count; i++) {
+    if (
+      !writer.addFx(
+        f.kind[i] as number,
+        f.owner[i] as number,
+        f.squad[i] as number,
+        f.arg[i] as number,
+        (f.x[i] as number) / 256,
+        (f.z[i] as number) / 256,
+        (f.x2[i] as number) / 256,
+        (f.z2[i] as number) / 256,
+      )
+    )
+      break;
+  }
+  f.count = 0;
   return written;
 }
