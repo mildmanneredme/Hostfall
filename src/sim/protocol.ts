@@ -16,6 +16,8 @@ export interface InitMessage {
   readonly soldiers: number;
   /** Skirmish AI level for the battle scenario (normal when absent). */
   readonly difficulty?: 'easy' | 'normal' | 'hard';
+  /** Sandbox only: the seat the AI plays (it uses `difficulty`); both seats are human when absent. */
+  readonly aiSeat?: number;
   /** Id of a map in `data/maps` (the first map when unknown). */
   readonly mapId: string;
   /** Test hook: milliseconds each tick busy-waits, to show the main thread stays responsive. */

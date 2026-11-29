@@ -28,12 +28,14 @@ interface Level {
   retreatPct: number;
   /** Aim at the nearest enemy squad (true) or at the middle of the enemy army (false). */
   nearest: boolean;
+  /** Idle squads that must be gathered before the army first moves out (it then keeps attacking). */
+  wave: number;
 }
 
 export const LEVELS: Record<Difficulty, Level> = {
-  easy: { think: 60, opening: 400, retreatPct: 0, nearest: false },
-  normal: { think: 20, opening: 150, retreatPct: 20, nearest: true },
-  hard: { think: 10, opening: 50, retreatPct: 35, nearest: true },
+  easy: { think: 60, opening: 400, retreatPct: 0, nearest: false, wave: 8 },
+  normal: { think: 20, opening: 150, retreatPct: 20, nearest: true, wave: 6 },
+  hard: { think: 10, opening: 50, retreatPct: 35, nearest: true, wave: 4 },
 };
 
 export interface SkirmishAi {
@@ -50,7 +52,18 @@ export interface SkirmishAi {
   enemyX: number;
   enemyZ: number;
   enemies: number;
+  /** 1 once the first wave has moved out; from then on idle squads attack at once. */
+  launched: number;
+  /** Gather `level.wave` idle squads before the first move (for a match with an economy). */
+  readonly gather: boolean;
+  /** Per unit type: 1 when the AI fights with it. Absent means every type fights. */
+  readonly army: ArrayLike<number> | null;
   readonly startTick: number;
+}
+
+/** Whether this AI orders the squad to fight (builders and logistics units are left alone). */
+function fights(ai: SkirmishAi, type: number): boolean {
+  return ai.army === null || ai.army[type] === 1;
 }
 
 export function createSkirmishAi(
@@ -60,6 +73,8 @@ export function createSkirmishAi(
   rallyX: number,
   rallyZ: number,
   startTick = 0,
+  gather = false,
+  army: ArrayLike<number> | null = null,
 ): SkirmishAi {
   return {
     player,
@@ -71,6 +86,9 @@ export function createSkirmishAi(
     enemyX: 0,
     enemyZ: 0,
     enemies: 0,
+    launched: 0,
+    gather,
+    army,
     startTick,
   };
 }
@@ -82,7 +100,7 @@ export function registerSkirmishAi(sim: Sim, ai: SkirmishAi): void {
     for (let k = 0; k < w.squadOrderLen; k++) {
       h = mix(h, ai.retreating[w.squadOrder[k] as number] as number);
     }
-    return mix(mix(h, ai.enemyX), ai.enemyZ);
+    return mix(mix(mix(h, ai.enemyX), ai.enemyZ), ai.launched);
   });
 }
 
@@ -115,10 +133,27 @@ function aiSystem(w: World, ai: SkirmishAi): void {
     }
   }
   if (ai.enemies === 0) return;
+  if (ai.gather && ai.launched === 0) {
+    // Gather first: a trickle of squads attacking one by one would be beaten in detail.
+    let idle = 0;
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      if (
+        q.owner[id] === ai.player &&
+        fights(ai, q.unitType[id] as number) &&
+        (q.orderLen[id] as number) === 0
+      ) {
+        idle++;
+      }
+    }
+    if (idle < ai.level.wave) return;
+    ai.launched = 1;
+  }
 
   for (let k = 0; k < w.squadOrderLen; k++) {
     const id = w.squadOrder[k] as number;
     if (q.owner[id] !== ai.player || (w.tick + id) % think !== 0) continue;
+    if (!fights(ai, q.unitType[id] as number)) continue;
     const full = (ai.fullSize[q.unitType[id] as number] as number) || 1;
     const strength = Math.trunc(((q.count[id] as number) * 100) / full);
 

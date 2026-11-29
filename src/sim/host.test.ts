@@ -9,7 +9,7 @@ import { buildNavGrid } from './nav/grid';
 import { createMovement, registerMovement } from './nav/movement';
 import { setupMarch } from './scenarios/march';
 
-function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march') {
+function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march', aiSeat?: number) {
   let clock = 1000;
   const sent: FromWorker[] = [];
   const host = new SimHost(
@@ -23,6 +23,7 @@ function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march') {
     soldiers: 1000,
     mapId: 'open-field',
     slowMs,
+    ...(aiSeat === undefined ? {} : { aiSeat }),
   });
   const snapshots = () => sent.filter((m) => m.type === 'snapshot');
   return {
@@ -36,7 +37,77 @@ function harness(slowMs = 0, scenario: 'march' | 'sandbox' = 'march') {
   };
 }
 
+/** Seats that have something queued at a structure, from the newest snapshot. */
+function queuedSeats(h: ReturnType<typeof harness>): Set<number> {
+  const out = new Set<number>();
+  const m = h.snapshots().at(-1);
+  if (m?.type !== 'snapshot') return out;
+  const r = new SnapshotReader(m.buffer);
+  const owners = new Map<number, number>();
+  for (let i = 0; i < r.structureCount; i++) owners.set(r.structId(i), r.structOwner(i));
+  for (let q = 0; q + 1 < m.ui.structureQueue.length; q += 2) {
+    out.add(owners.get(m.ui.structureQueue[q] as number) ?? -1);
+  }
+  return out;
+}
+
+/** Structures of `owner` in the newest snapshot, as [kind, count] pairs by kind. */
+function structuresOf(h: ReturnType<typeof harness>, owner: number): number {
+  const m = h.snapshots().at(-1);
+  if (m?.type !== 'snapshot') return 0;
+  const r = new SnapshotReader(m.buffer);
+  let n = 0;
+  for (let i = 0; i < r.structureCount; i++) if (r.structOwner(i) === owner) n++;
+  return n;
+}
+
+function run(h: ReturnType<typeof harness>, ticks: number): void {
+  for (let i = 0; i < ticks; i++) {
+    h.advance(100);
+    for (const m of h.snapshots().slice(0, -1))
+      if (m.type === 'snapshot') h.host.handle({ type: 'recycle', buffer: m.buffer });
+  }
+}
+
 describe('SimHost', () => {
+  it('lets the AI seat spend its Flux on squads, while an unassigned seat stays idle', () => {
+    const idle = harness(0, 'sandbox');
+    run(idle, 40);
+    expect(queuedSeats(idle).has(1)).toBe(false);
+    const ai = harness(0, 'sandbox', 1);
+    run(ai, 40);
+    // It queued a builder or has already placed its army structure.
+    expect(queuedSeats(ai).has(1) || structuresOf(ai, 1) > structuresOf(idle, 1)).toBe(true);
+    expect(queuedSeats(ai).has(0)).toBe(false); // the human seat is never driven
+  });
+
+  it('has the AI claim a Wellspring first (a Depot), since its starting Flux does not pay for an army', () => {
+    const idle = harness(0, 'sandbox');
+    run(idle, 700);
+    const before = structuresOf(idle, 1);
+    const ai = harness(0, 'sandbox', 1);
+    run(ai, 700);
+    expect(structuresOf(ai, 1)).toBeGreaterThan(before);
+    expect(structuresOf(ai, 0)).toBe(structuresOf(idle, 0));
+  });
+
+  it('has the AI finish an army structure and train at it (its builder is not sent to attack)', () => {
+    const ai = harness(0, 'sandbox', 1);
+    run(ai, 6000);
+    const m = ai.snapshots().at(-1);
+    if (m?.type !== 'snapshot') throw new Error('no snapshot');
+    const r = new SnapshotReader(m.buffer);
+    const ready = ai.sent.find((x) => x.type === 'ready');
+    if (ready?.type !== 'ready' || !ready.production) throw new Error('no catalog');
+    const { structures } = ready.production;
+    let finished = 0;
+    for (let i = 0; i < r.structureCount; i++) {
+      const name = structures[r.structKind(i)]?.name;
+      if (r.structOwner(i) === 1 && name === 'Muster' && r.structBuild(i) === 100) finished++;
+    }
+    expect(finished).toBeGreaterThanOrEqual(1);
+  });
+
   it('announces the real soldier count and runs ticks at 10 Hz', () => {
     const h = harness();
     expect(h.sent[0]).toMatchObject({ type: 'ready', soldiers: 1000, squads: 10 });

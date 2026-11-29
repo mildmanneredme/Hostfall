@@ -163,7 +163,7 @@ function isMyBuilder(w: World, e: Economy, player: number, id: number): boolean 
 }
 
 /** The Build command: places the structure and walks the builder squads to it. */
-function build(
+export function build(
   w: World,
   e: Economy,
   sim: Sim,
