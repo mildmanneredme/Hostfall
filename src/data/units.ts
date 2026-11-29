@@ -34,6 +34,12 @@ export interface UnitDef {
   faction: string;
   squadSize: number;
   commandPoints: number;
+  /** Flux paid when it is queued for production (0 for units that are never produced). */
+  cost: number;
+  /** Ticks a structure spends producing it. */
+  buildTicks: number;
+  /** Ids of the structures that produce it. */
+  builtAt: readonly string[];
   /** Hit points per soldier. */
   hp: number;
   armour: ArmourClass;
@@ -58,6 +64,9 @@ export const TEST_UNITS: readonly UnitDef[] = [
     faction: 'test',
     squadSize: 20,
     commandPoints: 20,
+    cost: 0,
+    buildTicks: 100,
+    builtAt: [],
     hp: 90,
     armour: 'plated',
     radius: 102,
@@ -73,6 +82,9 @@ export const TEST_UNITS: readonly UnitDef[] = [
     faction: 'test',
     squadSize: 16,
     commandPoints: 16,
+    cost: 0,
+    buildTicks: 100,
+    builtAt: [],
     hp: 60,
     armour: 'light',
     radius: 90,
@@ -88,6 +100,9 @@ export const TEST_UNITS: readonly UnitDef[] = [
     faction: 'test',
     squadSize: 6,
     commandPoints: 18,
+    cost: 0,
+    buildTicks: 100,
+    builtAt: [],
     hp: 50,
     armour: 'light',
     radius: 96,
@@ -113,6 +128,9 @@ export const TEST_UNITS: readonly UnitDef[] = [
     faction: 'test',
     squadSize: 4,
     commandPoints: 30,
+    cost: 0,
+    buildTicks: 100,
+    builtAt: [],
     hp: 400,
     armour: 'massive',
     radius: 170,
@@ -155,6 +173,9 @@ export function validateUnitDefs(
     seen.add(u.id);
     int(u, 'squadSize', u.squadSize, 1, MAX_SQUAD_SIZE);
     int(u, 'commandPoints', u.commandPoints, 1, 255);
+    int(u, 'cost', u.cost, 0, 100_000);
+    int(u, 'buildTicks', u.buildTicks, 1, 32_767);
+    if (new Set(u.builtAt).size !== u.builtAt.length) errors.push(`${u.id}: duplicate builtAt`);
     int(u, 'hp', u.hp, 1, 32_767);
     int(u, 'radius', u.radius, 16, 512);
     int(u, 'speed', u.speed, 1, 2048);

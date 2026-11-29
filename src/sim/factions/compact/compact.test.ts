@@ -49,6 +49,14 @@ describe('Compact data', () => {
     ]);
   });
 
+  it('every unit is built somewhere, at a structure that exists', () => {
+    const ids = new Set(COMPACT_STRUCTURES.map((x) => x.id));
+    for (const u of COMPACT_UNITS) {
+      expect(u.builtAt.length, u.id).toBeGreaterThan(0);
+      for (const at of u.builtAt) expect(ids.has(at), `${u.id} at ${at}`).toBe(true);
+    }
+  });
+
   it('the roster matches the doc: squad sizes, damage and armour classes', () => {
     const by = (n: string) => COMPACT_UNITS.find((u) => u.id === `compact.${n}`)!;
     expect(by('wardens').squadSize).toBe(20);

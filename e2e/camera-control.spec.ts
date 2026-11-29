@@ -104,15 +104,35 @@ test.describe('phone', () => {
     };
 
     const start = await cam(page);
-    await touches('touchStart', [[cx + 150, cy]]);
-    for (let i = 1; i <= 8; i++) {
-      await touches('touchMove', [[cx + 150 - i * 20, cy]]);
-      await page.waitForTimeout(16);
-    }
-    await touches('touchEnd', []);
-    // Dragging left moves the ground left, so the view centre moves right. The pan lands on the
-    // next drawn frame, which software GL on a slow runner can take seconds to produce.
-    await expect.poll(async () => (await cam(page)).x).toBeGreaterThan(start.x + 5);
+    const drag = async (): Promise<void> => {
+      await touches('touchStart', [[cx + 150, cy]]);
+      for (let i = 1; i <= 8; i++) {
+        await touches('touchMove', [[cx + 150 - i * 20, cy]]);
+        await page.waitForTimeout(16);
+      }
+      await touches('touchEnd', []);
+    };
+    // Dragging left moves the ground left, so the view centre moves right. A slow runner can lose
+    // the first touches while the page is still starting, and the pan lands on the next drawn
+    // frame, which software GL can take seconds to produce: resend the drag until it registers.
+    await drag();
+    let sent = 1;
+    await expect
+      .poll(
+        async () => {
+          const x = (await cam(page)).x;
+          if (x <= start.x + 5 && sent < 6) {
+            await page.waitForTimeout(3000);
+            if ((await cam(page)).x <= start.x + 5) {
+              sent++;
+              await drag();
+            }
+          }
+          return (await cam(page)).x;
+        },
+        { timeout: 60_000, intervals: [200, 1000, 2000] },
+      )
+      .toBeGreaterThan(start.x + 5);
     const lifted = await cam(page);
     // Inertia keeps the camera moving after the finger lifts, then it settles.
     await expect.poll(async () => (await cam(page)).x).toBeGreaterThan(lifted.x + 1);

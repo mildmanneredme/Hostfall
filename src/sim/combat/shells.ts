@@ -164,6 +164,7 @@ function fire(w: World, c: Combat): void {
     if (t === NONE || t >= MAX_SQUADS || q.alive[t] === 0 || (q.count[t] as number) === 0) continue;
     const cd = u.cooldown[ut] as number;
     if ((w.tick + id) % cd !== 0) continue;
+    if (c.halfRate[id] === 1 && (Math.trunc((w.tick + id) / cd) & 1) === 1) continue;
     const ax = q.centreX[id] as number;
     const az = q.centreZ[id] as number;
     const tx = q.centreX[t] as number;
