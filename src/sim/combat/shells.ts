@@ -16,7 +16,7 @@ import {
 } from '../core/world';
 import { HASH_SHIFT } from '../nav';
 import type { Combat } from './targeting';
-import { TYPE_VS_ARMOUR } from './damage';
+import { resetCombatState, TYPE_VS_ARMOUR } from './damage';
 import { FxKind } from '../snapshot';
 import { WeaponKindId } from './units';
 
@@ -131,7 +131,10 @@ function reap(w: World, c: Combat): void {
   }
   for (let k = 0; k < doomed; k++) {
     const id = c.doomed[k] as number;
-    if (q.alive[id] === 1) destroySquad(w, id);
+    if (q.alive[id] === 1) {
+      destroySquad(w, id);
+      resetCombatState(c, id);
+    }
   }
   compactSoldiers(w);
 }

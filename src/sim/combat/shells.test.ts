@@ -179,6 +179,21 @@ describe('artillery behaviour', () => {
   });
 });
 
+describe('squad id reuse', () => {
+  it('a squad destroyed by shells leaves no veterancy or deploy state behind', () => {
+    const r = rig();
+    const gun = r.add(0, MORTAR, 60, 100, Stance.Hold, 6);
+    const victim = r.add(1, GUARD, 90, 100, Stance.Passive, 6);
+    r.combat.xp[victim] = 777;
+    r.combat.deployed[victim] = 9;
+    run(r, 1500);
+    expect(r.sim.world.squads.alive[victim]).toBe(0);
+    expect(r.combat.xp[victim]).toBe(0);
+    expect(r.combat.deployed[victim]).toBe(0);
+    expect(r.sim.world.squads.alive[gun]).toBe(1);
+  });
+});
+
 describe('presentation events', () => {
   it('queues launch, impact, hit-free blast deaths and drains into a snapshot', () => {
     const r = rig();
