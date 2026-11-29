@@ -100,4 +100,29 @@ describe('siege', () => {
     run(sim, 60);
     expect(w.structures.hp[st]).toBe(econ.structHp[1]);
   });
+  it('artillery does no structure damage while packed or still deploying', () => {
+    const { sim, econ, w, squad, combat } = rig();
+    const ut = w.squads.unitType[squad] as number;
+    // Treat this squad's unit as artillery that needs 5 stationary ticks to deploy.
+    combat.units.kind[ut] = 2;
+    combat.units.deploy[ut] = 5;
+    const x = w.squads.centreX[squad] as number;
+    const z = w.squads.centreZ[squad] as number;
+    // Other armed squads of the seat must not do the damage for it.
+    for (let k = 0; k < w.squadOrderLen; k++) {
+      const id = w.squadOrder[k] as number;
+      if (id !== squad) w.squads.stance[id] = Stance.Passive;
+    }
+    const st = placeFinished(w, econ, 1, 1, x, z);
+    combat.packed[squad] = 1;
+    combat.deployed[squad] = 0;
+    run(sim, 3);
+    expect(w.structures.hp[st]).toBe(econ.structHp[1]);
+    combat.packed[squad] = 0;
+    combat.deployed[squad] = 5;
+    run(sim, 60);
+    expect(
+      w.structures.alive[st] === 0 || (w.structures.hp[st] as number) < econ.structHp[1]!,
+    ).toBe(true);
+  });
 });
