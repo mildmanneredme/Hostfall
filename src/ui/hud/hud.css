@@ -73,6 +73,9 @@
   height: 120px;
   padding: 3px;
   box-sizing: border-box;
+  /* Empty until the camera owner draws into it: taps go through to the map. The owner sets
+     pointer-events: auto on the canvas when it wires the jump. */
+  pointer-events: none;
 }
 
 .hf-minimap-canvas {

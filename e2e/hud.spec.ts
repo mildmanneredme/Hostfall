@@ -58,6 +58,11 @@ for (const viewport of [
           expect(hit, `HUD panel overlaps ${id}`).toBe(false);
         }
       }
+      // The empty frame lets map taps through.
+      const pe = await page.evaluate(
+        () => getComputedStyle(document.querySelector('[data-testid="minimap"]')!).pointerEvents,
+      );
+      expect(pe).toBe('none');
       // No controls inside either panel.
       const controls = await page.evaluate(
         () =>
