@@ -51,6 +51,34 @@ test('a saved match is offered on the menu and opens as a replay', async ({ page
   await page.waitForURL(/replay=abc/);
   await expect(page.getByTestId('main-menu')).toHaveCount(0);
   await expect(page.locator('canvas#game')).toBeVisible();
+  await expect(page.getByTestId('replay-badge')).toBeVisible();
+});
+
+test('a replay that no longer matches its recording says so', async ({ page }) => {
+  await page.addInitScript(() => {
+    const entry = {
+      id: 'old',
+      savedAt: 1,
+      winner: 1,
+      seat: 0,
+      setup: { seed: 1, soldiers: 1000, mapId: 'open-field', difficulty: 'easy', aiSeat: 1 },
+      replay: {
+        version: 2,
+        map: 'open-field',
+        seed: 1,
+        players: 2,
+        mapX: 1,
+        mapZ: 1,
+        commands: [],
+        // A hash the real sim will not reach at tick 50.
+        checkpoints: [[50, 12345]],
+        ticks: 600,
+      },
+    };
+    localStorage.setItem('hostfall.replays', JSON.stringify([entry]));
+  });
+  await page.goto('/?replay=old');
+  await expect(page.getByTestId('replay-drifted')).toBeVisible({ timeout: 30_000 });
 });
 
 test.describe('phone', () => {

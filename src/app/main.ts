@@ -38,6 +38,7 @@ import {
   overlapChooser,
   economyState,
   matchFinal,
+  replayState,
   savedReplays,
   squadAbilities,
   simStats,
@@ -129,7 +130,9 @@ const bridge = createSimBridge({
   // In the sandbox, `?ai=` (any level) puts the AI in seat 1; without it both seats are yours.
   ...(matchSetup.aiSeat >= 0 ? { aiSeat: matchSetup.aiSeat } : {}),
   mapId: matchSetup.mapId,
-  ...(saved ? { playback: { commands: saved.replay.commands } } : {}),
+  ...(saved
+    ? { playback: { commands: saved.replay.commands, checkpoints: saved.replay.checkpoints } }
+    : {}),
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });
 // A finished skirmish is kept so the menu can play it back.
@@ -180,6 +183,7 @@ bridge.onSnapshot((reader, ui) => {
     systems: systemLine(ui.systemMs),
     winner: ui.winner,
   };
+  if (saved) replayState.value = ui.replayDrifted ? 'drifted' : 'playing';
   economyState.value = { flux: ui.flux, cpUsed: ui.cpUsed, cpCap: ui.cpCap };
   // The sim keeps running after a winner is set: take the statistics once, at that moment.
   matchFinal.value = latchSummary(

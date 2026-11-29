@@ -388,5 +388,8 @@ Date: 2026-11-29. Status: interim, for the product owner.
 - Local storage, not IndexedDB, for now: the log is small, and M9-T2 owns the settings and storage
   layer. Storage failures (private window, full quota) mean no replays, never an error.
 - Not done: a replay file to share, speed and pause controls tuned for watching, and resume of an
-  unfinished match (M9-T5). A replay made before a sim rule change no longer matches; it is not
-  versioned against rule changes yet, only against the log format.
+  unfinished match (M9-T5).
+- A replay made before a sim rule change no longer plays out the same. Instead of a hand-kept
+  version number (which would go stale), playback compares its own state hash with the recording's
+  checkpoints and shows a notice at the first mismatch. A replay shows a "Replay" badge and hides
+  the production and ability controls.

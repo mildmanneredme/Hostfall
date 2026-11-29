@@ -25,7 +25,11 @@ export interface InitMessage {
    * Sandbox only: play a recorded match back instead of taking orders. The commands go in at the
    * ticks they were given; every other setting must be the recorded match's.
    */
-  readonly playback?: { readonly commands: readonly ReplayCommand[] };
+  readonly playback?: {
+    readonly commands: readonly ReplayCommand[];
+    /** The recording's `[tick, hash]` pairs: playback reports when its own state stops matching them. */
+    readonly checkpoints: readonly (readonly [number, number])[];
+  };
   /** Test hook: milliseconds each tick busy-waits, to show the main thread stays responsive. */
   readonly slowMs: number;
 }
@@ -55,6 +59,8 @@ export interface UiDelta {
   /** Milliseconds the worker spent writing the last snapshot. */
   readonly writeMs: number;
   readonly hash: number;
+  /** Playback only: the state no longer matches the recording (it was made by another version of the sim). */
+  readonly replayDrifted: boolean;
   /** Match result: -1 undecided, 0 or 1 the winning player, 2 a draw. The battle and sandbox scenarios end. */
   readonly winner: number;
   /**
