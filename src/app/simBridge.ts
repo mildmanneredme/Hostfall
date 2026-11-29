@@ -14,6 +14,7 @@ export interface SimBridgeOptions {
   readonly soldiers: number;
   readonly mapId: string;
   readonly scenario?: 'march' | 'swarm' | 'battle';
+  readonly difficulty?: 'easy' | 'normal' | 'hard';
   /** Test hook: per-tick busy-wait in the worker, in milliseconds. */
   readonly slowMs?: number;
 }
@@ -66,6 +67,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
     seed: options.seed,
     scenario: options.scenario ?? 'march',
     soldiers: options.soldiers,
+    difficulty: options.difficulty ?? 'normal',
     mapId: options.mapId,
     slowMs: options.slowMs ?? 0,
   };

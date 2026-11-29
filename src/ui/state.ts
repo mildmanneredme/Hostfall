@@ -84,3 +84,6 @@ export const hudActions: {
   zoom: () => undefined,
   setSetting: () => undefined,
 };
+
+/** True while the main menu is up (the page was opened with no parameters). */
+export const menuOpen = signal(false);

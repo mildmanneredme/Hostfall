@@ -93,7 +93,7 @@ export class SimHost {
           message.scenario === 'swarm'
             ? setupSwarm(sim, mv, message.soldiers, mapSize)
             : message.scenario === 'battle'
-              ? setupBattle(sim, mv, map, message.soldiers, mapSize)
+              ? setupBattle(sim, mv, map, message.soldiers, mapSize, message.difficulty ?? 'normal')
               : setupMarch(sim, mv, message.soldiers, mapSize);
         this.battle = message.scenario === 'battle';
         const profiler = enableProfiler(sim, this.now);
