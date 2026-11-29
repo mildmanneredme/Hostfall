@@ -614,6 +614,7 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         squads.stepX[k] = continuous ? cx - standCurX[sq]! : 0;
         squads.stepZ[k] = continuous ? cz - standCurZ[sq]! : 0;
         squads.faction[k] = squadFaction[sq]!;
+        squads.owner[k] = bounds.owner[sq]!;
         standCurX[sq] = cx;
         standCurZ[sq] = cz;
         standSeen[sq] = tickPlusOne;

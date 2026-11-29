@@ -19,6 +19,8 @@ export interface SquadMotion {
   readonly stepZ: Float32Array;
   /** Faction index of the squad's first soldier: 0 Compact, 1 Skein, 2 Kilnborn. */
   readonly faction: Uint8Array;
+  /** Owner (player slot) of the squad. */
+  readonly owner: Uint8Array;
 }
 
 export interface FxView {
@@ -362,5 +364,6 @@ export function createSquadMotion(capacity: number): SquadMotion {
     stepX: new Float32Array(capacity),
     stepZ: new Float32Array(capacity),
     faction: new Uint8Array(capacity),
+    owner: new Uint8Array(capacity),
   };
 }

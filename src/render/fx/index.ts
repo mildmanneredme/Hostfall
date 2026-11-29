@@ -6,3 +6,4 @@ export {
   type ParticleKind,
   type Particles,
 } from './particles';
+export { createFxFeed, type FxEventSource, type FxFeed } from './fxFeed';
