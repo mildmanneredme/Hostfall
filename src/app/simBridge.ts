@@ -29,6 +29,12 @@ export interface SimBridgeOptions {
     readonly commands: readonly ReplayCommand[];
     readonly checkpoints: readonly (readonly [number, number])[];
   };
+  /** Sandbox only: continue a saved match, re-running its log to `ticks` before the player takes over. */
+  readonly resume?: {
+    readonly commands: readonly ReplayCommand[];
+    readonly checkpoints: readonly (readonly [number, number])[];
+    readonly ticks: number;
+  };
   /** Test hook: per-tick busy-wait in the worker, in milliseconds. */
   readonly slowMs?: number;
 }
@@ -44,6 +50,12 @@ export interface ReadyInfo {
 
 export type ReplayListener = (replay: Replay, winner: number) => void;
 
+/** An autosave message from the worker: the log gained these entries (see the protocol). */
+export type AutosaveMessage = Extract<FromWorker, { type: 'autosave' }>;
+export type AutosaveListener = (message: AutosaveMessage) => void;
+/** Resume: `fraction` of the saved match re-run so far, or `failed` when it no longer re-runs the same. */
+export type ResumeListener = (status: { fraction: number; failed: boolean }) => void;
+
 export type SnapshotListener = (reader: SnapshotReader, ui: UiDelta) => void;
 
 export interface SimBridge {
@@ -54,6 +66,10 @@ export interface SimBridge {
   onSnapshot(listener: SnapshotListener): void;
   /** Called once, when a sandbox match is decided, with the whole match. */
   onReplay(listener: ReplayListener): void;
+  /** Called with the new part of the running match's log, about every ten seconds of game time. */
+  onAutosave(listener: AutosaveListener): void;
+  /** Called while a saved match is re-run, and if that fails. */
+  onResume(listener: ResumeListener): void;
   send(command: Command): void;
   /** Sends a player order; the worker stamps its tick. */
   order(command: Omit<Command, 'tick'>): void;
@@ -68,6 +84,8 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
   const worker = new Worker(new URL('./simWorker.ts', import.meta.url), { type: 'module' });
   const listeners: SnapshotListener[] = [];
   const replayListeners: ReplayListener[] = [];
+  const autosaveListeners: AutosaveListener[] = [];
+  const resumeListeners: ResumeListener[] = [];
   let latest: UiDelta | null = null;
   let systemNames: readonly string[] = [];
   let resolveReady!: (info: ReadyInfo) => void;
@@ -94,6 +112,19 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
       for (const listener of replayListeners) listener(m.replay, m.winner);
       return;
     }
+    if (m.type === 'autosave') {
+      for (const listener of autosaveListeners) listener(m);
+      return;
+    }
+    if (m.type === 'resumeProgress') {
+      const fraction = m.target > 0 ? Math.min(1, m.tick / m.target) : 1;
+      for (const listener of resumeListeners) listener({ fraction, failed: false });
+      return;
+    }
+    if (m.type === 'resumeFailed') {
+      for (const listener of resumeListeners) listener({ fraction: 0, failed: true });
+      return;
+    }
     latest = m.ui;
     const reader = new SnapshotReader(m.buffer);
     for (const listener of listeners) listener(reader, m.ui);
@@ -109,6 +140,7 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
     ...(options.aiSeat === undefined ? {} : { aiSeat: options.aiSeat }),
     mapId: options.mapId,
     ...(options.playback ? { playback: options.playback } : {}),
+    ...(options.resume ? { resume: options.resume } : {}),
     slowMs: options.slowMs ?? 0,
   };
   post(init);
@@ -118,6 +150,8 @@ export function createSimBridge(options: SimBridgeOptions): SimBridge {
     systemNames: () => systemNames,
     onSnapshot: (listener) => void listeners.push(listener),
     onReplay: (listener) => void replayListeners.push(listener),
+    onAutosave: (listener) => void autosaveListeners.push(listener),
+    onResume: (listener) => void resumeListeners.push(listener),
     send: (command) => post({ type: 'command', command }),
     order: (command) => post({ type: 'command', command: { ...command, tick: 0 }, stamp: true }),
     setPaused: (paused) => post({ type: 'pause', paused }),

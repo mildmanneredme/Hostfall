@@ -298,6 +298,12 @@ body {
   min-height: calc(var(--hf-touch) * 1.2);
   font-size: 1.15rem;
 }
+.menu a.menu-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
 .menu-help {
   font-size: 0.85rem;
   opacity: 0.75;

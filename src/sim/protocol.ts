@@ -9,6 +9,8 @@ import type { Replay, ReplayCommand } from './core/replay';
 
 export const POOL_SIZE = 3;
 export const SPEEDS = [1, 2, 4] as const;
+/** Ticks between automatic saves of a running match (10 s of game time at 10 Hz). */
+export const AUTOSAVE_TICKS = 100;
 
 export interface InitMessage {
   readonly type: 'init';
@@ -29,6 +31,16 @@ export interface InitMessage {
     readonly commands: readonly ReplayCommand[];
     /** The recording's `[tick, hash]` pairs: playback reports when its own state stops matching them. */
     readonly checkpoints: readonly (readonly [number, number])[];
+  };
+  /**
+   * Sandbox only: continue a saved, unfinished match. The worker re-runs the recorded commands
+   * as fast as it can without sending snapshots, then hands over to the player at `ticks`
+   * (paused). Every other setting must be the saved match's.
+   */
+  readonly resume?: {
+    readonly commands: readonly ReplayCommand[];
+    readonly checkpoints: readonly (readonly [number, number])[];
+    readonly ticks: number;
   };
   /** Test hook: milliseconds each tick busy-waits, to show the main thread stays responsive. */
   readonly slowMs: number;
@@ -109,6 +121,38 @@ export interface ProductionCatalog {
 }
 
 export type FromWorker =
+  | {
+      /**
+       * Sandbox only, about every {@link AUTOSAVE_TICKS} ticks and whenever the match is paused: what
+       * the recorder has gained since the last one. `fromCommand` and `fromCheckpoint` say where the
+       * new entries start in the log, so a repeated message replaces rather than duplicates.
+       */
+      readonly type: 'autosave';
+      readonly head: {
+        readonly version: number;
+        readonly map: string;
+        readonly seed: number;
+        readonly players: number;
+        readonly mapX: number;
+        readonly mapZ: number;
+      };
+      readonly fromCommand: number;
+      readonly commands: readonly ReplayCommand[];
+      readonly fromCheckpoint: number;
+      readonly checkpoints: readonly (readonly [number, number])[];
+      readonly ticks: number;
+    }
+  | {
+      /** While a saved match is being re-run: how far it has got. */
+      readonly type: 'resumeProgress';
+      readonly tick: number;
+      readonly target: number;
+    }
+  | {
+      /** The saved match no longer re-runs to the same state (the sim changed since it was saved). */
+      readonly type: 'resumeFailed';
+      readonly tick: number;
+    }
   | {
       /** Sent once, the tick a sandbox match is decided: the whole match as a replay. */
       readonly type: 'replay';
