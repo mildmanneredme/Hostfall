@@ -49,3 +49,16 @@ test('FPS overlay is shown and updates', async ({ page }) => {
   await expect(counter).toBeVisible();
   await expect(counter).toContainText(/^[1-9]\d* FPS/);
 });
+
+test('the FPS readout is a small chip by default and the full stats only with ?debug', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('fps')).toBeVisible();
+  await expect(page.getByTestId('debug-stats')).toHaveCount(0);
+  const chip = (await page.locator('.fps-counter').boundingBox())!;
+  expect(chip.width).toBeLessThan(120);
+  expect(chip.height).toBeLessThan(40);
+  await page.goto('/?debug');
+  await expect(page.getByTestId('debug-stats')).toBeVisible();
+});

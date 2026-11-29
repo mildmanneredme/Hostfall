@@ -1,6 +1,16 @@
 import { debugStats, fps, frameMs, simStats } from './state';
 
+/** `?debug` shows the full statistics block; players get a single small FPS chip. */
+const DEBUG = new URLSearchParams(location.search).has('debug');
+
 export function FpsCounter() {
+  if (!DEBUG) {
+    return (
+      <div class="fps-counter fps-chip hf-panel" aria-label="Frames per second">
+        <div data-testid="fps">{fps.value} FPS</div>
+      </div>
+    );
+  }
   const d = debugStats.value;
   const s = simStats.value;
   return (
