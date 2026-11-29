@@ -7,6 +7,7 @@ import { createFx, type Fx } from './fx/fx';
 import { canopyHeights, scatterDecor, thinSet } from './decor/scatter';
 import { createSelectionRings, type SelectionRings } from './units/selectionRings';
 import { createOrderLines, type OrderLines } from './units/orderLines';
+import { createStructureRenderer, type StructureRenderer } from './structures';
 import { createUnitRenderer, type UnitRenderer } from './units/unitRenderer';
 import type { MapDef } from '../data/maps';
 import { createMapField, createTestField, fieldSize, sampleHeight } from './terrain/heightField';
@@ -21,6 +22,9 @@ import {
   type QualityName,
   type PostQuality,
 } from './quality';
+
+/** Radius kept free of trees and rocks around each seat's start, metres (A-T18). */
+const START_CLEARING = 26;
 
 export interface RenderStats {
   /** Draw calls issued by the last frame. */
@@ -49,6 +53,8 @@ export interface Stage {
   /** Order lines and destination markers for the selected squads (M4-T4). */
   readonly orders: OrderLines;
   readonly decor: Decor;
+  /** Fortresses, halls and towers from the snapshot's structure section (M7). */
+  readonly structures: StructureRenderer;
   /** Pooled particles: ambient motes, march dust, Skein spores, Kilnborn embers (art doc 1.8). */
   readonly fx: Fx;
   readonly look: Look;
@@ -117,6 +123,8 @@ export function createStage(
     size: mapSize,
     seed: map?.seed ?? 1,
     heightAt: (x, z) => sampleHeight(field, x, z),
+    // Each seat's start is a base: no trees or rocks where the first structures go up.
+    clearings: (map?.starts ?? []).map((p) => ({ x: p.x, z: p.z, radius: START_CLEARING })),
   });
   look.setLightBake(
     bakeLight(field, look.preset.sunDirection, {
@@ -135,6 +143,13 @@ export function createStage(
     set: decorSet,
   });
   scene.add(decor.group);
+  const structures = createStructureRenderer({
+    look,
+    heightTexture: terrain.heightTexture,
+    samples: terrain.samples,
+    cellSize: terrain.cellSize,
+  });
+  scene.add(structures.group);
   const units = createUnitRenderer({
     look,
     heightTexture: terrain.heightTexture,
@@ -266,6 +281,7 @@ export function createStage(
     selection,
     orders,
     decor,
+    structures,
     fx,
     look,
     setTime: (seconds) => {
@@ -334,6 +350,7 @@ export function createStage(
       selection.dispose();
       orders.dispose();
       decor.dispose();
+      structures.dispose();
       fx.particles.dispose();
       look.dispose();
       terrain.dispose();
