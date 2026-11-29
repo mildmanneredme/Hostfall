@@ -1,6 +1,7 @@
 import type { MapDef } from '../../data/maps';
 import { createCombat, createUnitTable, registerCombat, type Combat } from '../combat';
 import type { Sim } from '../core/tick';
+import type { ProductionCatalog } from '../protocol';
 import {
   addWellspring,
   registerConvoys,
@@ -41,6 +42,27 @@ export function snapshotTypeMap(defs: MatchDefs): Uint8Array {
     out[i] = (defs.units[i] as { render: { slot?: number } }).render.slot ?? i;
   }
   return out;
+}
+
+/** `compact.muster` becomes `Muster`: the part after the last dot, capitalised. */
+export function displayName(id: string): string {
+  const s = id.slice(id.lastIndexOf('.') + 1);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** The production panel's view of the match's units and structures (see `ProductionCatalog`). */
+export function productionCatalog(defs: MatchDefs): ProductionCatalog {
+  return {
+    units: defs.units.map((u) => ({
+      name: displayName(u.id),
+      cost: u.cost,
+      cp: u.commandPoints,
+    })),
+    structures: defs.structures.map((s) => ({
+      name: displayName(s.id),
+      trains: defs.units.flatMap((u, type) => (u.builtAt.includes(s.id) ? [type] : [])),
+    })),
+  };
 }
 
 /** Command Points each player gets at least, whatever the tier, so a small match can still build. */

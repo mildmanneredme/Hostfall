@@ -66,8 +66,26 @@ export interface UiDelta {
    * ability state to show. Empty in every other scenario.
    */
   readonly squadAbility: readonly number[];
+  /**
+   * Sandbox scenario only: flat (structure id, squads waiting in its production queue) pairs for
+   * structures with a queue. Empty in every other scenario.
+   */
+  readonly structureQueue: readonly number[];
   /** Moving average of milliseconds per profiler slot, in the order of `ready.systemNames`. */
   readonly systemMs: readonly number[];
+}
+
+/**
+ * What the production panel needs to know about a match's units and structures, sent once in
+ * `ready` (sandbox only). `units` is indexed by sim unit type, `structures` by structure kind.
+ */
+export interface ProductionCatalog {
+  readonly units: readonly { readonly name: string; readonly cost: number; readonly cp: number }[];
+  readonly structures: readonly {
+    readonly name: string;
+    /** Sim unit types the structure can train. */
+    readonly trains: readonly number[];
+  }[];
 }
 
 export type FromWorker =
@@ -84,6 +102,7 @@ export type FromWorker =
       readonly structures?:
         readonly { readonly mesh: string; readonly radius: number }[] | undefined;
       readonly seatStarts?: readonly { readonly x: number; readonly z: number }[] | undefined;
+      readonly production?: ProductionCatalog | undefined;
     }
   | {
       readonly type: 'snapshot';

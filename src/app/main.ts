@@ -39,8 +39,12 @@ import {
   economyState,
   squadAbilities,
   simStats,
+  localSeat as localSeatSignal,
+  productionActions,
+  twoSeats,
 } from '../ui';
 import { createHudFeed } from './hudFeed';
+import { createProductionFeed } from './production';
 import { createSimBridge } from './simBridge';
 import '../ui/theme.css';
 import './style.css';
@@ -152,6 +156,7 @@ bridge.onSnapshot((reader, ui) => {
     if (squadTable.has(id)) squadTable.unitType[id] = ui.squadKinds[i + 1]!;
   }
   selectionControl.onSnapshot();
+  production.onSnapshot(reader, ui);
   orderTracker.onSnapshot(squadTable, ui.tick);
   groups.onSnapshot();
   hudFeed.onSnapshot();
@@ -202,6 +207,11 @@ const jumpToSeat = (): void => {
 };
 void bridge.ready.then((info) => {
   if (info.structures) stage.structures.setKinds(info.structures);
+  production.setCatalog(
+    info.production,
+    info.structures?.map((s) => s.radius),
+  );
+  twoSeats.value = info.production !== undefined; // the sandbox lets one device command both seats
   if (info.seatStarts) {
     seatStarts = info.seatStarts;
     jumpToSeat();
@@ -213,6 +223,10 @@ void bridge.ready.then((info) => {
 /** The seat this device plays; the sandbox lets two players share a device (the `seat` intent). */
 let localSeat = 0;
 const LOCAL_PLAYER = (): number => localSeat;
+/** The structure selection and the production panel's feed (sandbox only; empty elsewhere). */
+const production = createProductionFeed({ localPlayer: LOCAL_PLAYER });
+/** Set by the panel's Rally button: the next tap on the ground sets that structure's rally point. */
+let rallyFor = -1;
 const squadTable = new SquadTable();
 const selection = new Selection();
 const groundView: GroundView = {
@@ -385,6 +399,13 @@ function onAction(action: ActionId): void {
 hudActions.toggleMode = (name) => input.mapper.toggleMode(name);
 hudActions.deselect = () => selection.clear();
 hudActions.hold = () => onAction('hold');
+productionActions.train = (structure, unitType) =>
+  input.bus.emit({ type: 'train', structure, unitType });
+productionActions.cancel = (structure) => input.bus.emit({ type: 'cancelTrain', structure });
+productionActions.rally = (structure) => {
+  rallyFor = structure;
+};
+productionActions.seat = (player) => input.bus.emit({ type: 'seat', player });
 hudActions.zoom = (direction) => cameraControl.stepZoom(direction);
 hudActions.setSetting = (name, on) => {
   settings[name] = on;
@@ -431,11 +452,35 @@ function syncOrderLines(): void {
   ordersTrackerVersion = orderTracker.version;
 }
 const intentLog: Intent[] = [];
+const pickPoint = { x: 0, z: 0 };
 input.bus.subscribe((intent) => {
   if (intentLog.length >= 200) intentLog.shift();
   intentLog.push(intent);
   cameraControl.handle(intent);
+  if (rallyFor >= 0 && (intent.type === 'selectAt' || intent.type === 'contextCommand')) {
+    // The panel's Rally button armed a rally point: this tap sets it and is not a selection.
+    const structure = rallyFor;
+    rallyFor = -1;
+    orderControl.handle({ type: 'rally', structure, point: intent.point });
+    return;
+  }
   selectionControl.handle(intent);
+  if (
+    intent.type === 'selectAt' ||
+    intent.type === 'selectArea' ||
+    intent.type === 'selectSimilar'
+  ) {
+    // Squads win a tap; a tap on empty ground next to one of the local player's structures
+    // selects the structure (shown in the production panel) instead of clearing.
+    if (selection.size > 0) {
+      production.clear();
+    } else if (intent.type === 'selectAt' && !intent.additive) {
+      orderContext.toWorld(intent.point, pickPoint);
+      const id = production.pick(pickPoint.x, pickPoint.z);
+      if (id >= 0) production.select(id);
+      else production.clear();
+    }
+  }
   if (intent.type === 'group') {
     if (intent.op === 'assign') groups.assign(intent.n);
     else if (intent.op === 'jump') groups.jump(intent.n);
@@ -444,7 +489,10 @@ input.bus.subscribe((intent) => {
   }
   if (intent.type === 'seat') {
     localSeat = Math.max(0, Math.min(intent.player, 7));
+    localSeatSignal.value = localSeat;
     selection.clear();
+    production.clear();
+    rallyFor = -1;
     jumpToSeat();
     return;
   }
