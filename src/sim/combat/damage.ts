@@ -243,6 +243,7 @@ export function damageSystem(w: World, c: Combat): void {
 export function resetCombatState(c: Combat, id: number): void {
   c.xp[id] = 0;
   c.pursuing[id] = 0;
+  c.deployed[id] = 0;
 }
 
 function inCover(c: Combat, x: number, z: number): boolean {

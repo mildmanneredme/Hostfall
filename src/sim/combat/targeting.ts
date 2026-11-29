@@ -89,12 +89,16 @@ export function createCombat(
 /** Registers the targeting system in the Targeting phase. */
 export function registerCombat(sim: Sim, c: Combat): void {
   sim.hashers.push((w, h) => {
-    // Combat state that is not in the World: damage dealt, the combat halt, and pursuit.
+    // Combat state that is not in the World: damage dealt, the combat halt, and pursuit and deploy.
     for (let k = 0; k < w.squadOrderLen; k++) {
       const id = w.squadOrder[k] as number;
       h = mix(h, c.xp[id] as number);
       h = mix(h, c.mv.haltUntil[id] as number);
       h = mix(h, c.pursuing[id] as number);
+      h = mix(h, c.deployed[id] as number);
+      h = mix(h, c.mv.haltKind[id] as number);
+      h = mix(h, c.mv.haltX[id] as number);
+      h = mix(h, c.mv.haltZ[id] as number);
     }
     return h;
   });
