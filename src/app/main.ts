@@ -32,6 +32,7 @@ import {
   hudModes,
   hudSelection,
   hudSettings,
+  menuOpen,
   mountOverlay,
   overlapChooser,
   simStats,
@@ -75,17 +76,23 @@ if (modelsParam !== 'off') {
 
 // The sim runs in a worker (M2-T4): `?n=` sets the soldier count, `?slowSim=<ms>` makes every
 // tick busy-wait that long (a test hook showing the main thread stays responsive).
-const requested = Number(params.get('n') ?? 10_000);
+// With no parameters at all the page opens the main menu over an empty battlefield (`?menu=off`
+// keeps the demo march for tests and the bench).
+const menuMode = location.search === '';
+menuOpen.value = menuMode;
+const requested = menuMode ? 0 : Number(params.get('n') ?? 10_000);
 const soldierTarget = Math.min(
   MAX_SOLDIERS,
   Math.max(0, Number.isFinite(requested) ? requested : 0),
 );
 const slowSim = Number(params.get('slowSim') ?? 0);
 const scenarioParam = params.get('scenario');
+const aiParam = params.get('ai');
 const bridge = createSimBridge({
   seed: 1,
   scenario: scenarioParam === 'battle' || scenarioParam === 'swarm' ? scenarioParam : 'march',
   soldiers: soldierTarget,
+  difficulty: aiParam === 'easy' || aiParam === 'hard' ? aiParam : 'normal',
   mapId: mapDef?.id ?? '',
   slowMs: Number.isFinite(slowSim) ? Math.max(0, slowSim) : 0,
 });

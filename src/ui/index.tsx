@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { FpsCounter } from './FpsCounter';
+import { MainMenu } from './MainMenu';
 import { MatchResult } from './MatchResult';
 import { OverlapChooser } from './OverlapChooser';
 import { Hud } from './hud/Hud';
@@ -14,6 +15,7 @@ import {
   hudModes,
   hudSelection,
   hudSettings,
+  menuOpen,
   overlapChooser,
   simStats,
   type ChooserSquad,
@@ -23,6 +25,7 @@ import {
 export { minimapCanvas, selectedSquadInfo };
 export type { SquadInfo } from './hud/hudState';
 export {
+  menuOpen,
   chooserActions,
   debugStats,
   fps,
@@ -53,6 +56,7 @@ export function mountOverlay(root: HTMLElement): () => void {
       <Hud />
       <MatchResult />
       <TouchControls />
+      <MainMenu />
     </>,
     root,
   );

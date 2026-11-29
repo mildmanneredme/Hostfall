@@ -5,6 +5,7 @@ import { mix } from '../core/hash';
 import { MAX_SQUADS, NONE, ORDER_RING, type World } from '../core/world';
 import { HASH_SHIFT, type HeightGrid, type Movement } from '../nav';
 import { damageSystem } from './damage';
+import { registerShells } from './shells';
 import type { UnitTable } from './units';
 
 /**
@@ -55,6 +56,8 @@ export interface Combat {
   readonly heights: HeightGrid | null;
   /** Damage dealt per squad, the source of veterancy ranks. */
   readonly xp: Int32Array;
+  /** Artillery: ticks each squad has stood still, counting up to its deploy time. */
+  readonly deployed: Uint16Array;
   /** Scratch for the damage system: distance of each target soldier to the attacker,
    * and the squads destroyed this tick. */
   readonly scratch: Int32Array;
@@ -76,6 +79,7 @@ export function createCombat(
     pursuitZ: new Int32Array(MAX_SQUADS),
     heights,
     xp: new Int32Array(MAX_SQUADS),
+    deployed: new Uint16Array(MAX_SQUADS),
     scratch: new Int32Array(256),
     doomed: new Uint16Array(MAX_SQUADS),
     looked: 0,
@@ -85,16 +89,21 @@ export function createCombat(
 /** Registers the targeting system in the Targeting phase. */
 export function registerCombat(sim: Sim, c: Combat): void {
   sim.hashers.push((w, h) => {
-    // Combat state that is not in the World: damage dealt, the combat halt, and pursuit.
+    // Combat state that is not in the World: damage dealt, the combat halt, and pursuit and deploy.
     for (let k = 0; k < w.squadOrderLen; k++) {
       const id = w.squadOrder[k] as number;
       h = mix(h, c.xp[id] as number);
       h = mix(h, c.mv.haltUntil[id] as number);
       h = mix(h, c.pursuing[id] as number);
+      h = mix(h, c.deployed[id] as number);
+      h = mix(h, c.mv.haltKind[id] as number);
+      h = mix(h, c.mv.haltX[id] as number);
+      h = mix(h, c.mv.haltZ[id] as number);
     }
     return h;
   });
   registerSystem(sim, 'targeting', Phase.Targeting, (w) => targetingSystem(w, c));
+  registerShells(sim, c);
   registerSystem(sim, 'damage', Phase.Damage, (w) => damageSystem(w, c));
 }
 

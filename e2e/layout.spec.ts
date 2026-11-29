@@ -35,7 +35,7 @@ async function expectFilled(page: Page, width: number, height: number): Promise<
 
 test('canvas fills the viewport through resize and rotation', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/');
+  await page.goto('/?menu=off');
   await expectFilled(page, 1280, 720);
   await expectFilled(page, 800, 600);
   // Phone landscape, then rotated to portrait.
@@ -44,7 +44,7 @@ test('canvas fills the viewport through resize and rotation', async ({ page }) =
 });
 
 test('FPS overlay is shown and updates', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?menu=off');
   const counter = page.locator('.fps-counter');
   await expect(counter).toBeVisible();
   await expect(counter).toContainText(/^[1-9]\d* FPS/);
