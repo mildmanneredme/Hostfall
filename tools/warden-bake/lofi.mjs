@@ -107,6 +107,10 @@ const SPLIT = new Map(
     }),
 );
 const SHIELD_Z = Number(arg('shieldz', '-0.175')); // the shield box sits behind this plane
+// `--shield box` replaces the decimated shield with a clean built plate (bevelled box); its relief
+// (frame, bar, boss, rivets, sun) comes from the bake.
+const SHIELD_BOX = arg('shield', 'decimate') === 'box';
+const SHIELD_BEVEL = Number(arg('bevel', '0.025'));
 const HAND_DIL = 0.02; // hand shells reach this far into the cuff so decimated borders overlap
 const label = new Uint8Array(hiCount); // 0 body, 1 left hand, 2 right hand, 3 shield
 if (SPLIT.size) {
@@ -133,17 +137,25 @@ if (SPLIT.size) {
         best = j;
       }
     const name = names[best];
-    if (/Hand/.test(name))
-      handOf.set(key(P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]), name.startsWith('Left') ? 1 : 2);
+    const left = name.startsWith('Left');
+    if (/Hand/.test(name)) handOf.set(key(P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]), left ? 1 : 2);
+    else if (SPLIT.has('foot') && /(Foot|ToeBase)/.test(name))
+      handOf.set(key(P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]), left ? 4 : 5);
   }
-  const counts = [0, 0, 0, 0];
+  const counts = [0, 0, 0, 0, 0, 0];
   for (let v = 0; v < hiCount; v++) {
     let l = handOf.get(key(hiPos[v * 3], hiPos[v * 3 + 1], hiPos[v * 3 + 2])) ?? 0;
-    if (l === 0 && hiPos[v * 3 + 2] < SHIELD_Z) l = 3;
+    if (
+      l === 0 &&
+      hiPos[v * 3 + 2] < SHIELD_Z &&
+      (!SHIELD_BOX ||
+        (Math.abs(hiPos[v * 3]) < 0.32 && hiPos[v * 3 + 1] > 0.6 && hiPos[v * 3 + 1] < 1.66))
+    )
+      l = 3;
     label[v] = l;
     counts[l]++;
   }
-  console.log('segments (body, left hand, right hand, shield vertices)', counts.join(' '));
+  console.log('segment vertices (body, hand L, hand R, shield, foot L, foot R)', counts.join(' '));
 }
 
 // ---- 2. Colour from the sheet, per hi-res vertex ------------------------------------------------
@@ -230,6 +242,8 @@ const views = [
   { name: 'right', ...makeView(boundsSide, 2, 1, czHi), cam: new Vector3(-1, 0, 0) },
 ];
 const VIEWPOW = Number(arg('viewpow', '2'));
+// Sheet pixels seen at a grazing angle are stretched across the surface: past this, wait for fill.
+const MINCOS = Number(arg('mincos', '0.14'));
 const colour = new Float32Array(hiCount * 3);
 const seen = new Uint8Array(hiCount);
 {
@@ -245,7 +259,7 @@ const seen = new Uint8Array(hiCount);
     const acc = [0, 0, 0];
     for (const v of views) {
       const cos = Math.max(0, nrm.dot(v.cam));
-      if (cos < 0.14) continue;
+      if (cos < MINCOS) continue;
       const w = cos ** VIEWPOW;
       ray.origin.copy(p).addScaledVector(nrm, 0.004);
       ray.direction.copy(v.cam);
@@ -256,13 +270,13 @@ const seen = new Uint8Array(hiCount);
       for (let k = 0; k < 3; k++) acc[k] += c[k] * w;
     }
     // The sheet shows one side only: mirror it for the other (the figure is near symmetric).
-    if (best < 0.23) {
+    if (best < Math.max(0.23, MINCOS + 0.09)) {
       const v = views[2];
       const m = [-p.x, p.y, p.z];
       const mnrm = new Vector3(-nrm.x, nrm.y, nrm.z);
       const mcos = Math.max(0, mnrm.dot(v.cam));
       const w = mcos ** VIEWPOW;
-      if (mcos > 0.14) {
+      if (mcos > MINCOS) {
         ray.origin.set(-p.x, p.y, p.z).addScaledVector(mnrm, 0.004);
         ray.direction.copy(v.cam);
         if (!hiBvh.raycastFirst(ray, DoubleSide, 0, 4)) {
@@ -384,23 +398,57 @@ if (arg('deshade', '0') === '1') {
     console.log('highlight cap (luminance)', cap.toFixed(0));
   }
 }
+// Vertex neighbours (CSR), used to fill unseen surfaces and to smooth.
+const deg = new Uint32Array(hiCount + 1);
+for (let t = 0; t < hiIdx.length; t++) deg[hiIdx[t] + 1] += 2;
+for (let v = 0; v < hiCount; v++) deg[v + 1] += deg[v];
+const adj = new Uint32Array(deg[hiCount]);
+{
+  const next = deg.slice(0, hiCount);
+  for (let t = 0; t < hiIdx.length; t += 3)
+    for (let e = 0; e < 3; e++) {
+      const a = hiIdx[t + e];
+      const b = hiIdx[t + ((e + 1) % 3)];
+      adj[next[a]++] = b;
+      adj[next[b]++] = a;
+    }
+}
+// Surfaces no sheet view reaches (undersides, inner faces) would otherwise get one flat grey that
+// shows as pale streaks along hems and boots: grow the nearest real colour into them instead.
+if (arg('fill', '0') === '1') {
+  const known = Uint8Array.from(seen);
+  let left = 0;
+  for (let v = 0; v < hiCount; v++) if (!known[v]) left++;
+  const before = left;
+  for (let round = 0; round < 200 && left > 0; round++) {
+    const got = [];
+    for (let v = 0; v < hiCount; v++) {
+      if (known[v]) continue;
+      const acc = [0, 0, 0];
+      let n = 0;
+      for (let e = deg[v]; e < deg[v + 1]; e++) {
+        const u = adj[e];
+        if (!known[u]) continue;
+        n++;
+        for (let k = 0; k < 3; k++) acc[k] += colour[u * 3 + k];
+      }
+      if (n) got.push([v, acc[0] / n, acc[1] / n, acc[2] / n]);
+    }
+    if (!got.length) break;
+    for (const [v, r, g, b] of got) {
+      colour.set([r, g, b], v * 3);
+      known[v] = 1;
+      left--;
+    }
+  }
+  for (let v = 0; v < hiCount; v++) seen[v] = known[v];
+  console.log('filled', before - left, 'of', before, 'unseen vertices from neighbours');
+}
 // Edge-preserving smoothing over the mesh: removes the speckle and smear where sheet views blend
 // but keeps the borders between materials (neighbours of a very different colour count for little).
 {
   const iters = Number(arg('smooth', '0'));
   if (iters > 0) {
-    const deg = new Uint32Array(hiCount + 1);
-    for (let t = 0; t < hiIdx.length; t++) deg[hiIdx[t] + 1] += 2;
-    for (let v = 0; v < hiCount; v++) deg[v + 1] += deg[v];
-    const adj = new Uint32Array(deg[hiCount]);
-    const fill = deg.slice(0, hiCount);
-    for (let t = 0; t < hiIdx.length; t += 3)
-      for (let e = 0; e < 3; e++) {
-        const a = hiIdx[t + e];
-        const b = hiIdx[t + ((e + 1) % 3)];
-        adj[fill[a]++] = b;
-        adj[fill[b]++] = a;
-      }
     const SIGMA2 = 2 * 28 * 28;
     let cur = colour;
     for (let it = 0; it < iters; it++) {
@@ -466,20 +514,23 @@ function decimate(indices, budget, name, sliver = SLIVER) {
 }
 let lowIdx = [];
 if (SPLIT.size) {
-  const segs = { body: [], shield: [], handL: [], handR: [] };
+  const LIMBS = { 1: 'handL', 2: 'handR', 4: 'footL', 5: 'footR' };
+  const segs = { body: [], shield: [], handL: [], handR: [], footL: [], footR: [] };
   // Vertices within HAND_DIL of a hand vertex, per side, from a grid hash.
   const cell = (x) => Math.floor(x / HAND_DIL);
-  const grid = [null, new Map(), new Map()];
+  const grid = {};
+  for (const id of Object.keys(LIMBS)) grid[id] = new Map();
   for (let v = 0; v < hiCount; v++) {
     const side = label[v];
-    if (side !== 1 && side !== 2) continue;
+    if (!LIMBS[side]) continue;
     const k = `${cell(hiPos[v * 3])},${cell(hiPos[v * 3 + 1])},${cell(hiPos[v * 3 + 2])}`;
     const list = grid[side].get(k) ?? [];
     list.push(v);
     grid[side].set(k, list);
   }
-  const near = [null, new Uint8Array(hiCount), new Uint8Array(hiCount)];
-  for (const side of [1, 2])
+  const near = {};
+  for (const id of Object.keys(LIMBS)) near[id] = new Uint8Array(hiCount);
+  for (const side of Object.keys(LIMBS).map(Number))
     for (let v = 0; v < hiCount; v++) {
       if (label[v] === side) {
         near[side][v] = 1;
@@ -510,20 +561,23 @@ if (SPLIT.size) {
       c = hiIdx[t + 2];
     const tri = [a, b, c];
     let inHand = false;
-    for (const side of [1, 2]) {
-      if (near[side][a] && near[side][b] && near[side][c])
-        (side === 1 ? segs.handL : segs.handR).push(...tri);
+    for (const side of Object.keys(LIMBS).map(Number)) {
+      if (near[side][a] && near[side][b] && near[side][c]) segs[LIMBS[side]].push(...tri);
       if (label[a] === side && label[b] === side && label[c] === side) inHand = true;
     }
-    if (label[a] === 3 && label[b] === 3 && label[c] === 3) segs.shield.push(...tri);
-    else if (!inHand) segs.body.push(...tri);
+    const shieldVerts = (label[a] === 3) + (label[b] === 3) + (label[c] === 3);
+    if (shieldVerts === 3) segs.shield.push(...tri);
+    // In box mode no triangle that touches the shield stays in the body: the plate hides that part.
+    else if (!inHand && !(SHIELD_BOX && shieldVerts > 0)) segs.body.push(...tri);
   }
   for (const [name, budgetKey] of [
     ['body', 'body'],
     ['shield', 'shield'],
     ['handL', 'hand'],
     ['handR', 'hand'],
-  ])
+    ['footL', 'foot'],
+    ['footR', 'foot'],
+  ].filter(([name, key]) => !(SHIELD_BOX && name === 'shield') && SPLIT.has(key)))
     // Only the hands are cleaned of slivers: on plates (the shield) long thin triangles are real.
     lowIdx.push(
       ...decimate(segs[name], SPLIT.get(budgetKey), name, name.startsWith('hand') ? SLIVER : 0),
@@ -543,6 +597,76 @@ for (const v of lowIdx) {
     lowPos.push(hiPos[v * 3], hiPos[v * 3 + 1], hiPos[v * 3 + 2]);
   }
   lowIdxC.push(n);
+}
+if (SHIELD_BOX) {
+  // Fit a bevelled box to the shield's extents (robust percentiles) and append it as its own part.
+  const xs = [];
+  const ys = [];
+  const zs = [];
+  for (let v = 0; v < hiCount; v++)
+    if (label[v] === 3) {
+      xs.push(hiPos[v * 3]);
+      ys.push(hiPos[v * 3 + 1]);
+      zs.push(hiPos[v * 3 + 2]);
+    }
+  const pct = (a, q) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * q)];
+  const x0 = pct(xs, 0.005),
+    x1 = pct(xs, 0.995),
+    y0 = pct(ys, 0.005),
+    y1 = pct(ys, 0.995),
+    zOut = pct(zs, 0.01),
+    zIn = pct(zs, 0.995);
+  console.log(
+    'shield box x',
+    x0.toFixed(3),
+    x1.toFixed(3),
+    'y',
+    y0.toFixed(3),
+    y1.toFixed(3),
+    'z',
+    zOut.toFixed(3),
+    zIn.toFixed(3),
+  );
+  const b = SHIELD_BEVEL;
+  const cx = (x0 + x1) / 2,
+    cy = (y0 + y1) / 2,
+    cz = (zOut + zIn) / 2;
+  const rect = (ax, ay, z) => [
+    [x0 + ax, y0 + ay, z],
+    [x1 - ax, y0 + ay, z],
+    [x1 - ax, y1 - ay, z],
+    [x0 + ax, y1 - ay, z],
+  ];
+  const A = rect(b, b, zOut); // front face
+  const B = rect(0, 0, zOut + b); // widest, one bevel back
+  const C = rect(0, 0, zIn); // where it meets the back
+  const addTri = (p, q, r) => {
+    // Wind each triangle so its normal points away from the box's centre.
+    const e1 = new Vector3(...q).sub(new Vector3(...p));
+    const e2 = new Vector3(...r).sub(new Vector3(...p));
+    const n = e1.cross(e2);
+    const mid = new Vector3(...p)
+      .add(new Vector3(...q))
+      .add(new Vector3(...r))
+      .multiplyScalar(1 / 3);
+    const out = mid.sub(new Vector3(cx, cy, cz));
+    const tri = n.dot(out) >= 0 ? [p, q, r] : [p, r, q];
+    for (const pt of tri) {
+      lowIdxC.push(lowPos.length / 3);
+      lowPos.push(...pt);
+    }
+  };
+  const quad = (p, q, r, t) => {
+    addTri(p, q, r);
+    addTri(p, r, t);
+  };
+  quad(A[0], A[1], A[2], A[3]);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    quad(A[i], A[j], B[j], B[i]); // bevel
+    quad(B[i], B[j], C[j], C[i]); // side wall
+  }
+  console.log('shield box triangles', 2 + 8 + 8);
 }
 let lowGeo = new BufferGeometry();
 lowGeo.setAttribute('position', new BufferAttribute(Float32Array.from(lowPos), 3));
