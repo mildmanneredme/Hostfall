@@ -4,6 +4,13 @@
 //
 //   node lofi.mjs --hi hyper3d.glb --sheet halden-wardens.png --out dir \
 //        [--tris 800] [--flags Regularize,Prune] [--sliver 8] [--tpu 360] [--cage 0.06] [--reach 0.1]
+//        [--split body:560,shield:130,hand:55] [--crease 50] [--viewpow 6] [--deshade 1]
+//        [--smooth 3] [--webp 1] [--aosize 512]
+//
+// Cleaner version (lab version 13): `--split` decimates each hand and the shield on their own budgets
+// (so fingers and the shield's rim survive), `--crease` keeps hard edges, `--viewpow` and `--smooth`
+// reduce the colour smear between sheet views, `--deshade` divides the sheet's own lighting and
+// contact shadows out of the colour, and `--webp` / `--aosize` shrink the textures.
 //
 // Writes `warden-lofi.glb` plus the three maps as PNG/JPEG for inspection.
 //   1. The export is welded (UVs and skin dropped) and given smooth normals.
@@ -17,12 +24,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { Document, NodeIO } from '@gltf-transform/core';
+import { EXTTextureWebP } from '@gltf-transform/extensions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { PNG } from 'pngjs';
 import sharp from 'sharp';
 import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const require = createRequire(import.meta.url);
 const arg = (k, d) => {
@@ -38,7 +46,7 @@ const outDir = arg('out');
 mkdirSync(outDir, { recursive: true });
 
 // ---- 1. Hi-res mesh: weld, smooth normals ------------------------------------------------------
-const io = new NodeIO();
+const io = new NodeIO().registerExtensions([EXTTextureWebP]);
 const doc = await io.read(arg('hi'));
 const prim = doc.getRoot().listMeshes()[0].listPrimitives()[0];
 let hiGeo = new BufferGeometry();
@@ -87,6 +95,56 @@ const hiNrm = hiGeo.attributes.normal.array;
 const hiIdx = hiGeo.index.array;
 const hiCount = hiPos.length / 3;
 console.log('hi-res', hiCount, 'vertices', hiIdx.length / 3, 'triangles');
+
+// ---- Segments: each hand and the shield get their own triangle budget -------------------------
+const SPLIT = new Map(
+  arg('split', '')
+    .split(',')
+    .filter(Boolean)
+    .map((e) => {
+      const [k, v] = e.split(':');
+      return [k, Number(v)];
+    }),
+);
+const SHIELD_Z = Number(arg('shieldz', '-0.175')); // the shield box sits behind this plane
+const HAND_DIL = 0.02; // hand shells reach this far into the cuff so decimated borders overlap
+const label = new Uint8Array(hiCount); // 0 body, 1 left hand, 2 right hand, 3 shield
+if (SPLIT.size) {
+  const skin = doc.getRoot().listSkins()[0];
+  const names = skin.listJoints().map((j) => j.getName());
+  const P0 = prim.getAttribute('POSITION').getArray();
+  const J0 = prim.getAttribute('JOINTS_0').getArray();
+  const W0 = prim.getAttribute('WEIGHTS_0').getArray();
+  const J1 = prim.getAttribute('JOINTS_1').getArray();
+  const W1 = prim.getAttribute('WEIGHTS_1').getArray();
+  const key = (x, y, z) => `${x},${y},${z}`;
+  const handOf = new Map();
+  for (let v = 0; v < P0.length / 3; v++) {
+    const acc = new Map();
+    for (let k = 0; k < 4; k++) {
+      acc.set(J0[v * 4 + k], (acc.get(J0[v * 4 + k]) ?? 0) + W0[v * 4 + k]);
+      acc.set(J1[v * 4 + k], (acc.get(J1[v * 4 + k]) ?? 0) + W1[v * 4 + k]);
+    }
+    let best = 0;
+    let bw = -1;
+    for (const [j, w] of acc)
+      if (w > bw) {
+        bw = w;
+        best = j;
+      }
+    const name = names[best];
+    if (/Hand/.test(name))
+      handOf.set(key(P0[v * 3], P0[v * 3 + 1], P0[v * 3 + 2]), name.startsWith('Left') ? 1 : 2);
+  }
+  const counts = [0, 0, 0, 0];
+  for (let v = 0; v < hiCount; v++) {
+    let l = handOf.get(key(hiPos[v * 3], hiPos[v * 3 + 1], hiPos[v * 3 + 2])) ?? 0;
+    if (l === 0 && hiPos[v * 3 + 2] < SHIELD_Z) l = 3;
+    label[v] = l;
+    counts[l]++;
+  }
+  console.log('segments (body, left hand, right hand, shield vertices)', counts.join(' '));
+}
 
 // ---- 2. Colour from the sheet, per hi-res vertex ------------------------------------------------
 const sheet = PNG.sync.read(readFileSync(arg('sheet')));
@@ -171,7 +229,9 @@ const views = [
   // The side panel faces right (+z to the right) and shows the export's -x side.
   { name: 'right', ...makeView(boundsSide, 2, 1, czHi), cam: new Vector3(-1, 0, 0) },
 ];
+const VIEWPOW = Number(arg('viewpow', '2'));
 const colour = new Float32Array(hiCount * 3);
+const seen = new Uint8Array(hiCount);
 {
   const ray = new Ray();
   const p = new Vector3();
@@ -181,25 +241,28 @@ const colour = new Float32Array(hiCount * 3);
     p.fromArray(hiPos, i * 3);
     nrm.fromArray(hiNrm, i * 3);
     let wsum = 0;
+    let best = 0;
     const acc = [0, 0, 0];
     for (const v of views) {
-      let w = Math.max(0, nrm.dot(v.cam));
-      w = w * w;
-      if (w < 0.02) continue;
+      const cos = Math.max(0, nrm.dot(v.cam));
+      if (cos < 0.14) continue;
+      const w = cos ** VIEWPOW;
       ray.origin.copy(p).addScaledVector(nrm, 0.004);
       ray.direction.copy(v.cam);
       if (hiBvh.raycastFirst(ray, DoubleSide, 0, 4)) continue; // hidden from this camera
       const c = sheetAt(v.px(p.toArray()), v.py(p.toArray()));
       wsum += w;
+      best = Math.max(best, cos);
       for (let k = 0; k < 3; k++) acc[k] += c[k] * w;
     }
     // The sheet shows one side only: mirror it for the other (the figure is near symmetric).
-    if (wsum < 0.05) {
+    if (best < 0.23) {
       const v = views[2];
       const m = [-p.x, p.y, p.z];
       const mnrm = new Vector3(-nrm.x, nrm.y, nrm.z);
-      const w = Math.max(0, mnrm.dot(v.cam)) ** 2;
-      if (w > 0.02) {
+      const mcos = Math.max(0, mnrm.dot(v.cam));
+      const w = mcos ** VIEWPOW;
+      if (mcos > 0.14) {
         ray.origin.set(-p.x, p.y, p.z).addScaledVector(mnrm, 0.004);
         ray.direction.copy(v.cam);
         if (!hiBvh.raycastFirst(ray, DoubleSide, 0, 4)) {
@@ -209,35 +272,179 @@ const colour = new Float32Array(hiCount * 3);
         }
       }
     }
-    if (wsum < 0.02) {
+    if (wsum < 1e-6) {
       unseen++;
       colour.set([128, 120, 110], i * 3);
       continue;
     }
     colour.set([acc[0] / wsum, acc[1] / wsum, acc[2] / wsum], i * 3);
+    seen[i] = 1;
   }
   console.log('hi-res vertices with no view', unseen, 'of', hiCount);
+}
+const luma = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+// Clean the colour: the sheet's panels carry their own lighting and contact shadows, and the game
+// lights the model again (and the normal and occlusion maps add the relief), so they would double.
+if (arg('deshade', '0') === '1') {
+  // Ambient occlusion per hi-res vertex (what the sheet's contact shadows roughly follow).
+  const vao = new Float32Array(hiCount);
+  const ray = new Ray();
+  const nrm = new Vector3();
+  const tt = new Vector3();
+  const bt = new Vector3();
+  const o = new Vector3();
+  const RAYS = 12;
+  for (let i = 0; i < hiCount; i++) {
+    nrm.fromArray(hiNrm, i * 3);
+    o.fromArray(hiPos, i * 3).addScaledVector(nrm, 0.01);
+    tt.copy(nrm)
+      .cross(Math.abs(nrm.y) < 0.9 ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0))
+      .normalize();
+    bt.copy(nrm).cross(tt);
+    let open = 0;
+    for (let r = 0; r < RAYS; r++) {
+      const u = (r + 0.5) / RAYS;
+      const phi = r * 2.399963;
+      const rr = Math.sqrt(u);
+      ray.origin.copy(o);
+      ray.direction
+        .set(0, 0, 0)
+        .addScaledVector(tt, rr * Math.cos(phi))
+        .addScaledVector(bt, rr * Math.sin(phi))
+        .addScaledVector(nrm, Math.sqrt(1 - u))
+        .normalize();
+      if (!hiBvh.raycastFirst(ray, DoubleSide, 0, 0.12)) open++;
+    }
+    vao[i] = open / RAYS;
+  }
+  // Directional light: fit luminance ~ a + b . n over every seen vertex (after taking occlusion out).
+  // Materials are spread over all facings, so what is left is the lighting of the sheet.
+  const A = Array.from({ length: 4 }, () => new Float64Array(5));
+  let meanL = 0;
+  let nSeen = 0;
+  for (let i = 0; i < hiCount; i++) {
+    if (!seen[i]) continue;
+    const L = luma(colour[i * 3], colour[i * 3 + 1], colour[i * 3 + 2]) / (0.4 + 0.6 * vao[i]);
+    const f = [1, hiNrm[i * 3], hiNrm[i * 3 + 1], hiNrm[i * 3 + 2]];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) A[r][c] += f[r] * f[c];
+      A[r][4] += f[r] * L;
+    }
+    meanL += luma(colour[i * 3], colour[i * 3 + 1], colour[i * 3 + 2]);
+    nSeen++;
+  }
+  meanL /= nSeen;
+  for (let c = 0; c < 4; c++) {
+    let piv = c;
+    for (let r = c + 1; r < 4; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+    [A[c], A[piv]] = [A[piv], A[c]];
+    for (let r = 0; r < 4; r++) {
+      if (r === c) continue;
+      const f = A[r][c] / A[c][c];
+      for (let k = c; k < 5; k++) A[r][k] -= f * A[c][k];
+    }
+  }
+  const coef = A.map((row, r) => row[4] / row[r]);
+  console.log('sheet light fit a, b', coef.map((x) => x.toFixed(1)).join(' '));
+  const GAMMA = Number(arg('shadegamma', '0.9'));
+  const AOGAMMA = Number(arg('aogamma', '0.8'));
+  let meanOut = 0;
+  for (let i = 0; i < hiCount; i++) {
+    if (!seen[i]) continue;
+    const lit =
+      (coef[0] + coef[1] * hiNrm[i * 3] + coef[2] * hiNrm[i * 3 + 1] + coef[3] * hiNrm[i * 3 + 2]) /
+      coef[0];
+    const shade = Math.max(0.55, Math.min(1.6, lit)) ** GAMMA * (0.4 + 0.6 * vao[i]) ** AOGAMMA;
+    for (let k = 0; k < 3; k++) colour[i * 3 + k] /= shade;
+    meanOut += luma(colour[i * 3], colour[i * 3 + 1], colour[i * 3 + 2]);
+  }
+  meanOut /= nSeen;
+  for (let i = 0; i < hiCount; i++) {
+    if (!seen[i]) continue;
+    for (let k = 0; k < 3; k++)
+      colour[i * 3 + k] = Math.max(0, Math.min(255, (colour[i * 3 + k] * meanL) / meanOut));
+  }
+  // The sheet's glints (polished steel, wet leather) are lighting too: fold the brightest few
+  // percent of the luminance back towards the rest.
+  const pct = Number(arg('highlights', '0'));
+  if (pct > 0) {
+    const ls = [];
+    for (let i = 0; i < hiCount; i++)
+      if (seen[i]) ls.push(luma(colour[i * 3], colour[i * 3 + 1], colour[i * 3 + 2]));
+    ls.sort((x, y) => x - y);
+    const cap = ls[Math.floor(ls.length * pct)];
+    for (let i = 0; i < hiCount; i++) {
+      if (!seen[i]) continue;
+      const l = luma(colour[i * 3], colour[i * 3 + 1], colour[i * 3 + 2]);
+      if (l <= cap) continue;
+      const f = (cap + (l - cap) * 0.2) / l;
+      for (let k = 0; k < 3; k++) colour[i * 3 + k] *= f;
+    }
+    console.log('highlight cap (luminance)', cap.toFixed(0));
+  }
+}
+// Edge-preserving smoothing over the mesh: removes the speckle and smear where sheet views blend
+// but keeps the borders between materials (neighbours of a very different colour count for little).
+{
+  const iters = Number(arg('smooth', '0'));
+  if (iters > 0) {
+    const deg = new Uint32Array(hiCount + 1);
+    for (let t = 0; t < hiIdx.length; t++) deg[hiIdx[t] + 1] += 2;
+    for (let v = 0; v < hiCount; v++) deg[v + 1] += deg[v];
+    const adj = new Uint32Array(deg[hiCount]);
+    const fill = deg.slice(0, hiCount);
+    for (let t = 0; t < hiIdx.length; t += 3)
+      for (let e = 0; e < 3; e++) {
+        const a = hiIdx[t + e];
+        const b = hiIdx[t + ((e + 1) % 3)];
+        adj[fill[a]++] = b;
+        adj[fill[b]++] = a;
+      }
+    const SIGMA2 = 2 * 28 * 28;
+    let cur = colour;
+    for (let it = 0; it < iters; it++) {
+      const next = new Float32Array(cur);
+      for (let v = 0; v < hiCount; v++) {
+        if (!seen[v]) continue;
+        let w0 = 1;
+        const acc = [cur[v * 3], cur[v * 3 + 1], cur[v * 3 + 2]];
+        for (let e = deg[v]; e < deg[v + 1]; e++) {
+          const u = adj[e];
+          if (!seen[u]) continue;
+          const d2 =
+            (cur[u * 3] - cur[v * 3]) ** 2 +
+            (cur[u * 3 + 1] - cur[v * 3 + 1]) ** 2 +
+            (cur[u * 3 + 2] - cur[v * 3 + 2]) ** 2;
+          const w = Math.exp(-d2 / SIGMA2);
+          w0 += w;
+          for (let k = 0; k < 3; k++) acc[k] += cur[u * 3 + k] * w;
+        }
+        for (let k = 0; k < 3; k++) next[v * 3 + k] = acc[k] / w0;
+      }
+      cur = next;
+    }
+    colour.set(cur);
+  }
 }
 
 // ---- 3. Decimate and unwrap --------------------------------------------------------------------
 await MeshoptSimplifier.ready;
-let lowIdx;
-{
-  const positions = Float32Array.from(hiPos);
-  const indices = Uint32Array.from(hiIdx);
-  // The mesh is one watertight skin plus loose shells; allow the simplifier to remove thin parts.
+const FLAGS = arg('flags', '').split(',').filter(Boolean);
+const SLIVER = Number(arg('sliver', '0'));
+const positionsF32 = Float32Array.from(hiPos);
+/** Decimate a triangle list (global vertex ids) to a budget, then drop sliver triangles. */
+function decimate(indices, budget, name, sliver = SLIVER) {
   const [simplified, err] = MeshoptSimplifier.simplify(
-    indices,
-    positions,
+    Uint32Array.from(indices),
+    positionsF32,
     3,
-    TARGET_TRIS * 3,
+    budget * 3,
     1.0,
-    arg('flags', '').split(',').filter(Boolean),
+    FLAGS,
   );
-  console.log('simplified', simplified.length / 3, 'triangles, relative error', err.toFixed(4));
   // Fingers and straps collapse into long thin slivers that read as spikes: drop triangles whose
   // longest edge squared is more than `sliver` times twice their area.
-  const SLIVER = Number(arg('sliver', '0'));
   const kept = [];
   const a = new Vector3(),
     b = new Vector3(),
@@ -248,11 +455,81 @@ let lowIdx;
     c.fromArray(hiPos, simplified[t + 2] * 3);
     const area2 = new Vector3().subVectors(b, a).cross(new Vector3().subVectors(c, a)).length();
     const l2 = Math.max(a.distanceToSquared(b), b.distanceToSquared(c), c.distanceToSquared(a));
-    if (SLIVER > 0 && l2 / (area2 || 1e-12) > SLIVER) continue;
+    if (sliver > 0 && l2 / (area2 || 1e-12) > sliver) continue;
     kept.push(simplified[t], simplified[t + 1], simplified[t + 2]);
   }
-  console.log('slivers removed', (simplified.length - kept.length) / 3);
-  lowIdx = kept;
+  console.log(
+    `${name}: ${indices.length / 3} -> ${simplified.length / 3} triangles (error ${err.toFixed(4)}), ` +
+      `${(simplified.length - kept.length) / 3} slivers removed`,
+  );
+  return kept;
+}
+let lowIdx = [];
+if (SPLIT.size) {
+  const segs = { body: [], shield: [], handL: [], handR: [] };
+  // Vertices within HAND_DIL of a hand vertex, per side, from a grid hash.
+  const cell = (x) => Math.floor(x / HAND_DIL);
+  const grid = [null, new Map(), new Map()];
+  for (let v = 0; v < hiCount; v++) {
+    const side = label[v];
+    if (side !== 1 && side !== 2) continue;
+    const k = `${cell(hiPos[v * 3])},${cell(hiPos[v * 3 + 1])},${cell(hiPos[v * 3 + 2])}`;
+    const list = grid[side].get(k) ?? [];
+    list.push(v);
+    grid[side].set(k, list);
+  }
+  const near = [null, new Uint8Array(hiCount), new Uint8Array(hiCount)];
+  for (const side of [1, 2])
+    for (let v = 0; v < hiCount; v++) {
+      if (label[v] === side) {
+        near[side][v] = 1;
+        continue;
+      }
+      const cx = cell(hiPos[v * 3]),
+        cy = cell(hiPos[v * 3 + 1]),
+        cz = cell(hiPos[v * 3 + 2]);
+      let ok = false;
+      for (let dx = -1; dx <= 1 && !ok; dx++)
+        for (let dy = -1; dy <= 1 && !ok; dy++)
+          for (let dz = -1; dz <= 1 && !ok; dz++)
+            for (const u of grid[side].get(`${cx + dx},${cy + dy},${cz + dz}`) ?? []) {
+              const d2 =
+                (hiPos[u * 3] - hiPos[v * 3]) ** 2 +
+                (hiPos[u * 3 + 1] - hiPos[v * 3 + 1]) ** 2 +
+                (hiPos[u * 3 + 2] - hiPos[v * 3 + 2]) ** 2;
+              if (d2 < HAND_DIL * HAND_DIL) {
+                ok = true;
+                break;
+              }
+            }
+      if (ok) near[side][v] = 1;
+    }
+  for (let t = 0; t < hiIdx.length; t += 3) {
+    const a = hiIdx[t],
+      b = hiIdx[t + 1],
+      c = hiIdx[t + 2];
+    const tri = [a, b, c];
+    let inHand = false;
+    for (const side of [1, 2]) {
+      if (near[side][a] && near[side][b] && near[side][c])
+        (side === 1 ? segs.handL : segs.handR).push(...tri);
+      if (label[a] === side && label[b] === side && label[c] === side) inHand = true;
+    }
+    if (label[a] === 3 && label[b] === 3 && label[c] === 3) segs.shield.push(...tri);
+    else if (!inHand) segs.body.push(...tri);
+  }
+  for (const [name, budgetKey] of [
+    ['body', 'body'],
+    ['shield', 'shield'],
+    ['handL', 'hand'],
+    ['handR', 'hand'],
+  ])
+    // Only the hands are cleaned of slivers: on plates (the shield) long thin triangles are real.
+    lowIdx.push(
+      ...decimate(segs[name], SPLIT.get(budgetKey), name, name.startsWith('hand') ? SLIVER : 0),
+    );
+} else {
+  lowIdx = decimate(Array.from(hiIdx), TARGET_TRIS, 'whole');
 }
 // Compact to the used vertices.
 const remap = new Map();
@@ -267,10 +544,20 @@ for (const v of lowIdx) {
   }
   lowIdxC.push(n);
 }
-const lowGeo = new BufferGeometry();
+let lowGeo = new BufferGeometry();
 lowGeo.setAttribute('position', new BufferAttribute(Float32Array.from(lowPos), 3));
 lowGeo.setIndex(lowIdxC);
-lowGeo.computeVertexNormals();
+const CREASE = Number(arg('crease', '0'));
+if (CREASE > 0) {
+  // Split vertices where faces meet at a sharp angle so boxes (the shield, pouches) keep their edges.
+  lowGeo = mergeVertices(toCreasedNormals(lowGeo, (CREASE * Math.PI) / 180), 1e-5);
+  lowPos.length = 0;
+  lowPos.push(...lowGeo.attributes.position.array);
+  lowIdxC.length = 0;
+  lowIdxC.push(...lowGeo.index.array);
+} else {
+  lowGeo.computeVertexNormals();
+}
 const lowN = lowGeo.attributes.normal.array;
 console.log('low', lowPos.length / 3, 'vertices', lowIdxC.length / 3, 'triangles');
 
@@ -525,21 +812,35 @@ const jpg = (d) =>
     .removeAlpha()
     .jpeg({ quality: 88, chromaSubsampling: '4:4:4' })
     .toBuffer();
-const normalBuf = await png(normalMap);
-const aoBuf = await sharp(Buffer.from(aoMap.buffer), raw)
-  .removeAlpha()
-  .extractChannel(0)
-  .png({ compressionLevel: 9 })
-  .toBuffer();
-const albedoBuf = await jpg(albedo);
-writeFileSync(join(outDir, 'warden-lofi-normal.png'), normalBuf);
-writeFileSync(join(outDir, 'warden-lofi-ao.png'), aoBuf);
-writeFileSync(join(outDir, 'warden-lofi-albedo.jpg'), albedoBuf);
+const WEBP = arg('webp', '0') === '1';
+const AO_SIZE = Number(arg('aosize', '0')); // occlusion is soft: a smaller map is enough
+const webp = (d, quality) =>
+  sharp(Buffer.from(d.buffer), raw)
+    .removeAlpha()
+    .webp({ quality, smartSubsample: false })
+    .toBuffer();
+const normalBuf = WEBP ? await webp(normalMap, 92) : await png(normalMap);
+let aoSharp = sharp(Buffer.from(aoMap.buffer), raw).removeAlpha().extractChannel(0);
+if (AO_SIZE > 0)
+  aoSharp = aoSharp.resize(
+    Math.round((W * AO_SIZE) / Math.max(W, H)),
+    Math.round((H * AO_SIZE) / Math.max(W, H)),
+    { kernel: 'lanczos3' },
+  );
+const aoBuf = await (
+  WEBP ? aoSharp.webp({ quality: 85 }) : aoSharp.png({ compressionLevel: 9 })
+).toBuffer();
+const albedoBuf = WEBP ? await webp(albedo, 88) : await jpg(albedo);
+const EXT = WEBP ? 'webp' : null;
+writeFileSync(join(outDir, `warden-lofi-normal.${EXT ?? 'png'}`), normalBuf);
+writeFileSync(join(outDir, `warden-lofi-ao.${EXT ?? 'png'}`), aoBuf);
+writeFileSync(join(outDir, `warden-lofi-albedo.${EXT ?? 'jpg'}`), albedoBuf);
 console.log('maps', normalBuf.length, aoBuf.length, albedoBuf.length, 'bytes');
 
 // ---- 5. GLB ------------------------------------------------------------------------------------
 {
   const out = new Document();
+  if (WEBP) out.createExtension(EXTTextureWebP).setRequired(true);
   const buffer = out.createBuffer();
   const pos = out
     .createAccessor()
@@ -575,9 +876,9 @@ console.log('maps', normalBuf.length, aoBuf.length, albedoBuf.length, 'bytes');
     out.createTexture(name).setImage(new Uint8Array(buf)).setMimeType(mime);
   const material = out
     .createMaterial('warden-lofi')
-    .setBaseColorTexture(mkTex('albedo', albedoBuf, 'image/jpeg'))
-    .setNormalTexture(mkTex('normal', normalBuf, 'image/png'))
-    .setOcclusionTexture(mkTex('ao', aoBuf, 'image/png'))
+    .setBaseColorTexture(mkTex('albedo', albedoBuf, WEBP ? 'image/webp' : 'image/jpeg'))
+    .setNormalTexture(mkTex('normal', normalBuf, WEBP ? 'image/webp' : 'image/png'))
+    .setOcclusionTexture(mkTex('ao', aoBuf, WEBP ? 'image/webp' : 'image/png'))
     .setRoughnessFactor(0.75)
     .setMetallicFactor(0);
   const p = out

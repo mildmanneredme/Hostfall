@@ -101,3 +101,38 @@ Known weaknesses, all visible in the lab:
   emulated screenshots only.
 
 ![Hyper3D mesh (top) and the low-fi version (bottom): front, side, rear, raised](lofi-compare-grid.png)
+
+
+## Cleaner low-fi (lab version 13)
+
+The product owner asked for a cleaner pass on version 12. It is the lab's default (`/unit-lab/?v=13`),
+still static and lab only, built by the same `lofi.mjs` with more options. **784 triangles** (v12: 783),
+**508 KB** for the whole GLB (v12: 1.8 MB).
+
+| Flaw in v12 | What changed |
+| --- | --- |
+| Hands collapse into wedges | Each hand is cut out by its skin bones (`Hand*`, plus 2 cm of cuff so the decimated borders overlap) and decimated on its own 50-triangle budget. They are now fists with fingers. |
+| Ragged shield edge, gaps in the plate | The shield (everything behind z = -0.175) is decimated on its own 100-triangle budget and is not sliver-filtered, because on a plate long thin triangles are real. Vertices split where faces meet at more than 50 degrees (`--crease 50`), so the box keeps its edges. |
+| Colour carries the sheet's shading | Per hi-res vertex: contact shadows are divided out by a 12-ray occlusion; the sheet's directional light is fitted (luminance ~ a + b . normal over all vertices) and divided out; the brightest 10% of luminance (glints) is folded back; colour is then smoothed over the mesh with an edge-preserving filter (3 passes), and views blend by cos^6 instead of cos^2 so panels smear less. |
+| 1.8 MB of textures | Albedo, normal and occlusion are WebP (`EXT_texture_webp`), and occlusion is baked at 512 px instead of full size: 166 KB, 249 KB and 42 KB. |
+
+Budget split: body 587, shield 99, each hand 49. Command:
+
+```
+node lofi.mjs --hi hyper3d.glb --sheet ../../docs/art/faction-turnarounds/halden-wardens.png --out out/ \
+  --flags Regularize,Prune --sliver 8 --tpu 360 --crease 50 --viewpow 6 --smooth 3 --webp 1 --aosize 512 \
+  --split body:590,shield:100,hand:50 --deshade 1 --aogamma 0.5 --highlights 0.9
+```
+
+Still not right:
+- Finger tips still end in points on both hands at 49 triangles each.
+- The coat hem and the soles of the boots are ragged. The body has about 590 triangles for a whole coat,
+  legs and head, and the hem is thin cloth.
+- The colour is calmer but still comes from an AI-painted sheet, so it is only as good as the sheet, and
+  about 20% of texels are flat fallback.
+- The de-shading fit is global: it treats every material as spread evenly across all facings, which is
+  approximately true but not exact.
+- The atlas is about 45% empty between many small charts. A better pack would allow a smaller map.
+- Still a static A-pose mesh in a standard material; no frame-time or device data (emulated screenshots).
+
+![Version 12 (top) and version 13 (bottom): front, side, rear, raised](lofi-clean-compare.png)
