@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { FpsCounter } from './FpsCounter';
+import { LoadingScreen } from './LoadingScreen';
 import { MainMenu } from './MainMenu';
 import { MatchResult } from './MatchResult';
 import { OverlapChooser } from './OverlapChooser';
@@ -11,6 +12,7 @@ import { TouchControls } from './TouchControls';
 import {
   chooserActions,
   debugStats,
+  matchFinal,
   fps,
   frameMs,
   hudActions,
@@ -38,6 +40,7 @@ export {
 export type { AbilityName, SquadInfo } from './hud/hudState';
 export type { ProductionOption, StructureInfo } from './hud/productionState';
 export {
+  matchFinal,
   menuOpen,
   chooserActions,
   debugStats,
@@ -79,6 +82,7 @@ export function mountOverlay(root: HTMLElement): () => void {
       <MatchResult />
       <TouchControls />
       <MainMenu />
+      <LoadingScreen />
     </>,
     root,
   );

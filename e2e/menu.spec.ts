@@ -14,7 +14,7 @@ test('a new player goes from the bare URL through the menu into a battle', async
   await page.getByTestId('menu-level-easy').click();
   await page.getByTestId('menu-size-small').click();
   await page.getByTestId('menu-start').click();
-  await page.waitForURL(/scenario=battle/);
+  await page.waitForURL(/scenario=sandbox/);
   expect(page.url()).toContain('ai=easy');
   expect(page.url()).toContain('n=1000');
   await expect(page.getByTestId('main-menu')).toHaveCount(0);

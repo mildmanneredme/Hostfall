@@ -219,6 +219,24 @@ body {
   color: var(--hf-brass);
 }
 
+.match-stats {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.match-stats th,
+.match-stats td {
+  padding: 2px 12px;
+  text-align: right;
+}
+.match-stats tbody th {
+  text-align: left;
+  font-weight: normal;
+}
+.match-time {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
 .match-result-button {
   min-height: var(--hf-touch);
   min-width: var(--hf-touch);
