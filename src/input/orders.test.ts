@@ -33,6 +33,39 @@ function setup(hit: HitKind = 'none') {
   return { sent, selection, tracker, ctx, control: createOrderControl(ctx) };
 }
 
+describe('production intents', () => {
+  it('train, cancel and rally name the structure, not the selection', () => {
+    const g = setup();
+    g.selection.add(3);
+    g.control.handle({ type: 'train', structure: 9, unitType: 4 });
+    g.control.handle({ type: 'cancelTrain', structure: 9 });
+    g.control.handle({ type: 'rally', structure: 9, point: { x: 10.5, y: 20 } });
+    expect(g.sent).toEqual([
+      { playerId: 0, type: CommandType.Train, squadIds: [9], x: 0, z: 0, arg: 4, flags: 0 },
+      { playerId: 0, type: CommandType.CancelTrain, squadIds: [9], x: 0, z: 0, arg: 0, flags: 0 },
+      {
+        playerId: 0,
+        type: CommandType.Rally,
+        squadIds: [9],
+        x: 2688,
+        z: 5120,
+        arg: 0,
+        flags: 0,
+      },
+    ]);
+  });
+
+  it('halt goes to the selected squads and does nothing with none', () => {
+    const g = setup();
+    g.control.handle({ type: 'halt' });
+    expect(g.sent).toEqual([]);
+    g.selection.add(5);
+    g.control.handle({ type: 'halt' });
+    expect(g.sent[0]?.type).toBe(CommandType.Halt);
+    expect(g.sent[0]?.squadIds).toEqual([5]);
+  });
+});
+
 describe('order control', () => {
   it('does nothing with an empty selection', () => {
     const { control, sent, tracker } = setup();

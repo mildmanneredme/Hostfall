@@ -112,7 +112,17 @@ export type Intent =
   | { readonly type: 'ability'; readonly id: number; readonly target?: Point }
   | { readonly type: 'stance'; readonly id: number }
   | { readonly type: 'formation'; readonly id: number }
-  | { readonly type: 'group'; readonly n: number; readonly op: 'assign' | 'recall' | 'jump' };
+  | { readonly type: 'group'; readonly n: number; readonly op: 'assign' | 'recall' | 'jump' }
+  /** Production (M7): queue a unit at a structure; `unitType` is the sim unit type id. */
+  | { readonly type: 'train'; readonly structure: number; readonly unitType: number }
+  /** Remove the newest queued unit at a structure (its Flux is refunded). */
+  | { readonly type: 'cancelTrain'; readonly structure: number }
+  /** Finished squads of a structure walk to this screen point. */
+  | { readonly type: 'rally'; readonly structure: number; readonly point: Point }
+  /** Halt (toggle) the selected Convoys. */
+  | { readonly type: 'halt' }
+  /** Two players on one device: act as this player from now on. */
+  | { readonly type: 'seat'; readonly player: number };
 
 export type IntentType = Intent['type'];
 

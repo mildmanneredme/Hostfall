@@ -190,7 +190,9 @@ const cameraControl = createCameraControl(stage.camera);
 
 // Picking and selection (M4-T3): the squad table is rebuilt from every snapshot, picking reads it
 // through the camera's ground mapping (no raycasts), and the selection model drives the rings.
-const LOCAL_PLAYER = 0;
+/** The seat this device plays; the sandbox lets two players share a device (the `seat` intent). */
+let localSeat = 0;
+const LOCAL_PLAYER = (): number => localSeat;
 const squadTable = new SquadTable();
 const selection = new Selection();
 const groundView: GroundView = {
@@ -212,12 +214,12 @@ const groundView: GroundView = {
     out.y = ((1 - out.y) / 2) * inputTarget.clientHeight;
   },
 };
-const picker = createPicker(squadTable, groundView, selection, () => LOCAL_PLAYER);
+const picker = createPicker(squadTable, groundView, selection, LOCAL_PLAYER);
 const selectionControl = createSelectionControl(
   squadTable,
   picker,
   selection,
-  () => LOCAL_PLAYER,
+  LOCAL_PLAYER,
   (id) => {
     const cam = stage.camera;
     const x = squadTable.centreX(id);
@@ -277,11 +279,8 @@ cameraControl.setEdgeScroll(settings.edgeScroll);
 hudSettings.value = { ...settings };
 const bindings = createBindings();
 loadBindings(bindings, storage);
-const groups = createControlGroups(
-  selection,
-  squadTable,
-  () => LOCAL_PLAYER,
-  (x, z) => cameraControl.handle({ type: 'cameraJump', point: { x, y: z } }),
+const groups = createControlGroups(selection, squadTable, LOCAL_PLAYER, (x, z) =>
+  cameraControl.handle({ type: 'cameraJump', point: { x, y: z } }),
 );
 // The art track's HUD panels: selected-squad info and the minimap (draw plus camera jump).
 const mapSizeM = mapDef ? mapDef.cells * mapDef.cellM : 768;
@@ -375,7 +374,7 @@ const orderContext = {
   toWorld: (p: { x: number; y: number }, out: { x: number; z: number }) =>
     groundView.toWorld(p.x, p.y, out),
   hit: (p: { x: number; y: number }) => selectionControl.hit(p),
-  localPlayer: () => LOCAL_PLAYER,
+  localPlayer: LOCAL_PLAYER,
   mapSize: () => stage.terrain.size,
   send: (command: Parameters<typeof bridge.order>[0]) => bridge.order(command),
 };
@@ -414,6 +413,11 @@ input.bus.subscribe((intent) => {
     if (intent.op === 'assign') groups.assign(intent.n);
     else if (intent.op === 'jump') groups.jump(intent.n);
     else groups.press(intent.n, performance.now());
+    return;
+  }
+  if (intent.type === 'seat') {
+    localSeat = Math.max(0, Math.min(intent.player, 7));
+    selection.clear();
     return;
   }
   const hadSelection = selection.size > 0;

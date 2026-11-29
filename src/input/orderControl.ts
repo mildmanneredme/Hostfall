@@ -162,11 +162,31 @@ export function createOrderControl(ctx: OrderContext): OrderControl {
           if (ids.length > 0) send(ids, CommandType.Formation, 0, 0, intent.id, 0);
           break;
         }
+        case 'train':
+          structureCommand(CommandType.Train, intent.structure, 0, 0, intent.unitType);
+          break;
+        case 'cancelTrain':
+          structureCommand(CommandType.CancelTrain, intent.structure, 0, 0, 0);
+          break;
+        case 'rally':
+          ctx.toWorld(intent.point, tmp);
+          structureCommand(CommandType.Rally, intent.structure, clampM(tmp.x), clampM(tmp.z), 0);
+          break;
+        case 'halt': {
+          const ids = selected();
+          if (ids.length > 0) send(ids, CommandType.Halt, 0, 0, 0, 0);
+          break;
+        }
         default:
           break;
       }
     },
   };
+
+  /** Train, CancelTrain and Rally name one structure (in `squadIds`), not a squad selection. */
+  function structureCommand(type: number, structure: number, x: number, z: number, arg: number) {
+    send([structure], type, x, z, arg, 0);
+  }
 }
 
 /** The Hold order (the H hotkey and the Hold button in T5): stand and fight where you are. */
