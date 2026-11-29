@@ -4,6 +4,8 @@
  * from `KeyboardEvent.code` (so it does not depend on the keyboard layout) and the modifiers
  * Ctrl, Alt and Shift, which must match exactly. Meta counts as Ctrl so Cmd works on a Mac.
  *
+ * Q and E use the selected squads' first and second ability (Brace, Volley, Deploy).
+ *
  * Choices where the doc's table collides with itself (recorded in docs/decisions.md):
  * W, A and S are camera pan keys and also row-hotkeys, so stances use Z X C V, formations
  * Shift+1..5, and attack-move keeps A but only while something is selected (the key pans left
@@ -21,6 +23,8 @@ export type ActionId =
   | 'zoomOut'
   | 'attackMove'
   | 'hold'
+  | 'ability1'
+  | 'ability2'
   | 'deselect'
   | 'pause'
   | 'jumpToAlert'
@@ -56,6 +60,8 @@ export const DEFAULT_BINDINGS: BindingTable = {
   zoomOut: ['Minus', 'NumpadSubtract', 'PageDown'],
   attackMove: ['KeyA'],
   hold: ['KeyH'],
+  ability1: ['KeyQ'],
+  ability2: ['KeyE'],
   deselect: [],
   pause: ['Escape'],
   jumpToAlert: ['Space'],
@@ -75,6 +81,8 @@ export const DEFAULT_BINDINGS: BindingTable = {
 export const NEEDS_SELECTION: ReadonlySet<ActionId> = new Set<ActionId>([
   'attackMove',
   'hold',
+  'ability1',
+  'ability2',
   'stanceAggressive',
   'stanceHold',
   'stanceSkirmish',

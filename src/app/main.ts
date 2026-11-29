@@ -329,6 +329,7 @@ const ORDER_INTENTS: ReadonlySet<string> = new Set([
   'paintPath',
   'stance',
   'formation',
+  'ability',
 ]);
 // Ids of the sim's stances and formations (sim/commands Stance, sim/nav/formation Formation).
 const STANCE_KEYS = [
@@ -358,6 +359,12 @@ function onAction(action: ActionId): void {
     return input.bus.emit({ type: 'group', n, op: group[1] === 'Assign' ? 'assign' : 'recall' });
   }
   switch (action) {
+    case 'ability1':
+      input.bus.emit({ type: 'ability', id: 0 });
+      break;
+    case 'ability2':
+      input.bus.emit({ type: 'ability', id: 1 });
+      break;
     case 'attackMove':
       input.mapper.armAttackMove();
       break;

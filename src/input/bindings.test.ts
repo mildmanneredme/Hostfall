@@ -39,8 +39,15 @@ describe('bindings', () => {
     expect(b.resolve(key('Digit3', { ctrlKey: true }), false)).toEqual(['groupAssign3']);
     expect(b.resolve(key('Digit3', { metaKey: true }), false)).toEqual(['groupAssign3']); // Cmd works as Ctrl
     expect(b.resolve(key('Digit3', { shiftKey: true }), true)).toEqual(['formationWedge']);
-    expect(b.resolve(key('KeyQ'), true)).toEqual([]);
+    expect(b.resolve(key('KeyJ'), true)).toEqual([]);
     expect(chordOf(key('KeyA', { ctrlKey: true, shiftKey: true }))).toBe('Ctrl+Shift+KeyA');
+  });
+
+  it('Q and E are the ability keys, and only while something is selected', () => {
+    const b = createBindings();
+    expect(b.resolve(key('KeyQ'), true)).toEqual(['ability1']);
+    expect(b.resolve(key('KeyE'), true)).toEqual(['ability2']);
+    expect(b.resolve(key('KeyQ'), false)).toEqual([]);
   });
 
   it('A pans left with nothing selected and arms attack-move once something is selected', () => {
@@ -269,7 +276,7 @@ describe('keyboard wiring', () => {
   it('prevents the browser default only for keys it handled, and ignores typing in fields', () => {
     const r = rig();
     expect(r.press('Space').defaultPrevented).toBe(true);
-    expect(r.press('KeyQ').defaultPrevented).toBe(false);
+    expect(r.press('KeyJ').defaultPrevented).toBe(false);
     r.win.fire('keydown', { code: 'KeyD', target: { tagName: 'INPUT', isContentEditable: false } });
     expect(r.camera.setKeyPan).not.toHaveBeenCalled();
     r.dispose();
