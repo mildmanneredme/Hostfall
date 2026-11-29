@@ -14,6 +14,7 @@ import {
 import { heightAt } from '../nav';
 import type { Combat } from './targeting';
 import { FxKind } from '../snapshot';
+import { BRACE_FRONT_PCT, VOLLEY_DAMAGE_PCT, VOLLEY_MORALE } from './abilities';
 import { moraleHit } from './morale';
 import { WeaponKindId } from './units';
 
@@ -87,6 +88,10 @@ export interface Mods {
   rank: number;
   /** Attacker's formation: Column fights poorly and a Square (Ring) at half strength. */
   formation?: number;
+  /** The target is braced and the hit lands on its front arc. */
+  braced?: boolean;
+  /** The attacker's squad has a volley loaded. */
+  volley?: boolean;
 }
 
 /**
@@ -104,6 +109,8 @@ export function attackDamage(contacts: number, weaponDamage: number, m: Mods): n
   d = Math.trunc((d * (100 + VET_DAMAGE_PCT_PER_RANK * m.rank)) / 100);
   if (m.formation === Formation.Column) d = Math.trunc((d * COLUMN_DAMAGE_PCT) / 100);
   else if (m.formation === Formation.Ring) d = Math.trunc((d * SQUARE_DAMAGE_PCT) / 100);
+  if (m.braced) d = Math.trunc((d * BRACE_FRONT_PCT) / 100);
+  if (m.volley) d = Math.trunc((d * VOLLEY_DAMAGE_PCT) / 100);
   return Math.max(1, Math.trunc(d / 100));
 }
 
@@ -179,6 +186,7 @@ export function damageSystem(w: World, c: Combat): void {
     const arc = arcOf(q.facing[t] as number, headingOf(ax - tx, az - tz), q.formation[t] as number);
     // A battle line covers its own flanks (docs/02 Compact mechanic 3).
     const arcSeen = arc === Arc.Flank && c.battle[t] === 1 ? Arc.Front : arc;
+    const volley = c.volleyLoaded[id] === 1;
     let pool = attackDamage(contacts, u.damage[ut] as number, {
       damageType: u.damageType[ut] as number,
       armour: u.armour[q.unitType[t] as number] as number,
@@ -187,6 +195,8 @@ export function damageSystem(w: World, c: Combat): void {
       highGround: high,
       rank: q.vet[id] as number,
       formation: q.formation[id] as number,
+      braced: c.braced[t] === 1 && arcSeen === Arc.Front,
+      volley: volley,
     });
     const dealt = pool;
     if (ranged) pushFx(w, FxKind.Shot, q.owner[id] as number, id, dealt, ax, az, tx, tz);
@@ -238,7 +248,8 @@ export function damageSystem(w: World, c: Combat): void {
         pool = 0;
       }
     }
-    moraleHit(w, c, t, arcSeen, tc - (q.count[t] as number), ax, az);
+    moraleHit(w, c, t, arcSeen, tc - (q.count[t] as number), ax, az, volley ? VOLLEY_MORALE : 0);
+    if (volley) c.volleyLoaded[id] = 0;
     c.xp[id] = (c.xp[id] as number) + (dealt - pool);
     q.vet[id] = vetRank(c.xp[id] as number);
     if ((q.count[t] as number) === 0) c.doomed[doomed++] = t;
@@ -266,6 +277,11 @@ export function resetCombatState(c: Combat, id: number): void {
   c.host[id] = NONE;
   c.escorted[id] = 0;
   c.unsupplied[id] = 0;
+  c.braced[id] = 0;
+  c.packed[id] = 0;
+  c.volleyReady[id] = 0;
+  c.volleyLoaded[id] = 0;
+  c.volleyUntil[id] = 0;
 }
 
 function inCover(c: Combat, x: number, z: number): boolean {

@@ -314,3 +314,19 @@ New intents for the production panel: `train {structure, unitType}`, `cancelTrai
 `seat {player}` (two players on one device; clears the selection). Train, CancelTrain and Rally
 name the structure in `squadIds[0]`. The panel only emits intents; `orderControl` builds the
 commands. Build placement is a later intent.
+
+## Abilities: Brace, Volley, Deploy (builder, M7-T7)
+
+The `Ability` command (13) uses the ability in slot `arg` (0 or 1) of the squad's unit definition;
+the kind comes from the part of the ability id after the last dot.
+
+- **Brace** (Wardens, toggle): the squad cannot move and takes 67% of frontal damage (the design's
+  +50% frontal armour is 1 / 1.5).
+- **Volley** (Fusiliers): loads one volley, used by the next attack within 10 s: 150% damage and
+  an extra 10 Morale lost by the target. Recharge 30 s. The design's "state damage" half of Volley
+  waits for the Wither and Heat state in a later task.
+- **Deploy** (Field Battery, toggle): reads as Pack. A packed battery does not deploy and cannot
+  fire. Unpacked it deploys on standing still, as before.
+
+Routed squads cannot use abilities and drop Brace and any loaded Volley. These numbers are interim
+and for the product owner to confirm.

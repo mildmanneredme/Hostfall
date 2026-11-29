@@ -12,7 +12,7 @@ import type { Combat } from './targeting';
  * Morale is kept as a loss from full: `moraleLost` runs from 0 (full, the state of a new squad) to
  * {@link MORALE_MAX} (0 Morale, routed). Units are tenths of a Morale point, so the design's
  * "Morale 0 to 100" is 1000 here. A hit costs {@link HIT_LOSS} plus {@link KILL_LOSS} per soldier
- * killed, doubled for a flank or rear attack, then reduced by the target's resistance: 15% in a
+ * killed (plus any `extra`, such as a volley's), doubled for a flank or rear attack, then reduced by the target's resistance: 15% in a
  * battle line and 25% with an officer attached. A squad that breaks drags down friendly squads
  * within {@link CONTAGION_RADIUS}. Out of supply (starved of ammunition) a squad loses morale
  * steadily instead of recovering.
@@ -67,11 +67,12 @@ export function moraleHit(
   killed: number,
   fromX: number,
   fromZ: number,
+  extra = 0,
 ): void {
   const q = w.squads;
   c.lastHit[t] = w.tick;
   if (c.units.officer[q.unitType[t] as number] === 1) return;
-  let loss = HIT_LOSS + KILL_LOSS * killed;
+  let loss = HIT_LOSS + KILL_LOSS * killed + extra;
   if (arc !== ARC_FRONT) loss *= 2;
   let resist = 0;
   if (c.battle[t] === 1) resist += BATTLE_LINE_RESIST_PCT;
