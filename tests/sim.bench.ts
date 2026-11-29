@@ -21,6 +21,7 @@ import { giveOrder } from '../src/sim/core/commandQueue';
 import { setupMarch, spawnGrid } from '../src/sim/scenarios/march';
 import { setupSwarm } from '../src/sim/scenarios/swarm';
 import { setupStress, stressCommands } from '../src/sim/scenarios/stress';
+import { setupBattle } from '../src/sim/scenarios/battle';
 
 /**
  * Sim benchmark gate (performance doc, automated gates). The stress run at 10,000 soldiers
@@ -283,5 +284,49 @@ describe('order spike (M3-T6)', () => {
     const worst = measure();
     console.log(`order spike: worst tick ${worst.toFixed(2)} ms for 163 squads to one point`);
     expect(worst).toBeLessThan(30);
+  });
+});
+
+describe('clash on the real combat sim (M5-T7)', () => {
+  // docs/04 gate: all section 2 budgets met at the tier cap for the clash. The battle scenario
+  // is the real targeting, damage and shell systems with 10,000 soldiers; the run covers the
+  // march in, the contact and the grind.
+  it('10,000 soldiers marching in and fighting stay inside the tick budget', () => {
+    const size = OPEN_FIELD.cells * OPEN_FIELD.cellM;
+    const run = (): { mean: number; fight: number; p99: number; max: number; lost: number } => {
+      const sim = createSim({ seed: 1, mapX: size * 256, mapZ: size * 256 });
+      const mv = createMovement(OPEN_GRID, 20_000);
+      registerMovement(sim, mv);
+      const info = setupBattle(sim, mv, OPEN_FIELD, 10_000, size);
+      const times: number[] = [];
+      const fightTimes: number[] = [];
+      const start = sim.world.soldierCount;
+      for (let t = 0; t < 2500; t++) {
+        const a = performance.now();
+        stepSim(sim);
+        const ms = performance.now() - a;
+        times.push(ms);
+        if (sim.world.soldierCount < start * 0.98) fightTimes.push(ms);
+      }
+      expect(info.soldiers).toBeGreaterThan(9_900);
+      const sorted = [...times].sort((x, y) => x - y);
+      const avg = (a: number[]): number => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+      return {
+        mean: avg(times),
+        fight: avg(fightTimes),
+        p99: sorted[Math.floor(sorted.length * 0.99)] as number,
+        max: sorted[sorted.length - 1] as number,
+        lost: start - sim.world.soldierCount,
+      };
+    };
+    run(); // warm-up round
+    const r = run();
+    const baseline = JSON.parse(readFileSync('bench/baseline.json', 'utf8')) as Baseline;
+    console.log(
+      `clash: mean ${r.mean.toFixed(2)} ms, fighting ticks mean ${r.fight.toFixed(2)} ms, p99 ${r.p99.toFixed(2)} ms, max ${r.max.toFixed(2)} ms, ${r.lost} soldiers lost`,
+    );
+    expect(r.lost, 'the armies actually fought').toBeGreaterThan(100);
+    expect(r.mean, 'mean tick').toBeLessThan(baseline.ceilingTickMs);
+    expect(r.p99, 'p99 tick against the 30 ms worst-case budget').toBeLessThan(30);
   });
 });

@@ -242,3 +242,7 @@ Interim numbers under the product owner's standing delegation; change freely in 
 - Events are queued by the combat systems in `world.fx` and drained when the snapshot is written. They are presentation only: nothing reads them back and they are not hashed.
 - Events are per volley, not per soldier: one Shot and one Hit per squad attack, one Death per kill. Renderers fan these out into pooled particles.
 - Morale and squad strength bars are not in this change: morale does not exist in the sim until M7 (faction state). Banner health can be derived from soldier counts per squad until then.
+
+## M5-T6 (vision and fog) deferred behind the first playable
+
+Fog needs a per-player visibility grid, a snapshot filter and a terrain shader pass. None of it is needed to play a match against the AI, and the first playable (M8) is the priority, so vision and fog move after M8. The M5 gate in the build plan is met without it on the performance side (docs/perf/M5.md); the "enemies in fog are absent from the snapshot" test arrives with the task. The AI will be allowed to see the whole map until then.
