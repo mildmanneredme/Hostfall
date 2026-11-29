@@ -130,3 +130,60 @@ test.describe('reduced motion', () => {
     await ctx.close();
   });
 });
+
+test('a zoomed interface still fills its foldable segment exactly', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hostfall.accessibility', '{"uiScale":1.4}'));
+  await page.goto(MATCH);
+  await expect(page.locator('canvas#game')).toBeVisible();
+  await page.evaluate(() => {
+    const segs = [
+      { x: 0, y: 0, width: 540, height: 720 },
+      { x: 580, y: 0, width: 540, height: 720 },
+    ];
+    Object.defineProperty(window, 'viewport', { value: { segments: segs }, configurable: true });
+    window.visualViewport?.dispatchEvent(new Event('resize'));
+  });
+  await expect(page.locator('#app')).toHaveAttribute('data-layout', 'spanned');
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const r = document.querySelector('#overlay')?.getBoundingClientRect();
+        return r && [r.left, r.top, r.width, r.height].map(Math.round);
+      }),
+    )
+    .toEqual([580, 0, 540, 720]);
+});
+
+test('arrow keys in a settings row choose, and do not pan the camera', async ({ page }) => {
+  await page.goto(MATCH);
+  await expect(page.locator('canvas#game')).toBeVisible();
+  await page.getByTestId('hud-settings').locator('summary').click();
+  const before = await page.evaluate(() => window.hostfall!.camera.centreX);
+  await page.getByTestId('menu-hud-quality-low').focus();
+  for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.hostfall!.camera.centreX)).toBeCloseTo(before, 3);
+});
+
+test('at 80% every control on screen is still at least 44 px', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.addInitScript(() => localStorage.setItem('hostfall.accessibility', '{"uiScale":0.8}'));
+  const small = (): Promise<string[]> =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#overlay button, #overlay summary, #overlay a.hf-button')]
+        .filter((el) => el.checkVisibility())
+        .map((el) => ({
+          n: (el as HTMLElement).dataset.testid ?? el.className,
+          r: el.getBoundingClientRect(),
+        }))
+        .filter((x) => x.r.width < 43.5 || x.r.height < 43.5)
+        .map((x) => `${x.n} ${x.r.width.toFixed(1)}x${x.r.height.toFixed(1)}`),
+    );
+  await page.goto('/');
+  await expect(page.getByTestId('main-menu')).toBeVisible();
+  expect(await small()).toEqual([]);
+  await page.goto(MATCH);
+  await expect(page.getByTestId('hud-zoom-in')).toBeVisible();
+  await page.getByTestId('hud-settings').locator('summary').click();
+  expect(await small()).toEqual([]);
+});

@@ -31,6 +31,8 @@ export function ChoiceRow(props: {
     else if (e.key === 'End') next = buttons.length - 1;
     else return;
     e.preventDefault();
+    // The game's window-level keyboard handler pans the camera on arrows: keep them here.
+    e.stopPropagation();
     const target = choices[next];
     if (target) props.set(target.id);
     buttons[next]?.focus();
