@@ -36,6 +36,7 @@ import {
 import { WARDEN_UNWRAP } from './wardenUnwrap';
 import { WARDEN_REVISIONS } from '../render/units/procedural/wardenRev';
 import hyper3dUrl from './assets/hyper3d-warden-lab.glb?url';
+import lofiUrl from './assets/warden-lofi.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -62,6 +63,9 @@ const CROWDS = [1, 100, 1000, 5000, 10000];
 /** Version slot after the procedural revisions: the Hyper3D mesh Robert generated, shown static. */
 const BAKED_REV = WARDEN_REVISIONS;
 const HYPER3D_REV = WARDEN_REVISIONS + 1;
+/** The low-fi Warden: the Hyper3D mesh decimated to the game budget with its detail baked on. */
+const LOFI_REV = WARDEN_REVISIONS + 2;
+const isExternal = (rev: number): boolean => rev === HYPER3D_REV || rev === LOFI_REV;
 
 const state = {
   view: (VIEWS as readonly string[]).includes(params.get('view') ?? '')
@@ -70,7 +74,7 @@ const state = {
   clip: Math.max(0, CLIP_NAMES.indexOf((params.get('clip') ?? 'idle') as 'idle')),
   stance: (params.get('stance') === 'brace' ? 'brace' : 'carry') as Stance,
   lod: (params.get('lod') === '1' ? 1 : 0) as 0 | 1,
-  rev: Math.min(HYPER3D_REV, Math.max(0, Number(params.get('v') ?? WARDEN_REVISIONS) || 0)),
+  rev: Math.min(LOFI_REV, Math.max(0, Number(params.get('v') ?? LOFI_REV) || 0)),
   paused: params.get('pause') === '1',
   pausedT: 1,
   team: (params.get('team') === 'readable' ? 'readable' : 'sheet') as TeamStyle,
@@ -136,11 +140,12 @@ async function loadBakeMaps(): Promise<void> {
 
 let external: Group | null = null;
 let hyper3dToken = 0;
-async function showHyper3d(): Promise<void> {
+async function showExternal(rev: number): Promise<void> {
   const token = ++hyper3dToken;
+  const lofi = rev === LOFI_REV;
   const [{ GLTFLoader }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js')]);
-  const gltf = await new GLTFLoader().loadAsync(hyper3dUrl);
-  if (state.rev !== HYPER3D_REV || token !== hyper3dToken) return;
+  const gltf = await new GLTFLoader().loadAsync(lofi ? lofiUrl : hyper3dUrl);
+  if (state.rev !== rev || token !== hyper3dToken) return;
   const group = new Group();
   const lights = new Group();
   lights.add(new HemisphereLight(0xdfe6f0, 0x4a4238, 1.6));
@@ -153,7 +158,7 @@ async function showHyper3d(): Promise<void> {
   rim.target = group;
   lights.add(rim);
   gltf.scene.traverse((o) => {
-    if (!(o instanceof Mesh)) return;
+    if (!(o instanceof Mesh) || lofi) return; // the low-fi file carries its own normals and maps
     o.geometry.computeVertexNormals();
     // The export's winding is inward-facing for computed normals, so flip them.
     const n = o.geometry.getAttribute('normal').array as Float32Array;
@@ -179,21 +184,32 @@ async function showHyper3d(): Promise<void> {
   instances = 1;
 }
 
+const PANE_TAG = [
+  'Procedural game asset (live)',
+  'Hyper3D mesh (static, 35k triangles)',
+  'Low-fi from Hyper3D (static, baked)',
+];
 function build(): void {
   hyper3dToken++;
+  const tag = document.getElementById('paneTag');
+  if (tag)
+    tag.textContent =
+      PANE_TAG[state.rev === HYPER3D_REV ? 1 : state.rev === LOFI_REV ? 2 : 0] ?? PANE_TAG[0]!;
   if (external) {
     scene.remove(external);
     external.traverse((o) => {
       if (o instanceof Mesh) {
         o.geometry.dispose();
-        (o.material as MeshStandardMaterial).dispose();
+        const m = o.material as MeshStandardMaterial;
+        for (const t of [m.map, m.normalMap, m.aoMap]) t?.dispose();
+        m.dispose();
       }
     });
     external = null;
   }
-  if (state.rev === HYPER3D_REV) {
+  if (isExternal(state.rev)) {
     if (mesh) mesh.visible = false;
-    void showHyper3d();
+    void showExternal(state.rev);
     return;
   }
   if (mesh) mesh.visible = true;
@@ -349,7 +365,7 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  Array.from({ length: HYPER3D_REV + 1 }, (_, i) => ({
+  Array.from({ length: LOFI_REV + 1 }, (_, i) => ({
     text:
       i === 0
         ? 'v0 first cut'
@@ -359,7 +375,9 @@ choice(
             ? 'v10 baked from Hyper3D'
             : i === HYPER3D_REV
               ? 'Hyper3D (AI mesh, untextured)'
-              : `v${i}`,
+              : i === LOFI_REV
+                ? 'Low-fi from Hyper3D (800 tris, baked)'
+                : `v${i}`,
     value: i,
   })),
   () => state.rev,
@@ -477,7 +495,7 @@ function frame(): void {
   const t = state.frozen ?? (state.paused ? state.pausedT : now - state.start);
   if (!state.paused) state.pausedT = t;
   // Clips start at time 0 on each build, so the shader clock is the time since the build.
-  if (material && state.rev !== HYPER3D_REV) material.uniforms['uTime']!.value = t;
+  if (material && !isExternal(state.rev)) material.uniforms['uTime']!.value = t;
   controls.update();
   const t0 = performance.now();
   renderer.render(scene, camera);
