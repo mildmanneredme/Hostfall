@@ -20,7 +20,12 @@ import { createUnitMaterial } from '../render/materials/unitMaterial';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildWarden, type Stance, type TeamStyle } from '../render/units/procedural/warden';
 import { WARDEN_REVISIONS } from '../render/units/procedural/wardenRev';
-import { clipTable, createVatTexture, type UnitAsset } from '../render/units/vat';
+import {
+  clipTable,
+  createDetailTexture,
+  createVatTexture,
+  type UnitAsset,
+} from '../render/units/vat';
 
 /**
  * Unit lab: the procedural Halden Warden next to its reference sheet. Developer tool, a
@@ -48,6 +53,7 @@ const state = {
   team: (params.get('team') === 'readable' ? 'readable' : 'sheet') as TeamStyle,
   crowd: Math.max(1, Number(params.get('crowd') ?? 1) || 1),
   neutral: params.get('neutral') === '1',
+  detail: params.get('dmap') !== '0',
   frozen: params.has('t') ? Number(params.get('t')) : null,
   start: 0,
 };
@@ -79,6 +85,7 @@ heightTexture.needsUpdate = true;
 const FLOATS = 12;
 let mesh: Mesh | null = null;
 let material: ReturnType<typeof createUnitMaterial> | null = null;
+let detailTexture: ReturnType<typeof createDetailTexture> | null = null;
 let triangles = 0;
 let instances = 0;
 
@@ -91,6 +98,12 @@ function build(): void {
   }
   const asset: UnitAsset = buildWarden(state.lod, state.stance, state.team, state.rev);
   const vat = createVatTexture(asset);
+  // Detail atlas (revision 9, L0): freed with the mesh.
+  detailTexture?.dispose();
+  detailTexture =
+    state.detail && state.lod === 0 && asset.uvs && asset.detail
+      ? createDetailTexture(asset.detail)
+      : null;
   material = createUnitMaterial({
     look,
     heightTexture,
@@ -99,6 +112,7 @@ function build(): void {
     vat,
     clips: clipTable(asset),
     frameStep: state.lod === 1 ? 2 : 1,
+    ...(detailTexture ? { detail: detailTexture } : {}),
   });
   const n = state.crowd;
   const data = new Float32Array(n * FLOATS);
@@ -128,6 +142,8 @@ function build(): void {
   geometry.setAttribute('normal', new BufferAttribute(asset.normals, 3));
   geometry.setAttribute('aColour', new BufferAttribute(asset.colours, 3));
   geometry.setAttribute('aSurf', new BufferAttribute(asset.surf, 2));
+  if (detailTexture && asset.uvs)
+    geometry.setAttribute('aDetail', new BufferAttribute(asset.uvs, 3));
   geometry.setAttribute('aPos', new InterleavedBufferAttribute(buffer, 4, 0));
   geometry.setAttribute('aMeta', new InterleavedBufferAttribute(buffer, 4, 4));
   geometry.setAttribute('aAnim', new InterleavedBufferAttribute(buffer, 4, 8));
@@ -152,8 +168,8 @@ function placeCamera(): void {
   const cx = MAP / 2;
   const cz = MAP / 2;
   const span = state.crowd === 1 ? 1 : Math.sqrt(state.crowd) * 1.6;
-  const dist = state.crowd === 1 ? 7.6 : 9.2 + span * 1.3;
-  const target = state.crowd === 1 ? 0.95 : 0.4;
+  const dist = Number(params.get('dist')) || (state.crowd === 1 ? 7.6 : 9.2 + span * 1.3);
+  const target = params.has('ty') ? Number(params.get('ty')) : state.crowd === 1 ? 0.95 : 0.4;
   let az = 0;
   let el = 0.04;
   if (state.view === 'side') az = Math.PI / 2;
@@ -225,7 +241,7 @@ function choice<T extends string | number>(
 choice(
   'Version',
   Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => ({
-    text: i === 0 ? 'v0 first cut' : `v${i}`,
+    text: i === 0 ? 'v0 first cut' : i === 9 ? 'v9 game mesh + baked detail' : `v${i}`,
     value: i,
   })),
   () => state.rev,
@@ -279,6 +295,18 @@ choice(
   () => state.team,
   (v) => {
     state.team = v;
+    build();
+  },
+);
+choice(
+  'Detail map',
+  [
+    { text: 'On', value: 1 },
+    { text: 'Off', value: 0 },
+  ],
+  () => (state.detail ? 1 : 0),
+  (v) => {
+    state.detail = v === 1;
     build();
   },
 );

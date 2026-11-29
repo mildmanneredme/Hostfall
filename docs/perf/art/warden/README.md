@@ -83,4 +83,8 @@ Lofted shaping passes (the product owner called passes 1 to 4 blocky, so the met
 | v7 | torso: quilted channels, yoke, suspenders, belt, pouch | 0.77 | 0.77 | 0.80 | 4,077 / 6,140 |
 | v8 | head and shield: helmet, brim, cheek guards, comb, brackets, rays | 0.76 | 0.75 | 0.79 | at the 4,096 vertex cap |
 
+| v9 | game mesh: same loft recipe rebuilt at 780 triangles (752 vertices) with detail UVs; quilting, weave, leather grain and steel wear come from the detail atlas | 0.77 | 0.77 | 0.80 | 752 / 780 |
+
+v9 is the budget path (800-triangle L0, 4,096 vertex limit untouched). The detail atlas is four 256 x 256 RGBA8 layers (about 1.4 MB with mipmaps), generated at load in about 30 ms on a desktop (CI bound 600 ms), sampled once in the L0 fragment shader, never at L1, the shadow proxy, the impostor or the depth pass. Cost on a real phone is unmeasured: no GPU or device here. Detail is procedural per material class, not ray-projected from the v8 mesh (docs/decisions.md 2026-11-29).
+
 The VAT width limit of 4,096 vertices is the binding constraint on the lofted model, not triangles. Silhouette overlap does not improve from v5 on and v8 is slightly lower; the passes change how the surface reads, not the outline. Revisions 2 to 4 exceed the 800-triangle L0 budget (v4 about 1,210). The game uses revision 1; the lab exposes all. Raising the budget, and the team colour choice, are product-owner decisions. None of this is real-device or frame-time data.

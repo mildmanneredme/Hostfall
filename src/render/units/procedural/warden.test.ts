@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createDetailAtlas, DETAIL_LAYERS } from '../detail';
 import { teamCoverage } from '../teamCoverage.testutil';
 import { CLIP_COUNT, type UnitAsset } from '../vat';
 import { PoseBuffer, Skeleton, bakeSkeleton } from './skeleton';
@@ -200,5 +201,49 @@ describe('Halden Warden', () => {
     bakeWarden(1, 'carry');
     // Desktop measures about 20 to 40 ms; the bound leaves room for a slow CI machine.
     expect(performance.now() - t0).toBeLessThan(500);
+  });
+});
+
+describe('Warden game mesh with baked detail (revision 9)', () => {
+  const tris = (a: UnitAsset): number => a.indices.length / 3;
+
+  it('keeps the L0 triangle budget and carries detail UVs only at L0', () => {
+    const l0 = buildWarden(0, 'carry', 'sheet', 9);
+    expect(tris(l0)).toBeLessThanOrEqual(800);
+    expect(l0.uvs).toBeDefined();
+    expect(l0.detail).toBeDefined();
+    expect(l0.uvs!.length).toBe(l0.vertexCount * 3);
+    // Every layer a vertex names exists in the atlas.
+    for (let i = 2; i < l0.uvs!.length; i += 3) {
+      expect(l0.uvs![i]!).toBeLessThan(DETAIL_LAYERS);
+      expect(Number.isFinite(l0.uvs![i - 2]!) && Number.isFinite(l0.uvs![i - 1]!)).toBe(true);
+    }
+    const l1 = buildWarden(1, 'carry', 'sheet', 9);
+    expect(l1.uvs).toBeUndefined();
+    expect(l1.detail).toBeUndefined();
+  });
+
+  it('covers most of the surface with detail and still meets the team colour rule', () => {
+    const l0 = buildWarden(0, 'carry', 'sheet', 9);
+    let mapped = 0;
+    for (let i = 2; i < l0.uvs!.length; i += 3) if (l0.uvs![i]! >= 0) mapped++;
+    expect(mapped / l0.vertexCount).toBeGreaterThan(0.5);
+    const readable = buildWarden(0, 'carry', 'readable', 9);
+    for (let h = 0; h < 8; h++) {
+      const r = teamCoverage(readable, (h * Math.PI) / 4);
+      expect(r.mask / r.area).toBeGreaterThanOrEqual(0.3);
+    }
+  });
+
+  it('builds a deterministic atlas quickly', () => {
+    const t0 = performance.now();
+    const a = createDetailAtlas();
+    const ms = performance.now() - t0;
+    const b = createDetailAtlas();
+    expect(Buffer.from(a.data).equals(Buffer.from(b.data))).toBe(true);
+    expect(a.layers).toBe(DETAIL_LAYERS);
+    expect(a.data.length).toBe(a.size * a.size * 4 * a.layers);
+    // About 30 ms on a desktop; the bound leaves room for a slow CI machine.
+    expect(ms).toBeLessThan(600);
   });
 });

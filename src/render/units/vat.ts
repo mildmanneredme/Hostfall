@@ -1,4 +1,15 @@
-import { DataTexture, DataUtils, HalfFloatType, NearestFilter, RGBAFormat } from 'three';
+import {
+  DataArrayTexture,
+  DataTexture,
+  DataUtils,
+  HalfFloatType,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  NearestFilter,
+  RepeatWrapping,
+  RGBAFormat,
+  UnsignedByteType,
+} from 'three';
 
 /** One animation clip inside a unit's vertex animation texture. */
 export interface ClipInfo {
@@ -36,6 +47,22 @@ export interface UnitAsset {
   readonly frameNormals: Float32Array;
   readonly frameCount: number;
   readonly clips: readonly ClipInfo[];
+  /**
+   * Optional detail mapping, three floats per vertex: u and v in tile units (the atlas repeats)
+   * and the atlas layer, or a negative layer for no detail. Only L0 meshes carry it.
+   */
+  readonly uvs?: Float32Array;
+  readonly detail?: DetailAtlas;
+}
+
+/**
+ * A stack of square RGBA8 detail tiles, layer after layer: normal xy (0.5 is flat), ambient
+ * occlusion, and an albedo multiplier (0.5 leaves the colour unchanged). Shared by a unit's parts.
+ */
+export interface DetailAtlas {
+  readonly size: number;
+  readonly layers: number;
+  readonly data: Uint8Array;
 }
 
 /** Material classes carried per vertex; the unit shaders turn them into roughness, metalness and glow. */
@@ -97,4 +124,18 @@ export function clipTable(asset: UnitAsset): Float32Array {
     table[id * 4 + 3] = clip.loop ? 1 : 0;
   }
   return table;
+}
+
+/** Uploads a detail atlas as a repeating, mipmapped 2D array texture (no shimmer at distance). */
+export function createDetailTexture(atlas: DetailAtlas): DataArrayTexture {
+  const texture = new DataArrayTexture(atlas.data, atlas.size, atlas.size, atlas.layers);
+  texture.format = RGBAFormat;
+  texture.type = UnsignedByteType;
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
 }

@@ -1,5 +1,6 @@
 import {
   BufferAttribute,
+  type DataArrayTexture,
   type DataTexture,
   Group,
   InstancedBufferGeometry,
@@ -46,7 +47,7 @@ import {
   UNIT_TYPE_COUNT,
   UNIT_TYPES,
 } from './unitTypes';
-import { clipTable, createVatTexture, type UnitAsset } from './vat';
+import { clipTable, createDetailTexture, createVatTexture, type UnitAsset } from './vat';
 import { STANDARD_FLOATS, createBlobShadows, createStandards } from './grounding';
 
 /** Camera layer of the shadow casters: the sun's camera sees only this layer. */
@@ -107,7 +108,7 @@ interface TypeBatch {
   readonly casters: Mesh<InstancedBufferGeometry, ShaderMaterial>[];
   /** Replaced when the type's art is swapped (`setUnitAssets`). */
   owned: {
-    textures: DataTexture[];
+    textures: (DataTexture | DataArrayTexture)[];
     geometries: InstancedBufferGeometry[];
     materials: ShaderMaterial[];
     bakes: ImpostorBake[];
@@ -180,7 +181,7 @@ function createInstancedGeometry(
   normals: Float32Array | undefined,
   indices: Uint16Array,
   buffer: InstancedInterleavedBuffer,
-  surface?: { colours: Float32Array; surf: Float32Array },
+  surface?: { colours: Float32Array; surf: Float32Array; uvs?: Float32Array },
 ): InstancedBufferGeometry {
   const geometry = new InstancedBufferGeometry();
   geometry.setIndex(new BufferAttribute(indices, 1));
@@ -189,6 +190,7 @@ function createInstancedGeometry(
   if (surface) {
     geometry.setAttribute('aColour', new BufferAttribute(surface.colours, 3));
     geometry.setAttribute('aSurf', new BufferAttribute(surface.surf, 2));
+    if (surface.uvs) geometry.setAttribute('aDetail', new BufferAttribute(surface.uvs, 3));
   }
   geometry.setAttribute('aPos', new InterleavedBufferAttribute(buffer, 4, 0));
   geometry.setAttribute('aMeta', new InterleavedBufferAttribute(buffer, 4, 4));
@@ -256,11 +258,16 @@ export function createUnitRenderer(options: UnitRendererOptions): UnitRenderer {
         asset,
       );
       owned.geometries.push(geometry);
+      // Only L0 draws with detail; its atlas is uploaded here and freed with the type.
+      const detailTexture =
+        detail === 0 && asset.uvs && asset.detail ? createDetailTexture(asset.detail) : undefined;
+      if (detailTexture) owned.textures.push(detailTexture);
       const material = createUnitMaterial({
         ...common,
         vat,
         clips: clipTable(asset),
         frameStep: detail === 0 ? 1 : 2,
+        ...(detailTexture ? { detail: detailTexture } : {}),
       });
       owned.materials.push(material);
       const mesh = new Mesh(geometry, material);

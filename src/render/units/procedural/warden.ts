@@ -2,6 +2,8 @@ import { MATERIAL_METAL, type Placement, type Rgb, Rig, type Style } from '../ki
 import type { UnitAssetSet } from '../unitRenderer';
 import type { UnitAsset } from '../vat';
 import { buildRigRev, WARDEN_GAME_REVISION } from './wardenRev';
+import { createDetailAtlas } from '../detail';
+import { buildRigLow } from './wardenLow';
 import { buildRigOrganic } from './wardenOrganic';
 import { bakeSkeleton, type Motion, type PoseBuffer, Skeleton } from './skeleton';
 
@@ -167,6 +169,7 @@ function buildRigL1(team: TeamStyle): Rig<WardenBone> {
 
 function buildRig(lod: Lod, team: TeamStyle, rev: number): Rig<WardenBone> {
   if (lod === 1) return buildRigL1(team);
+  if (rev >= 9) return buildRigLow(team);
   if (rev >= 5) return buildRigOrganic(team, rev);
   if (rev >= 1) return buildRigRev(team, rev);
   const OX = team === 'readable' ? TEAM : OXBLOOD;
@@ -525,9 +528,17 @@ export function bakeWarden(
   team: TeamStyle = 'sheet',
   rev: number = WARDEN_GAME_REVISION,
 ): UnitAsset {
-  return bakeSkeleton(buildRig(lod, team, rev), WARDEN_SKELETON, wardenMotion(stance, rev), {
+  const baked = bakeSkeleton(buildRig(lod, team, rev), WARDEN_SKELETON, wardenMotion(stance, rev), {
     groundBones: GROUND_BONES,
   });
+  // The low revision maps its quilting, weave, grain and wear from the shared detail atlas (L0 only).
+  return rev >= 9 && lod === 0 && baked.uvs ? { ...baked, detail: detailAtlas() } : baked;
+}
+
+let atlas: ReturnType<typeof createDetailAtlas> | undefined;
+function detailAtlas(): ReturnType<typeof createDetailAtlas> {
+  atlas ??= createDetailAtlas();
+  return atlas;
 }
 
 /**

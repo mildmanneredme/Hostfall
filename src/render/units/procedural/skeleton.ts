@@ -167,6 +167,7 @@ export function bakeSkeleton(
     frameNormals,
     frameCount,
     clips,
+    ...(rig.uvs.some((v, i) => i % 3 === 2 && v >= 0) ? { uvs: Float32Array.from(rig.uvs) } : {}),
   };
 }
 

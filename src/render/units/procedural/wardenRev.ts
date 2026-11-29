@@ -20,7 +20,7 @@ import type { TeamStyle, WardenBone } from './warden';
  * 800-triangle L0 budget. Later revisions are over it and wait on the product owner's decision.
  */
 export const WARDEN_GAME_REVISION = 1;
-export const WARDEN_REVISIONS = 8; // passes released so far
+export const WARDEN_REVISIONS = 9; // passes released so far
 
 type P = Placement<WardenBone>;
 const at = (

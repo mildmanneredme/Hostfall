@@ -74,6 +74,8 @@ export class Rig<R extends string = Role> {
   readonly surf: number[] = [];
   readonly indices: number[] = [];
   readonly roles: R[] = [];
+  /** Detail mapping, three per vertex: u, v (tile units) and atlas layer (negative: none). */
+  readonly uvs: number[] = [];
   /** Colour multiplier for the next vertices pushed (set by `lathe` for grooves, else 1). */
   private shade = 1;
 
@@ -82,7 +84,7 @@ export class Rig<R extends string = Role> {
   }
 
   /** Adds one vertex (part space already transformed by `place`). */
-  private push(p: Vec3, n: Vec3, place: Placement<R>, style: Style, t: number): number {
+  private push(p: Vec3, n: Vec3, place: Placement<R>, style: Style, t: number, uv?: Vec3): number {
     const [px, py, pz] = rotate(p, place);
     const [nx, ny, nz] = rotate(n, place);
     const len = Math.hypot(nx, ny, nz) || 1;
@@ -102,6 +104,8 @@ export class Rig<R extends string = Role> {
     const mask = m === 'up' ? clamp01(ny01 * 1.7 - 0.05) : m;
     this.surf.push(mask, style.material ?? MATERIAL_CLOTH);
     this.roles.push(place.role);
+    if (uv) this.uvs.push(uv[0], uv[1], uv[2]);
+    else this.uvs.push(0, 0, -1);
     return k;
   }
 
@@ -222,6 +226,11 @@ export class Rig<R extends string = Role> {
       capTop?: boolean;
       /** Heights (bottom, top) the colour gradient runs over, so lofts that meet match. */
       gradY?: readonly [number, number];
+      /**
+       * Detail mapping: the atlas layer and how many tiles run round the part (an integer, so the
+       * seam closes) and per metre along it. Adds a seam vertex per ring.
+       */
+      detail?: { layer: number; repeatU: number; repeatV: number };
     } = {},
   ): void {
     const n = sections.length;
@@ -250,6 +259,15 @@ export class Rig<R extends string = Role> {
     }
     const yMin = options.gradY?.[0] ?? sections[0]!.y;
     const yMax = options.gradY?.[1] ?? sections[n - 1]!.y;
+    const vAt: number[] = [0];
+    for (let r = 1; r < n; r++) {
+      const a = sections[r - 1]!;
+      const b = sections[r]!;
+      vAt.push(
+        vAt[r - 1]! +
+          Math.hypot(b.y - a.y, 0.5 * (b.rx - a.rx + (b.rz - a.rz)), (b.cz ?? 0) - (a.cz ?? 0)),
+      );
+    }
     const base: number[] = [];
     for (let r = 0; r < n; r++) {
       const s = sections[r]!;
@@ -268,7 +286,10 @@ export class Rig<R extends string = Role> {
       };
       base.push(this.positions.length / 3);
       const rid = s.rid ?? 1;
-      for (let i = 0; i < segments; i++) {
+      const ringCount = options.detail ? segments + 1 : segments;
+      const v = options.detail ? vAt[r]! * options.detail.repeatV : 0;
+      for (let k = 0; k < ringCount; k++) {
+        const i = k % segments;
         const p = pts[r]![i]!;
         const pn = pts[r]![(i + 1) % segments]!;
         const pp = pts[r]![(i + segments - 1) % segments]!;
@@ -284,13 +305,17 @@ export class Rig<R extends string = Role> {
         ];
         const a = (i / segments) * Math.PI * 2;
         this.shade = grooves === 0 ? 1 : 1 - (grooves * rid * (1 - Math.cos(ridgeCount * a))) / 2;
-        this.push(p, nrm, place, ringStyle, t);
+        const uv: Vec3 | undefined = options.detail
+          ? [(k / segments) * options.detail.repeatU, v, options.detail.layer]
+          : undefined;
+        this.push(p, nrm, place, ringStyle, t, uv);
       }
     }
     this.shade = 1;
     for (let r = 0; r + 1 < n; r++) {
       for (let i = 0; i < segments; i++) {
-        const j = (i + 1) % segments;
+        // With a seam vertex per ring the last quad reads it instead of wrapping to the first.
+        const j = options.detail ? i + 1 : (i + 1) % segments;
         const l0 = base[r]! + i;
         const l1 = base[r]! + j;
         const h0 = base[r + 1]! + i;
