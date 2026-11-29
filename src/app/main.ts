@@ -40,9 +40,12 @@ import {
   squadAbilities,
   simStats,
   localSeat as localSeatSignal,
+  abilityActions,
   productionActions,
   twoSeats,
+  type AbilityName,
 } from '../ui';
+import type { ProductionCatalog } from '../sim/protocol';
 import { createHudFeed } from './hudFeed';
 import { createProductionFeed } from './production';
 import { createSimBridge } from './simBridge';
@@ -205,7 +208,10 @@ const jumpToSeat = (): void => {
   const at = seatStarts[localSeat];
   if (at) cameraControl.handle({ type: 'cameraJump', point: { x: at.x, y: at.z } });
 };
+let unitCatalog: ProductionCatalog | undefined;
+const ABILITY_NAMES: readonly (AbilityName | null)[] = [null, 'brace', 'volley', 'deploy'];
 void bridge.ready.then((info) => {
+  unitCatalog = info.production;
   if (info.structures) stage.structures.setKinds(info.structures);
   production.setCatalog(
     info.production,
@@ -324,6 +330,10 @@ const hudFeed = createHudFeed({
   mapWidthM: mapSizeM,
   mapDepthM: mapSizeM,
   localPlayer: LOCAL_PLAYER,
+  abilities: (id) => {
+    const kinds = unitCatalog?.units[squadTable.unitType[id] as number]?.abilities;
+    return [ABILITY_NAMES[kinds?.[0] ?? 0] ?? null, ABILITY_NAMES[kinds?.[1] ?? 0] ?? null];
+  },
   view: () => ({
     x: stage.camera.centreX,
     z: stage.camera.centreZ,
@@ -406,6 +416,7 @@ productionActions.rally = (structure) => {
   rallyFor = structure;
 };
 productionActions.seat = (player) => input.bus.emit({ type: 'seat', player });
+abilityActions.use = (slot) => input.bus.emit({ type: 'ability', id: slot });
 hudActions.zoom = (direction) => cameraControl.stepZoom(direction);
 hudActions.setSetting = (name, on) => {
   settings[name] = on;

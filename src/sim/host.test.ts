@@ -171,6 +171,11 @@ describe('sandbox scenario', () => {
     const { units, structures } = ready.production;
     expect(structures.some((st) => st.name === 'Muster' && st.trains.length > 0)).toBe(true);
     expect(units.every((u) => u.name !== '' && u.cost >= 0)).toBe(true);
+    // Each unit names its two ability slots (0 none, 1 brace, 2 volley, 3 deploy) for the ability bar.
+    expect(
+      units.every((u) => u.abilities.length === 2 && u.abilities.every((k) => k >= 0 && k <= 3)),
+    ).toBe(true);
+    expect(units.some((u) => u.abilities.some((k) => k !== 0))).toBe(true);
     // Queue one squad at seat 0's first structure that trains something.
     for (let i = 0; i < 3; i++) h.advance(100);
     const first = h.snapshots().at(-1);
