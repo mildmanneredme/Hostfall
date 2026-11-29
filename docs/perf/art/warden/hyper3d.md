@@ -62,3 +62,42 @@ Known weaknesses, all visible in the lab:
 
 Bounding boxes (metres, game rest pose, x y z min then max) used by `align-hi.mjs` for `FIT`:
 `{"torso":[[-0.272,0.635,-0.197],[0.272,1.61,0.157]],"head":[[-0.118,1.57,-0.19],[0.118,1.833,0.09]],"shield":[[-0.29,0.64,0.115],[0.29,1.59,0.313]]}`
+
+
+## Low-fi Warden straight from the Hyper3D mesh (lab version 12)
+
+The product owner dropped the procedural mesh as a base ("its not good enough"), so this version starts
+from the Hyper3D export itself. It is the lab's default (`/unit-lab/?v=12`). Lab only, static, no rig.
+
+`tools/warden-bake/lofi.mjs` does everything in one run (about 40 s):
+
+1. Weld the 140,000-triangle export (UVs and skin dropped) and give it smooth normals.
+2. Project colour onto its vertices from the approved sheet (front, back, right panels; hidden surfaces
+   skipped; left mirrored from the right), as in the v10 bake.
+3. Decimate with meshoptimizer (`Regularize`, `Prune`) to 788 triangles, then drop 5 sliver triangles
+   (longest edge squared over twice the area above 8) that read as spikes. Result: **783 triangles,
+   389 vertices (854 after UV seams)**, the export's own A-pose and proportions.
+4. xatlas unwraps it into one atlas, 1061 x 1023 (360 texels per metre).
+5. For every texel, cast a ray along the low normal from a 6 cm cage onto the full mesh. The hit gives the
+   tangent-space normal (glTF convention), ambient occlusion (16 rays within 15 cm) and albedo.
+   Texels where the two normals disagree by more than 70 degrees stay flat (19% of texels, mostly
+   hidden faces).
+6. One GLB with a standard material: albedo (JPEG, 286 KB), normal (PNG, 1.3 MB), occlusion (PNG, 167 KB).
+   File size 1.8 MB in `src/devtools/assets/warden-lofi.glb`.
+
+Check: rivets, seams, buckles and the shield's sun emblem match the 140k mesh under the same light
+(flat-shaded full mesh next to the low-fi one, same normal direction). The silhouette is the original
+design's, not the game rig's.
+
+Known weaknesses, all visible in the lab:
+- Hands and finger tips collapse into thin wedges; one wedge is still visible on the left hand.
+- The coat hem and shield edge are ragged where thin cloth was decimated.
+- Colour carries the sheet's own shading, and is smeared on limbs and where views blend.
+- Static A-pose mesh. Using it in the game needs a rig that drives the four clips (idle, walk, attack,
+  die) and the game's vertex-animation texture, which this version does not have.
+- 1.8 MB of textures for one unit; a game version needs compressed textures and one atlas shared across
+  LODs.
+- Rendered with a standard glTF material, not the instanced unit shader. No frame-time or device data:
+  emulated screenshots only.
+
+![Hyper3D mesh (top) and the low-fi version (bottom): front, side, rear, raised](lofi-compare-grid.png)
