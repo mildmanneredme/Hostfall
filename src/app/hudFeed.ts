@@ -25,7 +25,7 @@ const OTHER = '#d9b84a';
  * and the minimap. Runs once per snapshot (10 Hz), so a few small arrays for the panel are fine;
  * nothing here is per soldier.
  */
-export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void } {
+export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void; onFrame(): void } {
   // Squad health is not in the snapshot yet, so strength (live over the largest seen) stands in.
   const peak = new Uint16Array(MAX_SQUADS);
   let wired: HTMLCanvasElement | null = null;
@@ -56,6 +56,8 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void } {
 
   const updateInfo = (): void => {
     const t = deps.table;
+    // A squad id is reused after a squad is destroyed: forget the peak of absent ids.
+    for (let id = 0; id < MAX_SQUADS; id++) if (peak[id] !== 0 && !t.has(id)) peak[id] = 0;
     for (let i = 0; i < t.present; i++) {
       const id = t.active[i] as number;
       if ((t.count[id] as number) > (peak[id] as number)) peak[id] = t.count[id] as number;
@@ -113,10 +115,28 @@ export function createHudFeed(deps: HudFeedDeps): { onSnapshot(): void } {
     c.strokeRect((v.x - v.w / 2) * sx, (v.z - v.d / 2) * sz, v.w * sx, v.d * sz);
   };
 
+  // While the sim is paused no snapshots arrive, so selection and camera changes are picked up
+  // here, once per frame, from the cached squad table.
+  let seenSelection = -1;
+  let seenView = '';
   return {
     onSnapshot(): void {
+      seenSelection = deps.selection.version;
       updateInfo();
       drawMinimap();
+    },
+    onFrame(): void {
+      const v = deps.view();
+      const view = `${Math.round(v.x)},${Math.round(v.z)},${Math.round(v.w)}`;
+      const selectionChanged = deps.selection.version !== seenSelection;
+      if (selectionChanged) {
+        seenSelection = deps.selection.version;
+        updateInfo();
+      }
+      if (selectionChanged || view !== seenView) {
+        seenView = view;
+        drawMinimap();
+      }
     },
   };
 }

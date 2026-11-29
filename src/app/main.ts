@@ -487,6 +487,7 @@ if (params.has('debug')) {
 
 function frame(now: number): void {
   cameraControl.update(now);
+  hudFeed.onFrame();
   if (selection.version !== ringsVersion) syncRings();
   if (hudSelection.value !== selection.size) hudSelection.value = selection.size;
   if (selection.version !== ordersSelectionVersion || orderTracker.version !== ordersTrackerVersion)

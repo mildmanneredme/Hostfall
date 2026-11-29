@@ -116,3 +116,30 @@ test.describe('touch', () => {
       .toBe('lasso');
   });
 });
+
+test('clicking the minimap moves the camera there', async ({ page }) => {
+  await open(page);
+  const mm = page.locator('[data-testid=minimap-canvas]');
+  await expect(mm).toBeVisible();
+  const before = await page.evaluate(() => ({
+    x: window.hostfall!.camera.centreX,
+    z: window.hostfall!.camera.centreZ,
+  }));
+  const box = await mm.boundingBox();
+  if (!box) throw new Error('no minimap');
+  // The far corner of the map, whatever the camera started on.
+  await page.mouse.click(box.x + box.width * 0.9, box.y + box.height * 0.9);
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          ([bx, bz]) => {
+            const c = window.hostfall!.camera;
+            return Math.hypot(c.centreX - (bx as number), c.centreZ - (bz as number));
+          },
+          [before.x, before.z],
+        ),
+      { timeout: 30_000 },
+    )
+    .toBeGreaterThan(20);
+});
