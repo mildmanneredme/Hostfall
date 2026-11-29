@@ -45,6 +45,19 @@ for (const viewport of [
       const overlap =
         a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
       expect(overlap).toBe(false);
+      // Clear of the touch HUD's buttons.
+      for (const id of ['hud-modes', 'hud-orders', 'hud-settings']) {
+        const box = await page.getByTestId(id).boundingBox();
+        if (!box) continue;
+        for (const r of [a, b]) {
+          const hit =
+            r.x < box.x + box.width &&
+            box.x < r.x + r.width &&
+            r.y < box.y + box.height &&
+            box.y < r.y + r.height;
+          expect(hit, `HUD panel overlaps ${id}`).toBe(false);
+        }
+      }
       // No controls inside either panel.
       const controls = await page.evaluate(
         () =>

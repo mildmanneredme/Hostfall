@@ -6,9 +6,11 @@
 .hf-squad-panel {
   position: fixed;
   left: max(var(--hf-gap), env(safe-area-inset-left));
-  bottom: max(var(--hf-gap), env(safe-area-inset-bottom));
+  /* Above the touch HUD's mode buttons (two 44 px rows on a narrow phone, plus gaps). */
+  bottom: calc(env(safe-area-inset-bottom) + 2 * var(--hf-touch) + 3 * var(--hf-gap));
   display: grid;
   gap: 6px;
+  box-sizing: border-box;
   width: min(220px, calc(50vw - 16px));
   padding: 10px 12px;
   pointer-events: none;
@@ -64,7 +66,8 @@
 /* Minimap: top right, a square slot for the canvas. */
 .hf-minimap {
   position: fixed;
-  top: max(var(--hf-gap), env(safe-area-inset-top));
+  /* Below the touch HUD's settings button. */
+  top: calc(env(safe-area-inset-top) + var(--hf-touch) + 2 * var(--hf-gap));
   right: max(var(--hf-gap), env(safe-area-inset-right));
   width: 120px;
   height: 120px;
