@@ -12,6 +12,8 @@ const args = JSON.parse(process.env.MATCH_ARGS ?? '{}') as {
   expect?: number;
   /** Run this many matches with squad ids shifted 0..n-1 and tally the winning seats. */
   shifts?: number;
+  /** Squad-id shift of the single match. */
+  shift?: number;
 };
 
 it('fairness', () => {
@@ -39,7 +41,7 @@ it('match', () => {
   const seed = args.seed ?? 1;
   const maxTicks = args.maxTicks ?? 12_000;
   const started = performance.now();
-  const r = runMatch({ seed, p1, p2, maxTicks });
+  const r = runMatch({ seed, p1, p2, maxTicks, idShift: args.shift ?? 0 });
   const ms = performance.now() - started;
   const out = process.stdout;
   const result =

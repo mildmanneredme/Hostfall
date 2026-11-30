@@ -503,3 +503,22 @@ Date: 2026-11-29. Status: interim, for the product owner.
 - Settings are in local storage (`hostfall.accessibility`); failure to read or write is silent.
 - Not built: the key-remap editor deferred from M9-T2.
 - Gate: `docs/perf/M9.md` records that the real-device full-match run was not performed.
+
+## AI stalemates and a stronger "hard" (builder, under the standing delegation)
+
+- Measured with `npm run match -- --shifts 6 --max-ticks 30000` (normal vs normal, hard vs
+  normal both ways, hard vs hard): 8 of 24 matches reached the 50-minute limit with no result, and
+  hard beat normal only about as often as it lost.
+- Two causes, both in the skirmish AI. A squad that fell back at the retreat threshold was never
+  ordered again, even after it was built back up to full strength at the rally point (the sim
+  restores squads there), so armies shrank by attrition. And a squad built after the first wave
+  attacked alone the moment it appeared and was beaten in detail.
+- Fixes: a retreated squad that is back at 70 percent of its size at the rally point rejoins;
+  after the first wave, fresh squads wait at the rally point until `reinforce` of them are there
+  (easy 0, i.e. unchanged, normal 3, hard 4) and go together, or until the oldest has waited 60 s
+  so that a small army never waits forever. No hidden bonuses on any level.
+- Result with the same runs: 2 of 24 hit the limit; hard won 7 of the 10 decided matches against
+  normal. Seat 1 still wins most same-level matches (4 of 6 normal, 5 of 6 hard): a seat bias that
+  is a separate issue (map or tick order), not changed here.
+- Tried and dropped: a fourth Depot for hard changed nothing (the map offers three reachable
+  Wellsprings), so hard stays at three.
