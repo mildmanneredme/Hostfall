@@ -41,6 +41,64 @@ describe('skirmish AI orders', () => {
   });
 });
 
+describe('skirmish AI reinforcements', () => {
+  const at = (owner: number, x: number, count = 10) => ({
+    owner,
+    unitType: 0,
+    count,
+    hp: 10,
+    x: 256 * x,
+    z: 256 * 100,
+    facing: 0,
+    formation: 0,
+    stance: 0,
+  });
+  const setup = () => {
+    const sim = createSim({ seed: 1, mapX: 256 * 400, mapZ: 256 * 400 });
+    const ai = createSkirmishAi(
+      1,
+      'normal',
+      new Uint16Array(8).fill(10),
+      256 * 300,
+      256 * 100,
+      0,
+      true,
+    );
+    registerSkirmishAi(sim, ai);
+    createSquad(sim.world, at(0, 100));
+    const wave: number[] = [];
+    for (let i = 0; i < 6; i++) wave.push(createSquad(sim.world, at(1, 300 + i)));
+    for (let i = 0; i < 300; i++) stepSim(sim);
+    for (const id of wave) expect(sim.world.squads.orderLen[id]).toBeGreaterThan(0);
+    return { sim, ai };
+  };
+
+  it('a lone fresh squad waits at the rally point, then goes once no company is coming', () => {
+    const { sim } = setup();
+    const lone = createSquad(sim.world, at(1, 300));
+    for (let i = 0; i < 200; i++) stepSim(sim);
+    expect(sim.world.squads.orderLen[lone]).toBe(0);
+    for (let i = 0; i < 700; i++) stepSim(sim);
+    expect(sim.world.squads.orderLen[lone]).toBeGreaterThan(0);
+  });
+
+  it('three fresh squads go together without waiting out the hold', () => {
+    const { sim } = setup();
+    const group = [0, 1, 2].map((i) => createSquad(sim.world, at(1, 300 + i)));
+    for (let i = 0; i < 100; i++) stepSim(sim);
+    for (const id of group) expect(sim.world.squads.orderLen[id]).toBeGreaterThan(0);
+  });
+
+  it('a squad that retreated and was built back up at the rally point rejoins', () => {
+    const { sim, ai } = setup();
+    const back = createSquad(sim.world, at(1, 300, 10));
+    ai.retreating[back] = 1;
+    for (let i = 0; i < 1000; i++) stepSim(sim);
+    expect(ai.retreating[back]).toBe(0);
+    expect(sim.world.squads.orderLen[back]).toBeGreaterThan(0);
+  });
+});
+
 describe('skirmish AI bookkeeping', () => {
   it('a recycled squad id does not inherit the retreat of the squad that died on it', () => {
     const sim = createSim({ seed: 1, mapX: 256 * 400, mapZ: 256 * 400 });
