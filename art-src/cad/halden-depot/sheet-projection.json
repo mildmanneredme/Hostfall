@@ -24,14 +24,22 @@
   "baseH": 1024,
   "swatchScale": 0.045,
   "visEps": 0.03,
-  "mirrorFar": false,
+  "mirrorFar": true,
   "swatches": {
     "stone": [400, 880, 200, 90],
     "roof": [190, 105, 380, 60],
     "timber": [225, 335, 115, 110],
     "gold": [372, 62, 26, 22],
     "iron": [230, 130, 300, 22],
-    "cargo": [1262, 352, 38, 34],
+    "cargo": [1065, 355, 35, 45],
     "hoist": [1155, 330, 25, 60]
+  },
+  "mirrorFarAbove": 3400,
+  "flat": ["cargo", "hoist"],
+  "slopeMaps": {
+    "roof": {
+      "front": [140, 92, 632, 178],
+      "back": [140, 604, 632, 692]
+    }
   }
 }

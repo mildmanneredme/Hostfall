@@ -61,6 +61,8 @@ import cadConvoyR4Url from './assets/cad-convoy-r4.glb?url';
 import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
 import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
 import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
+import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
+import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
 import cadSapperR4BUrl from './assets/cad-sapper-r4-budget.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
@@ -323,6 +325,24 @@ const EXTERNALS: ExternalVersion[] = [
     url: cadConvoyR5BUrl,
     label: 'Wagon pass 5: continuous hoops, raised view fixed (1,224 tris)',
     tag: 'Wagon pass 5: continuous hoops, over the 800-triangle budget (static, 1,224 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 27,
+    url: cadDepotR6BUrl,
+    label: 'Depot pass 6: roof seams, gable truss, no base band (2,776 tris)',
+    tag: 'Depot pass 6 at budget: roof read from the slope drawing, far gable mirrored, small parts in plain colour (static, 2,776 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 28,
+    url: cadConvoyR6BUrl,
+    label: 'Wagon pass 6: cleaner caps, drawbar and ring (1,554 tris)',
+    tag: 'Wagon pass 6: more triangles for caps, hoops and ring, over the 800-triangle budget (static, 1,554 triangles)',
     baked: true,
     sheet: '/assets/unit-lab/halden-convoy.jpg',
     fit: 1.0,

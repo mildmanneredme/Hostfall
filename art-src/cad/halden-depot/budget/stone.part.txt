@@ -57,10 +57,6 @@ part "Depot stonework" {
   sketch band_plan on xy(4700) { outline = rect(w + 500, d + 500) - rect(w - 100, d - 100) }
   band = extrude(band_plan, 260)
 
-  // lower course line
-  sketch base_band_plan on xy(300) { outline = rect(w + 450, d + 450) - rect(w - 100, d - 100) }
-  base_band = extrude(base_band_plan, 500)
-
   // arched gate openings in the front wall (two bays)
   let gate_x = 2250
   let gate_r = 1500

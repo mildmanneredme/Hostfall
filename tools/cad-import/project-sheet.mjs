@@ -49,6 +49,8 @@ const CELL = 128;
 const R = 1024;
 const sideViewer = (side.dir ?? 1) === -1 ? 1 : -1; // which X the side panel was drawn from
 const matBox = new Map();
+const flatSet = new Set(cfg.flat ?? []);
+const slope = cfg.slopeMaps ?? {};
 let seen = null; // per primitive: Uint8Array of chosen panel per triangle: 0 front 1 back 2 side 3 swatch
 if (vis) {
   const views = {
@@ -155,11 +157,11 @@ if (vis) {
       nz /= nl;
       let best = 3,
         bestDot = minDot;
-      if (ny < 0.55 && ny > -0.55) {
+      if (ny < 0.55 && ny > -0.55 && !flatSet.has(prim.getMaterial()?.getName() ?? '')) {
         const names = ['front', 'back', 'side', 'far'];
         for (let i = 0; i < 4; i++) {
           const k = names[i];
-          if (k === 'far' && !cfg.mirrorFar) continue;
+          if (k === 'far' && (!cfg.mirrorFar || cy * 1000 < (cfg.mirrorFarAbove ?? -1e9))) continue;
           const dot = nx * nrm[k][0] + ny * nrm[k][1] + nz * nrm[k][2];
           if (dot <= bestDot) continue;
           // a big triangle can have a thin strap or bow in front of its centre: sample 7 points, most must be visible
@@ -235,6 +237,21 @@ for (const mesh of root.listMeshes()) {
           // so neighbouring triangles join without seams
           const cell = Math.max(0, swNames.indexOf(matName));
           const bb = matBox.get(matName);
+          const sm = slope[matName];
+          if (sm && ny > 0.55 && Math.abs(nz) > 0.05) {
+            // a sloped roof reads from the drawing of its slope, so seams and ridges survive
+            const r = nz > 0 ? sm.front : sm.back;
+            const zr = (bb.max[2] + bb.min[2]) / 2;
+            const ze = nz > 0 ? bb.max[2] : bb.min[2];
+            for (let k = 0; k < 3; k++) {
+              const o = t * 9 + k * 3;
+              const fu = (P[o] - bb.min[0]) / (bb.max[0] - bb.min[0]);
+              const fv = (P[o + 2] - zr) / (ze - zr);
+              UV[(t * 3 + k) * 2] = (r[0] + Math.min(1, Math.max(0, fu)) * (r[2] - r[0])) / SW;
+              UV[(t * 3 + k) * 2 + 1] = (r[1] + Math.min(1, Math.max(0, fv)) * (r[3] - r[1])) / SH;
+            }
+            continue;
+          }
           const useXZ = Math.abs(ny) >= Math.abs(nx) && Math.abs(ny) >= Math.abs(nz);
           const sideX = !useXZ && Math.abs(nx) > Math.abs(nz);
           const ai = useXZ || !sideX ? 0 : 2; // horizontal axis

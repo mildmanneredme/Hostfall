@@ -14,11 +14,12 @@ CELL = 128
 cells = list(cfg['swatches'].items())
 assert len(cells) * CELL <= W, 'too many swatches'
 strip = Image.new('RGB', (W, CELL), (128, 128, 128))
-for i, (_, (x, y, w, h)) in enumerate(cells):
+flat = set(cfg.get('flat', []))
+for i, (name, (x, y, w, h)) in enumerate(cells):
     c = im.crop((x, y, x + w, y + h)).resize((CELL, CELL), Image.LANCZOS)
     mean = Image.new('RGB', (CELL, CELL), tuple(int(v) for v in c.resize((1, 1), Image.BOX).getpixel((0, 0))))
     # keep a third of the detail: swatches stand in for large surfaces, where bright mortar lines would read as white
-    strip.paste(Image.blend(mean, c, 0.4), (i * CELL, 0))
+    strip.paste(Image.blend(mean, c, 0.0 if name in flat else cfg.get('detail', {}).get(name, 0.4)), (i * CELL, 0))
 res = Image.new('RGB', (W, H + CELL))
 res.paste(im, (0, 0))
 res.paste(strip, (0, H))
