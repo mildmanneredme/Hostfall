@@ -5,12 +5,12 @@ part "Sapper pack" {
   made by carpentry
 
   // tool crate on the back with a rolled bedroll above it, and three wooden rules in the right pouch
-  sketch crate_plan on xy(1040) { crate = rect(430, 280, corner: 12, center: [0, 255]) }
-  tool_crate = extrude(crate_plan, 440)
-  sketch bands_plan on xy(1040) { cbands = repeat(rect(40, 300, center: [0, 255]), at: [[-150, 0], [150, 0]]) }
-  crate_bands = extrude(bands_plan, 450)
-  bedroll = tube(along: [[-290, 270, 1560], [290, 270, 1560]], d: 190)
-  sketch rules_plan on xz(240) { rules = repeat(rect(26, 330), at: [[110, 1060], [140, 1070], [170, 1060]]) }
+  sketch crate_plan on xy(650) { crate = rect(510, 230, corner: 12, center: [0, 345]) }
+  tool_crate = extrude(crate_plan, 480)
+  sketch bands_plan on xy(650) { cbands = repeat(rect(50, 250, center: [0, 345]), at: [[-170, 0], [170, 0]]) }
+  crate_bands = extrude(bands_plan, 490)
+  bedroll = tube(along: [[-290, 310, 1240], [290, 310, 1240]], d: 220)
+  sketch rules_plan on xz(272) { rules = repeat(rect(30, 360), at: [[220, 840], [255, 850], [290, 840]]) }
   rules_ext = extrude(rules_plan, 10)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

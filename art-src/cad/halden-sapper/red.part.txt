@@ -1,13 +1,13 @@
 partdown 2
 part "Sapper oxblood patches" {
   material "Wool" (density: 0.0012 g/mm3)
-  color "#7a2128"
+  color "#6b1d24"
   made by sew
 
-  // team-coloured shoulder and knee patches, standing a little proud of the cloth
+  // team-coloured sleeve blocks and knee patches, a little proud of the cloth
   patches = sculpt([
-    ball([310, -8, 1412], d: [205, 215, 205], pair: true),
-    ball([140, -55, 560], d: [215, 150, 190], pair: true)
+    limb([[400, 0, 1050], [440, -10, 960]], d: [285, 255], pair: true, blend: 20),
+    ball([170, -55, 340], d: [350, 250, 215], pair: true)
   ], blend: 20, detail: 10)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

@@ -4,9 +4,9 @@
     {
       "file": "stone.stl",
       "name": "stone",
-      "color": "#c8ab7a",
+      "color": "#b48a58",
       "roughness": 0.9,
-      "tris": 3600,
+      "tris": 4200,
       "crease": 30,
       "texture": "stone",
       "tile": 2.2,
@@ -28,7 +28,7 @@
     {
       "file": "timber.stl",
       "name": "timber",
-      "color": "#7c2c25",
+      "color": "#6c2420",
       "roughness": 0.7,
       "tris": 1500,
       "crease": 30,

@@ -1,15 +1,17 @@
 partdown 2
 part "Sapper skin" {
   material "Skin" (density: 0.001 g/mm3)
-  color "#c68a6a"
+  color "#c48a68"
   made by sculpt
 
-  // head, neck, forearms and hands of a stout figure about 1.7 m tall; front faces -y
+  // stout, short figure about 1.5 m tall with a big head, thick arms and heavy hands; front faces -y
   skin = sculpt([
-    ball([0, -15, 1630], d: [225, 245, 270]),
-    limb([[0, 0, 1500], [0, -10, 1590]], d: [150, 150]),
-    limb([[395, -20, 1170], [410, -70, 930]], d: [125, 105], pair: true, blend: 20),
-    ball([415, -80, 850], d: [110, 70, 135], pair: true)
+    ball([0, -15, 1270], d: [205, 230, 250]),
+    ball([0, -125, 1235], d: [60, 70, 70]),
+    ball([0, -105, 1290], d: [175, 60, 45]),
+    limb([[0, 0, 1130], [0, -5, 1200]], d: [150, 150]),
+    limb([[480, -15, 860], [505, -55, 700]], d: [150, 125], pair: true, blend: 20),
+    ball([510, -65, 610], d: [135, 105, 170], pair: true)
   ], blend: 30, detail: 10)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

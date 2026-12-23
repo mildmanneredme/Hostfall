@@ -46,6 +46,9 @@ import lofiC3Url from './assets/warden-lofi-c3.glb?url';
 import cadDepotUrl from './assets/cad-depot.glb?url';
 import cadConvoyUrl from './assets/cad-convoy.glb?url';
 import cadSapperUrl from './assets/cad-sapper.glb?url';
+import cadDepotR2Url from './assets/cad-depot-r2.glb?url';
+import cadConvoyR2Url from './assets/cad-convoy-r2.glb?url';
+import cadSapperR2Url from './assets/cad-sapper-r2.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -156,6 +159,33 @@ const EXTERNALS: ExternalVersion[] = [
     baked: true,
     sheet: '/assets/unit-lab/halden-sappers.jpg',
     fit: 1.8,
+  },
+  {
+    rev: WARDEN_REVISIONS + 10,
+    url: cadDepotR2Url,
+    label: 'Depot pass 2: buttresses, gable verges, windows (7,600 tris)',
+    tag: 'Depot pass 2 from 3D Builds CAD (static, textured, 7,600 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 11,
+    url: cadConvoyR2Url,
+    label: 'Wagon pass 2: open hood, bows, plaques, wheels (6,662 tris)',
+    tag: 'Convoy wagon pass 2 from 3D Builds CAD (static, textured, 6,662 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 12,
+    url: cadSapperR2Url,
+    label: 'Sapper pass 2: stout build, beard, big hands (5,908 tris)',
+    tag: 'Sapper pass 2 from 3D Builds CAD (static, sculpted, 5,908 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
   },
 ];
 const externalOf = (rev: number): ExternalVersion | undefined =>

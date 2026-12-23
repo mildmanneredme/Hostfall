@@ -4,13 +4,11 @@ part "Sapper helmet and tools" {
   color "#7d7f86"
   made by forge
 
-  // wide-brimmed riveted pot helmet
-  sketch helm_profile on xz { shell = polygon([[0, 1700], [150, 1700], [265, 1715], [270, 1730], [165, 1745], [150, 1850], [100, 1905], [0, 1915]]) }
+  // pot helmet with a broad brim, taller than the head
+  sketch helm_profile on xz { shell = polygon([[0, 1290], [175, 1290], [230, 1322], [232, 1342], [178, 1352], [165, 1440], [110, 1498], [0, 1508]]) }
   helmet = revolve(helm_profile, axis: y)
-  // helmet bands
-  sketch band_plan on xy(1700) { rivets = repeat(circle(d: 30), at: [[0, -150], [100, -112], [-100, -112]]) }
-  // carpenter's square in the left pouch (a tool, flat steel)
-  sketch square_plan on xz(250) { sq = polygon([[-185, 1030], [-185, 880], [-165, 880], [-165, 1010], [-95, 1010], [-95, 1030]]) }
+  // carpenter's square standing out of the left pouch (flat steel tool)
+  sketch square_plan on xz(278) { sq = polygon([[-330, 830], [-330, 700], [-310, 700], [-310, 810], [-240, 810], [-240, 830]]) }
   try_square = extrude(square_plan, 12)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

@@ -1,16 +1,17 @@
 partdown 2
 part "Sapper cloth" {
   material "Wool" (density: 0.0012 g/mm3)
-  color "#d9ccb0"
+  color "#d8c9a8"
   made by sew
 
-  // shirt, rolled sleeves and trousers
+  // broad shirt and tunic, rolled sleeves, baggy trousers
   cloth = sculpt([
-    limb([[135, 0, 980], [140, -10, 540], [150, -25, 190]], d: [[230, 220, 200], [190, 190, 170], 160], pair: true, blend: 30),
-    ball([0, 0, 1010], d: [500, 330, 360]),
-    ball([0, -5, 1250], d: [560, 340, 520]),
-    limb([[285, 0, 1400], [385, -20, 1195]], d: [175, 165], pair: true, blend: 30),
-    ball([310, 0, 1410], d: [190, 200, 190], pair: true)
-  ], blend: 40, detail: 12)
+    limb([[165, 0, 520], [175, -15, 330], [185, -20, 170]], d: [[330, 320, 280], [300, 290, 250], 250], pair: true, blend: 30),
+    ball([0, 0, 600], d: [740, 450, 230]),
+    ball([0, 0, 880], d: [740, 470, 480]),
+    ball([0, -5, 1020], d: [850, 480, 330]),
+    limb([[395, 0, 1060], [475, -15, 880]], d: [250, 215], pair: true, blend: 30),
+    ball([485, -15, 900], d: [250, 250, 150], pair: true)
+  ], blend: 45, detail: 12)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

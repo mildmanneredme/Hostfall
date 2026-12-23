@@ -1,25 +1,23 @@
 partdown 2
 part "Sapper leather" {
   material "Leather" (density: 0.001 g/mm3)
-  color "#6e4a30"
+  color "#6a4630"
   made by sew
 
-  // boots
+  // heavy boots
   boots = sculpt([
-    ball([150, -60, 85], d: [215, 340, 190], pair: true),
-    limb([[150, -10, 120], [150, -10, 330]], d: [190, 200], pair: true)
+    ball([185, -70, 95], d: [260, 440, 190], pair: true),
+    limb([[185, -10, 120], [185, -10, 290]], d: [240, 250], pair: true)
   ], blend: 30, detail: 10)
 
-  // apron hanging from the chest, with a pouch on each side
-  sketch apron_plan on xz(185) { apron = polygon([[-215, 1330], [215, 1330], [250, 640], [-250, 640]], corner: 18) }
-  apron_slab = extrude(apron_plan, 32)
-  sketch pouch_plan on xz(215) { pouches = repeat(rect(150, 190, corner: 14), at: [[-140, 930], [140, 930]]) }
-  pouches = extrude(pouch_plan, 40)
-  // belt
-  sketch belt_plan on xy(1040) { belt = ellipse(530, 380) - ellipse(480, 330) }
-  belt_ring = extrude(belt_plan, 60)
-  // shoulder straps up to the backpack
-  sketch strap_plan on xz(150) { straps = repeat(rect(55, 520, corner: 8), at: [[-150, 1470], [150, 1470]]) }
-  shoulder_straps = extrude(strap_plan, 36)
+  // tool apron, deep pouches, belt and straps
+  sketch apron_plan on xz(228) { apron = polygon([[-290, 1060], [290, 1060], [350, 540], [-350, 540]], corner: 18) }
+  apron_slab = extrude(apron_plan, 36)
+  sketch pouch_plan on xz(250) { pouches = repeat(rect(200, 240, corner: 16), at: [[-250, 690], [250, 690]]) }
+  pouches = extrude(pouch_plan, 44)
+  sketch belt_plan on xy(790) { belt = ellipse(800, 500) - ellipse(740, 440) }
+  belt_ring = extrude(belt_plan, 70)
+  sketch strap_plan on xz(236) { straps = repeat(rect(70, 330, corner: 8), at: [[-200, 1090], [200, 1090]]) }
+  shoulder_straps = extrude(strap_plan, 42)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
