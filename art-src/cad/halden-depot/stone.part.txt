@@ -1,0 +1,71 @@
+partdown 2
+part "Depot stonework" {
+  material "Sandstone" (density: 0.0021 g/mm3)
+  color "#c9b184"
+  made by "hand masonry"
+
+  param w: length = 12000 in 8000..16000 "Facade width"
+  param d: length = 7400 in 5000..10000 "Depth"
+  param eave: length = 6600 in 5000..8000 "Eave height"
+  param slope: ratio = 0.45 in 0.3..0.7 "Roof slope"
+
+  let hw = w / 2
+  let hd = d / 2
+
+  // plinth footing a little wider than the walls
+  sketch foot_plan on xy { outline = rect(w + 700, d + 700) }
+  footing = extrude(foot_plan, 350)
+
+  // main walls
+  sketch wall_plan on xy(350) { outline = rect(w, d) }
+  walls = extrude(wall_plan, eave - 350)
+
+  // stone gable infill under the roof, both ends
+  sketch gable_plan on yz(-hw) {
+    gable = polygon([[-hd, eave], [hd, eave], [0, eave + slope * hd]])
+  }
+  gables = extrude(gable_plan, w, from: 0)
+
+  // battered corner buttresses, tall at the front
+  sketch butt_plan on yz(-hw - 300) {
+    buttress = polygon([[-hd - 350, 300], [-hd - 350, 3300], [-hd, 4500], [-hd + 900, 4500], [-hd + 900, 300]])
+  }
+  buttress_a = extrude(butt_plan, 1500, from: 0)
+  buttress_b = mirror(buttress_a, across: yz)
+
+  // string course: stone ledge round the building above the gates
+  sketch band_plan on xy(4700) { outline = rect(w + 500, d + 500) - rect(w - 100, d - 100) }
+  band = extrude(band_plan, 260)
+
+  // lower course line
+  sketch base_band_plan on xy(300) { outline = rect(w + 450, d + 450) - rect(w - 100, d - 100) }
+  base_band = extrude(base_band_plan, 500)
+
+  // arched gate openings in the front wall (two bays)
+  let gate_x = 2250
+  let gate_r = 1500
+  let gate_h = 2800
+  sketch gates_plan on xz(hd) {
+    gate_l = rect(2 * gate_r, gate_h, center: [-gate_x, gate_h / 2 + 350]) + circle(r: gate_r, center: [-gate_x, gate_h + 350])
+    gate_r2 = rect(2 * gate_r, gate_h, center: [gate_x, gate_h / 2 + 350]) + circle(r: gate_r, center: [gate_x, gate_h + 350])
+  }
+  gate_recess = cut(gates_plan, depth: 500)
+
+  // three small windows in the upper front, one in the back, two in the gable ends
+  sketch win_plan on xz(hd) {
+    ws = repeat(rect(520, 900, corner: 40), at: [[-3300, 5500], [0, 5500], [3300, 5500]])
+  }
+  front_windows = cut(win_plan, depth: 250)
+  sketch back_win_plan on xz(-hd) {
+    wb = rect(900, 1500, center: [0, 4000])
+  }
+  back_window = cut(back_win_plan, depth: 250, from: 0)
+
+  // bed joints in the masonry
+  sketch joints_plan on xz(hd) {
+    joints = repeat(rect(w, 22), at: [[0, 800], [0, 1150], [0, 1500], [0, 1850], [0, 2200], [0, 2550], [0, 2900], [0, 3250], [0, 3600], [0, 3950], [0, 4300], [0, 5050], [0, 5350], [0, 5650], [0, 5950], [0, 6250]])
+  }
+  front_joints = cut(joints_plan, depth: 30)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,14 @@
+partdown 2
+assembly "Hostfall Depot" {
+  use stone = part("stone.part")
+  use roof = part("roof.part")
+  use timber = part("timber.part")
+  use gold = part("gold.part")
+  use iron = part("iron.part")
+  use cargo = part("cargo.part")
+  joint roof_joint = fixed(stone.origin, roof.origin, same_way: true)
+  joint timber_joint = fixed(stone.origin, timber.origin, same_way: true)
+  joint gold_joint = fixed(stone.origin, gold.origin, same_way: true, offset_a: place(origin: [0, 0, 9450], z: [0, 0, 1]))
+  joint iron_joint = fixed(stone.origin, iron.origin, same_way: true)
+  joint cargo_joint = fixed(stone.origin, cargo.origin, same_way: true)
+}

@@ -1,0 +1,9 @@
+{ "name": "Halden Depot",
+  "parts": [
+   {"file":"stone.stl","name":"stone","color":"#c9b184","roughness":0.9,"tris":2400,"crease":30},
+   {"file":"roof.stl","name":"roof","color":"#3d4a63","roughness":0.55,"metalness":0.4,"tris":500,"crease":30,"team":true},
+   {"file":"timber.stl","name":"timber","color":"#8e2f27","roughness":0.7,"tris":1200,"crease":30},
+   {"file":"gold.stl","name":"gold","color":"#c9972e","roughness":0.3,"metalness":1,"tris":600,"crease":50,"lift":[0,0,9450]},
+   {"file":"iron.stl","name":"iron","color":"#26272b","roughness":0.5,"metalness":0.9,"tris":300,"crease":30},
+   {"file":"cargo.stl","name":"cargo","color":"#7a5230","roughness":0.85,"tris":500,"crease":45}
+  ]}

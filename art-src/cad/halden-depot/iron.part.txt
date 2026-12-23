@@ -1,0 +1,23 @@
+partdown 2
+part "Depot ironwork" {
+  material "Wrought iron" (density: 0.0078 g/mm3)
+  color "#26272b"
+  made by forge
+
+  param d: length = 7400 in 5000..10000 "Depth"
+  let hd = d / 2
+  let gate_x = 2250
+
+  // door straps across both pairs of gates, set proud of the planks
+  sketch strap_plan on xz(hd - 120) {
+    straps = repeat(rect(2650, 120, corner: 20), at: [[-gate_x, 1000], [-gate_x, 2300], [-gate_x, 3600], [gate_x, 1000], [gate_x, 2300], [gate_x, 3600]])
+  }
+  gate_straps = extrude(strap_plan, 60, from: 0)
+
+  // ring pulls
+  sketch ring_plan on xz(hd - 120) {
+    rings = repeat(circle(d: 260) - circle(d: 190), at: [[-gate_x - 260, 1800], [-gate_x + 260, 1800], [gate_x - 260, 1800], [gate_x + 260, 1800]])
+  }
+  pulls = extrude(ring_plan, 50, from: 0)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
