@@ -22,3 +22,11 @@ triangle target matters. STL export is per part in the part's own axes; the conf
 `node project-sheet.mjs built.glb prepared.jpg out.glb` then gives every triangle a UV into the sheet's front, side or back panel,
 so the mesh carries the drawn detail (face, leather, cloth). It replaces all materials with one, so team colour is baked in.
 Panel scales are guesses tuned by eye; pass a config to change them. Seams and smearing show at low triangle counts.
+
+### Visibility-aware projection (pass 5)
+
+Add `"visibility": true` to the projection config to keep the sheet off surfaces it does not show. A triangle takes a panel
+only if it faces that panel and is not hidden (an orthographic depth map per panel, seven samples per triangle). Tops,
+undersides and hidden faces read from material swatches instead: `add-swatches.py sheet.jpg out.jpg config.json` appends a
+strip of 128 px cells sampled from rectangles of the sheet (`"swatches": {"material": [x, y, w, h]}`), and
+`project-sheet.mjs` maps them planar, identical for every triangle of a material. Set `"baseH"` to the original sheet height.

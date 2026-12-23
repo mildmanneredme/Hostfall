@@ -19,5 +19,19 @@
     "dir": -1
   },
   "negXBelow": 6600,
-  "roughness": 0.85
+  "roughness": 0.85,
+  "visibility": true,
+  "baseH": 1024,
+  "swatchScale": 0.045,
+  "visEps": 0.03,
+  "mirrorFar": false,
+  "swatches": {
+    "stone": [400, 880, 200, 90],
+    "roof": [190, 105, 380, 60],
+    "timber": [225, 335, 115, 110],
+    "gold": [372, 62, 26, 22],
+    "iron": [230, 130, 300, 22],
+    "cargo": [1262, 352, 38, 34],
+    "hoist": [1155, 330, 25, 60]
+  }
 }

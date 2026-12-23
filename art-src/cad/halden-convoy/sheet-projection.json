@@ -18,5 +18,20 @@
     "sy": 0.141,
     "dir": 1
   },
-  "roughness": 0.8
+  "roughness": 0.8,
+  "visibility": true,
+  "baseH": 1024,
+  "swatchScale": 0.2,
+  "visEps": 0.02,
+  "mirrorFar": true,
+  "swatches": {
+    "wood": [800, 278, 100, 14],
+    "iron": [904, 205, 18, 75],
+    "brass": [716, 288, 22, 22],
+    "canvas": [960, 66, 70, 24],
+    "cargo": [960, 128, 100, 28],
+    "leather": [878, 150, 22, 34],
+    "cream": [745, 80, 24, 60],
+    "bar": [800, 278, 100, 14]
+  }
 }

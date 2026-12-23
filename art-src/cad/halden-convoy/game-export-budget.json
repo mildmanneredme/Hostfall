@@ -60,9 +60,9 @@
       "name": "cream",
       "color": "#e2d4b4",
       "roughness": 0.85,
-      "tris": 90,
+      "tris": 520,
       "crease": 45,
-      "error": 0.1,
+      "error": 0.02,
       "texture": "canvas",
       "tile": 0.6,
       "seed": 4

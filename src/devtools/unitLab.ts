@@ -59,6 +59,8 @@ import cadDepotR4Url from './assets/cad-depot-r4.glb?url';
 import cadDepotR4BUrl from './assets/cad-depot-r4-budget.glb?url';
 import cadConvoyR4Url from './assets/cad-convoy-r4.glb?url';
 import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
+import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
+import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
 import cadSapperR4BUrl from './assets/cad-sapper-r4-budget.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
@@ -306,6 +308,24 @@ const EXTERNALS: ExternalVersion[] = [
     baked: true,
     sheet: '/assets/unit-lab/halden-sappers.jpg',
     fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 25,
+    url: cadDepotR5BUrl,
+    label: 'Depot pass 5: raised view fixed, budget (2,776 tris)',
+    tag: 'Depot pass 5 at budget: sheet projected only on faces that see it, swatches elsewhere (static, 2,776 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 26,
+    url: cadConvoyR5BUrl,
+    label: 'Wagon pass 5: continuous hoops, raised view fixed (1,224 tris)',
+    tag: 'Wagon pass 5: continuous hoops, over the 800-triangle budget (static, 1,224 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
   },
 ];
 const externalOf = (rev: number): ExternalVersion | undefined =>
