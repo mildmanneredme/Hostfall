@@ -2,7 +2,7 @@
 // Usage: node build.mjs config.json out.glb
 // Config: { "name", "parts": [{ "file", "name", "color", "roughness", "metalness", "tris", "crease", "lift": [x,y,z] mm, "team": bool }] }
 // Per part: weld, simplify to the triangle target (meshoptimizer), recompute normals split at the crease angle.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { MeshoptSimplifier } from 'meshoptimizer';

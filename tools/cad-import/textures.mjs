@@ -59,8 +59,7 @@ function normalFromHeight(size, h, strength) {
 export function makeTexture(kind, base, size = 512, seed = 7) {
   const r = rng(seed),
     n1 = noise(16, size, seed + 1),
-    n2 = noise(64, size, seed + 2),
-    n3 = noise(8, size, seed + 3);
+    n2 = noise(64, size, seed + 2);
   const h = new Float32Array(size * size);
   const px = new Uint8Array(size * size * 4);
   const [br, bg, bb] = base;
@@ -87,8 +86,7 @@ export function makeTexture(kind, base, size = 512, seed = 7) {
         hh = 0,
         o = (y * size + x) * 4;
       const grain = n2(x, y),
-        mid = n1(x, y),
-        low = n3(x, y);
+        mid = n1(x, y);
       let tint = 0;
       if (kind === 'stone') {
         const c = Math.min(courses - 1, Math.floor(y / ch)),
