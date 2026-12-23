@@ -296,7 +296,8 @@ function build(): void {
   const tag = document.getElementById('paneTag');
   if (tag) tag.textContent = externalOf(state.rev)?.tag ?? 'Procedural game asset (live)';
   const sheetImg = document.querySelector<HTMLImageElement>('.pane img');
-  if (sheetImg) sheetImg.src = externalOf(state.rev)?.sheet ?? '/assets/unit-lab/halden-wardens.jpg';
+  if (sheetImg)
+    sheetImg.src = externalOf(state.rev)?.sheet ?? '/assets/unit-lab/halden-wardens.jpg';
   if (external) {
     scene.remove(external);
     external.traverse((o) => {

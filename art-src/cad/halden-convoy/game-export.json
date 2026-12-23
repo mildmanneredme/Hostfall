@@ -1,9 +1,62 @@
-{ "name": "Convoy wagon",
+{
+  "name": "Convoy wagon",
   "parts": [
-   {"file":"wood.stl","name":"wood","color":"#6a2b25","roughness":0.75,"tris":1300,"crease":30,"texture":"plank","tile":1.5,"seed":21},
-   {"file":"iron.stl","name":"iron","color":"#3b3d44","roughness":0.5,"metalness":0.5,"tris":600,"crease":30},
-   {"file":"brass.stl","name":"brass","color":"#c9972e","roughness":0.3,"metalness":0.6,"tris":300,"crease":40},
-   {"file":"canvas.stl","name":"canvas","color":"#e6d8b8","roughness":0.95,"tris":1400,"crease":40,"team":true,"texture":"canvas","tile":0.5,"seed":4},
-   {"file":"cargo.stl","name":"cargo","color":"#25b8c4","roughness":0.15,"tris":200,"crease":40},
-   {"file":"leather.stl","name":"leather","color":"#6b3d1e","roughness":0.8,"tris":100,"crease":40}
-  ]}
+    {
+      "file": "wood.stl",
+      "name": "wood",
+      "color": "#6a2b25",
+      "roughness": 0.75,
+      "tris": 1300,
+      "crease": 30,
+      "texture": "plank",
+      "tile": 1.5,
+      "seed": 21
+    },
+    {
+      "file": "iron.stl",
+      "name": "iron",
+      "color": "#3b3d44",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 600,
+      "crease": 30
+    },
+    {
+      "file": "brass.stl",
+      "name": "brass",
+      "color": "#c9972e",
+      "roughness": 0.3,
+      "metalness": 0.6,
+      "tris": 300,
+      "crease": 40
+    },
+    {
+      "file": "canvas.stl",
+      "name": "canvas",
+      "color": "#e6d8b8",
+      "roughness": 0.95,
+      "tris": 1400,
+      "crease": 40,
+      "team": true,
+      "texture": "canvas",
+      "tile": 0.5,
+      "seed": 4
+    },
+    {
+      "file": "cargo.stl",
+      "name": "cargo",
+      "color": "#25b8c4",
+      "roughness": 0.15,
+      "tris": 200,
+      "crease": 40
+    },
+    {
+      "file": "leather.stl",
+      "name": "leather",
+      "color": "#6b3d1e",
+      "roughness": 0.8,
+      "tris": 100,
+      "crease": 40
+    }
+  ]
+}

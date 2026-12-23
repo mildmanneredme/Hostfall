@@ -1,67 +1,67 @@
 {
- "name": "Halden Sapper",
- "parts": [
-  {
-   "file": "skin.stl",
-   "name": "skin",
-   "color": "#c68a6a",
-   "roughness": 0.7,
-   "tris": 300,
-   "crease": 60,
-   "error": 0.02
-  },
-  {
-   "file": "cloth.stl",
-   "name": "cloth",
-   "color": "#d9ccb0",
-   "roughness": 0.95,
-   "tris": 700,
-   "crease": 60,
-   "error": 0.02,
-   "texture": "canvas",
-   "tile": 0.4,
-   "seed": 2
-  },
-  {
-   "file": "red.stl",
-   "name": "patches",
-   "color": "#7a2128",
-   "roughness": 0.95,
-   "tris": 200,
-   "crease": 60,
-   "error": 0.02,
-   "team": true
-  },
-  {
-   "file": "leather.stl",
-   "name": "leather",
-   "color": "#6e4a30",
-   "roughness": 0.8,
-   "tris": 350,
-   "crease": 40,
-   "error": 0.02
-  },
-  {
-   "file": "steel.stl",
-   "name": "steel",
-   "color": "#7d7f86",
-   "roughness": 0.4,
-   "metalness": 0.6,
-   "tris": 120,
-   "crease": 40,
-   "error": 0.02
-  },
-  {
-   "file": "wood.stl",
-   "name": "wood",
-   "color": "#9a6b3f",
-   "roughness": 0.8,
-   "tris": 150,
-   "crease": 40,
-   "texture": "plank",
-   "tile": 0.5,
-   "seed": 8,
-   "error": 0.02
-  }
- ]
+  "name": "Halden Sapper",
+  "parts": [
+    {
+      "file": "skin.stl",
+      "name": "skin",
+      "color": "#c68a6a",
+      "roughness": 0.7,
+      "tris": 300,
+      "crease": 60,
+      "error": 0.02
+    },
+    {
+      "file": "cloth.stl",
+      "name": "cloth",
+      "color": "#d9ccb0",
+      "roughness": 0.95,
+      "tris": 700,
+      "crease": 60,
+      "error": 0.02,
+      "texture": "canvas",
+      "tile": 0.4,
+      "seed": 2
+    },
+    {
+      "file": "red.stl",
+      "name": "patches",
+      "color": "#7a2128",
+      "roughness": 0.95,
+      "tris": 200,
+      "crease": 60,
+      "error": 0.02,
+      "team": true
+    },
+    {
+      "file": "leather.stl",
+      "name": "leather",
+      "color": "#6e4a30",
+      "roughness": 0.8,
+      "tris": 350,
+      "crease": 40,
+      "error": 0.02
+    },
+    {
+      "file": "steel.stl",
+      "name": "steel",
+      "color": "#7d7f86",
+      "roughness": 0.4,
+      "metalness": 0.6,
+      "tris": 120,
+      "crease": 40,
+      "error": 0.02
+    },
+    {
+      "file": "wood.stl",
+      "name": "wood",
+      "color": "#9a6b3f",
+      "roughness": 0.8,
+      "tris": 150,
+      "crease": 40,
+      "texture": "plank",
+      "tile": 0.5,
+      "seed": 8,
+      "error": 0.02
+    }
+  ]
 }
