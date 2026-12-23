@@ -55,6 +55,12 @@ import cadConvoyR3Url from './assets/cad-convoy-r3.glb?url';
 import cadConvoyR3BUrl from './assets/cad-convoy-r3-budget.glb?url';
 import cadSapperR3Url from './assets/cad-sapper-r3-baked.glb?url';
 import cadSapperR3BUrl from './assets/cad-sapper-r3-budget.glb?url';
+import cadDepotR4Url from './assets/cad-depot-r4.glb?url';
+import cadDepotR4BUrl from './assets/cad-depot-r4-budget.glb?url';
+import cadConvoyR4Url from './assets/cad-convoy-r4.glb?url';
+import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
+import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
+import cadSapperR4BUrl from './assets/cad-sapper-r4-budget.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -243,6 +249,60 @@ const EXTERNALS: ExternalVersion[] = [
     url: cadSapperR3BUrl,
     label: 'Sapper at budget, sheet baked (958 tris)',
     tag: 'Sapper with the sheet projected, near the 800-triangle budget (static, 958 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 19,
+    url: cadDepotR4Url,
+    label: 'Depot pass 4: steeper roof, rear shutter, full detail (8,600 tris)',
+    tag: 'Depot pass 4, full detail (static, textured, 8,600 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 20,
+    url: cadDepotR4BUrl,
+    label: 'Depot at budget, sheet baked (2,776 tris)',
+    tag: 'Depot built simple at the 3,000-triangle budget with the sheet baked on (static, 2,776 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 21,
+    url: cadConvoyR4Url,
+    label: 'Wagon pass 4: longer body, end caps, full detail (7,560 tris)',
+    tag: 'Wagon pass 4, full detail (static, textured, 7,560 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 22,
+    url: cadConvoyR4BUrl,
+    label: 'Wagon at budget, sheet baked (794 tris)',
+    tag: 'Wagon built simple at the 800-triangle budget with the sheet baked on (static, 794 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 23,
+    url: cadSapperR4Url,
+    label: 'Sapper pass 4: sheet baked (2,722 tris)',
+    tag: 'Sapper pass 4 with the sheet projected (static, 2,722 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 24,
+    url: cadSapperR4BUrl,
+    label: 'Sapper at budget, sheet baked (906 tris)',
+    tag: 'Sapper pass 4 near the 800-triangle budget with the sheet projected (static, 906 triangles)',
     baked: true,
     sheet: '/assets/unit-lab/halden-sappers.jpg',
     fit: 1.5,

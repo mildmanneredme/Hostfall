@@ -6,12 +6,12 @@
       "name": "wood",
       "color": "#6a2b25",
       "roughness": 0.75,
-      "tris": 300,
+      "tris": 360,
       "crease": 30,
       "texture": "plank",
       "tile": 1.5,
       "seed": 21,
-      "error": 0.03
+      "error": 0.1
     },
     {
       "file": "iron.stl",
@@ -19,9 +19,9 @@
       "color": "#5d6068",
       "roughness": 0.5,
       "metalness": 0.5,
-      "tris": 120,
+      "tris": 110,
       "crease": 30,
-      "error": 0.03
+      "error": 0.1
     },
     {
       "file": "brass.stl",
@@ -29,9 +29,9 @@
       "color": "#c9972e",
       "roughness": 0.3,
       "metalness": 0.6,
-      "tris": 90,
+      "tris": 50,
       "crease": 40,
-      "error": 0.03
+      "error": 0.1
     },
     {
       "file": "canvas.stl",
@@ -44,37 +44,37 @@
       "texture": "canvas",
       "tile": 0.5,
       "seed": 4,
-      "error": 0.03
+      "error": 0.1
     },
     {
       "file": "cargo.stl",
       "name": "cargo",
       "color": "#25b8c4",
       "roughness": 0.15,
-      "tris": 40,
+      "tris": 100,
       "crease": 40,
-      "error": 0.03
-    },
-    {
-      "file": "leather.stl",
-      "name": "leather",
-      "color": "#6b3d1e",
-      "roughness": 0.8,
-      "tris": 30,
-      "crease": 40,
-      "error": 0.03
+      "error": 0.1
     },
     {
       "file": "cream.stl",
       "name": "cream",
       "color": "#e2d4b4",
       "roughness": 0.85,
-      "tris": 100,
+      "tris": 90,
       "crease": 45,
-      "error": 0.03,
+      "error": 0.1,
       "texture": "canvas",
       "tile": 0.6,
       "seed": 4
+    },
+    {
+      "file": "bar.stl",
+      "name": "bar",
+      "color": "#6e2c27",
+      "roughness": 0.7,
+      "tris": 50,
+      "crease": 30,
+      "error": 0.1
     }
   ]
 }

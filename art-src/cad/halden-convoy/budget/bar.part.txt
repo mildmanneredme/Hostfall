@@ -1,0 +1,19 @@
+partdown 2
+part "Wagon drawbar" {
+  material "Painted oak" (density: 0.0007 g/mm3)
+  color "#6e2c27"
+  made by carpentry
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+
+  // A-frame drawbar running out of the front axle, hitch ring is iron
+  sketch bar_plan on xy(800) {
+    bar = polygon([[-hw + 250, -hl + 300], [-hw + 480, -hl + 300], [90, -hl - 2300], [-90, -hl - 2300]]) + polygon([[hw - 250, -hl + 300], [hw - 480, -hl + 300], [-90, -hl - 2300], [90, -hl - 2300]])
+  }
+  drawbar = extrude(bar_plan, 190)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

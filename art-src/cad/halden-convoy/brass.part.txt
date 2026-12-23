@@ -4,7 +4,7 @@ part "Wagon brass" {
   color "#c9972e"
   made by cast
 
-  param len: length = 3400 in 2800..4200 "Bed length"
+  param len: length = 4000 in 2800..4400 "Bed length"
   param wid: length = 1700 in 1400..2000 "Bed width"
   let hl = len / 2
   let hw = wid / 2
@@ -12,7 +12,7 @@ part "Wagon brass" {
 
   // wheel hub caps with a sun medallion (a disc with rays)
   sketch hub_plan on yz(-wx - 90) {
-    hubs = repeat(circle(r: 215) + spin(polygon([[-45, 170], [45, 170], [0, 330]]), count: 12), at: [[-1000, 560], [1000, 560]])
+    hubs = repeat(circle(r: 215) + spin(polygon([[-45, 170], [45, 170], [0, 330]]), count: 12), at: [[-1280, 560], [1280, 560]])
   }
   hub_caps_l = extrude(hub_plan, 230, from: 0)
   hub_caps_r = mirror(hub_caps_l, across: yz)

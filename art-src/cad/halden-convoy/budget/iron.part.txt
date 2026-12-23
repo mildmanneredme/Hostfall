@@ -1,0 +1,22 @@
+partdown 2
+part "Wagon ironwork" {
+  material "Wrought iron" (density: 0.0078 g/mm3)
+  color "#3b3d44"
+  made by forge
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+  let wx = hw + 160
+
+  // hitch ring on the drawbar tip
+  sketch ring_plan on xy(800) { ring = circle(d: 360, center: [0, -hl - 2480]) - circle(d: 220, center: [0, -hl - 2480]) }
+  hitch_ring = extrude(ring_plan, 150)
+  sketch tip_plan on xy(800) { tip_plate = rect(260, 420, corner: 30, center: [0, -hl - 2260]) }
+  tip_block = extrude(tip_plan, 150)
+  // iron end caps on the Flux cylinder
+  sketch cap_profile on yz { caps = polygon([[1600, 1700], [1600, 2375], [1690, 2375], [1690, 1700]]) + polygon([[-1690, 1700], [-1690, 2375], [-1600, 2375], [-1600, 1700]]) }
+  cylinder_caps = revolve(cap_profile, axis: x, at: 1700)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

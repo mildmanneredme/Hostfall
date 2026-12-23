@@ -53,6 +53,13 @@ for (const mesh of root.listMeshes()) {
       }
       const ax = Math.abs(nx),
         az = Math.abs(nz);
+      // decide the panel once per triangle, so a triangle never straddles two panels
+      let zAvg = 0,
+        yAvg = 0;
+      for (let k = 0; k < 3; k++) {
+        zAvg += (P[t * 9 + k * 3 + 2] * 1000) / 3;
+        yAvg += (P[t * 9 + k * 3 + 1] * 1000) / 3;
+      }
       for (let k = 0; k < 3; k++) {
         const o = (t * 3 + k) * 3;
         const X = P[o] * 1000,
@@ -60,12 +67,18 @@ for (const mesh of root.listMeshes()) {
           Z = P[o + 2] * 1000; // mm, GLB axes: +Z is the figure's front
         let u, v;
         if (ax > az && ax > Math.abs(ny)) {
-          u = side.cx + Z * side.sx;
-          v = side.gy - Y * side.sy;
+          if (nx < 0 && cfg.negXBelow !== undefined && yAvg < cfg.negXBelow) {
+            // the far gable is never drawn: reuse the plain back wall below the eaves
+            u = back.cx + Z * back.sx;
+            v = PH + back.gy - Y * back.sy;
+          } else {
+            u = side.cx + (side.dir ?? 1) * Z * side.sx;
+            v = side.gy - Y * side.sy;
+          }
         } else if (nz < 0 && az >= Math.abs(ny) * 0.7) {
           u = back.cx - X * back.sx;
           v = PH + back.gy - Y * back.sy;
-        } else if (ny > 0.6 * Math.hypot(nx, ny, nz) && Z < -60) {
+        } else if (ny > 0.6 * Math.hypot(nx, ny, nz) && zAvg < -60) {
           // tops behind the centre line read from the back panel
           u = back.cx - X * back.sx;
           v = PH + back.gy - Y * back.sy;

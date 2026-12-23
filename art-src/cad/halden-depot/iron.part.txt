@@ -24,13 +24,6 @@ part "Depot ironwork" {
   sketch sd_straps on yz(hw - 70) { sds = repeat(rect(1100, 110, corner: 20), at: [[1500, 3900], [1500, 2100]]) }
   side_door_straps = extrude(sd_straps, 50, from: 0)
 
-  // hoist: rope, pulley block and hook hang from the beam end (beam y up to hd + 3000, x = hw - 900)
-  sketch rope_plan on xy(2500) { rope = circle(d: 50, center: [hw - 900, hd + 2850]) }
-  rope_line = extrude(rope_plan, 3100)
-  sketch pulley_plan on xz(-(hd + 2850) - 90) { block = rect(300, 520, corner: 60, center: [hw - 900, 2100]) }
-  pulley_block = extrude(pulley_plan, 180, from: 0)
-  hook = tube(along: [[hw - 900, hd + 2850, 1800], [hw - 900, hd + 2850, 1500], [hw - 900 + 160, hd + 2850, 1250], [hw - 900, hd + 2850, 1050], [hw - 900 - 120, hd + 2850, 1150]], d: 70, bend: 80)
-
   // dark leaded panes set in the window recesses
   sketch pane_plan on xz(hd - 230) {
     panes = repeat(rect(480, 860, corner: 30), at: [[-3300, 5500], [0, 5500], [3300, 5500]])

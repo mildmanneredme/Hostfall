@@ -4,7 +4,7 @@ part "Wagon cargo straps" {
   color "#6b3d1e"
   made by sew
 
-  sketch strap_profile on yz { bands = repeat(rect(230, 110), at: [[-700, 2338], [0, 2338], [700, 2338]]) }
+  sketch strap_profile on yz { bands = repeat(rect(230, 110), at: [[-950, 2338], [-320, 2338], [320, 2338], [950, 2338]]) }
   strap_rings = revolve(strap_profile, axis: x, at: 1700)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

@@ -1,0 +1,18 @@
+partdown 2
+part "Wagon cover" {
+  material "Canvas" (density: 0.0005 g/mm3)
+  color "#e6d8b8"
+  made by sew
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+
+  // three canvas panels stretched between the bows, covering only the crown of the hood
+  sketch hood_plan on xz {
+    hood = circle(r: 985, center: [0, 1780]) & rect(2000, 700, center: [0, 2800])
+  }
+  hood_cover = extrude(hood_plan, 3170, from: -1585)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

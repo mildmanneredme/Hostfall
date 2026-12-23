@@ -7,7 +7,7 @@ part "Depot stonework" {
   param w: length = 12000 in 8000..16000 "Facade width"
   param d: length = 7400 in 5000..10000 "Depth"
   param eave: length = 6600 in 5000..8000 "Eave height"
-  param slope: ratio = 0.45 in 0.3..0.7 "Roof slope"
+  param slope: ratio = 0.55 in 0.3..0.7 "Roof slope"
 
   let hw = w / 2
   let hd = d / 2
@@ -79,7 +79,7 @@ part "Depot stonework" {
   sketch back_win_plan on xz(-hd) {
     wb = rect(900, 1500, center: [0, 4000])
   }
-  back_window = cut(back_win_plan, depth: 250)
+  back_window = cut(back_win_plan, depth: 250, both: true)
 
   // bed joints in the masonry
   sketch joints_plan on xz(hd) {

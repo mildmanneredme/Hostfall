@@ -4,7 +4,7 @@ part "Wagon woodwork" {
   color "#6e2c27"
   made by carpentry
 
-  param len: length = 3400 in 2800..4200 "Bed length"
+  param len: length = 4000 in 2800..4400 "Bed length"
   param wid: length = 1700 in 1400..2000 "Bed width"
   let hl = len / 2
   let hw = wid / 2
@@ -22,9 +22,9 @@ part "Wagon woodwork" {
   side_seams_far = mirror(side_seams, across: yz)
 
   // axle beams and the reach between them
-  sketch axle_plan on xy(780) { axles = repeat(rect(wid + 100, 190), at: [[0, -1000], [0, 1000]]) }
+  sketch axle_plan on xy(780) { axles = repeat(rect(wid + 100, 190), at: [[0, -1280], [0, 1280]]) }
   axle_beams = extrude(axle_plan, 130)
-  sketch reach_plan on xy(780) { reach = rect(200, 2200) }
+  sketch reach_plan on xy(780) { reach = rect(200, 2560) }
   reach_beam = extrude(reach_plan, 130)
 
   // A-frame drawbar running out of the front axle, hitch ring is iron
@@ -36,8 +36,8 @@ part "Wagon woodwork" {
   // spoked wheels, wooden felloe and spokes (iron tyre and brass hub are other parts)
   let wx = hw + 160
   sketch wheel_wood_l on yz(-wx) {
-    felloes = repeat(circle(r: 500) - circle(r: 420), at: [[-1000, 560], [1000, 560]])
-    spokes = repeat(spin(rect(70, 430, center: [0, 250]), count: 12), at: [[-1000, 560], [1000, 560]])
+    felloes = repeat(circle(r: 500) - circle(r: 420), at: [[-1280, 560], [1280, 560]])
+    spokes = repeat(spin(rect(70, 430, center: [0, 250]), count: 12), at: [[-1280, 560], [1280, 560]])
   }
   wheels_l = extrude(wheel_wood_l, 130, from: 0)
   wheels_r = mirror(wheels_l, across: yz)

@@ -6,7 +6,7 @@
       "name": "skin",
       "color": "#c48a68",
       "roughness": 0.7,
-      "tris": 130,
+      "tris": 100,
       "crease": 60,
       "error": 0.03
     },
@@ -15,7 +15,7 @@
       "name": "cloth",
       "color": "#d8c9a8",
       "roughness": 0.95,
-      "tris": 330,
+      "tris": 400,
       "crease": 60,
       "error": 0.03,
       "texture": "canvas",
@@ -23,21 +23,11 @@
       "seed": 2
     },
     {
-      "file": "red.stl",
-      "name": "patches",
-      "color": "#6b1d24",
-      "roughness": 0.95,
-      "tris": 40,
-      "crease": 60,
-      "error": 0.03,
-      "team": true
-    },
-    {
       "file": "leather.stl",
       "name": "leather",
       "color": "#6e4a30",
       "roughness": 0.8,
-      "tris": 150,
+      "tris": 170,
       "crease": 40,
       "error": 0.03
     },
@@ -47,7 +37,7 @@
       "color": "#7d7f86",
       "roughness": 0.4,
       "metalness": 0.6,
-      "tris": 60,
+      "tris": 50,
       "crease": 40,
       "error": 0.03
     },
@@ -68,7 +58,7 @@
       "name": "hair",
       "color": "#4a3426",
       "roughness": 0.9,
-      "tris": 40,
+      "tris": 30,
       "crease": 60,
       "error": 0.03
     }

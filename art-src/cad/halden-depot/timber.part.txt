@@ -7,7 +7,7 @@ part "Depot timber" {
   param w: length = 12000 in 8000..16000 "Facade width"
   param d: length = 7400 in 5000..10000 "Depth"
   param eave: length = 6600 in 5000..8000 "Eave height"
-  param slope: ratio = 0.45 in 0.3..0.7 "Roof slope"
+  param slope: ratio = 0.55 in 0.3..0.7 "Roof slope"
   let hw = w / 2
   let hd = d / 2
 
@@ -90,6 +90,10 @@ part "Depot timber" {
   // side door in its recess above the platform (opening centred y=1500, z 1750..4250)
   sketch sidedoor_plan on yz(hw - 70) { sidedoor = rect(1240, 2440, center: [1500, 3000]) }
   side_door = extrude(sidedoor_plan, 300, down: true)
+
+  // shuttered window in the rear wall
+  sketch shutter_plan on xz(-hd) { shutter = rect(820, 1420, corner: 20, center: [0, 4000]) }
+  rear_shutter = extrude(shutter_plan, 120, down: true)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

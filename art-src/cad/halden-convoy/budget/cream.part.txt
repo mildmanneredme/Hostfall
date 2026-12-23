@@ -1,0 +1,16 @@
+partdown 2
+part "Wagon bows and plaques" {
+  material "Cream painted ash" (density: 0.0007 g/mm3)
+  color "#e2d4b4"
+  made by carpentry
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+
+  // eight hood posts: the sheet's hoops come from the baked texture
+  sketch post_plan on xy(1780) { posts = repeat(rect(170, 170), at: [[-900, -1500], [900, -1500], [-900, -500], [900, -500], [-900, 500], [900, 500], [-900, 1500], [900, 1500]]) }
+  hood_posts = extrude(post_plan, 700)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

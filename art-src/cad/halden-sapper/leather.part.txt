@@ -6,12 +6,12 @@ part "Sapper leather" {
 
   // heavy boots
   boots = sculpt([
-    ball([185, -70, 95], d: [260, 440, 190], pair: true),
-    limb([[185, -10, 120], [185, -10, 290]], d: [240, 250], pair: true)
+    ball([195, -70, 95], d: [300, 470, 200], pair: true),
+    limb([[195, -10, 120], [195, -10, 300]], d: [290, 300], pair: true)
   ], blend: 30, detail: 10)
 
   // tool apron, deep pouches, belt and straps
-  sketch apron_plan on xz(228) { apron = polygon([[-290, 1060], [290, 1060], [350, 540], [-350, 540]], corner: 18) }
+  sketch apron_plan on xz(222) { apron = polygon([[-290, 1060], [290, 1060], [330, 540], [-330, 540]], corner: 18) }
   apron_slab = extrude(apron_plan, 36)
   sketch pouch_plan on xz(250) { pouches = repeat(rect(200, 240, corner: 16), at: [[-250, 690], [250, 690]]) }
   pouches = extrude(pouch_plan, 44)

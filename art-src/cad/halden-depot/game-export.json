@@ -44,7 +44,7 @@
       "metalness": 0.6,
       "tris": 600,
       "crease": 50,
-      "lift": [0, 0, 9450]
+      "lift": [0, 0, 9820]
     },
     {
       "file": "iron.stl",
@@ -60,11 +60,21 @@
       "name": "cargo",
       "color": "#8a5e36",
       "roughness": 0.85,
-      "tris": 500,
+      "tris": 1200,
       "crease": 45,
       "texture": "plank",
       "tile": 1,
       "seed": 9
+    },
+    {
+      "file": "hoist.stl",
+      "name": "hoist",
+      "color": "#26272b",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 300,
+      "crease": 40,
+      "error": 0.004
     }
   ]
 }
