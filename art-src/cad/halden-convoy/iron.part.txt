@@ -16,12 +16,12 @@ part "Wagon ironwork" {
   tyres_r = mirror(tyres_l, across: yz)
 
   // vertical strap plates on the side boards, corner plates on the ends
-  sketch strap_plan on yz(hw) { straps = repeat(rect(130, 800, corner: 10), at: [[-1500, 1450], [-750, 1450], [0, 1450], [750, 1450], [1500, 1450]]) }
+  sketch strap_plan on yz(hw) { straps = repeat(rect(170, 800, corner: 10), at: [[-1500, 1450], [-750, 1450], [0, 1450], [750, 1450], [1500, 1450]]) }
   side_straps = extrude(strap_plan, 28, from: 0)
   side_straps_far = mirror(side_straps, across: yz)
   sketch rim_plan on xy(1760) { rim_band = rect(wid + 40, len + 40) - rect(wid - 140, len - 140) }
   top_band = extrude(rim_plan, 40)
-  sketch end_strap_plan on xz(hl) { end_straps = repeat(rect(130, 780, corner: 10), at: [[-650, 1450], [0, 1450], [650, 1450]]) }
+  sketch end_strap_plan on xz(hl) { end_straps = repeat(rect(170, 780, corner: 10), at: [[-650, 1450], [0, 1450], [650, 1450]]) }
   end_straps = extrude(end_strap_plan, 28, from: 0)
   end_straps_far = mirror(end_straps, across: xz)
 

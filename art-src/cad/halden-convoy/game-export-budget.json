@@ -1,0 +1,80 @@
+{
+  "name": "Convoy wagon budget",
+  "parts": [
+    {
+      "file": "wood.stl",
+      "name": "wood",
+      "color": "#6a2b25",
+      "roughness": 0.75,
+      "tris": 300,
+      "crease": 30,
+      "texture": "plank",
+      "tile": 1.5,
+      "seed": 21,
+      "error": 0.03
+    },
+    {
+      "file": "iron.stl",
+      "name": "iron",
+      "color": "#5d6068",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 120,
+      "crease": 30,
+      "error": 0.03
+    },
+    {
+      "file": "brass.stl",
+      "name": "brass",
+      "color": "#c9972e",
+      "roughness": 0.3,
+      "metalness": 0.6,
+      "tris": 90,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "canvas.stl",
+      "name": "canvas",
+      "color": "#e6d8b8",
+      "roughness": 0.95,
+      "tris": 60,
+      "crease": 40,
+      "team": true,
+      "texture": "canvas",
+      "tile": 0.5,
+      "seed": 4,
+      "error": 0.03
+    },
+    {
+      "file": "cargo.stl",
+      "name": "cargo",
+      "color": "#25b8c4",
+      "roughness": 0.15,
+      "tris": 40,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "leather.stl",
+      "name": "leather",
+      "color": "#6b3d1e",
+      "roughness": 0.8,
+      "tris": 30,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "cream.stl",
+      "name": "cream",
+      "color": "#e2d4b4",
+      "roughness": 0.85,
+      "tris": 100,
+      "crease": 45,
+      "error": 0.03,
+      "texture": "canvas",
+      "tile": 0.6,
+      "seed": 4
+    }
+  ]
+}

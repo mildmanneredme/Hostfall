@@ -15,3 +15,10 @@ converts mm/Z-up to metres/Y-up and writes one PBR material per part. The CAD so
 Limits found on the Depot: CAD output has flat colours only, so stone, wood and plate detail still needs a
 baked albedo/normal pass. CAD tessellates curves very finely (a finial came out at 42,000 triangles), so the
 triangle target matters. STL export is per part in the part's own axes; the config's `lift` re-places a part.
+
+## Projecting a reference sheet (project-sheet.mjs)
+
+`python3 prep-sheet.py sheet.jpg prepared.jpg` removes the ground line and spreads the figure's edge colours into the background.
+`node project-sheet.mjs built.glb prepared.jpg out.glb` then gives every triangle a UV into the sheet's front, side or back panel,
+so the mesh carries the drawn detail (face, leather, cloth). It replaces all materials with one, so team colour is baked in.
+Panel scales are guesses tuned by eye; pass a config to change them. Seams and smearing show at low triangle counts.

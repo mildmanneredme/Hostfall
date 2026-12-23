@@ -49,6 +49,12 @@ import cadSapperUrl from './assets/cad-sapper.glb?url';
 import cadDepotR2Url from './assets/cad-depot-r2.glb?url';
 import cadConvoyR2Url from './assets/cad-convoy-r2.glb?url';
 import cadSapperR2Url from './assets/cad-sapper-r2.glb?url';
+import cadDepotR3Url from './assets/cad-depot-r3.glb?url';
+import cadDepotR3BUrl from './assets/cad-depot-r3-budget.glb?url';
+import cadConvoyR3Url from './assets/cad-convoy-r3.glb?url';
+import cadConvoyR3BUrl from './assets/cad-convoy-r3-budget.glb?url';
+import cadSapperR3Url from './assets/cad-sapper-r3-baked.glb?url';
+import cadSapperR3BUrl from './assets/cad-sapper-r3-budget.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -183,6 +189,60 @@ const EXTERNALS: ExternalVersion[] = [
     url: cadSapperR2Url,
     label: 'Sapper pass 2: stout build, beard, big hands (5,908 tris)',
     tag: 'Sapper pass 2 from 3D Builds CAD (static, sculpted, 5,908 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 13,
+    url: cadDepotR3Url,
+    label: 'Depot pass 3: gable truss, full detail (7,600 tris)',
+    tag: 'Depot pass 3, full detail (static, textured, 7,600 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 14,
+    url: cadDepotR3BUrl,
+    label: 'Depot at budget (2,924 tris)',
+    tag: 'Depot pass 3 at the 3,000-triangle structure budget (static, textured, 2,924 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 15,
+    url: cadConvoyR3Url,
+    label: 'Wagon pass 3: sun hubs, open hood, full detail (6,640 tris)',
+    tag: 'Wagon pass 3, full detail (static, textured, 6,640 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 16,
+    url: cadConvoyR3BUrl,
+    label: 'Wagon at budget (890 tris)',
+    tag: 'Wagon pass 3 near the 800-triangle budget (static, textured, 890 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 17,
+    url: cadSapperR3Url,
+    label: 'Sapper pass 3: sheet detail baked (2,696 tris)',
+    tag: 'Sapper with the sheet projected onto the mesh (static, 2,696 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 18,
+    url: cadSapperR3BUrl,
+    label: 'Sapper at budget, sheet baked (958 tris)',
+    tag: 'Sapper with the sheet projected, near the 800-triangle budget (static, 958 triangles)',
     baked: true,
     sheet: '/assets/unit-lab/halden-sappers.jpg',
     fit: 1.5,

@@ -26,12 +26,32 @@ part "Depot stonework" {
   }
   gables = extrude(gable_plan, w, from: 0)
 
-  // battered corner buttresses, tall at the front
-  sketch butt_plan on yz(-hw - 300) {
-    buttress = polygon([[-hd - 350, 300], [-hd - 350, 3300], [-hd, 4500], [-hd + 900, 4500], [-hd + 900, 300]])
+  // battered corner buttresses: heavy stepped piers on the front corners, sloping into the wall
+  sketch butt_plan on yz(-hw - 450) {
+    buttress = polygon([[-hd - 1100, 300], [-hd - 1100, 700], [-hd - 250, 4400], [-hd + 1300, 4400], [-hd + 1300, 300]])
   }
-  buttress_a = extrude(butt_plan, 1500, from: 0)
+  buttress_a = extrude(butt_plan, 2250, from: 0)
   buttress_b = mirror(buttress_a, across: yz)
+  sketch cap_plan on yz(-hw - 550) {
+    capb = rect(1700, 380, center: [-hd - 300, 4600])
+  }
+  cap_a = extrude(cap_plan, 2450, from: 0)
+  cap_b = mirror(cap_a, across: yz)
+  sketch plinth_plan on yz(-hw - 550) {
+    plb = rect(2300, 420, center: [-hd - 450 + 150, 450])
+  }
+  plinth_a = extrude(plinth_plan, 2450, from: 0)
+  plinth_b = mirror(plinth_a, across: yz)
+
+  // raised stone verges (coping) along both gable ends, standing proud of the roof
+  let a_c = hd + 250
+  let ridge_c = eave + slope * hd + 200
+  let low_c = ridge_c - slope * a_c
+  sketch cope_plan on yz(-hw - 150) {
+    cope = polygon([[-a_c, low_c - 700], [0, ridge_c - 700], [a_c, low_c - 700], [a_c, low_c + 420], [0, ridge_c + 420], [-a_c, low_c + 420]])
+  }
+  cope_a = extrude(cope_plan, 560, from: 0)
+  cope_b = mirror(cope_a, across: yz)
 
   // string course: stone ledge round the building above the gates
   sketch band_plan on xy(4700) { outline = rect(w + 500, d + 500) - rect(w - 100, d - 100) }
@@ -59,7 +79,7 @@ part "Depot stonework" {
   sketch back_win_plan on xz(-hd) {
     wb = rect(900, 1500, center: [0, 4000])
   }
-  back_window = cut(back_win_plan, depth: 250, from: 0)
+  back_window = cut(back_win_plan, depth: 250)
 
   // bed joints in the masonry
   sketch joints_plan on xz(hd) {

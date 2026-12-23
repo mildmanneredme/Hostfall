@@ -31,5 +31,16 @@ part "Depot ironwork" {
   pulley_block = extrude(pulley_plan, 180, from: 0)
   hook = tube(along: [[hw - 900, hd + 2850, 1800], [hw - 900, hd + 2850, 1500], [hw - 900 + 160, hd + 2850, 1250], [hw - 900, hd + 2850, 1050], [hw - 900 - 120, hd + 2850, 1150]], d: 70, bend: 80)
 
+  // dark leaded panes set in the window recesses
+  sketch pane_plan on xz(hd - 230) {
+    panes = repeat(rect(480, 860, corner: 30), at: [[-3300, 5500], [0, 5500], [3300, 5500]])
+  }
+  front_panes = extrude(pane_plan, 40, from: 0)
+  sketch gpane_plan on yz(hw - 230) {
+    gpanes = repeat(rect(480, 860, corner: 30), at: [[-1100, 5750], [1100, 5750]])
+  }
+  gable_panes = extrude(gpane_plan, 40, from: 0)
+  gable_panes_far = mirror(gable_panes, across: yz)
+
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

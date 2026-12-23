@@ -9,22 +9,12 @@ part "Wagon cover" {
   let hl = len / 2
   let hw = wid / 2
 
-  // canvas hood: a half tube over the bed
+  // three canvas panels stretched between the bows, covering only the crown of the hood
   sketch hood_plan on xz {
-    hood = (circle(r: 960, center: [0, 1780]) - circle(r: 920, center: [0, 1780])) & rect(2000, 1300, center: [0, 1780 + 650])
+    hood = (circle(r: 985, center: [0, 1780]) - circle(r: 935, center: [0, 1780])) & rect(2000, 700, center: [0, 2800])
   }
-  hood_cover = extrude(hood_plan, len - 500, both: true)
-
-  // bows: thicker cream-white hoops over the hood, four of them, with a gap in between
-  sketch bow_plan on xz { bow = (circle(r: 1010, center: [0, 1780]) - circle(r: 900, center: [0, 1780])) & rect(2200, 1400, center: [0, 1780 + 700]) }
-  bow_front = extrude(bow_plan, 130, from: -hl + 600)
-  bow_rear = extrude(bow_plan, 130, from: hl - 730)
-  bow_mid_a = extrude(bow_plan, 130, from: -450)
-  bow_mid_b = extrude(bow_plan, 130, from: 320)
-
-  // cream name plaques on the side boards (raised panels)
-  sketch plaque_plan on yz(hw) { plaques = repeat(rect(800, 380, corner: 40), at: [[-1100, 1400], [0, 1400], [1100, 1400]]) }
-  plaques_r = extrude(plaque_plan, 30, from: 0)
-  plaques_l = mirror(plaques_r, across: yz)
+  panel_a = extrude(hood_plan, 520, from: -970)
+  panel_b = extrude(hood_plan, 640, from: -320)
+  panel_c = extrude(hood_plan, 520, from: 450)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

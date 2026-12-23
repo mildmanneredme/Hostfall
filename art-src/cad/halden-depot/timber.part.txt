@@ -49,6 +49,14 @@ part "Depot timber" {
   truss = extrude(truss_plan, 120, from: 0)
   truss_far = mirror(truss, across: yz)
 
+  // red barge boards along the underside of the stone verge, both gable ends
+  sketch barge_plan on yz(-hw - 300) {
+    barge = polygon([[-hd + 300, eave - 480 + slope * 300], [0, eave + slope * hd - 480], [hd - 300, eave - 480 + slope * 300], [hd - 300, eave - 700 + slope * 300], [0, eave + slope * hd - 700], [-hd + 300, eave - 700 + slope * 300]])
+    collar = rect(hd * 1.1, 150, center: [0, eave + slope * hd * 0.55])
+  }
+  barge_boards = extrude(barge_plan, 300, from: 0)
+  barge_far = mirror(barge_boards, across: yz)
+
   // loading platform on the +x gable end, door at its back
   sketch deck_plan on xy(1400) { deck = rect(1900, d - 1100 + 1500 - 0, center: [hw + 950, 1250]) }
   deck_slab = extrude(deck_plan, 200)
