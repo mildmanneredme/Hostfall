@@ -1,6 +1,8 @@
 import '../ui/theme.css';
 import {
   ACESFilmicToneMapping,
+  Box3,
+  Vector3,
   BufferAttribute,
   CircleGeometry,
   Color,
@@ -41,6 +43,9 @@ import lofiCleanUrl from './assets/warden-lofi-clean.glb?url';
 import lofiC1Url from './assets/warden-lofi-c1.glb?url';
 import lofiC2Url from './assets/warden-lofi-c2.glb?url';
 import lofiC3Url from './assets/warden-lofi-c3.glb?url';
+import cadDepotUrl from './assets/cad-depot.glb?url';
+import cadConvoyUrl from './assets/cad-convoy.glb?url';
+import cadSapperUrl from './assets/cad-sapper.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -77,6 +82,10 @@ interface ExternalVersion {
   tag: string;
   /** The file carries its own normals and maps (the Hyper3D mesh is untextured and re-lit here). */
   baked: boolean;
+  /** Reference sheet for this version, when it is not the Warden's. */
+  sheet?: string;
+  /** Scale the model to this height in metres (buildings and wagons are far larger than a soldier). */
+  fit?: number;
 }
 const EXTERNALS: ExternalVersion[] = [
   {
@@ -121,11 +130,40 @@ const EXTERNALS: ExternalVersion[] = [
     tag: 'Cleanup 3: sharper colour (static, baked)',
     baked: true,
   },
+  {
+    rev: WARDEN_REVISIONS + 7,
+    url: cadDepotUrl,
+    label: 'Pilot: Depot from 3D Builds (7,056 tris)',
+    tag: 'Depot from 3D Builds CAD (static, textured, 7,056 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 8,
+    url: cadConvoyUrl,
+    label: 'Pilot: Convoy wagon from 3D Builds (4,222 tris)',
+    tag: 'Convoy wagon from 3D Builds CAD (static, textured, 4,222 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 9,
+    url: cadSapperUrl,
+    label: 'Pilot: Sapper from 3D Builds (1,820 tris)',
+    tag: 'Sapper from 3D Builds CAD (static, sculpted, 1,820 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.8,
+  },
 ];
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
 const isExternal = (rev: number): boolean => externalOf(rev) !== undefined;
 const LAST_REV = EXTERNALS[EXTERNALS.length - 1]!.rev;
+/** The Warden's last cleanup stays the default; the 3D Builds pilots are picked with the version list or ?v=. */
+const DEFAULT_REV = WARDEN_REVISIONS + 6;
 
 const state = {
   view: (VIEWS as readonly string[]).includes(params.get('view') ?? '')
@@ -134,7 +172,7 @@ const state = {
   clip: Math.max(0, CLIP_NAMES.indexOf((params.get('clip') ?? 'idle') as 'idle')),
   stance: (params.get('stance') === 'brace' ? 'brace' : 'carry') as Stance,
   lod: (params.get('lod') === '1' ? 1 : 0) as 0 | 1,
-  rev: Math.min(LAST_REV, Math.max(0, Number(params.get('v') ?? LAST_REV) || 0)),
+  rev: Math.min(LAST_REV, Math.max(0, Number(params.get('v') ?? DEFAULT_REV) || 0)),
   paused: params.get('pause') === '1',
   pausedT: 1,
   team: (params.get('team') === 'readable' ? 'readable' : 'sheet') as TeamStyle,
@@ -235,6 +273,14 @@ async function showExternal(rev: number): Promise<void> {
   group.position.set(MAP / 2, 0, MAP / 2);
   // The export faces +z; the lab's front camera looks from -z. Only the model turns, not the lights.
   gltf.scene.rotation.y = Math.PI;
+  if (ext.fit) {
+    // Fit the model to ext.fit metres tall, standing on the ground and centred, so the camera presets frame it.
+    const box = new Box3().setFromObject(gltf.scene);
+    const k = ext.fit / (box.max.y - box.min.y);
+    const c = box.getCenter(new Vector3());
+    gltf.scene.scale.setScalar(k);
+    gltf.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+  }
   external = group;
   scene.add(group);
   let tris = 0;
@@ -249,6 +295,8 @@ function build(): void {
   hyper3dToken++;
   const tag = document.getElementById('paneTag');
   if (tag) tag.textContent = externalOf(state.rev)?.tag ?? 'Procedural game asset (live)';
+  const sheetImg = document.querySelector<HTMLImageElement>('.pane img');
+  if (sheetImg) sheetImg.src = externalOf(state.rev)?.sheet ?? '/assets/unit-lab/halden-wardens.jpg';
   if (external) {
     scene.remove(external);
     external.traverse((o) => {

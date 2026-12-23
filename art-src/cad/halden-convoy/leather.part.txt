@@ -1,0 +1,10 @@
+partdown 2
+part "Wagon cargo straps" {
+  material "Leather" (density: 0.001 g/mm3)
+  color "#6b3d1e"
+  made by sew
+
+  sketch strap_profile on yz { bands = repeat(rect(150, 70), at: [[-700, 2338], [0, 2338], [700, 2338]]) }
+  strap_rings = revolve(strap_profile, axis: x, at: 1700)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

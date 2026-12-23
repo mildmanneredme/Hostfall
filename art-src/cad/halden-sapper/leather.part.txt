@@ -1,0 +1,25 @@
+partdown 2
+part "Sapper leather" {
+  material "Leather" (density: 0.001 g/mm3)
+  color "#6e4a30"
+  made by sew
+
+  // boots
+  boots = sculpt([
+    ball([150, -60, 85], d: [215, 340, 190], pair: true),
+    limb([[150, -10, 120], [150, -10, 330]], d: [190, 200], pair: true)
+  ], blend: 30, detail: 10)
+
+  // apron hanging from the chest, with a pouch on each side
+  sketch apron_plan on xz(185) { apron = polygon([[-215, 1330], [215, 1330], [250, 640], [-250, 640]], corner: 18) }
+  apron_slab = extrude(apron_plan, 32)
+  sketch pouch_plan on xz(215) { pouches = repeat(rect(150, 190, corner: 14), at: [[-140, 930], [140, 930]]) }
+  pouches = extrude(pouch_plan, 40)
+  // belt
+  sketch belt_plan on xy(1040) { belt = ellipse(530, 380) - ellipse(480, 330) }
+  belt_ring = extrude(belt_plan, 60)
+  // shoulder straps up to the backpack
+  sketch strap_plan on xz(150) { straps = repeat(rect(55, 520, corner: 8), at: [[-150, 1470], [150, 1470]]) }
+  shoulder_straps = extrude(strap_plan, 36)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

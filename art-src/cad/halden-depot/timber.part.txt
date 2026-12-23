@@ -79,5 +79,9 @@ part "Depot timber" {
   sketch strut_plan on yz(hw - 1040) { strut = polygon([[hd, 3900], [hd + 2300, 5600], [hd + 2300, 5800], [hd, 4150]]) }
   hoist_strut = extrude(strut_plan, 280, from: 0)
 
+  // side door in its recess above the platform (opening centred y=1500, z 1750..4250)
+  sketch sidedoor_plan on yz(hw - 70) { sidedoor = rect(1240, 2440, center: [1500, 3000]) }
+  side_door = extrude(sidedoor_plan, 300, down: true)
+
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

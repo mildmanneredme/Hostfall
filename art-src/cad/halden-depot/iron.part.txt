@@ -6,6 +6,7 @@ part "Depot ironwork" {
 
   param d: length = 7400 in 5000..10000 "Depth"
   let hd = d / 2
+  let hw = 6000
   let gate_x = 2250
 
   // door straps across both pairs of gates, set proud of the planks
@@ -19,5 +20,16 @@ part "Depot ironwork" {
     rings = repeat(circle(d: 260) - circle(d: 190), at: [[-gate_x - 260, 1800], [-gate_x + 260, 1800], [gate_x - 260, 1800], [gate_x + 260, 1800]])
   }
   pulls = extrude(ring_plan, 50, from: 0)
+  // side door straps and latch
+  sketch sd_straps on yz(hw - 70) { sds = repeat(rect(1100, 110, corner: 20), at: [[1500, 3900], [1500, 2100]]) }
+  side_door_straps = extrude(sd_straps, 50, from: 0)
+
+  // hoist: rope, pulley block and hook hang from the beam end (beam y up to hd + 3000, x = hw - 900)
+  sketch rope_plan on xy(2500) { rope = circle(d: 50, center: [hw - 900, hd + 2850]) }
+  rope_line = extrude(rope_plan, 3100)
+  sketch pulley_plan on xz(-(hd + 2850) - 90) { block = rect(300, 520, corner: 60, center: [hw - 900, 2100]) }
+  pulley_block = extrude(pulley_plan, 180, from: 0)
+  hook = tube(along: [[hw - 900, hd + 2850, 1800], [hw - 900, hd + 2850, 1500], [hw - 900 + 160, hd + 2850, 1250], [hw - 900, hd + 2850, 1050], [hw - 900 - 120, hd + 2850, 1150]], d: 70, bend: 80)
+
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

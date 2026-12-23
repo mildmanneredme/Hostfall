@@ -1,0 +1,16 @@
+partdown 2
+part "Sapper helmet and tools" {
+  material "Steel" (density: 0.0078 g/mm3)
+  color "#7d7f86"
+  made by forge
+
+  // wide-brimmed riveted pot helmet
+  sketch helm_profile on xz { shell = polygon([[0, 1700], [150, 1700], [265, 1715], [270, 1730], [165, 1745], [150, 1850], [100, 1905], [0, 1915]]) }
+  helmet = revolve(helm_profile, axis: y)
+  // helmet bands
+  sketch band_plan on xy(1700) { rivets = repeat(circle(d: 30), at: [[0, -150], [100, -112], [-100, -112]]) }
+  // carpenter's square in the left pouch (a tool, flat steel)
+  sketch square_plan on xz(250) { sq = polygon([[-185, 1030], [-185, 880], [-165, 880], [-165, 1010], [-95, 1010], [-95, 1030]]) }
+  try_square = extrude(square_plan, 12)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -67,5 +67,49 @@ part "Depot stonework" {
   }
   front_joints = cut(joints_plan, depth: 30)
 
+
+  // dressed arch surrounds: a ring of voussoir stone round each gate, proud of the wall
+  sketch surround_plan on xz(hd) {
+    gates_all = rect(2 * gate_r, gate_h, center: [-gate_x, gate_h / 2 + 350]) + circle(r: gate_r, center: [-gate_x, gate_h + 350]) + rect(2 * gate_r, gate_h, center: [gate_x, gate_h / 2 + 350]) + circle(r: gate_r, center: [gate_x, gate_h + 350])
+    outline = offset(gates_all, 420) - gates_all
+  }
+  surrounds = extrude(surround_plan, 200)
+
+  // keystones
+  sketch keystone_plan on xz(hd) {
+    keys = repeat(polygon([[-190, 0], [190, 0], [250, 560], [-250, 560]]), at: [[-gate_x, gate_h + 350 + gate_r - 60], [gate_x, gate_h + 350 + gate_r - 60]])
+  }
+  keystones = extrude(keystone_plan, 330)
+
+  // window surrounds, sills and lintels, front
+  sketch win_ring_plan on xz(hd) {
+    win_ring = repeat(rect(520, 900, corner: 40), at: [[-3300, 5500], [0, 5500], [3300, 5500]])
+    outline = offset(win_ring, 130) - win_ring
+  }
+  win_surrounds = extrude(win_ring_plan, 130)
+  sketch sill_plan on xz(hd) { sills = repeat(rect(840, 120), at: [[-3300, 4980], [0, 4980], [3300, 4980]]) }
+  sills_ext = extrude(sill_plan, 240)
+
+  // two windows in each gable end, and a side door above the platform
+  sketch gwin_plan on yz(hw) {
+    gw = repeat(rect(520, 900, corner: 40), at: [[-1100, 5750], [1100, 5750]])
+  }
+  gable_windows = cut(gwin_plan, depth: 250)
+  gable_windows_far = mirror(gable_windows, across: yz)
+  sketch gring_plan on yz(hw) {
+    gw_ring = repeat(rect(520, 900, corner: 40), at: [[-1100, 5750], [1100, 5750]])
+    outline = offset(gw_ring, 130) - gw_ring
+  }
+  gable_rings = extrude(gring_plan, 130)
+  gable_rings_far = mirror(gable_rings, across: yz)
+
+  sketch sidedoor_plan on yz(hw) { opening = rect(1300, 2500, center: [1500, 3000]) }
+  side_door_recess = cut(sidedoor_plan, depth: 400)
+  sketch sidedoor_ring_plan on yz(hw) {
+    door_outer = rect(1300, 2500, center: [1500, 3000])
+    outline = offset(door_outer, 220) - door_outer
+  }
+  side_door_surround = extrude(sidedoor_ring_plan, 160)
+
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

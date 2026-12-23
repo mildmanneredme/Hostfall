@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { MeshoptSimplifier } from 'meshoptimizer';
+import { makeTexture } from './textures.mjs';
 
 const [cfgPath, outPath] = process.argv.slice(2);
 const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
@@ -93,10 +94,29 @@ for (const part of cfg.parts) {
     outIdx = s;
   }
   const { P, N } = creaseNormals(verts, outIdx, part.crease ?? 35);
+  // box-projected UVs from the face's dominant axis, one tile per part.tile metres
+  const tile = part.tile ?? 2;
+  const UV = new Float32Array((P.length / 3) * 2);
+  for (let t = 0; t < P.length / 9; t++) {
+    const nx = Math.abs(N[t * 9] + N[t * 9 + 3] + N[t * 9 + 6]), ny = Math.abs(N[t * 9 + 1] + N[t * 9 + 4] + N[t * 9 + 7]), nz = Math.abs(N[t * 9 + 2] + N[t * 9 + 5] + N[t * 9 + 8]);
+    for (let k = 0; k < 3; k++) {
+      const o = (t * 3 + k) * 3, x = P[o], y = P[o + 1], z = P[o + 2];
+      const [u, v] = nx >= ny && nx >= nz ? [z, y] : nz >= ny ? [x, y] : [x, z];
+      UV[(t * 3 + k) * 2] = u / tile; UV[(t * 3 + k) * 2 + 1] = -v / tile;
+    }
+  }
+  const mat = doc.createMaterial(part.name).setBaseColorFactor(part.texture ? [1, 1, 1, 1] : hex(part.color)).setRoughnessFactor(part.roughness ?? 0.8).setMetallicFactor(part.metalness ?? 0).setExtras({ team: !!part.team });
+  if (part.texture) {
+    const base = [1, 3, 5].map((i) => parseInt(part.color.slice(i, i + 2), 16));
+    const tex = makeTexture(part.texture, base, 512, part.seed ?? 7);
+    mat.setBaseColorTexture(doc.createTexture(part.name + '-albedo').setImage(tex.albedo).setMimeType('image/png'));
+    mat.setNormalTexture(doc.createTexture(part.name + '-normal').setImage(tex.normal).setMimeType('image/png'));
+  }
   const prim = doc.createPrimitive()
+    .setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(UV).setBuffer(buf))
     .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(P).setBuffer(buf))
     .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(N).setBuffer(buf))
-    .setMaterial(doc.createMaterial(part.name).setBaseColorFactor(hex(part.color)).setRoughnessFactor(part.roughness ?? 0.8).setMetallicFactor(part.metalness ?? 0).setExtras({ team: !!part.team }));
+    .setMaterial(mat);
   const mesh = doc.createMesh(part.name).addPrimitive(prim);
   scene.addChild(doc.createNode(part.name).setMesh(mesh));
   report.push({ part: part.name, sourceTris: tris, outTris: outIdx.length / 3 });

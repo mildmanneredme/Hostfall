@@ -1,0 +1,14 @@
+partdown 2
+assembly "Convoy wagon" {
+  use wood = part("wood.part")
+  use iron = part("iron.part")
+  use brass = part("brass.part")
+  use canvas = part("canvas.part")
+  use cargo = part("cargo.part")
+  use leather = part("leather.part")
+  joint j1 = fixed(wood.origin, iron.origin, same_way: true)
+  joint j2 = fixed(wood.origin, brass.origin, same_way: true)
+  joint j3 = fixed(wood.origin, canvas.origin, same_way: true)
+  joint j4 = fixed(wood.origin, cargo.origin, same_way: true)
+  joint j5 = fixed(wood.origin, leather.origin, same_way: true)
+}
