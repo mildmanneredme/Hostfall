@@ -4,10 +4,16 @@ part "Emberwake vents" {
   color "#f0a020"
   made by cast
   // glowing vent ribs
-  sketch ribsL_plan on yz(-210.0) { s = polygon([[-200, 1540], [600, 1540], [950, 1900], [350, 1840]]) }
-  ribsL = extrude(ribsL_plan, 40)
+  sketch ribsL_plan on yz(-215.0) { s = polygon([[-300, 1580], [750, 1580], [1250, 2050], [250, 1970]]) }
+  ribsL = extrude(ribsL_plan, 50)
+  // eye slit
+  sketch eyeL_plan on yz(-185.0) { s = polygon([[-1000, 1250], [-700, 1290], [-700, 1200]]) }
+  eyeL = extrude(eyeL_plan, 70)
   // glowing vent ribs
-  sketch ribsR_plan on yz(170.0) { s = polygon([[-200, 1540], [600, 1540], [950, 1900], [350, 1840]]) }
-  ribsR = extrude(ribsR_plan, 40)
+  sketch ribsR_plan on yz(165.0) { s = polygon([[-300, 1580], [750, 1580], [1250, 2050], [250, 1970]]) }
+  ribsR = extrude(ribsR_plan, 50)
+  // eye slit
+  sketch eyeR_plan on yz(115.0) { s = polygon([[-1000, 1250], [-700, 1290], [-700, 1200]]) }
+  eyeR = extrude(eyeR_plan, 70)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

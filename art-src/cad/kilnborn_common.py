@@ -19,3 +19,6 @@ def post(name, x, y, z0, d, h, comment=''):
     return ([f'  // {comment}'] if comment else []) + [f'  sketch {name}_plan on xy({z0}) {{ s = circle(d: {d}, center: [{x}, {y}]) }}', f'  {name} = extrude({name}_plan, {h})']
 def block(name, x, y, z0, w, dp, h, corner=0, comment=''):
     return ([f'  // {comment}'] if comment else []) + [f'  sketch {name}_plan on xy({z0}) {{ s = rect({w}, {dp}, center: [{x}, {y}], corner: {corner}) }}', f'  {name} = extrude({name}_plan, {h})']
+def yzdisc(name, y, z, d, xc, t, comment=''):
+    """Disc (axis along x) of diameter d at (y, z), thickened t along x and centred on x = xc."""
+    return ([f'  // {comment}'] if comment else []) + [f'  sketch {name}_plan on yz({xc - t / 2}) {{ s = circle(d: {d}, center: [{y}, {z}]) }}', f'  {name} = extrude({name}_plan, {t})']

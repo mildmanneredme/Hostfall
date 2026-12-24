@@ -7,7 +7,7 @@
 // other geometry (an orthographic depth map per panel). Everything else (tops, undersides, hidden or grazing faces) reads from
 // a swatch cell instead, so drawn detail never smears across surfaces the drawing does not show. Swatches are sampled from the
 // sheet by add-swatches.py, which appends a strip of 128 px cells below the sheet: config "swatches": {material: [x,y,w,h]},
-// "baseH": original sheet height, "swatchScale": px per mm, "mirrorFar": reuse the side panel on the far side, "visEps": metres.
+// "noSide": never use the side panel (a sheet whose side view is a three-quarter view), "baseH": original sheet height, "swatchScale": px per mm, "mirrorFar": reuse the side panel on the far side, "visEps": metres.
 import { readFileSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 
@@ -161,6 +161,7 @@ if (vis) {
         const names = ['front', 'back', 'side', 'far'];
         for (let i = 0; i < 4; i++) {
           const k = names[i];
+          if ((k === 'side' || k === 'far') && cfg.noSide) continue;
           if (k === 'far' && (!cfg.mirrorFar || cy * 1000 < (cfg.mirrorFarAbove ?? -1e9))) continue;
           const dot = nx * nrm[k][0] + ny * nrm[k][1] + nz * nrm[k][2];
           if (dot <= bestDot) continue;

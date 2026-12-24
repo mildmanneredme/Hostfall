@@ -28,6 +28,25 @@
    "tris": 30,
    "crease": 40,
    "error": 0.03
+  },
+  {
+   "file": "iron.stl",
+   "name": "iron",
+   "color": "#3c372f",
+   "roughness": 0.5,
+   "tris": 40,
+   "crease": 40,
+   "error": 0.03,
+   "metalness": 0.4
+  },
+  {
+   "file": "rust.stl",
+   "name": "rust",
+   "color": "#b0573a",
+   "roughness": 0.7,
+   "tris": 30,
+   "crease": 40,
+   "error": 0.03
   }
  ]
 }

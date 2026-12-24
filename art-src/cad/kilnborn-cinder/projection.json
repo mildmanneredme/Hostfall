@@ -33,14 +33,29 @@
    30
   ],
   "glow": [
-   385,
-   300,
-   25,
+   388,
+   340,
+   14,
+   14
+  ],
+  "iron": [
+   388,
+   392,
+   10,
+   8
+  ],
+  "rust": [
+   236,
+   270,
+   12,
    20
   ]
  },
  "flat": [
-  "glow"
+  "glow",
+  "iron",
+  "rust"
  ],
- "mirrorFar": true
+ "mirrorFar": false,
+ "noSide": true
 }

@@ -10,8 +10,8 @@ part "Cinder fins" {
   sketch finr_plan on xy(565) { s = polygon([[380, -150], [720, -260], [720, -40], [380, 130]]) }
   finr = extrude(finr_plan, 70)
   // dorsal fin
-  sketch find_plan on yz(-45.0) { s = polygon([[-180, 980], [260, 980], [100, 1230], [-40, 1230]]) }
-  find = extrude(find_plan, 90)
+  sketch find_plan on yz(-50.0) { s = polygon([[-260, 990], [300, 990], [120, 1380], [-60, 1380]]) }
+  find = extrude(find_plan, 100)
   // rear vent frame
   sketch vent_plan on yz(-210.0) { s = polygon([[330, 320], [700, 320], [700, 820], [330, 820]]) }
   vent = extrude(vent_plan, 420)

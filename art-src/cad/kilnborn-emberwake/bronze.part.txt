@@ -4,19 +4,31 @@ part "Emberwake bronze" {
   color "#a88438"
   made by cast
   // nose spike
-  sketch nose_plan on yz(-150.0) { s = polygon([[-1100, 1300], [-1750, 1130], [-1100, 1050]]) }
+  sketch nose_plan on yz(-150.0) { s = polygon([[-1000, 1330], [-1800, 1100], [-1000, 1010]]) }
   nose = extrude(nose_plan, 300)
+  // knee joint
+  sketch knLF_plan on yz(-775.0) { s = circle(d: 230, center: [-200, 780]) }
+  knLF = extrude(knLF_plan, 90)
   // hoof
-  sketch hoofLF_plan on yz(-660.0) { s = polygon([[-590, 260], [-350, 260], [-280, 0], [-650, 0]]) }
-  hoofLF = extrude(hoofLF_plan, 200)
+  sketch hoofLF_plan on yz(-755.0) { s = polygon([[-610, 280], [-330, 280], [-230, 0], [-670, 0]]) }
+  hoofLF = extrude(hoofLF_plan, 230)
+  // knee joint
+  sketch knLB_plan on yz(-775.0) { s = circle(d: 230, center: [500, 780]) }
+  knLB = extrude(knLB_plan, 90)
   // hoof
-  sketch hoofLB_plan on yz(-660.0) { s = polygon([[770, 260], [1010, 260], [1080, 0], [710, 0]]) }
-  hoofLB = extrude(hoofLB_plan, 200)
+  sketch hoofLB_plan on yz(-755.0) { s = polygon([[750, 280], [1030, 280], [1130, 0], [690, 0]]) }
+  hoofLB = extrude(hoofLB_plan, 230)
+  // knee joint
+  sketch knRF_plan on yz(685.0) { s = circle(d: 230, center: [-200, 780]) }
+  knRF = extrude(knRF_plan, 90)
   // hoof
-  sketch hoofRF_plan on yz(460.0) { s = polygon([[-590, 260], [-350, 260], [-280, 0], [-650, 0]]) }
-  hoofRF = extrude(hoofRF_plan, 200)
+  sketch hoofRF_plan on yz(525.0) { s = polygon([[-610, 280], [-330, 280], [-230, 0], [-670, 0]]) }
+  hoofRF = extrude(hoofRF_plan, 230)
+  // knee joint
+  sketch knRB_plan on yz(685.0) { s = circle(d: 230, center: [500, 780]) }
+  knRB = extrude(knRB_plan, 90)
   // hoof
-  sketch hoofRB_plan on yz(460.0) { s = polygon([[770, 260], [1010, 260], [1080, 0], [710, 0]]) }
-  hoofRB = extrude(hoofRB_plan, 200)
+  sketch hoofRB_plan on yz(525.0) { s = polygon([[750, 280], [1030, 280], [1130, 0], [690, 0]]) }
+  hoofRB = extrude(hoofRB_plan, 230)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

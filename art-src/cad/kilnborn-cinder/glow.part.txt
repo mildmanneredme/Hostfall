@@ -4,7 +4,7 @@ part "Cinder eye" {
   color "#f0a020"
   made by cast
   // glowing eye on the nose
-  sketch eye_plan on xz(640) { s = circle(d: 300, center: [0, 600]) }
-  eye = extrude(eye_plan, 60)
+  sketch eye_plan on xz(660) { s = circle(d: 260, center: [0, 600]) }
+  eye = extrude(eye_plan, 80)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
