@@ -1,0 +1,69 @@
+{
+  "name": "Model",
+  "parts": [
+    {
+      "file": "skin.stl",
+      "name": "skin",
+      "color": "#b98e72",
+      "roughness": 0.7,
+      "tris": 1500,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "coat.stl",
+      "name": "coat",
+      "color": "#c9b48f",
+      "roughness": 0.95,
+      "tris": 1500,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "maroon.stl",
+      "name": "maroon",
+      "color": "#7a2d33",
+      "roughness": 0.9,
+      "tris": 1500,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "slate.stl",
+      "name": "slate",
+      "color": "#4a5160",
+      "roughness": 0.8,
+      "tris": 1500,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "brown.stl",
+      "name": "brown",
+      "color": "#4a3c34",
+      "roughness": 0.8,
+      "tris": 1500,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "teal.stl",
+      "name": "teal",
+      "color": "#2f5d62",
+      "roughness": 0.6,
+      "tris": 1500,
+      "crease": 30,
+      "error": 0.01,
+      "metalness": 0.3
+    },
+    {
+      "file": "wood.stl",
+      "name": "wood",
+      "color": "#5a3d2a",
+      "roughness": 0.8,
+      "tris": 1500,
+      "crease": 30,
+      "error": 0.01
+    }
+  ]
+}

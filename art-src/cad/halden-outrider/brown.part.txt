@@ -1,0 +1,19 @@
+partdown 2
+part "Outrider leather" {
+  material "Leather" (density: 0.001 g/mm3)
+  color "#4a3c34"
+  made by laser
+
+  sketch thigh_rl_s on xy(1250) { thigh_rl = rect(180, 400, center: [-280, -50]) }
+  thigh_rl_b = extrude(thigh_rl_s, 350)
+  sketch thigh_rr_s on xy(1250) { thigh_rr = rect(180, 400, center: [280, -50]) }
+  thigh_rr_b = extrude(thigh_rr_s, 350)
+  sketch shin_rl_s on xy(820) { shin_rl = rect(100, 220, center: [-390, 10]) }
+  shin_rl_b = extrude(shin_rl_s, 440)
+  sketch shin_rr_s on xy(820) { shin_rr = rect(100, 220, center: [390, 10]) }
+  shin_rr_b = extrude(shin_rr_s, 440)
+  sketch saddle_s on xy(1360) { saddle = rect(500, 700, center: [0, 100]) }
+  saddle_b = extrude(saddle_s, 140)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

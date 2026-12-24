@@ -1,0 +1,18 @@
+partdown 2
+assembly "Model" {
+  use horse = part("horse.part")
+  use dark = part("dark.part")
+  use cream = part("cream.part")
+  use maroon = part("maroon.part")
+  use brown = part("brown.part")
+  use teal = part("teal.part")
+  use skin = part("skin.part")
+  use slate = part("slate.part")
+  joint j1 = fixed(horse.origin, dark.origin, same_way: true)
+  joint j2 = fixed(horse.origin, cream.origin, same_way: true)
+  joint j3 = fixed(horse.origin, maroon.origin, same_way: true)
+  joint j4 = fixed(horse.origin, brown.origin, same_way: true)
+  joint j5 = fixed(horse.origin, teal.origin, same_way: true)
+  joint j6 = fixed(horse.origin, skin.origin, same_way: true)
+  joint j7 = fixed(horse.origin, slate.origin, same_way: true)
+}

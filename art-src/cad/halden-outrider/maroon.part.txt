@@ -1,0 +1,15 @@
+partdown 2
+part "Outrider scarf and saddle cloth" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#7a2d33"
+  made by laser
+
+  sketch scarf_s on xy(2080) { scarf = rect(460, 280, center: [0, 0]) }
+  scarf_b = extrude(scarf_s, 130)
+  sketch cloth_l_s on xy(950) { cloth_l = rect(50, 700, center: [-320, 100]) }
+  cloth_l_b = extrude(cloth_l_s, 450)
+  sketch cloth_r_s on xy(950) { cloth_r = rect(50, 700, center: [320, 100]) }
+  cloth_r_b = extrude(cloth_r_s, 450)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,31 @@
+partdown 2
+part "Outrider horse" {
+  material "Hide" (density: 0.001 g/mm3)
+  color "#4f4f58"
+  made by laser
+
+  sketch body_s on xy(750) { body = rect(600, 1550, center: [0, 0]) }
+  body_b = extrude(body_s, 620)
+  sketch neck_s on xy(1150) { neck = rect(240, 400, center: [0, -850]) }
+  neck_b = extrude(neck_s, 550)
+  sketch head_s on xy(1200) { head = rect(210, 450, center: [0, -1225]) }
+  head_b = extrude(head_s, 390)
+  sketch thigh_lf_s on xy(420) { thigh_lf = rect(190, 260, center: [-200, -620]) }
+  thigh_lf_b = extrude(thigh_lf_s, 340)
+  sketch shin_lf_s on xy(95) { shin_lf = rect(130, 160, center: [-200, -620]) }
+  shin_lf_b = extrude(shin_lf_s, 335)
+  sketch thigh_lb_s on xy(420) { thigh_lb = rect(190, 260, center: [-200, 600]) }
+  thigh_lb_b = extrude(thigh_lb_s, 340)
+  sketch shin_lb_s on xy(95) { shin_lb = rect(130, 160, center: [-200, 600]) }
+  shin_lb_b = extrude(shin_lb_s, 335)
+  sketch thigh_rf_s on xy(420) { thigh_rf = rect(190, 260, center: [200, -620]) }
+  thigh_rf_b = extrude(thigh_rf_s, 340)
+  sketch shin_rf_s on xy(95) { shin_rf = rect(130, 160, center: [200, -620]) }
+  shin_rf_b = extrude(shin_rf_s, 335)
+  sketch thigh_rb_s on xy(420) { thigh_rb = rect(190, 260, center: [200, 600]) }
+  thigh_rb_b = extrude(thigh_rb_s, 340)
+  sketch shin_rb_s on xy(95) { shin_rb = rect(130, 160, center: [200, 600]) }
+  shin_rb_b = extrude(shin_rb_s, 335)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

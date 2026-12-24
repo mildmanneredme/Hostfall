@@ -1,0 +1,13 @@
+partdown 2
+part "Fusilier panel" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#7a2d33"
+  made by laser
+
+  sketch vest_f_s on xy(450) { vest_f = rect(260, 22, center: [0, -131]) }
+  vest_f_b = extrude(vest_f_s, 970)
+  sketch vest_b_s on xy(450) { vest_b = rect(260, 22, center: [0, 131]) }
+  vest_b_b = extrude(vest_b_s, 970)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

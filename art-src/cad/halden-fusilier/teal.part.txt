@@ -1,0 +1,11 @@
+partdown 2
+part "Fusilier canteen" {
+  material "Tin" (density: 0.001 g/mm3)
+  color "#2f5d62"
+  made by laser
+
+  sketch canteen_s on xy(800) { canteen = rect(80, 120, center: [265, 60]) }
+  canteen_b = extrude(canteen_s, 210)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

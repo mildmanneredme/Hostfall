@@ -65,6 +65,8 @@ import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
 import cadWardenRig1Url from './assets/cad-warden-rig1.glb?url';
 import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
 import cadBulwarkRig1Url from './assets/cad-bulwark-rig1.glb?url';
+import cadFusilierRig1Url from './assets/cad-fusilier-rig1.glb?url';
+import cadOutriderRig1Url from './assets/cad-outrider-rig1.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
@@ -391,6 +393,26 @@ const EXTERNALS: ExternalVersion[] = [
     tag: 'Bulwark walker built in 3D Builds as one simplified solid shape; legs only, Motion plays the human walk on its legs',
     baked: true,
     sheet: '/assets/unit-lab/halden-bulwark.jpg',
+    fit: 1.5,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 41,
+    url: cadFusilierRig1Url,
+    label: 'Fusilier from 3D Builds, rigged (first pass)',
+    tag: 'Fusilier built in 3D Builds as one simplified figure with a plain solid bar in place of a weapon; sheet projected',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-fusilier.jpg',
+    fit: 1.9,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 42,
+    url: cadOutriderRig1Url,
+    label: 'Outrider from 3D Builds, rigged (first pass)',
+    tag: 'Outrider and mount built in 3D Builds, no weapon; the human walk drives the horse legs left and right as pairs',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-outrider.jpg',
     fit: 1.5,
     rig: true,
   },

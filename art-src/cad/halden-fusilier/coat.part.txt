@@ -1,0 +1,23 @@
+partdown 2
+part "Fusilier coat" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#c9b48f"
+  made by laser
+
+  sketch coat_s on xy(430) { coat = rect(450, 270, center: [0, 0]) }
+  coat_b = extrude(coat_s, 1020)
+  sketch hem_skirt_s on xy(430) { hem_skirt = rect(500, 300, center: [0, 0]) }
+  hem_skirt_b = extrude(hem_skirt_s, 270)
+  sketch sleeve_l_s on xy(1000) { sleeve_l = polygon([[-207, -20], [-224, 21], [-265, 38], [-306, 21], [-323, -20], [-306, -61], [-265, -78], [-224, -61]]) }
+  sleeve_l_b = extrude(sleeve_l_s, 430)
+  sketch sleeve_r_s on xy(1000) { sleeve_r = polygon([[323, -20], [306, 21], [265, 38], [224, 21], [207, -20], [224, -61], [265, -78], [306, -61]]) }
+  sleeve_r_b = extrude(sleeve_r_s, 430)
+  sketch fore_l_s on xy(1110) { fore_l = rect(120, 270, center: [-140, -195]) }
+  fore_l_b = extrude(fore_l_s, 100)
+  sketch fore_r_s on xy(1190) { fore_r = rect(170, 270, center: [175, -195]) }
+  fore_r_b = extrude(fore_r_s, 100)
+  sketch roll_s on xy(1000) { roll = rect(380, 195, center: [0, 232]) }
+  roll_b = extrude(roll_s, 230)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

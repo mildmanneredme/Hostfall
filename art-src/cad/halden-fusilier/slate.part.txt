@@ -1,0 +1,21 @@
+partdown 2
+part "Fusilier slate" {
+  material "Slate cloth" (density: 0.001 g/mm3)
+  color "#4a5160"
+  made by laser
+
+  sketch crown_s on xy(1640) { crown = polygon([[105, -8], [91, 44], [53, 83], [0, 97], [-52, 83], [-91, 44], [-105, -8], [-91, -60], [-53, -99], [0, -113], [53, -99], [91, -61]]) }
+  crown_b = extrude(crown_s, 210)
+  sketch brim_s on xy(1635) { brim = polygon([[170, -8], [147, 77], [85, 139], [0, 162], [-85, 139], [-147, 77], [-170, -8], [-147, -93], [-85, -155], [0, -178], [85, -155], [147, -93]]) }
+  brim_b = extrude(brim_s, 32)
+  sketch collar_s on xy(1440) { collar = rect(240, 200, center: [0, 0]) }
+  collar_b = extrude(collar_s, 60)
+  sketch hem_band_s on xy(430) { hem_band = rect(510, 310, center: [0, 0]) }
+  hem_band_b = extrude(hem_band_s, 90)
+  sketch cuff_l_s on xy(1000) { cuff_l = polygon([[-201, -20], [-220, 25], [-265, 44], [-310, 25], [-329, -20], [-310, -65], [-265, -84], [-220, -65]]) }
+  cuff_l_b = extrude(cuff_l_s, 80)
+  sketch cuff_r_s on xy(1000) { cuff_r = polygon([[329, -20], [310, 25], [265, 44], [220, 25], [201, -20], [220, -65], [265, -84], [310, -65]]) }
+  cuff_r_b = extrude(cuff_r_s, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
