@@ -91,5 +91,7 @@ const prepared = resolve(tmp, 'sheet-prepared.jpg');
 const withSw = resolve(tmp, 'sheet-swatched.jpg');
 execFileSync('python3', [resolve(here, 'prep-sheet.py'), sheet, prepared, String(model.ground ?? 486)]);
 execFileSync('python3', [resolve(here, 'add-swatches.py'), prepared, withSw, resolve(tmp, 'sheet-projection.json')]);
-execFileSync('node', [resolve(here, 'project-sheet.mjs'), budgetGlb, withSw, out, resolve(tmp, 'sheet-projection.json')]);
+const projected = model.motion ? resolve(tmp, 'projected.glb') : out;
+execFileSync('node', [resolve(here, 'project-sheet.mjs'), budgetGlb, withSw, projected, resolve(tmp, 'sheet-projection.json')]);
+if (model.motion) execFileSync('node', [resolve(here, 'animate.mjs'), projected, out, resolve(dir, 'model.json')], { stdio: 'inherit' });
 console.log('wrote', out, 'bbox', JSON.stringify(bb), 'model mm', mn.map(Math.round), mx.map(Math.round));

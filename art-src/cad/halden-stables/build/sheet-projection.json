@@ -60,11 +60,18 @@
    262,
    8,
    38
+  ],
+  "dark": [
+   140,
+   265,
+   60,
+   50
   ]
  },
  "flat": [
   "glow",
-  "cloth"
+  "cloth",
+  "dark"
  ],
  "slopeMaps": {
   "roof": {

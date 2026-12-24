@@ -30,15 +30,6 @@
    "tris": 800
   },
   {
-   "file": "arms.stl",
-   "crease": 30,
-   "error": 0.1,
-   "name": "arms",
-   "color": "#b32a2a",
-   "roughness": 0.7,
-   "tris": 100
-  },
-  {
    "file": "glow.stl",
    "crease": 30,
    "error": 0.1,
@@ -46,6 +37,42 @@
    "color": "#4fd6e8",
    "roughness": 0.3,
    "tris": 50
+  },
+  {
+   "file": "arm_ul.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "arm_ul",
+   "color": "#b32a2a",
+   "roughness": 0.7,
+   "tris": 30
+  },
+  {
+   "file": "arm_ur.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "arm_ur",
+   "color": "#b32a2a",
+   "roughness": 0.7,
+   "tris": 30
+  },
+  {
+   "file": "arm_ll.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "arm_ll",
+   "color": "#b32a2a",
+   "roughness": 0.7,
+   "tris": 30
+  },
+  {
+   "file": "arm_lr.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "arm_lr",
+   "color": "#b32a2a",
+   "roughness": 0.7,
+   "tris": 30
   }
  ]
 }

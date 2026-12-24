@@ -4,10 +4,6 @@ part "Bastion timber" {
   color "#5a3f2a"
   made by "carpentry"
 
-  // arched oak gate doors
-  sketch door_plan on xz(7900) { leaf = rect(3500, 2400, center: [0, 2300]) + circle(d: 3500, center: [0, 3500]) }
-  doors = extrude(door_plan, 140)
-
   // gallery posts under the lean-to
   sketch post_plan on xy(1100) { posts = rect(300, 300, center: [-4000, -7000]) + rect(300, 300, center: [-2000, -7000]) + rect(300, 300, center: [2000, -7000]) + rect(300, 300, center: [4000, -7000]) + rect(300, 300, center: [-4000, -4000]) + rect(300, 300, center: [4000, -4000]) }
   posts = extrude(post_plan, 4300)

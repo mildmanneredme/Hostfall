@@ -17,9 +17,5 @@ part "Tower cloth" {
   sketch curtain_plan on xy(7500) { curtains = rect(220, 140, center: [2080, -2080]) + rect(220, 140, center: [-2080, -2080]) + rect(220, 140, center: [2080, 2080]) + rect(220, 140, center: [-2080, 2080]) }
   curtains = extrude(curtain_plan, 900)
 
-  // pennant on the finial
-  sketch flag_plan on yz(-40) { flag = polygon([[-60, 10200], [-60, 10700], [1000, 10560], [-60, 10200]]) }
-  flag = extrude(flag_plan, 80)
-
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

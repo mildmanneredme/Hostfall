@@ -1,0 +1,12 @@
+partdown 2
+part "Stall backs" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#2b2018"
+  made by "carpentry"
+
+  // dark boarding at the back of each stall, so the recesses read as shaded interiors
+  sketch back_plan on xz(2300) { backs = rect(2667, 2400, center: [-3267, 1600]) + rect(2667, 2400, center: [0, 1600]) + rect(2667, 2400, center: [3267, 1600]) }
+  backs = extrude(back_plan, 60)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -55,6 +55,15 @@
    "color": "#4fd6e8",
    "roughness": 0.3,
    "tris": 50
+  },
+  {
+   "file": "dark.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "dark",
+   "color": "#2b2018",
+   "roughness": 0.9,
+   "tris": 40
   }
  ]
 }

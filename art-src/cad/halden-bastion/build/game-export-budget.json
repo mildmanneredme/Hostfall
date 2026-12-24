@@ -65,6 +65,24 @@
    "color": "#4fd6e8",
    "roughness": 0.3,
    "tris": 50
+  },
+  {
+   "file": "door_l.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "door_l",
+   "color": "#5a3f2a",
+   "roughness": 0.8,
+   "tris": 80
+  },
+  {
+   "file": "door_r.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "door_r",
+   "color": "#5a3f2a",
+   "roughness": 0.8,
+   "tris": 80
   }
  ]
 }

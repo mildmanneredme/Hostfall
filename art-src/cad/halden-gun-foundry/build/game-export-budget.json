@@ -56,6 +56,16 @@
    "color": "#4fd6e8",
    "roughness": 0.3,
    "tris": 50
+  },
+  {
+   "file": "hook.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "hook",
+   "color": "#3a3d42",
+   "roughness": 0.5,
+   "metalness": 0.5,
+   "tris": 40
   }
  ]
 }

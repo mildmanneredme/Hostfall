@@ -1,6 +1,7 @@
 import '../ui/theme.css';
 import {
   ACESFilmicToneMapping,
+  AnimationMixer,
   Box3,
   Vector3,
   BufferAttribute,
@@ -441,6 +442,7 @@ async function loadBakeMaps(): Promise<void> {
 
 let external: Group | null = null;
 let hyper3dToken = 0;
+let externalMixer: AnimationMixer | null = null;
 async function showExternal(rev: number): Promise<void> {
   const token = ++hyper3dToken;
   const ext = externalOf(rev)!;
@@ -485,6 +487,12 @@ async function showExternal(rev: number): Promise<void> {
     gltf.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
   }
   external = group;
+  externalMixer = null;
+  if (gltf.animations.length > 0) {
+    // Structures with moving parts carry keyframe clips; they loop on the lab clock (frozen by ?t=).
+    externalMixer = new AnimationMixer(gltf.scene);
+    for (const clip of gltf.animations) externalMixer.clipAction(clip).play();
+  }
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {
@@ -799,6 +807,7 @@ function frame(): void {
   // Clips start at time 0 on each build, so the shader clock is the time since the build.
   if (material && !isExternal(state.rev)) material.uniforms['uTime']!.value = t;
   controls.update();
+  externalMixer?.setTime(t);
   const t0 = performance.now();
   renderer.render(scene, camera);
   ms += performance.now() - t0;

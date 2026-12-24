@@ -23,9 +23,6 @@ part "Foundry ironwork" {
   crane_beam = extrude(beam_plan, 700)
   sketch jib_plan on yz(-350) { jib = rect(3800, 500, center: [-6150, 8000]) }
   jib = extrude(jib_plan, 700)
-  sketch hook_plan on xy(6900) { hook = rect(300, 300, center: [0, -8100]) }
-  hook_block = extrude(hook_plan, 1000)
-
   // wing awning rails
   sketch rail_plan on xz(5900) { rails = rect(2800, 160, center: [-5350, 2900]) + rect(2800, 160, center: [5350, 2900]) }
   rails = extrude(rail_plan, 160)

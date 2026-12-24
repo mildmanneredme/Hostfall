@@ -6,9 +6,11 @@ assembly "Halden Stables" {
   use iron = part("iron.part")
   use cloth = part("cloth.part")
   use glow = part("glow.part")
+  use dark = part("dark.part")
   joint timber_joint = fixed(stone.origin, timber.origin, same_way: true)
   joint roof_joint = fixed(stone.origin, roof.origin, same_way: true)
   joint iron_joint = fixed(stone.origin, iron.origin, same_way: true)
   joint cloth_joint = fixed(stone.origin, cloth.origin, same_way: true)
   joint glow_joint = fixed(stone.origin, glow.origin, same_way: true)
+  joint dark_joint = fixed(stone.origin, dark.origin, same_way: true)
 }

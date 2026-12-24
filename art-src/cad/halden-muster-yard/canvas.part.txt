@@ -5,7 +5,7 @@ part "Yard canvas" {
   made by "sew"
 
   // cottage roofs: cream canvas on timber, ridge running front to back
-  sketch roof_plan on xz(-8000) { r = polygon([[-6850, 2300], [-4600, 5100], [-2350, 2300], [-2350, 2150], [-4600, 4950], [-6850, 2150]]) + polygon([[-2250, 2300], [0, 5100], [2250, 2300], [2250, 2150], [0, 4950], [-2250, 2150]]) + polygon([[2350, 2300], [4600, 5100], [6850, 2300], [6850, 2150], [4600, 4950], [2350, 2150]]) }
+  sketch roof_plan on xz(-8000) { r = polygon([[-6850, 2300], [-4600, 5100], [-2350, 2300]]) + polygon([[-2250, 2300], [0, 5100], [2250, 2300]]) + polygon([[2350, 2300], [4600, 5100], [6850, 2300]]) }
   roofs = extrude(roof_plan, 5500)
 
   // shelter lean-to roofs sloping outward

@@ -46,6 +46,15 @@
    "color": "#4fd6e8",
    "roughness": 0.3,
    "tris": 50
+  },
+  {
+   "file": "flag.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "flag",
+   "color": "#a32a2a",
+   "roughness": 0.9,
+   "tris": 60
   }
  ]
 }
