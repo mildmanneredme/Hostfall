@@ -1,0 +1,10 @@
+partdown 2
+part "Arbalest glow" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#f0a020"
+  made by cast
+  // glowing slot down the front
+  sketch slot_plan on xz(285) { s = slot(from: [0, 1000], to: [0, 1550], width: 70) }
+  slot_x = extrude(slot_plan, 50)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

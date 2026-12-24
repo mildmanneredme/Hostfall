@@ -1,0 +1,13 @@
+partdown 2
+part "Cinder stripes" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#b0573a"
+  made by cast
+  // rust stripe
+  sketch stripeL_plan on yz(-425.0) { s = polygon([[-380, 640], [200, 760], [330, 700], [330, 520], [-300, 520]]) }
+  stripeL = extrude(stripeL_plan, 40)
+  // rust stripe
+  sketch stripeR_plan on yz(385.0) { s = polygon([[-380, 640], [200, 760], [330, 700], [330, 520], [-300, 520]]) }
+  stripeR = extrude(stripeR_plan, 40)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

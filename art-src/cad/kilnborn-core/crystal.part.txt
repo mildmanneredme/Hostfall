@@ -1,0 +1,9 @@
+partdown 2
+part "Core crystal" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffd890"
+  made by cast
+  sketch crystal_plan on xz(73) { s = polygon([[108.0, 346.4], [54.0, 439.9], [-54.0, 439.9], [-108.0, 346.4], [-54.0, 252.9], [54.0, 252.9]]) }
+  crystal = extrude(crystal_plan, 24)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

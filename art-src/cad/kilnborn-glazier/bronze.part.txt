@@ -1,0 +1,36 @@
+partdown 2
+part "Glazier bronze" {
+  material "Bronze" (density: 0.0085 g/mm3)
+  color "#a88438"
+  made by cast
+  // cap on top
+  sketch cap_plan on xy(2240) { s = circle(d: 520, center: [0, 0]) }
+  cap = extrude(cap_plan, 90)
+  // foot pad
+  sketch footLF_plan on xy(0) { s = rect(480, 480, center: [-870, -650], corner: 60) }
+  footLF = extrude(footLF_plan, 130)
+  // foot pad
+  sketch footLB_plan on xy(0) { s = rect(480, 480, center: [-870, 650], corner: 60) }
+  footLB = extrude(footLB_plan, 130)
+  // foot pad
+  sketch footRF_plan on xy(0) { s = rect(480, 480, center: [870, -650], corner: 60) }
+  footRF = extrude(footRF_plan, 130)
+  // foot pad
+  sketch footRB_plan on xy(0) { s = rect(480, 480, center: [870, 650], corner: 60) }
+  footRB = extrude(footRB_plan, 130)
+  // elbow joint
+  sketch elbowL_plan on xy(1500) { s = circle(d: 340, center: [-900, -250]) }
+  elbowL = extrude(elbowL_plan, 300)
+  // shoulder joint
+  sketch shoulderL_plan on xy(1550) { s = circle(d: 360, center: [-620, -250]) }
+  shoulderL = extrude(shoulderL_plan, 300)
+  // elbow joint
+  sketch elbowR_plan on xy(1500) { s = circle(d: 340, center: [900, -250]) }
+  elbowR = extrude(elbowR_plan, 300)
+  // shoulder joint
+  sketch shoulderR_plan on xy(1550) { s = circle(d: 360, center: [620, -250]) }
+  shoulderR = extrude(shoulderR_plan, 300)
+  sketch ring_plan on xz(690) { s = circle(d: 680, center: [0, 1500]) - circle(d: 520, center: [0, 1500]) }
+  ring = extrude(ring_plan, 70)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

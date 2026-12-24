@@ -1,0 +1,15 @@
+partdown 2
+part "Crucible cradle" {
+  material "Bronze" (density: 0.0085 g/mm3)
+  color "#a88438"
+  made by cast
+  sketch bracket0_plan on yz(-840) { s = polygon([[-260,1900],[260,1900],[200,2520],[-200,2520]]) }
+  bracket0 = extrude(bracket0_plan, 160)
+  sketch pin0_plan on yz(-910) { s = circle(d: 340, center: [0, 2400]) }
+  pin0 = extrude(pin0_plan, 300)
+  sketch bracket1_plan on yz(680) { s = polygon([[-260,1900],[260,1900],[200,2520],[-200,2520]]) }
+  bracket1 = extrude(bracket1_plan, 160)
+  sketch pin1_plan on yz(610) { s = circle(d: 340, center: [0, 2400]) }
+  pin1 = extrude(pin1_plan, 300)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

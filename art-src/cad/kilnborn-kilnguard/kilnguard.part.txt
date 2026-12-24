@@ -1,0 +1,37 @@
+partdown 2
+part "Kilnguard body" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#d9cdb4"
+  made by cast
+  sketch sole_l on xy { s = rect(400, 560, center: [-450, -50], corner: 60) }
+  sole_l_x = extrude(sole_l, 70)
+  sketch boot_l on xy(70) { s = rect(380, 360, center: [-450, 0], corner: 70) }
+  boot_l_x = extrude(boot_l, 560, draft: 4 deg)
+  sketch knee_l on yz(-580) { s = circle(d: 250, center: [0, 700]) }
+  knee_l_x = extrude(knee_l, 260)
+  sketch thigh_l on xy(700) { s = circle(d: 240, center: [-450, 0]) }
+  thigh_l_x = extrude(thigh_l, 340)
+  sketch pad_l on xy(950) { s = rect(440, 400, center: [-430, -10], corner: 150) }
+  pad_l_x = extrude(pad_l, 450, draft: 3 deg)
+  sketch sole_r on xy { s = rect(400, 560, center: [450, -50], corner: 60) }
+  sole_r_x = extrude(sole_r, 70)
+  sketch boot_r on xy(70) { s = rect(380, 360, center: [450, 0], corner: 70) }
+  boot_r_x = extrude(boot_r, 560, draft: 4 deg)
+  sketch knee_r on yz(320) { s = circle(d: 250, center: [0, 700]) }
+  knee_r_x = extrude(knee_r, 260)
+  sketch thigh_r on xy(700) { s = circle(d: 240, center: [450, 0]) }
+  thigh_r_x = extrude(thigh_r, 340)
+  sketch pad_r on xy(950) { s = rect(440, 400, center: [430, -10], corner: 150) }
+  pad_r_x = extrude(pad_r, 450, draft: 3 deg)
+  sketch pelvis on xy(1030) { s = rect(560, 480, center: [0, 0], corner: 90) }
+  pelvis_x = extrude(pelvis, 230)
+  sketch waist on xy(1240) { s = rect(420, 330, center: [0, 0], corner: 60) }
+  waist_x = extrude(waist, 300)
+  sketch chest on xy(1520) { s = rect(880, 520, center: [0, 0], corner: 150) }
+  chest_x = extrude(chest, 820, draft: 3 deg)
+  sketch neck on xy(2330) { s = circle(d: 330, center: [0, 0]) }
+  neck_x = extrude(neck, 90)
+  sketch core on xz(230) { s = ngon(5, across: 300, center: [0, 1900]) }
+  core_x = extrude(core, 70)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

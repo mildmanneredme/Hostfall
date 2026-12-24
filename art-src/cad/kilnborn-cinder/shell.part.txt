@@ -1,0 +1,10 @@
+partdown 2
+part "Cinder shell" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#e3d3b4"
+  made by cast
+  // bullet-shaped ceramic shell, axis along y, centre 600 mm up
+  sketch shell_profile on xy(600) { s = polygon([[0, -700], [150, -650], [330, -420], [420, 0], [400, 300], [300, 620], [0, 680]]) }
+  shell = revolve(shell_profile, axis: y)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Kilnguard uarmR" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#d9cdb4"
+  made by cast
+  sketch paul_r on xy(1810) { s = rect(660, 580, center: [590, 0], corner: 190) }
+  paul_r_x = extrude(paul_r, 480, draft: 5 deg)
+  sketch uarm_r on xz(115) { s = polygon([[540, 1900], [660, 1900], [950, 1600], [830, 1600]]) }
+  uarm_r_x = extrude(uarm_r, 230)
+  sketch shoulder_r on yz(480) { s = circle(d: 360, center: [0, 1880]) }
+  shoulder_r_x = extrude(shoulder_r, 240)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

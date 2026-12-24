@@ -1,0 +1,10 @@
+partdown 2
+part "Crucible drum" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#e5d8c0"
+  made by cast
+  // cone-sided drum on the base band
+  sketch drum_profile on xz { s = polygon([[0, 380], [1150, 380], [1210, 640], [1130, 1150], [960, 1650], [960, 1730], [0, 1730]]) }
+  drum = revolve(drum_profile, axis: y)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,153 @@
+{
+  "frameYaw": 180,
+  "rig": "tilt-base-v1",
+  "bones": [
+    ["body", null],
+    ["bowl", "body"],
+    ["footFL", "body"],
+    ["footFR", "body"],
+    ["footBL", "body"],
+    ["footBR", "body"]
+  ],
+  "pivots": {
+    "body": [0, 0.38, 0],
+    "bowl": [0, 2.4, 0],
+    "footFL": [-1.05, 0.8, -0.95],
+    "footFR": [1.05, 0.8, -0.95],
+    "footBL": [-1.05, 0.8, 0.95],
+    "footBR": [1.05, 0.8, 0.95]
+  },
+  "rules": [
+    {
+      "bone": "bowl",
+      "y": [2.0, 9],
+      "ax": [0, 0.62]
+    },
+    {
+      "bone": "footFL",
+      "y": [0, 0.9],
+      "x": [-9, -0.72],
+      "z": [-9, 0]
+    },
+    {
+      "bone": "footFR",
+      "y": [0, 0.9],
+      "x": [0.72, 9],
+      "z": [-9, 0]
+    },
+    {
+      "bone": "footBL",
+      "y": [0, 0.9],
+      "x": [-9, -0.72],
+      "z": [0, 9]
+    },
+    {
+      "bone": "footBR",
+      "y": [0, 0.9],
+      "x": [0.72, 9],
+      "z": [0, 9]
+    }
+  ],
+  "default": "body",
+  "motion": {
+    "kind": "walker",
+    "body": "body",
+    "period": 1.6,
+    "swing": 0.1,
+    "knee": 0,
+    "bob": 0.04,
+    "pitch": 0.012,
+    "legs": [
+      {
+        "upper": "footFL",
+        "phase": 0
+      },
+      {
+        "upper": "footBR",
+        "phase": 0
+      },
+      {
+        "upper": "footFR",
+        "phase": 0.5
+      },
+      {
+        "upper": "footBL",
+        "phase": 0.5
+      }
+    ],
+    "idle": [
+      {
+        "bone": "bowl",
+        "axis": "x",
+        "amp": 0.02,
+        "hz": 0.25
+      },
+      {
+        "bone": "body",
+        "axis": "y",
+        "amp": 0.004,
+        "hz": 0.5
+      }
+    ],
+    "walk": [
+      {
+        "bone": "bowl",
+        "axis": "x",
+        "amp": 0.05,
+        "hz": 0.6
+      }
+    ],
+    "attack": {
+      "bones": [
+        {
+          "bone": "bowl",
+          "axis": "x",
+          "amp": -0.95
+        },
+        {
+          "bone": "footFL",
+          "axis": "x",
+          "amp": 0.1
+        },
+        {
+          "bone": "footFR",
+          "axis": "x",
+          "amp": 0.1
+        }
+      ],
+      "lunge": 0.03
+    },
+    "die": {
+      "bones": [
+        {
+          "bone": "bowl",
+          "axis": "x",
+          "amp": 0.5
+        },
+        {
+          "bone": "footFL",
+          "axis": "z",
+          "amp": -0.3
+        },
+        {
+          "bone": "footFR",
+          "axis": "z",
+          "amp": 0.3
+        },
+        {
+          "bone": "footBL",
+          "axis": "z",
+          "amp": -0.3
+        },
+        {
+          "bone": "footBR",
+          "axis": "z",
+          "amp": 0.3
+        }
+      ],
+      "sink": 0.35,
+      "pitch": 0.06,
+      "roll": 0.08
+    }
+  }
+}

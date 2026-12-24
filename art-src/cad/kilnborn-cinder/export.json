@@ -1,0 +1,52 @@
+{
+  "name": "Cinder",
+  "parts": [
+    {
+      "file": "shell.stl",
+      "name": "ceramic",
+      "color": "#e3d3b4",
+      "roughness": 0.7,
+      "tris": 420,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "bronze.stl",
+      "name": "bronze",
+      "color": "#a88438",
+      "roughness": 0.45,
+      "tris": 160,
+      "crease": 40,
+      "error": 0.03,
+      "metalness": 0.5
+    },
+    {
+      "file": "glow.stl",
+      "name": "glow",
+      "color": "#f0a020",
+      "roughness": 0.4,
+      "tris": 30,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "iron.stl",
+      "name": "iron",
+      "color": "#3c372f",
+      "roughness": 0.5,
+      "tris": 40,
+      "crease": 40,
+      "error": 0.03,
+      "metalness": 0.4
+    },
+    {
+      "file": "rust.stl",
+      "name": "rust",
+      "color": "#b0573a",
+      "roughness": 0.7,
+      "tris": 30,
+      "crease": 40,
+      "error": 0.03
+    }
+  ]
+}

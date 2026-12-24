@@ -1,0 +1,10 @@
+partdown 2
+part "Glazier eye" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#f0a020"
+  made by cast
+  // eye lens on the front
+  sketch lens_plan on xz(700) { s = circle(d: 500, center: [0, 1500]) }
+  lens = extrude(lens_plan, 120)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

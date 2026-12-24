@@ -233,6 +233,20 @@ describe('order tracker', () => {
     expect(t.length(2)).toBe(0); // stood still while time passed
   });
 
+  it('counts time in sim ticks, so a few big snapshots age an order like many small ones', () => {
+    const t = createOrderTracker();
+    t.record([1], OrderKind.Move, 1000, 1000, false);
+    // A slow runner or x2 sends one snapshot per several ticks; the squad wanders without getting nearer.
+    let tick = 0;
+    for (let i = 0; i < 40; i++) {
+      tick += 8; // 320 ticks in 40 snapshots
+      const w = i % 2 === 0 ? 0 : 30; // moves more than the still limit, so only staleness can drop it
+      t.onSnapshot(table({ 1: [w, 0] }), tick);
+      if (tick < 300) expect(t.length(1)).toBe(1);
+    }
+    expect(t.length(1)).toBe(0);
+  });
+
   it('counts a slow shuffle near the goal as still, but not far from it', () => {
     const t = createOrderTracker();
     t.record([1, 2], OrderKind.Move, 100, 100, false);

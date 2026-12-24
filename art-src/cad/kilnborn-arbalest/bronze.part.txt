@@ -1,0 +1,25 @@
+partdown 2
+part "Arbalest bronze" {
+  material "Bronze" (density: 0.0085 g/mm3)
+  color "#a88438"
+  made by cast
+  // bronze upper leg strut
+  sketch strutL_plan on xy(380) { s = circle(d: 170, center: [-290, 0]) }
+  strutL = extrude(strutL_plan, 320)
+  // foot plate
+  sketch plateL_plan on xy(0) { s = rect(440, 620, center: [-290, -30], corner: 40) }
+  plateL = extrude(plateL_plan, 120)
+  // bronze upper leg strut
+  sketch strutR_plan on xy(380) { s = circle(d: 170, center: [290, 0]) }
+  strutR = extrude(strutR_plan, 320)
+  // foot plate
+  sketch plateR_plan on xy(0) { s = rect(440, 620, center: [290, -30], corner: 40) }
+  plateR = extrude(plateR_plan, 120)
+  // fixed lance socket bracket on the chest (the lance itself is a game prop)
+  sketch socket_plan on xy(1050) { s = rect(110, 140, center: [-330, -150], corner: 20) }
+  socket = extrude(socket_plan, 300)
+  // round hatch ring on the right side
+  sketch hatch_ring on yz(280) { s = circle(d: 400, center: [0, 1100]) - circle(d: 300, center: [0, 1100]) }
+  hatchr = extrude(hatch_ring, 70)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
