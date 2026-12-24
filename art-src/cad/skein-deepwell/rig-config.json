@@ -1,84 +1,76 @@
 {
- "name": "Skein Deepwell",
- "rig": "creature-v1",
- "bones": {
-  "body": {
-   "parent": null,
-   "pivot": [
-    0,
-    0,
-    0
-   ],
-   "motion": {
-    "kind": "static"
-   }
+  "name": "Skein Deepwell",
+  "rig": "creature-v1",
+  "bones": {
+    "body": {
+      "parent": null,
+      "pivot": [0, 0, 0],
+      "motion": {
+        "kind": "static"
+      }
+    },
+    "fin": {
+      "parent": "body",
+      "pivot": [-1900, 0, 700],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.03,
+        "axis": "y",
+        "droop": 0.05
+      }
+    }
   },
-  "fin": {
-   "parent": "body",
-   "pivot": [
-    -1900,
-    0,
-    700
-   ],
-   "motion": {
-    "kind": "sway",
-    "amp": 0.03,
-    "axis": "y",
-    "droop": 0.05
-   }
-  }
- },
- "parts": [
-  {
-   "file": "terraces.stl",
-   "name": "terraces",
-   "bone": "body",
-   "color": "#6b5236",
-   "roughness": 0.9,
-   "tris": 330,
-   "crease": 50,
-   "error": 0.08
-  },
-  {
-   "file": "pool.stl",
-   "name": "pool",
-   "bone": "body",
-   "color": "#4fb8a0",
-   "roughness": 0.1,
-   "tris": 40,
-   "crease": 60,
-   "error": 0.08,
-   "emissive": "#1b5a4a"
-  },
-  {
-   "file": "rim.stl",
-   "name": "rim",
-   "bone": "body",
-   "color": "#7a6340",
-   "roughness": 0.9,
-   "tris": 100,
-   "crease": 50,
-   "error": 0.08
-  },
-  {
-   "file": "mat.stl",
-   "name": "mat",
-   "bone": "body",
-   "color": "#4f5e34",
-   "roughness": 0.95,
-   "tris": 180,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "fin.stl",
-   "name": "fin",
-   "bone": "fin",
-   "color": "#6b5030",
-   "roughness": 0.85,
-   "tris": 160,
-   "crease": 45,
-   "error": 0.08
-  }
- ]
+  "parts": [
+    {
+      "file": "terraces.stl",
+      "name": "terraces",
+      "bone": "body",
+      "color": "#6b5236",
+      "roughness": 0.9,
+      "tris": 330,
+      "crease": 50,
+      "error": 0.08
+    },
+    {
+      "file": "pool.stl",
+      "name": "pool",
+      "bone": "body",
+      "color": "#4fb8a0",
+      "roughness": 0.1,
+      "tris": 40,
+      "crease": 60,
+      "error": 0.08,
+      "emissive": "#1b5a4a"
+    },
+    {
+      "file": "rim.stl",
+      "name": "rim",
+      "bone": "body",
+      "color": "#7a6340",
+      "roughness": 0.9,
+      "tris": 100,
+      "crease": 50,
+      "error": 0.08
+    },
+    {
+      "file": "mat.stl",
+      "name": "mat",
+      "bone": "body",
+      "color": "#4f5e34",
+      "roughness": 0.95,
+      "tris": 180,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "fin.stl",
+      "name": "fin",
+      "bone": "fin",
+      "color": "#6b5030",
+      "roughness": 0.85,
+      "tris": 160,
+      "crease": 45,
+      "error": 0.08
+    }
+  ]
 }

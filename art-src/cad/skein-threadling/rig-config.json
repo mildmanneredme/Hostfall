@@ -1,505 +1,445 @@
 {
- "name": "Skein Threadling",
- "rig": "creature-v1",
- "bones": {
-  "body": {
-   "parent": null,
-   "pivot": [
-    0,
-    0,
-    640
-   ],
-   "motion": {
-    "kind": "body",
-    "bob": 0.025,
-    "roll": 0.03,
-    "rear": 0.3,
-    "lunge": 0.35
-   }
+  "name": "Skein Threadling",
+  "rig": "creature-v1",
+  "bones": {
+    "body": {
+      "parent": null,
+      "pivot": [0, 0, 640],
+      "motion": {
+        "kind": "body",
+        "bob": 0.025,
+        "roll": 0.03,
+        "rear": 0.3,
+        "lunge": 0.35
+      }
+    },
+    "mane": {
+      "parent": "body",
+      "pivot": [0, -650, 1080],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.18,
+        "lag": 0.25,
+        "axis": "x",
+        "droop": 0.5
+      }
+    },
+    "frill": {
+      "parent": "body",
+      "pivot": [0, 1000, 300],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.1,
+        "lag": 0.1,
+        "axis": "x",
+        "droop": -0.4
+      }
+    },
+    "upLF": {
+      "parent": "body",
+      "pivot": [-560, 520, 600],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 0
+      }
+    },
+    "loLF": {
+      "parent": "upLF",
+      "pivot": [-980, 600, 820],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 1,
+        "foot": true
+      }
+    },
+    "upLM": {
+      "parent": "body",
+      "pivot": [-600, -20, 600],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0.5,
+        "front": false,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 0
+      }
+    },
+    "loLM": {
+      "parent": "upLM",
+      "pivot": [-1040, -20, 820],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0.5,
+        "front": false,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 1,
+        "foot": true
+      }
+    },
+    "upLR": {
+      "parent": "body",
+      "pivot": [-520, -560, 600],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "front": false,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 0
+      }
+    },
+    "loLR": {
+      "parent": "upLR",
+      "pivot": [-940, -680, 820],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "front": false,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 1,
+        "foot": true
+      }
+    },
+    "upRF": {
+      "parent": "body",
+      "pivot": [560, 520, 600],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 0
+      }
+    },
+    "loRF": {
+      "parent": "upRF",
+      "pivot": [980, 600, 820],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 1,
+        "foot": true
+      }
+    },
+    "upRM": {
+      "parent": "body",
+      "pivot": [600, -20, 600],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0,
+        "front": false,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 0
+      }
+    },
+    "loRM": {
+      "parent": "upRM",
+      "pivot": [1040, -20, 820],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0,
+        "front": false,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 1,
+        "foot": true
+      }
+    },
+    "upRR": {
+      "parent": "body",
+      "pivot": [520, -560, 600],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "front": false,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 0
+      }
+    },
+    "loRR": {
+      "parent": "upRR",
+      "pivot": [940, -680, 820],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "front": false,
+        "swing": 0.5,
+        "lift": 0.95,
+        "knee": 1.25,
+        "seg": 1,
+        "foot": true
+      }
+    }
   },
-  "mane": {
-   "parent": "body",
-   "pivot": [
-    0,
-    -650,
-    1080
-   ],
-   "motion": {
-    "kind": "sway",
-    "amp": 0.18,
-    "lag": 0.25,
-    "axis": "x",
-    "droop": 0.5
-   }
-  },
-  "frill": {
-   "parent": "body",
-   "pivot": [
-    0,
-    1000,
-    300
-   ],
-   "motion": {
-    "kind": "sway",
-    "amp": 0.1,
-    "lag": 0.1,
-    "axis": "x",
-    "droop": -0.4
-   }
-  },
-  "upLF": {
-   "parent": "body",
-   "pivot": [
-    -560,
-    520,
-    600
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": -1,
-    "phase": 0,
-    "front": true,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 0
-   }
-  },
-  "loLF": {
-   "parent": "upLF",
-   "pivot": [
-    -980,
-    600,
-    820
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": -1,
-    "phase": 0,
-    "front": true,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 1,
-    "foot": true
-   }
-  },
-  "upLM": {
-   "parent": "body",
-   "pivot": [
-    -600,
-    -20,
-    600
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": -1,
-    "phase": 0.5,
-    "front": false,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 0
-   }
-  },
-  "loLM": {
-   "parent": "upLM",
-   "pivot": [
-    -1040,
-    -20,
-    820
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": -1,
-    "phase": 0.5,
-    "front": false,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 1,
-    "foot": true
-   }
-  },
-  "upLR": {
-   "parent": "body",
-   "pivot": [
-    -520,
-    -560,
-    600
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": -1,
-    "phase": 0,
-    "front": false,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 0
-   }
-  },
-  "loLR": {
-   "parent": "upLR",
-   "pivot": [
-    -940,
-    -680,
-    820
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": -1,
-    "phase": 0,
-    "front": false,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 1,
-    "foot": true
-   }
-  },
-  "upRF": {
-   "parent": "body",
-   "pivot": [
-    560,
-    520,
-    600
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": 1,
-    "phase": 0.5,
-    "front": true,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 0
-   }
-  },
-  "loRF": {
-   "parent": "upRF",
-   "pivot": [
-    980,
-    600,
-    820
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": 1,
-    "phase": 0.5,
-    "front": true,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 1,
-    "foot": true
-   }
-  },
-  "upRM": {
-   "parent": "body",
-   "pivot": [
-    600,
-    -20,
-    600
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": 1,
-    "phase": 0,
-    "front": false,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 0
-   }
-  },
-  "loRM": {
-   "parent": "upRM",
-   "pivot": [
-    1040,
-    -20,
-    820
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": 1,
-    "phase": 0,
-    "front": false,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 1,
-    "foot": true
-   }
-  },
-  "upRR": {
-   "parent": "body",
-   "pivot": [
-    520,
-    -560,
-    600
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": 1,
-    "phase": 0.5,
-    "front": false,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 0
-   }
-  },
-  "loRR": {
-   "parent": "upRR",
-   "pivot": [
-    940,
-    -680,
-    820
-   ],
-   "motion": {
-    "kind": "leg",
-    "side": 1,
-    "phase": 0.5,
-    "front": false,
-    "swing": 0.5,
-    "lift": 0.95,
-    "knee": 1.25,
-    "seg": 1,
-    "foot": true
-   }
-  }
- },
- "parts": [
-  {
-   "file": "shell.stl",
-   "name": "shell",
-   "bone": "body",
-   "color": "#8f8272",
-   "roughness": 0.85,
-   "tris": 116,
-   "crease": 40,
-   "error": 0.08
-  },
-  {
-   "file": "lateral.stl",
-   "name": "lateral",
-   "bone": "body",
-   "color": "#7d7163",
-   "roughness": 0.85,
-   "tris": 48,
-   "crease": 40,
-   "error": 0.08
-  },
-  {
-   "file": "core.stl",
-   "name": "core",
-   "bone": "body",
-   "color": "#5e6a39",
-   "roughness": 0.9,
-   "tris": 34,
-   "crease": 50,
-   "error": 0.08
-  },
-  {
-   "file": "frill.stl",
-   "name": "frill",
-   "bone": "frill",
-   "color": "#aab98b",
-   "roughness": 0.8,
-   "tris": 44,
-   "crease": 50,
-   "error": 0.08
-  },
-  {
-   "file": "mane.stl",
-   "name": "mane",
-   "bone": "mane",
-   "color": "#7e7a30",
-   "roughness": 0.9,
-   "tris": 116,
-   "crease": 60,
-   "error": 0.08
-  },
-  {
-   "file": "upLF.stl",
-   "name": "upLF",
-   "bone": "upLF",
-   "color": "#85796a",
-   "roughness": 0.85,
-   "tris": 23,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "knLF.stl",
-   "name": "knLF",
-   "bone": "loLF",
-   "color": "#3fa890",
-   "roughness": 0.5,
-   "tris": 12,
-   "crease": 60,
-   "error": 0.08
-  },
-  {
-   "file": "loLF.stl",
-   "name": "loLF",
-   "bone": "loLF",
-   "color": "#6f6558",
-   "roughness": 0.85,
-   "tris": 27,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "upLM.stl",
-   "name": "upLM",
-   "bone": "upLM",
-   "color": "#85796a",
-   "roughness": 0.85,
-   "tris": 23,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "knLM.stl",
-   "name": "knLM",
-   "bone": "loLM",
-   "color": "#3fa890",
-   "roughness": 0.5,
-   "tris": 12,
-   "crease": 60,
-   "error": 0.08
-  },
-  {
-   "file": "loLM.stl",
-   "name": "loLM",
-   "bone": "loLM",
-   "color": "#6f6558",
-   "roughness": 0.85,
-   "tris": 27,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "upLR.stl",
-   "name": "upLR",
-   "bone": "upLR",
-   "color": "#85796a",
-   "roughness": 0.85,
-   "tris": 23,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "knLR.stl",
-   "name": "knLR",
-   "bone": "loLR",
-   "color": "#3fa890",
-   "roughness": 0.5,
-   "tris": 12,
-   "crease": 60,
-   "error": 0.08
-  },
-  {
-   "file": "loLR.stl",
-   "name": "loLR",
-   "bone": "loLR",
-   "color": "#6f6558",
-   "roughness": 0.85,
-   "tris": 27,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "upRF.stl",
-   "name": "upRF",
-   "bone": "upRF",
-   "color": "#85796a",
-   "roughness": 0.85,
-   "tris": 23,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "knRF.stl",
-   "name": "knRF",
-   "bone": "loRF",
-   "color": "#3fa890",
-   "roughness": 0.5,
-   "tris": 12,
-   "crease": 60,
-   "error": 0.08
-  },
-  {
-   "file": "loRF.stl",
-   "name": "loRF",
-   "bone": "loRF",
-   "color": "#6f6558",
-   "roughness": 0.85,
-   "tris": 27,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "upRM.stl",
-   "name": "upRM",
-   "bone": "upRM",
-   "color": "#85796a",
-   "roughness": 0.85,
-   "tris": 23,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "knRM.stl",
-   "name": "knRM",
-   "bone": "loRM",
-   "color": "#3fa890",
-   "roughness": 0.5,
-   "tris": 12,
-   "crease": 60,
-   "error": 0.08
-  },
-  {
-   "file": "loRM.stl",
-   "name": "loRM",
-   "bone": "loRM",
-   "color": "#6f6558",
-   "roughness": 0.85,
-   "tris": 27,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "upRR.stl",
-   "name": "upRR",
-   "bone": "upRR",
-   "color": "#85796a",
-   "roughness": 0.85,
-   "tris": 23,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "knRR.stl",
-   "name": "knRR",
-   "bone": "loRR",
-   "color": "#3fa890",
-   "roughness": 0.5,
-   "tris": 12,
-   "crease": 60,
-   "error": 0.08
-  },
-  {
-   "file": "loRR.stl",
-   "name": "loRR",
-   "bone": "loRR",
-   "color": "#6f6558",
-   "roughness": 0.85,
-   "tris": 27,
-   "crease": 45,
-   "error": 0.08
-  }
- ]
+  "parts": [
+    {
+      "file": "shell.stl",
+      "name": "shell",
+      "bone": "body",
+      "color": "#8f8272",
+      "roughness": 0.85,
+      "tris": 116,
+      "crease": 40,
+      "error": 0.08
+    },
+    {
+      "file": "lateral.stl",
+      "name": "lateral",
+      "bone": "body",
+      "color": "#7d7163",
+      "roughness": 0.85,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.08
+    },
+    {
+      "file": "core.stl",
+      "name": "core",
+      "bone": "body",
+      "color": "#5e6a39",
+      "roughness": 0.9,
+      "tris": 34,
+      "crease": 50,
+      "error": 0.08
+    },
+    {
+      "file": "frill.stl",
+      "name": "frill",
+      "bone": "frill",
+      "color": "#aab98b",
+      "roughness": 0.8,
+      "tris": 44,
+      "crease": 50,
+      "error": 0.08
+    },
+    {
+      "file": "mane.stl",
+      "name": "mane",
+      "bone": "mane",
+      "color": "#7e7a30",
+      "roughness": 0.9,
+      "tris": 116,
+      "crease": 60,
+      "error": 0.08
+    },
+    {
+      "file": "upLF.stl",
+      "name": "upLF",
+      "bone": "upLF",
+      "color": "#85796a",
+      "roughness": 0.85,
+      "tris": 23,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "knLF.stl",
+      "name": "knLF",
+      "bone": "loLF",
+      "color": "#3fa890",
+      "roughness": 0.5,
+      "tris": 12,
+      "crease": 60,
+      "error": 0.08
+    },
+    {
+      "file": "loLF.stl",
+      "name": "loLF",
+      "bone": "loLF",
+      "color": "#6f6558",
+      "roughness": 0.85,
+      "tris": 27,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "upLM.stl",
+      "name": "upLM",
+      "bone": "upLM",
+      "color": "#85796a",
+      "roughness": 0.85,
+      "tris": 23,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "knLM.stl",
+      "name": "knLM",
+      "bone": "loLM",
+      "color": "#3fa890",
+      "roughness": 0.5,
+      "tris": 12,
+      "crease": 60,
+      "error": 0.08
+    },
+    {
+      "file": "loLM.stl",
+      "name": "loLM",
+      "bone": "loLM",
+      "color": "#6f6558",
+      "roughness": 0.85,
+      "tris": 27,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "upLR.stl",
+      "name": "upLR",
+      "bone": "upLR",
+      "color": "#85796a",
+      "roughness": 0.85,
+      "tris": 23,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "knLR.stl",
+      "name": "knLR",
+      "bone": "loLR",
+      "color": "#3fa890",
+      "roughness": 0.5,
+      "tris": 12,
+      "crease": 60,
+      "error": 0.08
+    },
+    {
+      "file": "loLR.stl",
+      "name": "loLR",
+      "bone": "loLR",
+      "color": "#6f6558",
+      "roughness": 0.85,
+      "tris": 27,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "upRF.stl",
+      "name": "upRF",
+      "bone": "upRF",
+      "color": "#85796a",
+      "roughness": 0.85,
+      "tris": 23,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "knRF.stl",
+      "name": "knRF",
+      "bone": "loRF",
+      "color": "#3fa890",
+      "roughness": 0.5,
+      "tris": 12,
+      "crease": 60,
+      "error": 0.08
+    },
+    {
+      "file": "loRF.stl",
+      "name": "loRF",
+      "bone": "loRF",
+      "color": "#6f6558",
+      "roughness": 0.85,
+      "tris": 27,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "upRM.stl",
+      "name": "upRM",
+      "bone": "upRM",
+      "color": "#85796a",
+      "roughness": 0.85,
+      "tris": 23,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "knRM.stl",
+      "name": "knRM",
+      "bone": "loRM",
+      "color": "#3fa890",
+      "roughness": 0.5,
+      "tris": 12,
+      "crease": 60,
+      "error": 0.08
+    },
+    {
+      "file": "loRM.stl",
+      "name": "loRM",
+      "bone": "loRM",
+      "color": "#6f6558",
+      "roughness": 0.85,
+      "tris": 27,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "upRR.stl",
+      "name": "upRR",
+      "bone": "upRR",
+      "color": "#85796a",
+      "roughness": 0.85,
+      "tris": 23,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "knRR.stl",
+      "name": "knRR",
+      "bone": "loRR",
+      "color": "#3fa890",
+      "roughness": 0.5,
+      "tris": 12,
+      "crease": 60,
+      "error": 0.08
+    },
+    {
+      "file": "loRR.stl",
+      "name": "loRR",
+      "bone": "loRR",
+      "color": "#6f6558",
+      "roughness": 0.85,
+      "tris": 27,
+      "crease": 45,
+      "error": 0.08
+    }
+  ]
 }

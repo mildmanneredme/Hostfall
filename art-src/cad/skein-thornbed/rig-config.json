@@ -1,187 +1,159 @@
 {
- "name": "Skein Thornbed",
- "rig": "creature-v1",
- "bones": {
-  "body": {
-   "parent": null,
-   "pivot": [
-    0,
-    0,
-    0
-   ],
-   "motion": {
-    "kind": "static"
-   }
+  "name": "Skein Thornbed",
+  "rig": "creature-v1",
+  "bones": {
+    "body": {
+      "parent": null,
+      "pivot": [0, 0, 0],
+      "motion": {
+        "kind": "static"
+      }
+    },
+    "gland": {
+      "parent": "body",
+      "pivot": [0, 0, 800],
+      "motion": {
+        "kind": "pulse",
+        "amp": 0.08
+      }
+    },
+    "sp0": {
+      "parent": "body",
+      "pivot": [0.0, 0, 450],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.05,
+        "lag": 0.0,
+        "axis": "z",
+        "droop": 0.1
+      }
+    },
+    "sp1": {
+      "parent": "body",
+      "pivot": [-540.0, 150, 450],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.060000000000000005,
+        "lag": 0.15,
+        "axis": "x",
+        "droop": 0.1
+      }
+    },
+    "sp2": {
+      "parent": "body",
+      "pivot": [540.0, 150, 450],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.07,
+        "lag": 0.3,
+        "axis": "x",
+        "droop": 0.1
+      }
+    },
+    "sp3": {
+      "parent": "body",
+      "pivot": [-960.0, 350, 450],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.08,
+        "lag": 0.44999999999999996,
+        "axis": "x",
+        "droop": 0.1
+      }
+    },
+    "sp4": {
+      "parent": "body",
+      "pivot": [960.0, 350, 450],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.09,
+        "lag": 0.6,
+        "axis": "x",
+        "droop": 0.1
+      }
+    }
   },
-  "gland": {
-   "parent": "body",
-   "pivot": [
-    0,
-    0,
-    800
-   ],
-   "motion": {
-    "kind": "pulse",
-    "amp": 0.08
-   }
-  },
-  "sp0": {
-   "parent": "body",
-   "pivot": [
-    0.0,
-    0,
-    450
-   ],
-   "motion": {
-    "kind": "sway",
-    "amp": 0.05,
-    "lag": 0.0,
-    "axis": "z",
-    "droop": 0.1
-   }
-  },
-  "sp1": {
-   "parent": "body",
-   "pivot": [
-    -540.0,
-    150,
-    450
-   ],
-   "motion": {
-    "kind": "sway",
-    "amp": 0.060000000000000005,
-    "lag": 0.15,
-    "axis": "x",
-    "droop": 0.1
-   }
-  },
-  "sp2": {
-   "parent": "body",
-   "pivot": [
-    540.0,
-    150,
-    450
-   ],
-   "motion": {
-    "kind": "sway",
-    "amp": 0.07,
-    "lag": 0.3,
-    "axis": "x",
-    "droop": 0.1
-   }
-  },
-  "sp3": {
-   "parent": "body",
-   "pivot": [
-    -960.0,
-    350,
-    450
-   ],
-   "motion": {
-    "kind": "sway",
-    "amp": 0.08,
-    "lag": 0.44999999999999996,
-    "axis": "x",
-    "droop": 0.1
-   }
-  },
-  "sp4": {
-   "parent": "body",
-   "pivot": [
-    960.0,
-    350,
-    450
-   ],
-   "motion": {
-    "kind": "sway",
-    "amp": 0.09,
-    "lag": 0.6,
-    "axis": "x",
-    "droop": 0.1
-   }
-  }
- },
- "parts": [
-  {
-   "file": "mound.stl",
-   "name": "mound",
-   "bone": "body",
-   "color": "#4a3d28",
-   "roughness": 0.95,
-   "tris": 240,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "leaves.stl",
-   "name": "leaves",
-   "bone": "body",
-   "color": "#4a6a38",
-   "roughness": 0.8,
-   "tris": 120,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "gland.stl",
-   "name": "gland",
-   "bone": "gland",
-   "color": "#9fd070",
-   "roughness": 0.25,
-   "tris": 100,
-   "crease": 45,
-   "error": 0.08,
-   "emissive": "#2f4a14"
-  },
-  {
-   "file": "sp0.stl",
-   "name": "sp0",
-   "bone": "sp0",
-   "color": "#8a7a58",
-   "roughness": 0.85,
-   "tris": 60,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "sp1.stl",
-   "name": "sp1",
-   "bone": "sp1",
-   "color": "#8a7a58",
-   "roughness": 0.85,
-   "tris": 60,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "sp2.stl",
-   "name": "sp2",
-   "bone": "sp2",
-   "color": "#8a7a58",
-   "roughness": 0.85,
-   "tris": 60,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "sp3.stl",
-   "name": "sp3",
-   "bone": "sp3",
-   "color": "#8a7a58",
-   "roughness": 0.85,
-   "tris": 60,
-   "crease": 45,
-   "error": 0.08
-  },
-  {
-   "file": "sp4.stl",
-   "name": "sp4",
-   "bone": "sp4",
-   "color": "#8a7a58",
-   "roughness": 0.85,
-   "tris": 60,
-   "crease": 45,
-   "error": 0.08
-  }
- ]
+  "parts": [
+    {
+      "file": "mound.stl",
+      "name": "mound",
+      "bone": "body",
+      "color": "#4a3d28",
+      "roughness": 0.95,
+      "tris": 240,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "leaves.stl",
+      "name": "leaves",
+      "bone": "body",
+      "color": "#4a6a38",
+      "roughness": 0.8,
+      "tris": 120,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "gland.stl",
+      "name": "gland",
+      "bone": "gland",
+      "color": "#9fd070",
+      "roughness": 0.25,
+      "tris": 100,
+      "crease": 45,
+      "error": 0.08,
+      "emissive": "#2f4a14"
+    },
+    {
+      "file": "sp0.stl",
+      "name": "sp0",
+      "bone": "sp0",
+      "color": "#8a7a58",
+      "roughness": 0.85,
+      "tris": 60,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "sp1.stl",
+      "name": "sp1",
+      "bone": "sp1",
+      "color": "#8a7a58",
+      "roughness": 0.85,
+      "tris": 60,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "sp2.stl",
+      "name": "sp2",
+      "bone": "sp2",
+      "color": "#8a7a58",
+      "roughness": 0.85,
+      "tris": 60,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "sp3.stl",
+      "name": "sp3",
+      "bone": "sp3",
+      "color": "#8a7a58",
+      "roughness": 0.85,
+      "tris": 60,
+      "crease": 45,
+      "error": 0.08
+    },
+    {
+      "file": "sp4.stl",
+      "name": "sp4",
+      "bone": "sp4",
+      "color": "#8a7a58",
+      "roughness": 0.85,
+      "tris": 60,
+      "crease": 45,
+      "error": 0.08
+    }
+  ]
 }

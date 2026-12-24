@@ -1,1 +1,9 @@
-{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-24T04:30:00Z"},"title":"Skein Threadling (hexapod creature)","units":"metric","couldInjure":false,"risks":[],"suggest":[{"title":"Try it","about":"Walk the creature on soft ground"}]}
+{
+  "v": 1,
+  "createdOnFiles": { "v": 1, "at": "2026-12-24T04:30:00Z" },
+  "title": "Skein Threadling (hexapod creature)",
+  "units": "metric",
+  "couldInjure": false,
+  "risks": [],
+  "suggest": [{ "title": "Try it", "about": "Walk the creature on soft ground" }]
+}

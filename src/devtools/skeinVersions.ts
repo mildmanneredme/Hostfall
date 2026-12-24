@@ -10,6 +10,7 @@ import skeinHeartknotP1Url from './assets/skein-heartknot-p1.glb?url';
 import skeinThornbedP1Url from './assets/skein-thornbed-p1.glb?url';
 import skeinDeepwellP1Url from './assets/skein-deepwell-p1.glb?url';
 import skeinWellspringP1Url from './assets/skein-wellspring-p1.glb?url';
+import skeinThreadlingP5Url from './assets/skein-threadling-p5.glb?url';
 
 /**
  * Unit lab versions for the Skein faction models built in 3D Builds (rigid parts, procedural motion).
@@ -138,6 +139,17 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
     sheet: '/assets/unit-lab/shared-wellspring.jpg',
     fit: 3.1,
     camera: { dist: 22, ty: 1.3 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 12,
+    url: skeinThreadlingP5Url,
+    label: 'Skein Threadling (sheet projected)',
+    tag: 'pass 5',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-threadlings.jpg',
+    fit: 1.2,
+    camera: CREATURE_CAMERA,
     rig: true,
   },
 ];
