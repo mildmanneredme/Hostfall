@@ -64,5 +64,11 @@
       "y": [0, 1.25]
     }
   ],
-  "default": "chest"
+  "default": "chest",
+  "parts": {
+    "uarmL": "uArmL",
+    "uarmR": "uArmR",
+    "farmL": "fArmL",
+    "farmR": "fArmR"
+  }
 }

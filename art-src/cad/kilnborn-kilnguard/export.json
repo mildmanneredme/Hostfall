@@ -3,10 +3,46 @@
   "parts": [
     {
       "file": "kilnguard.stl",
-      "name": "all",
+      "name": "body",
       "color": "#d9cdb4",
       "roughness": 0.7,
-      "tris": 800,
+      "tris": 440,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "uarml.stl",
+      "name": "uarmL",
+      "color": "#d9cdb4",
+      "roughness": 0.7,
+      "tris": 90,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "uarmr.stl",
+      "name": "uarmR",
+      "color": "#d9cdb4",
+      "roughness": 0.7,
+      "tris": 90,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "farml.stl",
+      "name": "farmL",
+      "color": "#d9cdb4",
+      "roughness": 0.7,
+      "tris": 90,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "farmr.stl",
+      "name": "farmR",
+      "color": "#d9cdb4",
+      "roughness": 0.7,
+      "tris": 90,
       "crease": 40,
       "error": 0.03
     }

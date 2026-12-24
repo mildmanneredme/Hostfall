@@ -1,0 +1,11 @@
+partdown 2
+part "Kilnguard farmL" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#d9cdb4"
+  made by cast
+  sketch fist_l on xy(975) { s = circle(d: 555, center: [-880, 0]) }
+  fist_l_x = extrude(fist_l, 690)
+  sketch elbow_l on yz(-1030) { s = circle(d: 420, center: [0, 1650]) }
+  elbow_l_x = extrude(elbow_l, 300)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,5 +1,5 @@
 partdown 2
-part "Kilnguard" {
+part "Kilnguard body" {
   material "Ceramic" (density: 0.0025 g/mm3)
   color "#d9cdb4"
   made by cast
@@ -13,16 +13,6 @@ part "Kilnguard" {
   thigh_l_x = extrude(thigh_l, 340)
   sketch pad_l on xy(950) { s = rect(440, 400, center: [-430, -10], corner: 150) }
   pad_l_x = extrude(pad_l, 450, draft: 3 deg)
-  sketch paul_l on xy(1810) { s = rect(660, 580, center: [-590, 0], corner: 190) }
-  paul_l_x = extrude(paul_l, 480, draft: 5 deg)
-  sketch uarm_l on xz(115) { s = polygon([[-540, 1900], [-660, 1900], [-950, 1600], [-830, 1600]]) }
-  uarm_l_x = extrude(uarm_l, 230)
-  sketch fist_l on xy(975) { s = circle(d: 555, center: [-880, 0]) }
-  fist_l_x = extrude(fist_l, 690)
-  sketch elbow_l on yz(-1030) { s = circle(d: 420, center: [0, 1650]) }
-  elbow_l_x = extrude(elbow_l, 300)
-  sketch shoulder_l on yz(-720) { s = circle(d: 360, center: [0, 1880]) }
-  shoulder_l_x = extrude(shoulder_l, 240)
   sketch sole_r on xy { s = rect(400, 560, center: [450, -50], corner: 60) }
   sole_r_x = extrude(sole_r, 70)
   sketch boot_r on xy(70) { s = rect(380, 360, center: [450, 0], corner: 70) }
@@ -33,16 +23,6 @@ part "Kilnguard" {
   thigh_r_x = extrude(thigh_r, 340)
   sketch pad_r on xy(950) { s = rect(440, 400, center: [430, -10], corner: 150) }
   pad_r_x = extrude(pad_r, 450, draft: 3 deg)
-  sketch paul_r on xy(1810) { s = rect(660, 580, center: [590, 0], corner: 190) }
-  paul_r_x = extrude(paul_r, 480, draft: 5 deg)
-  sketch uarm_r on xz(115) { s = polygon([[540, 1900], [660, 1900], [950, 1600], [830, 1600]]) }
-  uarm_r_x = extrude(uarm_r, 230)
-  sketch fist_r on xy(975) { s = circle(d: 555, center: [880, 0]) }
-  fist_r_x = extrude(fist_r, 690)
-  sketch elbow_r on yz(730) { s = circle(d: 420, center: [0, 1650]) }
-  elbow_r_x = extrude(elbow_r, 300)
-  sketch shoulder_r on yz(480) { s = circle(d: 360, center: [0, 1880]) }
-  shoulder_r_x = extrude(shoulder_r, 240)
   sketch pelvis on xy(1030) { s = rect(560, 480, center: [0, 0], corner: 90) }
   pelvis_x = extrude(pelvis, 230)
   sketch waist on xy(1240) { s = rect(420, 330, center: [0, 0], corner: 60) }

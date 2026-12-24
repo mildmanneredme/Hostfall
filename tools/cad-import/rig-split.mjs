@@ -3,7 +3,8 @@
 // Usage: node rig-split.mjs in.glb spec.json out.glb
 // Spec: { "frameYaw": 180, "pivots": { bone: [x, y, z] }, "rules": [ { "bone": "head", "sided": false,
 //   "y": [min, max], "ax": [min, max], "x": [min, max], "z": [min, max] } ] }   (game frame; first matching rule wins)
-// A rule with "sided": true names the bone with L (x < 0) or R (x >= 0): "uArm" becomes "uArmL" or "uArmR".
+// Optional "parts": { meshName: boneName } sends every triangle of a CAD part (the mesh name build.mjs gives each exported part, which
+// project-sheet.mjs keeps) to one bone, so a part never straddles a joint; other parts still go by rules. A rule with "sided": true names the bone with L (x < 0) or R (x >= 0): "uArm" becomes "uArmL" or "uArmR".
 import { readFileSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 
@@ -42,11 +43,12 @@ const cy = Math.cos(yaw),
 
 // Collect triangles in the game frame. Source node transforms are ignored (build.mjs output has none).
 let minY = Infinity;
-const tris = []; // {p: [9], n: [9], uv: [6]}
+const tris = []; // {p: [9], n: [9], uv: [6], part: mesh name}
 let material = null;
 for (const mesh of root.listMeshes()) {
   for (const prim of mesh.listPrimitives()) {
     material ??= prim.getMaterial();
+    const partName = mesh.getName();
     const P = prim.getAttribute('POSITION').getArray();
     const N = prim.getAttribute('NORMAL').getArray();
     const UV = prim.getAttribute('TEXCOORD_0')?.getArray();
@@ -69,7 +71,7 @@ for (const mesh of root.listMeshes()) {
         if (UV) uv.push(UV[i * 2], UV[i * 2 + 1]);
         minY = Math.min(minY, y);
       }
-      tris.push({ p, n, uv });
+      tris.push({ p, n, uv, part: partName });
     }
   }
 }
@@ -84,8 +86,9 @@ for (const t of tris) {
   const cx = (t.p[0] + t.p[3] + t.p[6]) / 3,
     cyy = (t.p[1] + t.p[4] + t.p[7]) / 3,
     cz = (t.p[2] + t.p[5] + t.p[8]) / 3;
-  let bone = null;
-  for (const r of spec.rules) {
+  let bone = spec.parts?.[t.part] ?? null; // whole CAD part -> one bone (spec "parts": { partName: boneName })
+  if (bone && !byBone.has(bone)) throw new Error(`Spec "parts" names unknown bone ${bone}`);
+  for (const r of bone ? [] : spec.rules) {
     if (inRange(cyy, r.y) && inRange(Math.abs(cx), r.ax) && inRange(cx, r.x) && inRange(cz, r.z)) {
       bone = r.bone + (r.sided ? (cx < 0 ? 'L' : 'R') : '');
       break;
