@@ -1,0 +1,22 @@
+partdown 2
+part "Bastion ironwork" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#2f3238"
+  made by "forge"
+
+  // gate straps
+  sketch strap_plan on xz(8050) { straps = rect(3500, 150, center: [0, 1500]) + rect(3500, 150, center: [0, 2800]) }
+  straps = extrude(strap_plan, 60)
+
+  // tower bands
+  sketch band_a on xy(4300) { b = rect(3900, 3900, center: [-10050, -7550]) - rect(3300, 3300, center: [-10050, -7550]) + rect(3900, 3900, center: [10050, -7550]) - rect(3300, 3300, center: [10050, -7550]) + rect(3900, 3900, center: [-10050, 7550]) - rect(3300, 3300, center: [-10050, 7550]) + rect(3900, 3900, center: [10050, 7550]) - rect(3300, 3300, center: [10050, 7550]) }
+  bands = extrude(band_a, 260)
+
+  // finials and chimney cap
+  sketch fin_plan on xy(8900) { f = rect(180, 180, center: [-10050, -7550]) + rect(180, 180, center: [10050, -7550]) + rect(180, 180, center: [-10050, 7550]) + rect(180, 180, center: [10050, 7550]) + rect(500, 500, center: [0, 2600]) }
+  finials = extrude(fin_plan, 700)
+  sketch stack_plan on xy(11900) { s = rect(1100, 1100, center: [0, 2600]) }
+  stack = extrude(stack_plan, 900)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

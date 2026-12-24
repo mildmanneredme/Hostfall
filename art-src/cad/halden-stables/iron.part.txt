@@ -1,0 +1,20 @@
+partdown 2
+part "Stables ironwork" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#3c3e44"
+  made by "forge"
+
+  // dark base course
+  sketch base_plan on xy { outline = rect(11400, 8000) }
+  base = extrude(base_plan, 400)
+
+  // gable apex caps
+  sketch cap_plan on xy(5800) { caps = rect(560, 560, center: [-5700, 0]) + rect(560, 560, center: [5700, 0]) }
+  caps = extrude(cap_plan, 520)
+
+  // door straps
+  sketch strap_plan on xz(3605) { straps = rect(2200, 120, center: [-3267, 600]) + rect(2200, 120, center: [0, 600]) + rect(2200, 120, center: [3267, 600]) + rect(2200, 120, center: [-3267, 1450]) + rect(2200, 120, center: [0, 1450]) + rect(2200, 120, center: [3267, 1450]) }
+  straps = extrude(strap_plan, 60)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

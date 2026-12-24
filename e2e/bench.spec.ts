@@ -85,17 +85,22 @@ test.describe('/bench', () => {
     expect(r.measured.lodFrames[1]).toBe(r.measured.frames);
   });
 
-  test('pan visits several levels of detail', async ({ page }) => {
-    // The sweep is timed, so a slow runner that draws only a few frames can sample one zoom
-    // level only. A low pixel ratio (levels of detail follow CSS pixels, not device pixels)
-    // and a longer run keep enough frames for the sweep to be seen.
-    const r = await runBench(
-      page,
-      'scene=pan&soldiers=10000&quality=medium&seconds=8&warmup=0.5&dpr=0.5',
+  test('zooming out selects coarser levels of detail than zooming in', async ({ page }) => {
+    // This used to run the timed pan sweep and count the levels a run happened to sample, which a
+    // slow runner that drew few frames could not do. Two held zoom stops need one frame each,
+    // however slow the runner is, and still fail if levels of detail stop following the zoom. The
+    // sweep itself (Strategic to Close and back) is checked in src/bench/scenes.test.ts.
+    const dominant = (frames: readonly number[]) => frames.indexOf(Math.max(...frames));
+    const query = (zoom: string) =>
+      `scene=clash&soldiers=3000&quality=medium&zoom=${zoom}&seconds=1&warmup=0.5&dpr=0.5`;
+    const close = await runBench(page, query('close'));
+    const far = await runBench(page, query('strategic'));
+    expect(close.measured.frames).toBeGreaterThan(0);
+    expect(far.measured.frames).toBeGreaterThan(0);
+    expect(dominant(close.measured.lodFrames)).toBeLessThan(dominant(far.measured.lodFrames));
+    expect(Math.max(close.measured.triangles.max, far.measured.triangles.max)).toBeLessThanOrEqual(
+      600_000,
     );
-    const levels = r.measured.lodFrames.filter((n) => n > 0).length;
-    expect(levels).toBeGreaterThanOrEqual(2);
-    expect(r.measured.triangles.max).toBeLessThanOrEqual(600_000);
   });
 
   for (const quality of ['low', 'medium', 'high']) {

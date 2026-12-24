@@ -1,0 +1,18 @@
+partdown 2
+assembly "Halden Signal Mast" {
+  use stone = part("stone.part")
+  use timber = part("timber.part")
+  use iron = part("iron.part")
+  use glow = part("glow.part")
+  use arm_ul = part("arm_ul.part")
+  use arm_ur = part("arm_ur.part")
+  use arm_ll = part("arm_ll.part")
+  use arm_lr = part("arm_lr.part")
+  joint timber_joint = fixed(stone.origin, timber.origin, same_way: true)
+  joint iron_joint = fixed(stone.origin, iron.origin, same_way: true)
+  joint glow_joint = fixed(stone.origin, glow.origin, same_way: true)
+  joint arm_ul_joint = fixed(stone.origin, arm_ul.origin, same_way: true)
+  joint arm_ur_joint = fixed(stone.origin, arm_ur.origin, same_way: true)
+  joint arm_ll_joint = fixed(stone.origin, arm_ll.origin, same_way: true)
+  joint arm_lr_joint = fixed(stone.origin, arm_lr.origin, same_way: true)
+}

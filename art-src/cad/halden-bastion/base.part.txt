@@ -1,0 +1,13 @@
+partdown 2
+part "Bastion base course" {
+  material "Basalt" (density: 0.0028 g/mm3)
+  color "#4b4b55"
+  made by "hand masonry"
+
+  sketch base_plan on xy { outline = rect(22400, 17400) - rect(17800, 12800) }
+  base = extrude(base_plan, 1100)
+  sketch tower_base on xy { b = rect(4300, 4300, center: [-10050, -7550]) + rect(4300, 4300, center: [10050, -7550]) + rect(4300, 4300, center: [-10050, 7550]) + rect(4300, 4300, center: [10050, 7550]) }
+  towers = extrude(tower_base, 1100)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

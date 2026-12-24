@@ -1,0 +1,37 @@
+partdown 2
+part "Tower timber" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a3b25"
+  made by "carpentry"
+
+  // four battered corner legs, from the foot plinth to the platform
+  sketch leg_foot on xy(300) { leg = rect(520, 520, center: [1650, -1650]) }
+  sketch leg_head on xy(5700) { leg = rect(400, 400, center: [1400, -1400]) }
+  leg_a = loft([leg_foot, leg_head])
+  legs_x = mirror(leg_a, across: yz)
+  legs_back = mirror(leg_a + legs_x, across: xz)
+
+  // platform deck and its beam skirt
+  sketch deck_plan on xy(5650) { outline = rect(3900, 3900) }
+  deck = extrude(deck_plan, 380)
+
+  // door
+  sketch door_plan on xz(1920) { door = rect(1000, 2050, center: [0, 1400]) }
+  door = extrude(door_plan, 60)
+
+  // four upper posts carrying the canopy
+  sketch post_plan on xy(6030) { posts = rect(300, 300, center: [1700, -1700]) + rect(300, 300, center: [-1700, -1700]) + rect(300, 300, center: [1700, 1700]) + rect(300, 300, center: [-1700, 1700]) }
+  upper_posts = extrude(post_plan, 2250)
+
+  // railing: a solid band reads as the balustrade from battle distance, with a cap rail on top
+  sketch rail_plan on xy(6150) { outline = rect(3860, 3860) - rect(3560, 3560) }
+  rail = extrude(rail_plan, 760)
+  sketch cap_plan on xy(6910) { outline = rect(3960, 3960) - rect(3440, 3440) }
+  cap_rail = extrude(cap_plan, 150)
+
+  // canopy ring beam
+  sketch beam_plan on xy(8200) { outline = rect(3900, 3900) - rect(3300, 3300) }
+  beam = extrude(beam_plan, 200)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
