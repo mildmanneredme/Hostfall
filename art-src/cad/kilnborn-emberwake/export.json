@@ -6,7 +6,7 @@
       "name": "ceramic",
       "color": "#e3d3b4",
       "roughness": 0.7,
-      "tris": 250,
+      "tris": 420,
       "crease": 40,
       "error": 0.03
     },

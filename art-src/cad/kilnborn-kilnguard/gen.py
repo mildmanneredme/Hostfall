@@ -27,8 +27,8 @@ def side(s,n):
     a(f'  sketch paul_{n} on xy(1810) {{ s = rect(660, 580, center: [{x(590)}, 0], corner: 190) }}')
     a(f'  paul_{n}_x = extrude(paul_{n}, 480, draft: 5 deg)')
     # upper arm bar (slanted slab, plane xz thickened in y)
-    a(f'  sketch uarm_{n} on xz(65) {{ s = polygon([[{x(540)}, 1900], [{x(660)}, 1900], [{x(950)}, 1600], [{x(830)}, 1600]]) }}')
-    a(f'  uarm_{n}_x = extrude(uarm_{n}, 130)')
+    a(f'  sketch uarm_{n} on xz(115) {{ s = polygon([[{x(540)}, 1900], [{x(660)}, 1900], [{x(950)}, 1600], [{x(830)}, 1600]]) }}')
+    a(f'  uarm_{n}_x = extrude(uarm_{n}, 230)')
     # forearm drum
     a(f'  sketch fist_{n} on xy(975) {{ s = circle(d: 555, center: [{x(880)}, 0]) }}')
     a(f'  fist_{n}_x = extrude(fist_{n}, 690)')

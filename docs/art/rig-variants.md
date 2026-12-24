@@ -70,3 +70,7 @@ Tooling added: `project-sheet.mjs` `"noSide": true`; `add-swatches.py` accepts a
 ### Fourth round (same day)
 
 Triangles now: Emberwake 622 (slimmer body, longer nose, wider stance), Cinder 578 (thicker fins), Glazier 806 (sturdy arms with shoulder and elbow joints and heavier jaws), Foundry 1,208 (rear housing no longer reads the side panel, `noSideMats`; the pale streak on the rear hull slope remains), Kilnguard 800 (larger elbow barrels; the raised arm still shows gaps and thin see-through planes in the attack clip, worth a closer look). Crucible not touched (weapons rule). Pictures: `docs/art/kilnborn-passes/*-pass4/5.jpg`.
+
+### Fifth round
+
+Emberwake 658 (more facets in the body outline, only marginally rounder). Kilnguard 800: a bone-boundary rework (moving the arm, knee and foot split heights so no part straddles a bone) left standing-pose gaps and was reverted; a thicker upper-arm bar was kept, and the attack clip still shows thin see-through planes at the shoulder. Likely cause is mesh simplification at 800 triangles thinning the slab, so it needs either more triangles or a rig-split that assigns whole CAD components to one bone. Foundry: switching the ceramic hull off the side panel (`noSideMats`) turned the whole side dark brown, so only the iron housing stays off it; the rear-slope streak remains.

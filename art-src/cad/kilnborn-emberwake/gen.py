@@ -1,9 +1,9 @@
 import sys; sys.path.insert(0,'..')
 from kilnborn_common import *
 # Emberwake pass 3: four-legged fast striker. Long low body on tall splayed legs, two raked vent fins, spiked nose. About 3.0 m long, 2.1 m tall to the fins.
-cer = yzslab('body',[[-1300,1230],[-800,1480],[400,1540],[1300,1420],[1300,1160],[400,1090],[-800,1040]],0,620,'ceramic body, side profile')
+cer = yzslab('body',[[-1300,1230],[-1050,1380],[-700,1480],[0,1540],[600,1545],[1100,1490],[1320,1380],[1320,1200],[1150,1110],[400,1070],[-300,1070],[-800,1040]],0,640,'ceramic body, side profile')
 cer += yzslab('shoulder',[[-1100,1380],[-150,1590],[-100,1100],[-1100,1100]],0,800,'broad shoulder plate')
-cer += yzslab('rump',[[500,1560],[1300,1430],[1300,1130],[500,1100]],0,840,'rump plate')
+cer += yzslab('rump',[[400,1560],[900,1540],[1350,1420],[1350,1150],[900,1090],[400,1100]],0,800,'rump plate')
 cer += yzslab('crest',[[-900,1500],[300,1572],[900,1560],[300,1500]],0,360,'dorsal crest where the fins root')
 iron = yzslab('belly',[[-700,1010],[1150,1070],[1150,860],[-700,860]],0,560,'belly mechanism')
 bronze = yzslab('nose',[[-1200,1300],[-2100,1080],[-1200,1020]],0,260,'nose spike')

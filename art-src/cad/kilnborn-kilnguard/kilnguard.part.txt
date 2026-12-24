@@ -15,8 +15,8 @@ part "Kilnguard" {
   pad_l_x = extrude(pad_l, 450, draft: 3 deg)
   sketch paul_l on xy(1810) { s = rect(660, 580, center: [-590, 0], corner: 190) }
   paul_l_x = extrude(paul_l, 480, draft: 5 deg)
-  sketch uarm_l on xz(65) { s = polygon([[-540, 1900], [-660, 1900], [-950, 1600], [-830, 1600]]) }
-  uarm_l_x = extrude(uarm_l, 130)
+  sketch uarm_l on xz(115) { s = polygon([[-540, 1900], [-660, 1900], [-950, 1600], [-830, 1600]]) }
+  uarm_l_x = extrude(uarm_l, 230)
   sketch fist_l on xy(975) { s = circle(d: 555, center: [-880, 0]) }
   fist_l_x = extrude(fist_l, 690)
   sketch elbow_l on yz(-1030) { s = circle(d: 420, center: [0, 1650]) }
@@ -35,8 +35,8 @@ part "Kilnguard" {
   pad_r_x = extrude(pad_r, 450, draft: 3 deg)
   sketch paul_r on xy(1810) { s = rect(660, 580, center: [590, 0], corner: 190) }
   paul_r_x = extrude(paul_r, 480, draft: 5 deg)
-  sketch uarm_r on xz(65) { s = polygon([[540, 1900], [660, 1900], [950, 1600], [830, 1600]]) }
-  uarm_r_x = extrude(uarm_r, 130)
+  sketch uarm_r on xz(115) { s = polygon([[540, 1900], [660, 1900], [950, 1600], [830, 1600]]) }
+  uarm_r_x = extrude(uarm_r, 230)
   sketch fist_r on xy(975) { s = circle(d: 555, center: [880, 0]) }
   fist_r_x = extrude(fist_r, 690)
   sketch elbow_r on yz(730) { s = circle(d: 420, center: [0, 1650]) }
