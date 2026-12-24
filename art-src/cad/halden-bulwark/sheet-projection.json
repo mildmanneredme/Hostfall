@@ -24,7 +24,7 @@
   "swatchScale": 0.2,
   "visEps": 0.02,
   "mirrorFar": true,
-  "minDot": 0.45,
+  "minDot": 0.7,
   "swatches": {
     "stone": [290, 180, 120, 60],
     "slate": [180, 100, 60, 30],

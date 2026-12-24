@@ -384,10 +384,10 @@ const EXTERNALS: ExternalVersion[] = [
     rev: WARDEN_REVISIONS + 39,
     url: cadEnsignRig1Url,
     label: 'Ensign from 3D Builds, rigged (first pass)',
-    tag: 'Ensign built in 3D Builds with the sheet projected, in rigid parts; the banner pole rides the left arm',
+    tag: 'Ensign built in 3D Builds with the sheet projected, in rigid parts; the pole and banner stay upright with the body while the free arm swings',
     baked: true,
     sheet: '/assets/unit-lab/halden-ensign.jpg',
-    fit: 2.3,
+    fit: 1.7,
     rig: true,
   },
   {

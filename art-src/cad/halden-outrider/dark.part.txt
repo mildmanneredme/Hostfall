@@ -4,7 +4,7 @@ part "Outrider mane" {
   color "#3a3942"
   made by laser
 
-  sketch mane_s on xy(1700) { mane = rect(70, 350, center: [0, 875]) }
+  sketch mane_s on xy(1770) { mane = rect(70, 380, center: [0, 890]) }
   mane_b = extrude(mane_s, 90)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])

@@ -6,10 +6,14 @@ part "Outrider horse" {
 
   sketch body_s on xy(750) { body = rect(600, 1550, center: [0, 0]) }
   body_b = extrude(body_s, 620)
-  sketch neck_s on xy(1150) { neck = rect(240, 400, center: [0, 850]) }
-  neck_b = extrude(neck_s, 550)
-  sketch head_s on xy(1200) { head = rect(210, 450, center: [0, 1225]) }
-  head_b = extrude(head_s, 390)
+  sketch neck_a_s on xy(1150) { neck_a = rect(240, 300, center: [0, 800]) }
+  neck_a_b = extrude(neck_a_s, 550)
+  sketch neck_b_s on xy(1350) { neck_b = rect(220, 200, center: [0, 1000]) }
+  neck_b_b = extrude(neck_b_s, 410)
+  sketch poll_s on xy(1480) { poll = rect(210, 180, center: [0, 1090]) }
+  poll_b = extrude(poll_s, 310)
+  sketch muzzle_s on xy(1230) { muzzle = rect(180, 330, center: [0, 1285]) }
+  muzzle_b = extrude(muzzle_s, 390)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

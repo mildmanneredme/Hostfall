@@ -4,7 +4,7 @@ part "Warden quilting" {
   color "#d9c9a0"
   made by laser
 
-  sketch torso_s on xy(1060) { torso = rect(390, 250, center: [0, 0]) }
+  sketch torso_s on xy(1060) { torso = polygon([[195, -85], [195, 85], [120, 125], [-120, 125], [-195, 85], [-195, -85], [-120, -125], [120, -125]]) }
   torso_b = extrude(torso_s, 420)
   sketch sleeve_l_s on xy(1090) { sleeve_l = polygon([[-158, 0], [-179, 49], [-228, 70], [-277, 49], [-298, 0], [-277, -49], [-228, -70], [-179, -49]]) }
   sleeve_l_b = extrude(sleeve_l_s, 400)
