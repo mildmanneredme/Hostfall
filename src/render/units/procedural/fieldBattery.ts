@@ -10,6 +10,7 @@ import { MATERIAL_CLOTH, MATERIAL_METAL, type UnitAsset } from '../vat';
 const IRON: Rgb = [0.2, 0.2, 0.24];
 const STUD: Rgb = [0.55, 0.55, 0.58];
 const WOOD: Rgb = [0.42, 0.28, 0.16];
+const RIM_WOOD: Rgb = [0.6, 0.42, 0.24];
 const PALE: Rgb = [0.78, 0.7, 0.53];
 const TEAL: Rgb = [0.17, 0.35, 0.35];
 const MAROON: Rgb = [0.48, 0.16, 0.18];
@@ -45,18 +46,28 @@ export function buildFieldBattery(): UnitAsset {
         [R, 0.08],
         [R - 0.1, 0.08],
       ],
-      12,
+      10,
       at(x, R, 0, 0, HALF_PI),
       metal(IRON),
     );
+    // the lighter wooden felloe, a flat ring just inside the tyre on the outer face
+    rig.lathe(
+      [
+        [R - 0.09, 0],
+        [R - 0.2, 0],
+      ],
+      10,
+      at(x + side * 0.07, R, 0, 0, HALF_PI),
+      metal(RIM_WOOD),
+    );
     // hub and twelve spokes (six boxes that each cross the hub)
-    rig.tube(-0.17, 0.17, 0.11, 0.11, 6, at(x, R, 0, 0, HALF_PI), metal(IRON));
+    rig.tube(-0.17, 0.17, 0.11, 0.11, 5, at(x, R, 0, 0, HALF_PI), metal(IRON));
     for (let k = 0; k < 5; k++) {
       rig.box([0.07, 2 * (R - 0.14), 0.05], at(x, R, 0, (k * Math.PI) / 5), metal(WOOD));
     }
-    // rim bolts: six iron studs standing proud of the tyre
-    for (let k = 0; k < 6; k++) {
-      const a = (k * Math.PI) / 3 + 0.26;
+    // rim bolts: four iron studs standing proud of the tyre
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2 + 0.4;
       const r = R - 0.05;
       rig.box(
         [0.05, 0.06, 0.06],
@@ -70,7 +81,7 @@ export function buildFieldBattery(): UnitAsset {
     rig.box([0.13, 0.13, 1.45], at(side * 0.09, 0.5, 1.05), cloth(PALE));
     rig.box([0.15, 0.16, 0.08], at(side * 0.09, 0.5, 1.2), cloth(TEAL));
   }
-  rig.tube(-0.8, 0.8, 0.05, 0.05, 6, at(0, R, 0, 0, HALF_PI), metal(IRON));
+  rig.tube(-0.8, 0.8, 0.05, 0.05, 3, at(0, R, 0, 0, HALF_PI), metal(IRON));
   for (const [dy, dz, h, d] of [
     [0.1, 0, 0.04, 0.2],
     [-0.1, 0, 0.04, 0.2],
@@ -110,6 +121,12 @@ export function buildFieldBattery(): UnitAsset {
   rig.box([0.12, 0.5, 0.5], at(-0.17, 0.92, 0.1), metal(IRON));
   rig.box([0.12, 0.5, 0.5], at(0.17, 0.92, 0.1), metal(IRON));
   // the rolled canvas cover lying over the breech
-  rig.ellipsoid([0.36, 0.14, 0.5], 7, 3, at(0, 1.34, 0.22), cloth(PALE));
+  rig.box([0.34, 0.12, 0.62], at(0, 1.36, 0.22), cloth(PALE));
+  for (const side of [-1, 1]) {
+    rig.box([0.14, 0.12, 0.62], at(side * 0.25, 1.24, 0.22, 0, -side * 0.9), cloth(PALE));
+  }
+  for (const z of [0.05, 0.4]) {
+    rig.box([0.56, 0.05, 0.05], at(0, 1.3, z), cloth(WOOD));
+  }
   return rig.bake(1, PIVOTS);
 }
