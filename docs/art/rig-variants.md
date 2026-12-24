@@ -48,3 +48,21 @@ Budget: 800 triangles for a unit, about 3,000 for a structure (`docs/04-performa
 | v67 | Arbalest (no lance) | 656 | under | 1 | decent; no arms, lance not built |
 
 Not yet done: more loops for every model (up to 10 allowed), a flatter low-triangle pass for crowd use, the lance and the Crucible shot from `src/render/units/kit.ts`.
+
+## Third round (2026-12-24, thread "Refine Kilnborn models and animations")
+
+Run on branch `claude/project-thread-m3x0pz` (stacked on PR 115). Pictures in `docs/art/kilnborn-passes/` (sheet on top, model below, walk/attack/die last).
+
+| Lab | Model | Triangles | Passes | What changed, why it stopped |
+| --- | --- | --- | --- | --- |
+| v66 | Emberwake | 642 | 4 | Legs rebuilt as cream thighs plus dark shins with knee and hip discs, all flat colours (sheet projection streaked on slanted legs). Body still dumpy against the sheet; stopped, further gain needs a splayed-leg rig. |
+| v64 | Cinder | 578 | 4 | Eye swatch pointed at the wrong sheet pixels; now an orange eye in a dark ring. Side panel switched off (`noSide`) because the sheet's side view is three-quarter; rust stripes are small plates. Dorsal fin enlarged. Stopped: fins still thin. |
+| v63 | Walking Foundry | 1,208 | 4 | Legs a mid iron grey instead of near black. Pale streaks remain on the rear housing side. |
+| v65 | Glazier | 806 | 3 | Legs mid iron; trimmed from 866 to 806. Arms remain thin sticks. |
+| v60 | Kilnguard | 800 | 3 | Trimmed from 1,000 to 800; elbow barrels and shoulder balls added; gap at the elbow when raised is smaller, not gone. |
+| v67 | Arbalest | 656 | 1 | Unchanged: no arms on the sheet (a bracket holds the lance); reads well. |
+| v62, v61 | Crucible, Core | 1,120, 232 | untouched | Crucible is a siege piece, so it was left alone under the 3D Builds weapons rule; Core is fine as a pickup. |
+
+The game's `src/render/units/kit.ts` is a generic loft and rig kit with no weapon or socket concept, so nothing covers the Arbalest lance yet; it stays off.
+
+Tooling added: `project-sheet.mjs` `"noSide": true`; `add-swatches.py` accepts a solid `"#rrggbb"` swatch.

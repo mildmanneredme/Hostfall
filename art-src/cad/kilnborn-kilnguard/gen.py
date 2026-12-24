@@ -32,6 +32,12 @@ def side(s,n):
     # forearm drum
     a(f'  sketch fist_{n} on xy(975) {{ s = circle(d: 555, center: [{x(880)}, 0]) }}')
     a(f'  fist_{n}_x = extrude(fist_{n}, 690)')
+    # elbow barrel (axis x), so the forearm keeps contact with the upper arm when the elbow bends
+    a(f'  sketch elbow_{n} on yz({x(880)-110}) {{ s = circle(d: 330, center: [0, 1650]) }}')
+    a(f'  elbow_{n}_x = extrude(elbow_{n}, 220)')
+    # shoulder ball under the pauldron
+    a(f'  sketch shoulder_{n} on yz({x(600)-120}) {{ s = circle(d: 360, center: [0, 1880]) }}')
+    a(f'  shoulder_{n}_x = extrude(shoulder_{n}, 240)')
 side(-1,'l'); side(1,'r')
 # pelvis, waist, chest, neck, core crystal
 a('  sketch pelvis on xy(1030) { s = rect(560, 480, center: [0, 0], corner: 90) }')

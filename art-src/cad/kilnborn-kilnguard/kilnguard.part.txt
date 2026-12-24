@@ -19,6 +19,10 @@ part "Kilnguard" {
   uarm_l_x = extrude(uarm_l, 130)
   sketch fist_l on xy(975) { s = circle(d: 555, center: [-880, 0]) }
   fist_l_x = extrude(fist_l, 690)
+  sketch elbow_l on yz(-990) { s = circle(d: 330, center: [0, 1650]) }
+  elbow_l_x = extrude(elbow_l, 220)
+  sketch shoulder_l on yz(-720) { s = circle(d: 360, center: [0, 1880]) }
+  shoulder_l_x = extrude(shoulder_l, 240)
   sketch sole_r on xy { s = rect(400, 560, center: [450, -50], corner: 60) }
   sole_r_x = extrude(sole_r, 70)
   sketch boot_r on xy(70) { s = rect(380, 360, center: [450, 0], corner: 70) }
@@ -35,6 +39,10 @@ part "Kilnguard" {
   uarm_r_x = extrude(uarm_r, 130)
   sketch fist_r on xy(975) { s = circle(d: 555, center: [880, 0]) }
   fist_r_x = extrude(fist_r, 690)
+  sketch elbow_r on yz(770) { s = circle(d: 330, center: [0, 1650]) }
+  elbow_r_x = extrude(elbow_r, 220)
+  sketch shoulder_r on yz(480) { s = circle(d: 360, center: [0, 1880]) }
+  shoulder_r_x = extrude(shoulder_r, 240)
   sketch pelvis on xy(1030) { s = rect(560, 480, center: [0, 0], corner: 90) }
   pelvis_x = extrude(pelvis, 230)
   sketch waist on xy(1240) { s = rect(420, 330, center: [0, 0], corner: 60) }
