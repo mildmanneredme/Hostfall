@@ -64,6 +64,7 @@ import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
 import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
 import cadWardenRig1Url from './assets/cad-warden-rig1.glb?url';
 import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
+import cadBulwarkRig1Url from './assets/cad-bulwark-rig1.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
@@ -381,6 +382,16 @@ const EXTERNALS: ExternalVersion[] = [
     baked: true,
     sheet: '/assets/unit-lab/halden-ensign.jpg',
     fit: 2.3,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 40,
+    url: cadBulwarkRig1Url,
+    label: 'Bulwark from 3D Builds, rigged (first pass)',
+    tag: 'Bulwark walker built in 3D Builds as one simplified solid shape; legs only, Motion plays the human walk on its legs',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-bulwark.jpg',
+    fit: 1.5,
     rig: true,
   },
 ];

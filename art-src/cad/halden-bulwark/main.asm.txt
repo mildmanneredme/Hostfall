@@ -1,0 +1,12 @@
+partdown 2
+assembly "Model" {
+  use stone = part("stone.part")
+  use slate = part("slate.part")
+  use iron = part("iron.part")
+  use red = part("red.part")
+  use cloth = part("cloth.part")
+  joint j1 = fixed(stone.origin, slate.origin, same_way: true)
+  joint j2 = fixed(stone.origin, iron.origin, same_way: true)
+  joint j3 = fixed(stone.origin, red.origin, same_way: true)
+  joint j4 = fixed(stone.origin, cloth.origin, same_way: true)
+}

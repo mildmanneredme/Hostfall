@@ -1,0 +1,13 @@
+partdown 2
+part "Bulwark burlap" {
+  material "Burlap" (density: 0.001 g/mm3)
+  color "#a89870"
+  made by laser
+
+  sketch skirt_l_s on xy(2300) { skirt_l = rect(200, 1800, center: [-2150, 0]) }
+  skirt_l_b = extrude(skirt_l_s, 580)
+  sketch skirt_r_s on xy(2300) { skirt_r = rect(200, 1800, center: [2150, 0]) }
+  skirt_r_b = extrude(skirt_r_s, 580)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
