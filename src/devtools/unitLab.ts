@@ -792,20 +792,19 @@ function choice<T extends string | number>(
 choice(
   'Version',
   // Procedural revisions, then each static version by its own number (the Skein versions start at v80, so no gap buttons).
-  [
-    ...Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => i),
-    ...EXTERNALS.map((e) => e.rev),
-  ].map((i) => ({
-    text:
-      i === 0
-        ? 'v0 first cut'
-        : i === 9
-          ? 'v9 game mesh + baked detail'
-          : i === BAKED_REV
-            ? 'v10 baked from Hyper3D'
-            : (externalOf(i)?.label ?? `v${i}`),
-    value: i,
-  })),
+  [...Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => i), ...EXTERNALS.map((e) => e.rev)]
+    .sort((a, b) => a - b)
+    .map((i) => ({
+      text:
+        i === 0
+          ? 'v0 first cut'
+          : i === 9
+            ? 'v9 game mesh + baked detail'
+            : i === BAKED_REV
+              ? 'v10 baked from Hyper3D'
+              : (externalOf(i)?.label ?? `v${i}`),
+      value: i,
+    })),
   () => state.rev,
   (v) => {
     state.rev = v;
