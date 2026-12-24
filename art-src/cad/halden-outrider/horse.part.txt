@@ -4,16 +4,10 @@ part "Outrider horse" {
   color "#68686f"
   made by laser
 
-  sketch body_s on xy(750) { body = rect(600, 1550, center: [0, 0]) }
-  body_b = extrude(body_s, 620)
-  sketch neck_a_s on xy(1150) { neck_a = rect(240, 300, center: [0, 800]) }
-  neck_a_b = extrude(neck_a_s, 550)
-  sketch neck_b_s on xy(1350) { neck_b = rect(220, 200, center: [0, 1000]) }
-  neck_b_b = extrude(neck_b_s, 410)
-  sketch poll_s on xy(1480) { poll = rect(210, 180, center: [0, 1090]) }
-  poll_b = extrude(poll_s, 310)
-  sketch muzzle_s on xy(1230) { muzzle = rect(180, 330, center: [0, 1285]) }
-  muzzle_b = extrude(muzzle_s, 390)
+  sketch body_s on yz(-300) { body = polygon([[-800, 1150], [-720, 1370], [450, 1390], [780, 1260], [790, 1000], [500, 760], [-500, 770], [-800, 950]]) }
+  body_b = extrude(body_s, 600)
+  sketch neckhead_s on yz(-110) { neckhead = polygon([[480, 1300], [560, 1480], [1000, 1790], [1130, 1800], [1210, 1700], [1460, 1360], [1460, 1230], [1330, 1200], [1100, 1440], [800, 1230]]) }
+  neckhead_b = extrude(neckhead_s, 220)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
