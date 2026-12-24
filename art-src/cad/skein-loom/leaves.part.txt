@@ -1,0 +1,14 @@
+partdown 2
+part "Skein Loom leaves" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#58783a"
+  made by carve
+
+  // lily-pad leaves hanging on the shoulders
+  leaves = sculpt([
+    slab(ellipse(900, 600), 60, on: xy, round: 26, at: [-1500, 500, 2750], turn: [0, 20 deg, 0], pair: true),
+    slab(ellipse(900, 600), 60, on: xy, round: 26, at: [-1600, -500, 2800], turn: [0, 22 deg, 0], pair: true),
+    slab(ellipse(760, 520), 60, on: xy, round: 26, at: [-300, 1000, 2600], turn: [-20 deg, 0, 0], pair: true)
+  ], blend: 20, detail: 40)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

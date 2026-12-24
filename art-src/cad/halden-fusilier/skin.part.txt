@@ -1,0 +1,15 @@
+partdown 2
+part "Fusilier skin" {
+  material "Skin" (density: 0.001 g/mm3)
+  color "#b98e72"
+  made by laser
+
+  sketch head_s on yz(-85) { head = polygon([[78, 1667], [-78, 1667], [-101, 1597], [-78, 1539], [58, 1539]]) }
+  head_b = extrude(head_s, 170)
+  sketch hand_l_s on yz(-290) { hand_l = polygon([[-124, 1140], [-233, 1140], [-240, 1031], [-140, 1016]]) }
+  hand_l_b = extrude(hand_l_s, 90)
+  sketch hand_r_s on yz(200) { hand_r = polygon([[-124, 1140], [-233, 1140], [-240, 1031], [-140, 1016]]) }
+  hand_r_b = extrude(hand_r_s, 90)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

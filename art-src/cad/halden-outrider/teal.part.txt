@@ -1,0 +1,11 @@
+partdown 2
+part "Outrider bedroll" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#2f5d62"
+  made by laser
+
+  sketch roll_s on yz(-260) { roll = polygon([[-479, 1630], [-130, 1630], [-135, 1487], [-479, 1487]]) }
+  roll_b = extrude(roll_s, 520)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,233 @@
+{
+  "frameYaw": 180,
+  "rig": "creature-v1",
+  "bones": {
+    "body": {
+      "parent": null,
+      "pivot": [0, 1.0, 0],
+      "motion": {
+        "kind": "body",
+        "bob": 0.015,
+        "roll": 0.02,
+        "rear": 0.15,
+        "lunge": 0.25
+      }
+    },
+    "tail": {
+      "parent": "body",
+      "pivot": [0, 1.385, 0.62],
+      "motion": {
+        "kind": "sway",
+        "amp": 0.25,
+        "axis": "x"
+      }
+    },
+    "upLF": {
+      "parent": "body",
+      "pivot": [-0.15, 0.76, -0.58],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "seg": 0,
+        "front": true,
+        "swing": 0.35,
+        "lift": 0.7,
+        "knee": 0.9,
+        "hang": true
+      }
+    },
+    "loLF": {
+      "parent": "upLF",
+      "pivot": [-0.15, 0.43, -0.58],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "seg": 1,
+        "front": true,
+        "swing": 0.35,
+        "lift": 0.7,
+        "knee": 0.9,
+        "hang": true,
+        "foot": true
+      }
+    },
+    "upLR": {
+      "parent": "body",
+      "pivot": [-0.15, 0.76, 0.49],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0.5,
+        "seg": 0,
+        "front": false,
+        "swing": 0.35,
+        "lift": 0.7,
+        "knee": 0.9,
+        "hang": true
+      }
+    },
+    "loLR": {
+      "parent": "upLR",
+      "pivot": [-0.15, 0.43, 0.49],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0.5,
+        "seg": 1,
+        "front": false,
+        "swing": 0.35,
+        "lift": 0.7,
+        "knee": 0.9,
+        "hang": true,
+        "foot": true
+      }
+    },
+    "upRF": {
+      "parent": "body",
+      "pivot": [0.15, 0.76, -0.58],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "seg": 0,
+        "front": true,
+        "swing": 0.35,
+        "lift": 0.7,
+        "knee": 0.9,
+        "hang": true
+      }
+    },
+    "loRF": {
+      "parent": "upRF",
+      "pivot": [0.15, 0.43, -0.58],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "seg": 1,
+        "front": true,
+        "swing": 0.35,
+        "lift": 0.7,
+        "knee": 0.9,
+        "hang": true,
+        "foot": true
+      }
+    },
+    "upRR": {
+      "parent": "body",
+      "pivot": [0.15, 0.76, 0.49],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0,
+        "seg": 0,
+        "front": false,
+        "swing": 0.35,
+        "lift": 0.7,
+        "knee": 0.9,
+        "hang": true
+      }
+    },
+    "loRR": {
+      "parent": "upRR",
+      "pivot": [0.15, 0.43, 0.49],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0,
+        "seg": 1,
+        "front": false,
+        "swing": 0.35,
+        "lift": 0.7,
+        "knee": 0.9,
+        "hang": true,
+        "foot": true
+      }
+    }
+  },
+  "rules": [
+    {
+      "part": "tail",
+      "bone": "tail"
+    },
+    {
+      "part": "hoof",
+      "bone": "loLF",
+      "x": [-9, 0],
+      "z": [-9, 0]
+    },
+    {
+      "part": "horselegs",
+      "bone": "loLF",
+      "x": [-9, 0],
+      "z": [-9, 0],
+      "y": [-1, 0.43]
+    },
+    {
+      "part": "horselegs",
+      "bone": "upLF",
+      "x": [-9, 0],
+      "z": [-9, 0]
+    },
+    {
+      "part": "hoof",
+      "bone": "loLR",
+      "x": [-9, 0],
+      "z": [0, 9]
+    },
+    {
+      "part": "horselegs",
+      "bone": "loLR",
+      "x": [-9, 0],
+      "z": [0, 9],
+      "y": [-1, 0.43]
+    },
+    {
+      "part": "horselegs",
+      "bone": "upLR",
+      "x": [-9, 0],
+      "z": [0, 9]
+    },
+    {
+      "part": "hoof",
+      "bone": "loRF",
+      "x": [0, 9],
+      "z": [-9, 0]
+    },
+    {
+      "part": "horselegs",
+      "bone": "loRF",
+      "x": [0, 9],
+      "z": [-9, 0],
+      "y": [-1, 0.43]
+    },
+    {
+      "part": "horselegs",
+      "bone": "upRF",
+      "x": [0, 9],
+      "z": [-9, 0]
+    },
+    {
+      "part": "hoof",
+      "bone": "loRR",
+      "x": [0, 9],
+      "z": [0, 9]
+    },
+    {
+      "part": "horselegs",
+      "bone": "loRR",
+      "x": [0, 9],
+      "z": [0, 9],
+      "y": [-1, 0.43]
+    },
+    {
+      "part": "horselegs",
+      "bone": "upRR",
+      "x": [0, 9],
+      "z": [0, 9]
+    }
+  ],
+  "default": "body"
+}

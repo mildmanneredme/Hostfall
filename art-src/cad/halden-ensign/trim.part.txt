@@ -1,0 +1,27 @@
+partdown 2
+part "Ensign trim" {
+  material "Slate cloth" (density: 0.001 g/mm3)
+  color "#46505e"
+  made by laser
+
+  sketch bootbase_l_s on xy(0) { bootbase_l = rect(115, 270, center: [-100, -30]) }
+  bootbase_l_b = extrude(bootbase_l_s, 110)
+  sketch bootshaft_l_s on xy(110) { bootshaft_l = polygon([[-26, -6], [-48, 46], [-100, 68], [-152, 46], [-174, -6], [-152, -58], [-100, -80], [-48, -58]]) }
+  bootshaft_l_b = extrude(bootshaft_l_s, 300)
+  sketch bootbase_r_s on xy(0) { bootbase_r = rect(115, 270, center: [100, -30]) }
+  bootbase_r_b = extrude(bootbase_r_s, 110)
+  sketch bootshaft_r_s on xy(110) { bootshaft_r = polygon([[174, -6], [152, 46], [100, 68], [48, 46], [26, -6], [48, -58], [100, -80], [152, -58]]) }
+  bootshaft_r_b = extrude(bootshaft_r_s, 300)
+  sketch cuff_l_s on xy(930) { cuff_l = polygon([[-144, 0], [-160, 40], [-200, 56], [-240, 40], [-256, 0], [-240, -40], [-200, -56], [-160, -40]]) }
+  cuff_l_b = extrude(cuff_l_s, 70)
+  sketch cuff_r_s on xy(930) { cuff_r = polygon([[256, 0], [240, 40], [200, 56], [160, 40], [144, 0], [160, -40], [200, -56], [240, -40]]) }
+  cuff_r_b = extrude(cuff_r_s, 70)
+  sketch band_s on xy(1650) { band = polygon([[104, -8], [90, 44], [52, 82], [0, 96], [-52, 82], [-90, 44], [-104, -8], [-90, -60], [-52, -98], [0, -112], [52, -98], [90, -60]]) }
+  band_b = extrude(band_s, 28)
+  sketch collar_s on xy(1440) { collar = polygon([[70, 0], [57, 41], [22, 67], [-22, 67], [-57, 41], [-70, 0], [-57, -41], [-22, -67], [22, -67], [57, -41]]) }
+  collar_b = extrude(collar_s, 60)
+  sketch bannerslot_s on xy(1380) { bannerslot = rect(60, 6, center: [410, -262]) }
+  bannerslot_b = extrude(bannerslot_s, 420)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

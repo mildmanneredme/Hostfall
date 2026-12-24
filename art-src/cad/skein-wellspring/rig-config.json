@@ -1,0 +1,55 @@
+{
+  "name": "Wellspring",
+  "rig": "creature-v1",
+  "bones": {
+    "body": {
+      "parent": null,
+      "pivot": [0, 0, 0],
+      "motion": {
+        "kind": "static"
+      }
+    },
+    "crystals": {
+      "parent": "body",
+      "pivot": [0, 0, 500],
+      "motion": {
+        "kind": "pulse",
+        "amp": 0.03
+      }
+    }
+  },
+  "parts": [
+    {
+      "file": "rocks.stl",
+      "name": "rocks",
+      "bone": "body",
+      "color": "#6a6f73",
+      "roughness": 0.9,
+      "tris": 300,
+      "crease": 30,
+      "error": 0.08
+    },
+    {
+      "file": "pool.stl",
+      "name": "pool",
+      "bone": "body",
+      "color": "#4fd0c0",
+      "roughness": 0.1,
+      "tris": 30,
+      "crease": 60,
+      "error": 0.08,
+      "emissive": "#1d7a70"
+    },
+    {
+      "file": "crystals.stl",
+      "name": "crystals",
+      "bone": "crystals",
+      "color": "#7fd4d4",
+      "roughness": 0.12,
+      "tris": 150,
+      "crease": 30,
+      "error": 0.08,
+      "emissive": "#175a5a"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Bulwark slate plate" {
+  material "Iron plate" (density: 0.001 g/mm3)
+  color "#4b5160"
+  made by laser
+
+  sketch roof_lo_s on xy(2810) { roof_lo = rect(4200, 2550, center: [0, 175]) }
+  roof_lo_b = extrude(roof_lo_s, 330)
+  sketch roof_hi_s on xy(3140) { roof_hi = rect(3000, 2550, center: [0, 175]) }
+  roof_hi_b = extrude(roof_hi_s, 330)
+  sketch belly_s on xy(1890) { belly = rect(2800, 1150, center: [0, 875]) }
+  belly_b = extrude(belly_s, 920)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

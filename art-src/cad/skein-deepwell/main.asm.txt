@@ -1,0 +1,12 @@
+partdown 2
+assembly "Skein Deepwell" {
+  use terraces = part("terraces.part")
+  use pool = part("pool.part")
+  use rim = part("rim.part")
+  use mat = part("mat.part")
+  use fin = part("fin.part")
+  joint j1 = fixed(terraces.origin, pool.origin, same_way: true)
+  joint j2 = fixed(terraces.origin, rim.origin, same_way: true)
+  joint j3 = fixed(terraces.origin, mat.origin, same_way: true)
+  joint j4 = fixed(terraces.origin, fin.origin, same_way: true)
+}

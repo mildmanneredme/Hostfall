@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Weaver head" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#6e7568"
+  made by carve
+
+  // narrow beak under the nose
+  head = sculpt([limb([[0, 620, 1300], [0, 960, 1130], [0, 1130, 960]], d: [300, 190, 50], blend: 20)], blend: 20, detail: 14)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Bulwark stone" {
+  material "Stone" (density: 0.001 g/mm3)
+  color "#c9b690"
+  made by laser
+
+  sketch slab_s on xy(1890) { slab = rect(2700, 2320, center: [0, -860]) }
+  slab_b = extrude(slab_s, 920)
+  sketch deck_s on xy(3470) { deck = rect(1800, 2100, center: [0, 50]) }
+  deck_b = extrude(deck_s, 360)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

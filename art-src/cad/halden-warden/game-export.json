@@ -1,0 +1,80 @@
+{
+  "name": "Halden Warden",
+  "parts": [
+    {
+      "file": "skin.stl",
+      "name": "skin",
+      "color": "#b98a6a",
+      "roughness": 0.7,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "steel.stl",
+      "name": "steel",
+      "color": "#777a82",
+      "roughness": 0.4,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01,
+      "metalness": 0.6
+    },
+    {
+      "file": "cloth.stl",
+      "name": "cloth",
+      "color": "#d9c9a0",
+      "roughness": 0.95,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "maroon.stl",
+      "name": "maroon",
+      "color": "#7a2e34",
+      "roughness": 0.9,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "trouser.stl",
+      "name": "trouser",
+      "color": "#3a3a40",
+      "roughness": 0.95,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "leather.stl",
+      "name": "leather",
+      "color": "#5a3c28",
+      "roughness": 0.8,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "brass.stl",
+      "name": "brass",
+      "color": "#b08a45",
+      "roughness": 0.35,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01,
+      "metalness": 0.7
+    },
+    {
+      "file": "helm.stl",
+      "name": "helm",
+      "color": "#777a82",
+      "roughness": 0.4,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01,
+      "metalness": 0.6
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Fusilier canteen" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#2f5d62"
+  made by laser
+
+  sketch canteen_s on yz(138) { canteen = polygon([[-101, 1112], [-163, 1112], [-163, 996], [-101, 996]]) }
+  canteen_b = extrude(canteen_s, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

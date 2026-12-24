@@ -1,0 +1,14 @@
+partdown 2
+part "Skein Weaver shell" {
+  material "Chitin" (density: 0.0012 g/mm3)
+  color "#93a8a2"
+  made by carve
+
+  // iridescent leaf-shaped carapace, raised at the nose, with a plated ridge
+  shell = sculpt([
+    ball([0, -80, 1480], d: [1050, 1800, 780]),
+    ball([0, 420, 1520], d: [740, 940, 640]),
+    slab(ellipse(620, 1450), 60, on: xy, round: 26, at: [0, -80, 1850], turn: [-6 deg, 0, 0])
+  ], blend: 60, detail: 26)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

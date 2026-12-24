@@ -1,0 +1,10 @@
+partdown 2
+assembly "Skein Heartknot" {
+  use base = part("base.part")
+  use arch = part("arch.part")
+  use bulb = part("bulb.part")
+  use orbs = part("orbs.part")
+  joint j1 = fixed(base.origin, arch.origin, same_way: true)
+  joint j2 = fixed(base.origin, bulb.origin, same_way: true)
+  joint j3 = fixed(base.origin, orbs.origin, same_way: true)
+}

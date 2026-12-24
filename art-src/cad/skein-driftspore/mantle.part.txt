@@ -1,0 +1,14 @@
+partdown 2
+part "Skein Driftspore mantle" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#7a6a44"
+  made by carve
+
+  // leaf-plated mantle with a beaked face on the front, shaped like a folded seed
+  mantle = sculpt([
+    ball([0, 0, 1520], d: [1200, 1300, 940]),
+    limb([[0, 560, 1520], [0, 780, 1380]], d: [380, 120]),
+    slab(ellipse(900, 1100), 50, on: xy, round: 20, at: [0, -80, 1900], turn: [-10 deg, 0, 0])
+  ], blend: 70, detail: 30)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Warden brass" {
+  material "Brass" (density: 0.001 g/mm3)
+  color "#b08a45"
+  made by laser
+
+  sketch boss_s on yz(-55) { boss = polygon([[302, 1272], [260, 1272], [260, 1026], [302, 1026]]) }
+  boss_b = extrude(boss_s, 110)
+  sketch buckle_s on yz(-25) { buckle = polygon([[-158, 1121], [-196, 1121], [-196, 1072], [-158, 1072]]) }
+  buckle_b = extrude(buckle_s, 50)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

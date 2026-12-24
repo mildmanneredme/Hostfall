@@ -1,0 +1,21 @@
+partdown 2
+part "Fusilier leather" {
+  material "Leather" (density: 0.001 g/mm3)
+  color "#4a3c34"
+  made by laser
+
+  sketch belt_s on yz(-200) { belt = polygon([[186, 1132], [-147, 1132], [-147, 1085], [186, 1085]]) }
+  belt_b = extrude(belt_s, 400)
+  sketch roll_s on yz(-220) { roll = polygon([[128, 1085], [153, 1025], [213, 1000], [273, 1025], [298, 1085], [273, 1146], [213, 1171], [153, 1146]]) }
+  roll_b = extrude(roll_s, 440)
+  sketch trouser_l_s on yz(-256) { trouser_l = polygon([[136, 744], [-109, 744], [-124, 465], [-124, 279], [124, 279]]) }
+  trouser_l_b = extrude(trouser_l_s, 213)
+  sketch trouser_r_s on yz(44) { trouser_r = polygon([[136, 744], [-109, 744], [-124, 465], [-124, 279], [124, 279]]) }
+  trouser_r_b = extrude(trouser_r_s, 213)
+  sketch boot_l_s on yz(-242) { boot_l = polygon([[116, 287], [-31, 287], [-47, 155], [-194, 54], [-178, 8], [124, 8]]) }
+  boot_l_b = extrude(boot_l_s, 165)
+  sketch boot_r_s on yz(78) { boot_r = polygon([[116, 287], [-31, 287], [-47, 155], [-194, 54], [-178, 8], [124, 8]]) }
+  boot_r_b = extrude(boot_r_s, 165)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

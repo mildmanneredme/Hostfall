@@ -1,0 +1,11 @@
+partdown 2
+part "Outrider cap" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#4a5160"
+  made by laser
+
+  sketch cap_s on yz(-115) { cap = polygon([[-26, 2399], [233, 2399], [228, 2280], [-21, 2280]]) }
+  cap_b = extrude(cap_s, 230)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

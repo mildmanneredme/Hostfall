@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Knot orbs" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#8fe29a"
+  made by carve
+
+  // glowing growth orbs set in the face
+  orbs = sculpt([ball([210, 780, 880], d: [190, 190, 220], pair: true), ball([0, 880, 1020], d: [160, 160, 180])], blend: 10, detail: 10)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

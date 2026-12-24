@@ -1,0 +1,17 @@
+partdown 2
+part "Skein Burrower plates" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#7a5a3a"
+  made by carve
+
+  // overlapping armour bands, low at the nose and rising toward the tail like a wedge
+  plates = sculpt([
+    slab(ellipse(1100, 700), 190, on: xy, round: 60, at: [0, 800, 400], turn: [-8 deg, 0, 0]),
+    slab(ellipse(1300, 760), 190, on: xy, round: 60, at: [0, 400, 520], turn: [-6 deg, 0, 0]),
+    slab(ellipse(1440, 800), 190, on: xy, round: 60, at: [0, -50, 640], turn: [-3 deg, 0, 0]),
+    slab(ellipse(1440, 800), 190, on: xy, round: 60, at: [0, -520, 760], turn: [2 deg, 0, 0]),
+    slab(ellipse(1240, 720), 190, on: xy, round: 60, at: [0, -900, 820], turn: [8 deg, 0, 0]),
+    limb([[0, 1250, 300], [0, 900, 400]], d: [120, 420])
+  ], blend: 40, detail: 22)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

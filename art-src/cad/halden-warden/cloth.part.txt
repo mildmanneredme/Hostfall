@@ -1,0 +1,17 @@
+partdown 2
+part "Warden quilting" {
+  material "Quilted cloth" (density: 0.001 g/mm3)
+  color "#d9c9a0"
+  made by laser
+
+  sketch torso_s on yz(-180) { torso = polygon([[166, 1491], [-121, 1491], [-151, 1415], [-143, 1196], [-166, 857], [174, 857]]) }
+  torso_b = extrude(torso_s, 360)
+  sketch sleeve_l_s on yz(-320) { sleeve_l = polygon([[83, 1513], [-83, 1513], [-106, 1355], [-83, 1196], [68, 1196], [98, 1355]]) }
+  sleeve_l_b = extrude(sleeve_l_s, 150)
+  sketch sleeve_r_s on yz(170) { sleeve_r = polygon([[83, 1513], [-83, 1513], [-106, 1355], [-83, 1196], [68, 1196], [98, 1355]]) }
+  sleeve_r_b = extrude(sleeve_r_s, 150)
+  sketch collar_s on yz(-75) { collar = polygon([[38, 1551], [-113, 1551], [-121, 1475], [38, 1475]]) }
+  collar_b = extrude(collar_s, 150)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
