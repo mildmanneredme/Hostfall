@@ -1,0 +1,34 @@
+{
+ "bastion": {
+  "tris": 1940,
+  "pass": 1
+ },
+ "muster-yard": {
+  "tris": 760,
+  "pass": 1
+ },
+ "stables": {
+  "tris": 968,
+  "pass": 1
+ },
+ "gun-foundry": {
+  "tris": 1380,
+  "pass": 1
+ },
+ "watchtower": {
+  "tris": 1036,
+  "pass": 1
+ },
+ "signal-mast": {
+  "tris": 496,
+  "pass": 1
+ },
+ "stakes": {
+  "tris": 492,
+  "pass": 1
+ },
+ "trench": {
+  "tris": 624,
+  "pass": 1
+ }
+}

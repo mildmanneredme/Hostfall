@@ -65,6 +65,7 @@ import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
 import cadSapperR4BUrl from './assets/cad-sapper-r4-budget.glb?url';
+import { HALDEN_STRUCTURES } from './haldenStructures';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -348,6 +349,18 @@ const EXTERNALS: ExternalVersion[] = [
     fit: 1.0,
   },
 ];
+// Halden structures and fieldworks from 3D Builds take versions 29 to 36; see haldenStructures.ts.
+EXTERNALS.push(
+  ...HALDEN_STRUCTURES.map((h, i) => ({
+    rev: WARDEN_REVISIONS + 29 + i,
+    url: h.url,
+    label: h.label,
+    tag: h.tag,
+    baked: true,
+    sheet: h.sheet,
+    fit: h.fit,
+  })),
+);
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
 const isExternal = (rev: number): boolean => externalOf(rev) !== undefined;
