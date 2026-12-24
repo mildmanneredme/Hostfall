@@ -1,60 +1,145 @@
 {
-  "name": "Model",
+  "name": "Halden Fusilier",
   "parts": [
     {
-      "file": "skin.stl",
-      "name": "skin",
-      "color": "#b98e72",
-      "roughness": 0.7,
-      "tris": 3000,
-      "crease": 30,
-      "error": 0.01
-    },
-    {
-      "file": "coat.stl",
-      "name": "coat",
-      "color": "#c9b48f",
-      "roughness": 0.95,
-      "tris": 3000,
-      "crease": 30,
-      "error": 0.01
-    },
-    {
-      "file": "maroon.stl",
-      "name": "maroon",
-      "color": "#7a2d33",
-      "roughness": 0.9,
-      "tris": 3000,
-      "crease": 30,
-      "error": 0.01
-    },
-    {
-      "file": "slate.stl",
-      "name": "slate",
+      "file": "head.stl",
+      "name": "head",
       "color": "#4a5160",
-      "roughness": 0.8,
-      "tris": 3000,
+      "roughness": 0.85,
+      "material": "slate",
+      "tris": 120,
       "crease": 30,
       "error": 0.01
     },
     {
-      "file": "brown.stl",
-      "name": "brown",
+      "file": "chest.stl",
+      "name": "chest",
+      "color": "#c9b48f",
+      "roughness": 0.85,
+      "material": "coat",
+      "tris": 90,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "spine.stl",
+      "name": "spine",
+      "color": "#c9b48f",
+      "roughness": 0.85,
+      "material": "coat",
+      "tris": 50,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "hips.stl",
+      "name": "hips",
+      "color": "#c9b48f",
+      "roughness": 0.85,
+      "material": "coat",
+      "tris": 60,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "uArmL.stl",
+      "name": "uArmL",
+      "color": "#c9b48f",
+      "roughness": 0.85,
+      "material": "coat",
+      "tris": 40,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "fArmL.stl",
+      "name": "fArmL",
+      "color": "#c9b48f",
+      "roughness": 0.85,
+      "material": "coat",
+      "tris": 50,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "thighL.stl",
+      "name": "thighL",
       "color": "#4a3c34",
-      "roughness": 0.8,
-      "tris": 3000,
+      "roughness": 0.85,
+      "material": "brown",
+      "tris": 60,
       "crease": 30,
       "error": 0.01
     },
     {
-      "file": "teal.stl",
-      "name": "teal",
-      "color": "#2f5d62",
-      "roughness": 0.6,
-      "tris": 3000,
+      "file": "shinL.stl",
+      "name": "shinL",
+      "color": "#4a3c34",
+      "roughness": 0.85,
+      "material": "brown",
+      "tris": 36,
       "crease": 30,
-      "error": 0.01,
-      "metalness": 0.3
+      "error": 0.01
+    },
+    {
+      "file": "footL.stl",
+      "name": "footL",
+      "color": "#4a3c34",
+      "roughness": 0.85,
+      "material": "brown",
+      "tris": 30,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "uArmR.stl",
+      "name": "uArmR",
+      "color": "#c9b48f",
+      "roughness": 0.85,
+      "material": "coat",
+      "tris": 40,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "fArmR.stl",
+      "name": "fArmR",
+      "color": "#c9b48f",
+      "roughness": 0.85,
+      "material": "coat",
+      "tris": 50,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "thighR.stl",
+      "name": "thighR",
+      "color": "#4a3c34",
+      "roughness": 0.85,
+      "material": "brown",
+      "tris": 60,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "shinR.stl",
+      "name": "shinR",
+      "color": "#4a3c34",
+      "roughness": 0.85,
+      "material": "brown",
+      "tris": 36,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "footR.stl",
+      "name": "footR",
+      "color": "#4a3c34",
+      "roughness": 0.85,
+      "material": "brown",
+      "tris": 30,
+      "crease": 30,
+      "error": 0.01
     }
   ]
 }

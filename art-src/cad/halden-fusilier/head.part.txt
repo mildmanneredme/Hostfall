@@ -1,0 +1,17 @@
+partdown 2
+part "Halden Fusilier head" {
+  material "Hat and face" (density: 0.001 g/mm3)
+  color "#4a5160"
+  made by laser
+
+  sketch p1_s on yz(-85) { p1 = polygon([[78, 1667], [-78, 1667], [-101, 1597], [-78, 1539], [58, 1539]]) }
+  p1_b = extrude(p1_s, 170)
+  sketch p2_s on yz(-55) { p2 = polygon([[16, 1550], [-78, 1550], [-85, 1473], [16, 1473]]) }
+  p2_b = extrude(p2_s, 110)
+  sketch p3_s on yz(-105) { p3 = polygon([[109, 1713], [93, 1822], [0, 1845], [-85, 1822], [-101, 1705]]) }
+  p3_b = extrude(p3_s, 210)
+  sketch p4_s on yz(-160) { p4 = polygon([[186, 1636], [-163, 1636], [-163, 1605], [186, 1605]]) }
+  p4_b = extrude(p4_s, 320)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

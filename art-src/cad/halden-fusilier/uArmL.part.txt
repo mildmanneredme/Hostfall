@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Fusilier uArmL" {
+  material "Wool coat" (density: 0.001 g/mm3)
+  color "#c9b48f"
+  made by laser
+
+  sketch p14_s on yz(190) { p14 = polygon([[85, 1450], [-101, 1450], [-124, 1248], [16, 1078], [116, 1248]]) }
+  p14_b = extrude(p14_s, 150)
+  sketch p16_s on yz(98) { p16 = polygon([[202, 1519], [-116, 1519], [-116, 1422], [202, 1326]]) }
+  p16_b = extrude(p16_s, 175)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
