@@ -1,0 +1,11 @@
+partdown 2
+part "Yard ground" {
+  material "Soil" (density: 0.0016 g/mm3)
+  color "#a8825a"
+  made by "grading"
+
+  sketch ground_plan on xy { outline = rect(20200, 16200) }
+  ground = extrude(ground_plan, 120)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

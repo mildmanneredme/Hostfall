@@ -6,3 +6,6 @@ docs/
 README.md
 CLAUDE.md
 .github/pull_request_template.md
+
+art-src/cad/**/build/
+art-src/cad/halden-structures.json

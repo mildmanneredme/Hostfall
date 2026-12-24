@@ -1,0 +1,10 @@
+partdown 2
+assembly "Halden Stake Barrier" {
+  use timber = part("timber.part")
+  use iron = part("iron.part")
+  use cloth = part("cloth.part")
+  use glow = part("glow.part")
+  joint iron_joint = fixed(timber.origin, iron.origin, same_way: true)
+  joint cloth_joint = fixed(timber.origin, cloth.origin, same_way: true)
+  joint glow_joint = fixed(timber.origin, glow.origin, same_way: true)
+}

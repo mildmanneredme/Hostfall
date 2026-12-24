@@ -1,0 +1,10 @@
+partdown 2
+part "Mast lantern" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#4fd6e8"
+  made by "glass"
+
+  sketch lamp_plan on xy(7100) { outline = rect(520, 520) }
+  lamp = extrude(lamp_plan, 480)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

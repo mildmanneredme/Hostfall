@@ -1,0 +1,16 @@
+partdown 2
+part "Bastion timber" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a3f2a"
+  made by "carpentry"
+
+  // gallery posts under the lean-to
+  sketch post_plan on xy(1100) { posts = rect(300, 300, center: [-4000, -7000]) + rect(300, 300, center: [-2000, -7000]) + rect(300, 300, center: [2000, -7000]) + rect(300, 300, center: [4000, -7000]) + rect(300, 300, center: [-4000, -4000]) + rect(300, 300, center: [4000, -4000]) }
+  posts = extrude(post_plan, 4300)
+
+  // hoarding along the inside of the side walls
+  sketch hoard_plan on xy(5600) { hoard = rect(500, 12000, center: [-8700, 0]) + rect(500, 12000, center: [8700, 0]) }
+  hoarding = extrude(hoard_plan, 600)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

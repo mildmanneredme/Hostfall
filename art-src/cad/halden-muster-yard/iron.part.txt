@@ -1,0 +1,16 @@
+partdown 2
+part "Yard ironwork" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#3c3e44"
+  made by "forge"
+
+  // pier caps
+  sketch cap_plan on xy(2500) { caps = rect(1500, 1500, center: [-9700, -7500]) + rect(1500, 1500, center: [9700, -7500]) + rect(1300, 1300, center: [-1900, -7650]) + rect(1300, 1300, center: [1900, -7650]) }
+  caps = extrude(cap_plan, 360)
+
+  // wall plates
+  sketch plate_plan on xz(7950) { plates = rect(500, 900, center: [-7500, 900]) + rect(500, 900, center: [-4000, 900]) + rect(500, 900, center: [4000, 900]) + rect(500, 900, center: [7500, 900]) }
+  plates = extrude(plate_plan, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

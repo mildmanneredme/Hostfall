@@ -1,0 +1,10 @@
+partdown 2
+part "Mast post" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a3b25"
+  made by "carpentry"
+
+  sketch post_plan on xy(700) { outline = rect(560, 480) }
+  post = extrude(post_plan, 6450)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

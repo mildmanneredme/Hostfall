@@ -1,0 +1,18 @@
+partdown 2
+part "Yard canvas" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#e0d1ae"
+  made by "sew"
+
+  // cottage roofs: cream canvas on timber, ridge running front to back
+  sketch roof_plan on xz(-8000) { r = polygon([[-6850, 2300], [-4600, 5100], [-2350, 2300]]) + polygon([[-2250, 2300], [0, 5100], [2250, 2300]]) + polygon([[2350, 2300], [4600, 5100], [6850, 2300]]) }
+  roofs = extrude(roof_plan, 5500)
+
+  // shelter lean-to roofs sloping outward
+  sketch lean_l on yz(-10100) { sh = polygon([[-6200, 2800], [3000, 2800], [3000, 3100], [-6200, 3100]]) }
+  lean_left = extrude(lean_l, 3400)
+  sketch lean_r on yz(6700) { sh = polygon([[-6200, 2800], [3000, 2800], [3000, 3100], [-6200, 3100]]) }
+  lean_right = extrude(lean_r, 3400)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Foundry ironwork" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#2f3238"
+  made by "forge"
+
+  // door frame: heavy iron surround
+  sketch frame_plan on xz(5750) { fr = rect(5200, 4600, center: [0, 3000]) - rect(4600, 4300, center: [0, 2850]) }
+  door_frame = extrude(frame_plan, 220)
+
+  // wing awning rails
+  sketch rail_plan on xz(5900) { rails = rect(2800, 160, center: [-5350, 2900]) + rect(2800, 160, center: [5350, 2900]) }
+  rails = extrude(rail_plan, 160)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

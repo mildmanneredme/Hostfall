@@ -1,0 +1,26 @@
+partdown 2
+part "Tower ironwork" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#2f3238"
+  made by "forge"
+
+  // foot brackets over the leg bases
+  sketch foot_plan on xy(300) { shoes = rect(680, 680, center: [1650, -1650]) + rect(680, 680, center: [-1650, -1650]) + rect(680, 680, center: [1650, 1650]) + rect(680, 680, center: [-1650, 1650]) }
+  shoes = extrude(foot_plan, 300)
+
+  // two iron bands round the stone core and legs
+  sketch low_band_plan on xy(1500) { outline = rect(3460, 3460) - rect(3200, 3200) }
+  low_band = extrude(low_band_plan, 240)
+  sketch high_band_plan on xy(4650) { outline = rect(3140, 3140) - rect(2860, 2860) }
+  high_band = extrude(high_band_plan, 240)
+
+  // head clamps where the legs meet the platform
+  sketch head_plan on xy(5300) { clamps = rect(620, 620, center: [1480, -1480]) + rect(620, 620, center: [-1480, -1480]) + rect(620, 620, center: [1480, 1480]) + rect(620, 620, center: [-1480, 1480]) }
+  clamps = extrude(head_plan, 330)
+
+  // canopy finial post
+  sketch fin_plan on xy(9400) { outline = rect(160, 160) }
+  finial = extrude(fin_plan, 900)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Trench grass" {
+  material "Turf" (density: 0.001 g/mm3)
+  color "#6e6a34"
+  made by "growth"
+
+  sketch turf_plan on xy(2800) { turf = rect(1060, 6400, center: [-2450, 0]) + rect(1060, 6400, center: [2450, 0]) }
+  turf = extrude(turf_plan, 50)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

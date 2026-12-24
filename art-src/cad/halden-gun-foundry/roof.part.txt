@@ -1,0 +1,20 @@
+partdown 2
+part "Foundry roof" {
+  material "Slate-blue steel" (density: 0.0078 g/mm3)
+  color "#3a4256"
+  made by "forge"
+
+  // main roof over the centre hall: ridge front to back
+  sketch main_plan on xz(-5800) { main = polygon([[-4300, 4900], [0, 6900], [4300, 4900], [4300, 4720], [0, 6720], [-4300, 4720]]) }
+  main_roof = extrude(main_plan, 11600)
+
+  // clerestory monitor along the ridge
+  sketch mon_plan on xz(-5000) { mon = polygon([[-2200, 6000], [-2200, 6700], [0, 7500], [2200, 6700], [2200, 6000]]) }
+  monitor = extrude(mon_plan, 10000)
+
+  // wing roofs sloping outward
+  sketch wing_l on xz(-5800) { w = polygon([[-7300, 3500], [-3600, 4800], [-3600, 4620], [-7300, 3320]]) + polygon([[7300, 3500], [3600, 4800], [3600, 4620], [7300, 3320]]) }
+  wing_roofs = extrude(wing_l, 11600)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

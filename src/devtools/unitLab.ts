@@ -1,6 +1,7 @@
 import '../ui/theme.css';
 import {
   ACESFilmicToneMapping,
+  AnimationMixer,
   Box3,
   Vector3,
   BufferAttribute,
@@ -69,6 +70,7 @@ import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
 import cadSapperR4BUrl from './assets/cad-sapper-r4-budget.glb?url';
+import { HALDEN_STRUCTURES } from './haldenStructures';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -367,6 +369,18 @@ const EXTERNALS: ExternalVersion[] = [
   },
   ...SKEIN_EXTERNALS,
 ];
+// Halden structures and fieldworks from 3D Builds take versions 30 to 37 (v40 to v47); see haldenStructures.ts.
+EXTERNALS.push(
+  ...HALDEN_STRUCTURES.map((h, i) => ({
+    rev: WARDEN_REVISIONS + 30 + i,
+    url: h.url,
+    label: h.label,
+    tag: h.tag,
+    baked: true,
+    sheet: h.sheet,
+    fit: h.fit,
+  })),
+);
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
 const isExternal = (rev: number): boolean => externalOf(rev) !== undefined;
@@ -448,6 +462,7 @@ async function loadBakeMaps(): Promise<void> {
 let external: Group | null = null;
 let rigDriver: CadRigDriver | null = null;
 let hyper3dToken = 0;
+let externalMixer: AnimationMixer | null = null;
 async function showExternal(rev: number): Promise<void> {
   const token = ++hyper3dToken;
   const ext = externalOf(rev)!;
@@ -493,6 +508,12 @@ async function showExternal(rev: number): Promise<void> {
     gltf.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
   }
   external = group;
+  externalMixer = null;
+  if (gltf.animations.length > 0) {
+    // Structures with moving parts carry keyframe clips; they loop on the lab clock (frozen by ?t=).
+    externalMixer = new AnimationMixer(gltf.scene);
+    for (const clip of gltf.animations) externalMixer.clipAction(clip).play();
+  }
   rigDriver = ext.rig ? (attachCadRig(gltf.scene) ?? attachCreatureRig(gltf.scene)) : null;
   scene.add(group);
   let tris = 0;
@@ -515,6 +536,7 @@ function build(): void {
     sheetImg.src = externalOf(state.rev)?.sheet ?? '/assets/unit-lab/halden-wardens.jpg';
   if (external) {
     scene.remove(external);
+    externalMixer = null;
     external.traverse((o) => {
       if (o instanceof Mesh) {
         o.geometry.dispose();
@@ -821,6 +843,7 @@ function frame(): void {
   if (material && !isExternal(state.rev)) material.uniforms['uTime']!.value = t;
   if (rigDriver) rigDriver.update(state.clip, t);
   controls.update();
+  externalMixer?.setTime(t);
   const t0 = performance.now();
   renderer.render(scene, camera);
   ms += performance.now() - t0;

@@ -1,0 +1,68 @@
+{
+  "name": "Halden Trench Segment",
+  "sheet": "docs/art/faction-turnarounds/halden-trench.png",
+  "titleBand": 150,
+  "parts": [
+    {
+      "name": "earth",
+      "color": "#8a5a35",
+      "roughness": 1,
+      "tris": 600,
+      "crease": 50
+    },
+    {
+      "name": "stone",
+      "color": "#cdbd96",
+      "roughness": 0.9,
+      "tris": 100
+    },
+    {
+      "name": "timber",
+      "color": "#4e3a2a",
+      "roughness": 0.8,
+      "tris": 300
+    },
+    {
+      "name": "iron",
+      "color": "#2f3238",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 100
+    },
+    {
+      "name": "grass",
+      "color": "#6e6a34",
+      "roughness": 0.95,
+      "tris": 40
+    }
+  ],
+  "swatches": {
+    "earth": [60, 400, 120, 80],
+    "stone": [160, 235, 70, 14],
+    "timber": [218, 300, 20, 90],
+    "iron": [1030, 262, 14, 18],
+    "grass": [110, 232, 60, 22]
+  },
+  "flat": ["iron", "grass"],
+  "bboxMargin": 30,
+  "bbox": {
+    "front": {
+      "l": 31,
+      "r": 679,
+      "t": 227,
+      "b": 511
+    },
+    "side": {
+      "l": 730,
+      "r": 1513,
+      "t": 232,
+      "b": 484
+    },
+    "back": {
+      "l": 31,
+      "r": 676,
+      "t": 633,
+      "b": 905
+    }
+  }
+}

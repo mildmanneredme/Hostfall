@@ -1,0 +1,24 @@
+partdown 2
+part "Yard timber" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a3f2a"
+  made by "carpentry"
+
+  // plastered gable ends of the cottages, with timber framing
+  sketch gable_plan on xz(-2700) { gables = polygon([[-6600, 2400], [-2600, 2400], [-4600, 4700]]) + polygon([[-2000, 2400], [2000, 2400], [0, 4700]]) + polygon([[2600, 2400], [6600, 2400], [4600, 4700]]) }
+  gables = extrude(gable_plan, 320)
+
+  // doors and sills
+  sketch door_plan on xz(-2700) { doors = rect(950, 1750, center: [-4600, 875]) + rect(950, 1750, center: [0, 875]) + rect(950, 1750, center: [4600, 875]) }
+  doors = extrude(door_plan, 380)
+
+  // side shelters: posts and floor beams
+  sketch post_plan on xy(120) { posts = rect(220, 220, center: [-7500, -5600]) + rect(220, 220, center: [-7500, -2800]) + rect(220, 220, center: [-7500, 0]) + rect(220, 220, center: [-7500, 2400]) + rect(220, 220, center: [-9400, -5600]) + rect(220, 220, center: [-9400, -2800]) + rect(220, 220, center: [-9400, 0]) + rect(220, 220, center: [-9400, 2400]) + rect(220, 220, center: [7500, -5600]) + rect(220, 220, center: [7500, -2800]) + rect(220, 220, center: [7500, 0]) + rect(220, 220, center: [7500, 2400]) + rect(220, 220, center: [9400, -5600]) + rect(220, 220, center: [9400, -2800]) + rect(220, 220, center: [9400, 0]) + rect(220, 220, center: [9400, 2400]) }
+  posts = extrude(post_plan, 2900)
+
+  // racks standing under the shelters
+  sketch rack_plan on xy(120) { racks = rect(300, 2400, center: [-9200, -4200]) + rect(300, 2400, center: [-9200, -700]) + rect(300, 2400, center: [9200, -4200]) + rect(300, 2400, center: [9200, -700]) }
+  racks = extrude(rack_plan, 1800)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

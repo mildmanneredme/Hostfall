@@ -1,0 +1,42 @@
+{
+ "name": "Halden Stake Barrier",
+ "parts": [
+  {
+   "file": "timber.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "timber",
+   "color": "#6b4a30",
+   "roughness": 0.8,
+   "tris": 700
+  },
+  {
+   "file": "iron.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "iron",
+   "color": "#3a3d42",
+   "roughness": 0.5,
+   "metalness": 0.5,
+   "tris": 600
+  },
+  {
+   "file": "cloth.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "cloth",
+   "color": "#8c2a26",
+   "roughness": 0.95,
+   "tris": 200
+  },
+  {
+   "file": "glow.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "glow",
+   "color": "#4fd6e8",
+   "roughness": 0.3,
+   "tris": 50
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+partdown 2
+assembly "Halden Muster Yard" {
+  use stone = part("stone.part")
+  use earth = part("earth.part")
+  use timber = part("timber.part")
+  use canvas = part("canvas.part")
+  use iron = part("iron.part")
+  use cloth = part("cloth.part")
+  use glow = part("glow.part")
+  joint earth_joint = fixed(stone.origin, earth.origin, same_way: true)
+  joint timber_joint = fixed(stone.origin, timber.origin, same_way: true)
+  joint canvas_joint = fixed(stone.origin, canvas.origin, same_way: true)
+  joint iron_joint = fixed(stone.origin, iron.origin, same_way: true)
+  joint cloth_joint = fixed(stone.origin, cloth.origin, same_way: true)
+  joint glow_joint = fixed(stone.origin, glow.origin, same_way: true)
+}

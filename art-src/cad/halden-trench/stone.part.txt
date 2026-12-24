@@ -1,0 +1,11 @@
+partdown 2
+part "Trench coping" {
+  material "Sandstone" (density: 0.0021 g/mm3)
+  color "#cdbd96"
+  made by "hand masonry"
+
+  // dressed coping slabs along both lips
+  sketch coping_plan on xy(2800) { strips = rect(520, 6400, center: [-1660, 0]) + rect(520, 6400, center: [1660, 0]) }
+  coping = extrude(coping_plan, 150)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,7 +1,34 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const TICK_RATE = 10; // sim ticks per game second (src/sim/core/tick.ts)
+
 // Orders on the real page: a click on the ground becomes a Move command for the selected squads,
 // stamped and executed by the worker. Order lines appear at once, before the worker has run it.
+
+const simTick = (page: Page) => page.evaluate(() => window.hostfall!.bridge.latest()?.tick ?? 0);
+
+/**
+ * Waits on the sim's own clock: polls `done` until it holds or `gameSeconds` of game time have
+ * passed, however long the runner takes on the wall clock. It gives up early only if the sim stops
+ * advancing for 45 s, which is a hang, not slowness. Returns whether `done` held.
+ */
+async function untilSim(page: Page, done: () => Promise<boolean>, gameSeconds: number) {
+  const start = await simTick(page);
+  let last = start;
+  let lastAdvance = Date.now();
+  while (!(await done())) {
+    if (last >= start + gameSeconds * TICK_RATE) return false;
+    await page.waitForTimeout(500);
+    const now = await simTick(page);
+    if (now !== last) {
+      last = now;
+      lastAdvance = Date.now();
+    } else if (Date.now() - lastAdvance > 45_000) {
+      throw new Error(`the sim stopped advancing at tick ${now}`);
+    }
+  }
+  return true;
+}
 
 async function open(page: Page) {
   // Orders do not depend on scale: a small march keeps the runner light and the squads uncrowded.
@@ -51,6 +78,8 @@ const squadAt = (page: Page, id: number) =>
 test('right-click orders the selected squad: lines show at once, the worker moves it, hold stops it', async ({
   page,
 }) => {
+  // Waits below are on game time, so a slow runner needs more wall-clock time, not a different test.
+  test.slow();
   await open(page);
   const sq = await selectOwn(page);
   // A spot well inside the view, to the left of the squad.
@@ -74,19 +103,20 @@ test('right-click orders the selected squad: lines show at once, the worker move
     window.hostfall!.bridge.setSpeed(2);
     window.hostfall!.bridge.setPaused(false);
   });
-  await page.waitForFunction(
-    ([id, tx, tz]) => {
-      const s = window.hostfall!.input.selection.squads().find((q) => q.id === id);
-      return s !== undefined && Math.hypot(s.x - tx!, s.z - tz!) < 16;
-    },
-    [sq.id, tracked[0]!.x, tracked[0]!.z] as const,
-    { timeout: 60_000, polling: 'raf' },
-  );
-  await expect
-    .poll(() => page.evaluate((id) => window.hostfall!.input.orders.tracked(id).length, sq.id), {
-      timeout: 90_000,
-    })
-    .toBe(0);
+  // The tracker drops an order by counting snapshots (the squad reaches it, is "still" for 12, or
+  // makes no progress for 300, about 30 s of game time), so how long that takes on the wall clock
+  // depends on the runner. Wait on the sim's own clock instead: the order line must be gone within
+  // 150 game seconds, however many wall-clock seconds the runner needs to simulate them. Sampling
+  // the squad "near the goal" would be a race on a slow runner, whose sim runs in bursts and can
+  // carry the squad through that window between two looks. The wait gives up early only if the sim
+  // stops advancing, which is a hang, not slowness.
+  const trackedCount = () =>
+    page.evaluate((id) => window.hostfall!.input.orders.tracked(id).length, sq.id);
+  await untilSim(page, async () => (await trackedCount()) === 0, 150);
+  expect(await trackedCount()).toBe(0);
+  // And the order was carried out: the squad walked a good way from where it started.
+  const now = (await squadAt(page, sq.id))!;
+  expect(Math.hypot(now.x - sq.x, now.z - sq.z)).toBeGreaterThan(10);
 
   // A new order, then Hold: the squad stops where it stands and the lines clear.
   await page.evaluate(() =>
