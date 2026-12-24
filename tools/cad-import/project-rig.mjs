@@ -81,7 +81,7 @@ for (const node of src.getRoot().listNodes()) {
     srcPrims.push(prim);
   }
 }
-flat.getRoot().listScenes().length ||
+if (flat.getRoot().listScenes().length === 0)
   flat.createScene('s').addChild(flat.createNode('n').setMesh(fmesh));
 const flatPath = resolve(work, 'flat.glb');
 await io.write(flatPath, flat);
