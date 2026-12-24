@@ -1,0 +1,24 @@
+partdown 2
+part "Wagon brass" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#c9972e"
+  made by cast
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+  let wx = hw + 160
+
+  // wheel hub caps with a sun medallion (a disc with rays)
+  sketch hub_plan on yz(-wx - 90) {
+    hubs = repeat(circle(r: 215) + spin(polygon([[-45, 170], [45, 170], [0, 330]]), count: 12), at: [[-1280, 560], [1280, 560]])
+  }
+  hub_caps_l = extrude(hub_plan, 230, from: 0)
+  hub_caps_r = mirror(hub_caps_l, across: yz)
+
+  // corner caps on the top rim
+  sketch cap_plan on xy(1700) { caps = repeat(circle(d: 150), at: [[-hw, -hl], [hw, -hl], [-hw, hl], [hw, hl]]) }
+  corner_caps = extrude(cap_plan, 120)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

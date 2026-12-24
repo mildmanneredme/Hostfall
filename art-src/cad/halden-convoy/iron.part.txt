@@ -1,0 +1,37 @@
+partdown 2
+part "Wagon ironwork" {
+  material "Wrought iron" (density: 0.0078 g/mm3)
+  color "#3b3d44"
+  made by forge
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+  let wx = hw + 160
+
+  // iron tyres
+  sketch tyre_plan on yz(-wx - 10) { tyres = repeat(circle(r: 560) - circle(r: 495), at: [[-1280, 560], [1280, 560]]) }
+  tyres_l = extrude(tyre_plan, 150, from: 0)
+  tyres_r = mirror(tyres_l, across: yz)
+
+  // vertical strap plates on the side boards, corner plates on the ends
+  sketch strap_plan on yz(hw) { straps = repeat(rect(170, 800, corner: 10), at: [[-1700, 1450], [-850, 1450], [0, 1450], [850, 1450], [1700, 1450]]) }
+  side_straps = extrude(strap_plan, 28, from: 0)
+  side_straps_far = mirror(side_straps, across: yz)
+  sketch rim_plan on xy(1760) { rim_band = rect(wid + 40, len + 40) - rect(wid - 140, len - 140) }
+  top_band = extrude(rim_plan, 40)
+  sketch end_strap_plan on xz(hl) { end_straps = repeat(rect(170, 780, corner: 10), at: [[-650, 1450], [0, 1450], [650, 1450]]) }
+  end_straps = extrude(end_strap_plan, 28, from: 0)
+  end_straps_far = mirror(end_straps, across: xz)
+
+  // hitch ring on the drawbar tip
+  sketch ring_plan on xy(800) { ring = circle(d: 360, center: [0, -hl - 2480]) - circle(d: 220, center: [0, -hl - 2480]) }
+  hitch_ring = extrude(ring_plan, 150)
+  sketch tip_plan on xy(800) { tip_plate = rect(260, 420, corner: 30, center: [0, -hl - 2260]) }
+  tip_block = extrude(tip_plan, 150)
+  // iron end caps on the Flux cylinder
+  sketch cap_profile on yz { caps = polygon([[1600, 1700], [1600, 2375], [1690, 2375], [1690, 1700]]) + polygon([[-1690, 1700], [-1690, 2375], [-1600, 2375], [-1600, 1700]]) }
+  cylinder_caps = revolve(cap_profile, axis: x, at: 1700)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

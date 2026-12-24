@@ -1,0 +1,11 @@
+partdown 2
+part "Wagon cargo module" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#25b8c4"
+  made by cast
+
+  // removable Flux cylinder resting in the bed under the hood; axis along y
+  sketch cyl_profile on yz { half = polygon([[-1650, 1700], [-1650, 2200], [-1500, 2330], [1500, 2330], [1650, 2200], [1650, 1700]]) }
+  flux_cylinder = revolve(cyl_profile, axis: x, at: 1700)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

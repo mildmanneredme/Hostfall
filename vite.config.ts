@@ -49,7 +49,7 @@ export function offlineWorker(): Plugin {
           !f.endsWith('.map') &&
           !/^(bench|nav|unit-lab)\//.test(f) &&
           !f.startsWith('assets/unit-lab/') &&
-          !/^assets\/(bench|nav|unitLab|hyper3d|warden)-/.test(f) &&
+          !/^assets\/(bench|nav|unitLab|hyper3d|warden|cad)-/.test(f) &&
           !f.startsWith('assets/units/sample-'),
       );
       const hash = createHash('sha1');

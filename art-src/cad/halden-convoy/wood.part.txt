@@ -1,0 +1,45 @@
+partdown 2
+part "Wagon woodwork" {
+  material "Painted oak" (density: 0.0007 g/mm3)
+  color "#6e2c27"
+  made by carpentry
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+
+  // bed floor
+  sketch floor_plan on xy(900) { floor = rect(wid, len) }
+  bed = extrude(floor_plan, 160)
+
+  // side and end boards: a low open box on the bed
+  sketch box_plan on xy(1060) { walls = rect(wid, len) - rect(wid - 180, len - 180) }
+  boards = extrude(box_plan, 720)
+  // horizontal board seams cut shallow into the long sides
+  sketch seam_plan on yz(hw) { seams = repeat(rect(len - 400, 18), at: [[0, 1250], [0, 1440], [0, 1630]]) }
+  side_seams = cut(seam_plan, depth: 30)
+  side_seams_far = mirror(side_seams, across: yz)
+
+  // axle beams and the reach between them
+  sketch axle_plan on xy(780) { axles = repeat(rect(wid + 100, 190), at: [[0, -1280], [0, 1280]]) }
+  axle_beams = extrude(axle_plan, 130)
+  sketch reach_plan on xy(780) { reach = rect(200, 2560) }
+  reach_beam = extrude(reach_plan, 130)
+
+  // A-frame drawbar running out of the front axle, hitch ring is iron
+  sketch bar_plan on xy(800) {
+    bar = polygon([[-hw + 250, -hl + 300], [-hw + 480, -hl + 300], [90, -hl - 2300], [-90, -hl - 2300]]) + polygon([[hw - 250, -hl + 300], [hw - 480, -hl + 300], [-90, -hl - 2300], [90, -hl - 2300]])
+  }
+  drawbar = extrude(bar_plan, 150)
+
+  // spoked wheels, wooden felloe and spokes (iron tyre and brass hub are other parts)
+  let wx = hw + 160
+  sketch wheel_wood_l on yz(-wx) {
+    felloes = repeat(circle(r: 500) - circle(r: 420), at: [[-1280, 560], [1280, 560]])
+    spokes = repeat(spin(rect(70, 430, center: [0, 250]), count: 12), at: [[-1280, 560], [1280, 560]])
+  }
+  wheels_l = extrude(wheel_wood_l, 130, from: 0)
+  wheels_r = mirror(wheels_l, across: yz)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

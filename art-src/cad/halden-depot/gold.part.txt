@@ -1,0 +1,21 @@
+partdown 2
+part "Ridge sun finial" {
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#c9972e"
+  made by cast
+
+  // built around the sun's centre at the origin; the assembly lifts it onto the ridge
+  sketch stem_profile on xz {
+    stem = path([0, -940], line([260, -940]), line([260, -740]), line([140, -660]), line([140, -440]), line([300, -380]), line([300, -330]), line([0, -330]))
+  }
+  stem_turned = revolve(stem_profile, axis: y)
+
+  sketch ball_profile on xz { half_ball = path([0, -330], arc([0, 330], through: [330, 0])) }
+  sun = revolve(ball_profile, axis: y)
+
+  // twelve flat rays round the sun
+  sketch ray_plan on xz { ray = polygon([[-80, 300], [80, 300], [0, 880]]) }
+  ray_blade = extrude(ray_plan, 90, both: true)
+  rays = spin(ray_blade, count: 12, about: y)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

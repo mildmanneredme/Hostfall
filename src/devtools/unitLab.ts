@@ -1,6 +1,8 @@
 import '../ui/theme.css';
 import {
   ACESFilmicToneMapping,
+  Box3,
+  Vector3,
   BufferAttribute,
   CircleGeometry,
   Color,
@@ -41,6 +43,30 @@ import lofiCleanUrl from './assets/warden-lofi-clean.glb?url';
 import lofiC1Url from './assets/warden-lofi-c1.glb?url';
 import lofiC2Url from './assets/warden-lofi-c2.glb?url';
 import lofiC3Url from './assets/warden-lofi-c3.glb?url';
+import cadDepotUrl from './assets/cad-depot.glb?url';
+import cadConvoyUrl from './assets/cad-convoy.glb?url';
+import cadSapperUrl from './assets/cad-sapper.glb?url';
+import cadDepotR2Url from './assets/cad-depot-r2.glb?url';
+import cadConvoyR2Url from './assets/cad-convoy-r2.glb?url';
+import cadSapperR2Url from './assets/cad-sapper-r2.glb?url';
+import cadDepotR3Url from './assets/cad-depot-r3.glb?url';
+import cadDepotR3BUrl from './assets/cad-depot-r3-budget.glb?url';
+import cadConvoyR3Url from './assets/cad-convoy-r3.glb?url';
+import cadConvoyR3BUrl from './assets/cad-convoy-r3-budget.glb?url';
+import cadSapperR3Url from './assets/cad-sapper-r3-baked.glb?url';
+import cadSapperR3BUrl from './assets/cad-sapper-r3-budget.glb?url';
+import cadDepotR4Url from './assets/cad-depot-r4.glb?url';
+import cadDepotR4BUrl from './assets/cad-depot-r4-budget.glb?url';
+import cadConvoyR4Url from './assets/cad-convoy-r4.glb?url';
+import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
+import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
+import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
+import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
+import { attachCadRig, type CadRigDriver } from './cadRig';
+import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
+import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
+import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
+import cadSapperR4BUrl from './assets/cad-sapper-r4-budget.glb?url';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -77,6 +103,12 @@ interface ExternalVersion {
   tag: string;
   /** The file carries its own normals and maps (the Hyper3D mesh is untextured and re-lit here). */
   baked: boolean;
+  /** Reference sheet for this version, when it is not the Warden's. */
+  sheet?: string;
+  /** Scale the model to this height in metres (buildings and wagons are far larger than a soldier). */
+  fit?: number;
+  /** Rigid parts named after the humanoid rig's bones: the lab plays the game's motions on it (docs/art/rigged-cad-parts.md). */
+  rig?: boolean;
 }
 const EXTERNALS: ExternalVersion[] = [
   {
@@ -121,11 +153,221 @@ const EXTERNALS: ExternalVersion[] = [
     tag: 'Cleanup 3: sharper colour (static, baked)',
     baked: true,
   },
+  {
+    rev: WARDEN_REVISIONS + 7,
+    url: cadDepotUrl,
+    label: 'Pilot: Depot from 3D Builds (7,056 tris)',
+    tag: 'Depot from 3D Builds CAD (static, textured, 7,056 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 8,
+    url: cadConvoyUrl,
+    label: 'Pilot: Convoy wagon from 3D Builds (4,222 tris)',
+    tag: 'Convoy wagon from 3D Builds CAD (static, textured, 4,222 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 9,
+    url: cadSapperUrl,
+    label: 'Pilot: Sapper from 3D Builds (1,820 tris)',
+    tag: 'Sapper from 3D Builds CAD (static, sculpted, 1,820 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.8,
+  },
+  {
+    rev: WARDEN_REVISIONS + 10,
+    url: cadDepotR2Url,
+    label: 'Depot pass 2: buttresses, gable verges, windows (7,600 tris)',
+    tag: 'Depot pass 2 from 3D Builds CAD (static, textured, 7,600 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 11,
+    url: cadConvoyR2Url,
+    label: 'Wagon pass 2: open hood, bows, plaques, wheels (6,662 tris)',
+    tag: 'Convoy wagon pass 2 from 3D Builds CAD (static, textured, 6,662 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 12,
+    url: cadSapperR2Url,
+    label: 'Sapper pass 2: stout build, beard, big hands (5,908 tris)',
+    tag: 'Sapper pass 2 from 3D Builds CAD (static, sculpted, 5,908 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 13,
+    url: cadDepotR3Url,
+    label: 'Depot pass 3: gable truss, full detail (7,600 tris)',
+    tag: 'Depot pass 3, full detail (static, textured, 7,600 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 14,
+    url: cadDepotR3BUrl,
+    label: 'Depot at budget (2,924 tris)',
+    tag: 'Depot pass 3 at the 3,000-triangle structure budget (static, textured, 2,924 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 15,
+    url: cadConvoyR3Url,
+    label: 'Wagon pass 3: sun hubs, open hood, full detail (6,640 tris)',
+    tag: 'Wagon pass 3, full detail (static, textured, 6,640 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 16,
+    url: cadConvoyR3BUrl,
+    label: 'Wagon at budget (890 tris)',
+    tag: 'Wagon pass 3 near the 800-triangle budget (static, textured, 890 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 17,
+    url: cadSapperR3Url,
+    label: 'Sapper pass 3: sheet detail baked (2,696 tris)',
+    tag: 'Sapper with the sheet projected onto the mesh (static, 2,696 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 18,
+    url: cadSapperR3BUrl,
+    label: 'Sapper at budget, sheet baked (958 tris)',
+    tag: 'Sapper with the sheet projected, near the 800-triangle budget (static, 958 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 19,
+    url: cadDepotR4Url,
+    label: 'Depot pass 4: steeper roof, rear shutter, full detail (8,600 tris)',
+    tag: 'Depot pass 4, full detail (static, textured, 8,600 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 20,
+    url: cadDepotR4BUrl,
+    label: 'Depot at budget, sheet baked (2,776 tris)',
+    tag: 'Depot built simple at the 3,000-triangle budget with the sheet baked on (static, 2,776 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 21,
+    url: cadConvoyR4Url,
+    label: 'Wagon pass 4: longer body, end caps, full detail (7,560 tris)',
+    tag: 'Wagon pass 4, full detail (static, textured, 7,560 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 22,
+    url: cadConvoyR4BUrl,
+    label: 'Wagon at budget, sheet baked (794 tris)',
+    tag: 'Wagon built simple at the 800-triangle budget with the sheet baked on (static, 794 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 23,
+    url: cadSapperR4Url,
+    label: 'Sapper pass 4: sheet baked (2,722 tris)',
+    tag: 'Sapper pass 4 with the sheet projected (static, 2,722 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 24,
+    url: cadSapperR4BUrl,
+    label: 'Sapper at budget, sheet baked (906 tris)',
+    tag: 'Sapper pass 4 near the 800-triangle budget with the sheet projected (static, 906 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 25,
+    url: cadDepotR5BUrl,
+    label: 'Depot pass 5: raised view fixed, budget (2,776 tris)',
+    tag: 'Depot pass 5 at budget: sheet projected only on faces that see it, swatches elsewhere (static, 2,776 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 26,
+    url: cadConvoyR5BUrl,
+    label: 'Wagon pass 5: continuous hoops, raised view fixed (1,224 tris)',
+    tag: 'Wagon pass 5: continuous hoops, over the 800-triangle budget (static, 1,224 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 27,
+    url: cadDepotR6BUrl,
+    label: 'Depot pass 6: roof seams, gable truss, no base band (2,776 tris)',
+    tag: 'Depot pass 6 at budget: roof read from the slope drawing, far gable mirrored, small parts in plain colour (static, 2,776 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-depot.jpg',
+    fit: 1.5,
+  },
+  {
+    rev: WARDEN_REVISIONS + 28,
+    url: cadConvoyR6BUrl,
+    label: 'Wagon pass 6: cleaner caps, drawbar and ring (1,554 tris)',
+    tag: 'Wagon pass 6: more triangles for caps, hoops and ring, over the 800-triangle budget (static, 1,554 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-convoy.jpg',
+    fit: 1.0,
+  },
+  {
+    rev: WARDEN_REVISIONS + 29,
+    url: cadSapperRig1Url,
+    label: 'Sapper rigged: plays the game motions (906 tris)',
+    tag: 'Sapper in rigid parts on the humanoid rig; use Motion to play idle, walk, attack and die (906 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+    rig: true,
+  },
 ];
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
 const isExternal = (rev: number): boolean => externalOf(rev) !== undefined;
 const LAST_REV = EXTERNALS[EXTERNALS.length - 1]!.rev;
+/** The Warden's last cleanup stays the default; the 3D Builds pilots are picked with the version list or ?v=. */
+const DEFAULT_REV = WARDEN_REVISIONS + 6;
 
 const state = {
   view: (VIEWS as readonly string[]).includes(params.get('view') ?? '')
@@ -134,7 +376,7 @@ const state = {
   clip: Math.max(0, CLIP_NAMES.indexOf((params.get('clip') ?? 'idle') as 'idle')),
   stance: (params.get('stance') === 'brace' ? 'brace' : 'carry') as Stance,
   lod: (params.get('lod') === '1' ? 1 : 0) as 0 | 1,
-  rev: Math.min(LAST_REV, Math.max(0, Number(params.get('v') ?? LAST_REV) || 0)),
+  rev: Math.min(LAST_REV, Math.max(0, Number(params.get('v') ?? DEFAULT_REV) || 0)),
   paused: params.get('pause') === '1',
   pausedT: 1,
   team: (params.get('team') === 'readable' ? 'readable' : 'sheet') as TeamStyle,
@@ -199,6 +441,7 @@ async function loadBakeMaps(): Promise<void> {
 }
 
 let external: Group | null = null;
+let rigDriver: CadRigDriver | null = null;
 let hyper3dToken = 0;
 async function showExternal(rev: number): Promise<void> {
   const token = ++hyper3dToken;
@@ -234,21 +477,37 @@ async function showExternal(rev: number): Promise<void> {
   group.add(gltf.scene, lights);
   group.position.set(MAP / 2, 0, MAP / 2);
   // The export faces +z; the lab's front camera looks from -z. Only the model turns, not the lights.
-  gltf.scene.rotation.y = Math.PI;
+  // Rigged parts are already in the game's frame (facing -z).
+  if (!ext.rig) gltf.scene.rotation.y = Math.PI;
+  if (ext.fit) {
+    // Fit the model to ext.fit metres tall, standing on the ground and centred, so the camera presets frame it.
+    const box = new Box3().setFromObject(gltf.scene);
+    const k = ext.fit / (box.max.y - box.min.y);
+    const c = box.getCenter(new Vector3());
+    gltf.scene.scale.setScalar(k);
+    gltf.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+  }
   external = group;
+  rigDriver = ext.rig ? attachCadRig(gltf.scene) : null;
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {
-    if (o instanceof Mesh) tris += (o.geometry.index?.count ?? 0) / 3;
+    if (o instanceof Mesh)
+      tris += (o.geometry.index?.count ?? o.geometry.getAttribute('position').count) / 3;
   });
   triangles = tris;
   instances = 1;
+  state.start = performance.now() / 1000; // clips (the rigged die) start from their first frame
 }
 
 function build(): void {
   hyper3dToken++;
+  rigDriver = null;
   const tag = document.getElementById('paneTag');
   if (tag) tag.textContent = externalOf(state.rev)?.tag ?? 'Procedural game asset (live)';
+  const sheetImg = document.querySelector<HTMLImageElement>('.pane img');
+  if (sheetImg)
+    sheetImg.src = externalOf(state.rev)?.sheet ?? '/assets/unit-lab/halden-wardens.jpg';
   if (external) {
     scene.remove(external);
     external.traverse((o) => {
@@ -546,6 +805,7 @@ function frame(): void {
   if (!state.paused) state.pausedT = t;
   // Clips start at time 0 on each build, so the shader clock is the time since the build.
   if (material && !isExternal(state.rev)) material.uniforms['uTime']!.value = t;
+  if (rigDriver) rigDriver.update(state.clip, t);
   controls.update();
   const t0 = performance.now();
   renderer.render(scene, camera);

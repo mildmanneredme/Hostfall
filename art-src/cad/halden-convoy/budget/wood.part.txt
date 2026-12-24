@@ -1,0 +1,33 @@
+partdown 2
+part "Wagon woodwork" {
+  material "Painted oak" (density: 0.0007 g/mm3)
+  color "#6e2c27"
+  made by carpentry
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+
+  // bed floor
+  sketch floor_plan on xy(900) { floor = rect(wid, len) }
+  bed = extrude(floor_plan, 160)
+
+  // side and end boards: a low open box on the bed
+  sketch box_plan on xy(1060) { walls = rect(wid, len) - rect(wid - 180, len - 180) }
+  boards = extrude(box_plan, 720)
+  // axle beams and the reach between them
+  sketch axle_plan on xy(780) { axles = repeat(rect(wid + 100, 190), at: [[0, -1280], [0, 1280]]) }
+  axle_beams = extrude(axle_plan, 130)
+  sketch reach_plan on xy(780) { reach = rect(200, 2560) }
+  reach_beam = extrude(reach_plan, 130)
+
+  // wheels as solid discs: the spokes and hub come from the baked sheet
+  let wx = hw + 160
+  sketch wheel_wood_l on yz(-wx) {
+    felloes = repeat(circle(r: 540), at: [[-1280, 560], [1280, 560]])
+  }
+  wheels_l = extrude(wheel_wood_l, 150, from: 0)
+  wheels_r = mirror(wheels_l, across: yz)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

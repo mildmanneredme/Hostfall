@@ -1,0 +1,21 @@
+partdown 2
+part "Wagon bows and plaques" {
+  material "Cream painted ash" (density: 0.0007 g/mm3)
+  color "#e2d4b4"
+  made by carpentry
+
+  param len: length = 4000 in 2800..4400 "Bed length"
+  param wid: length = 1700 in 1400..2000 "Bed width"
+  let hl = len / 2
+  let hw = wid / 2
+
+  // four continuous hood bows: half rings with short legs, the sheet's straps come from the baked texture
+  sketch bow_plan on xz {
+    bow = (circle(r: 1010, center: [0, 1780]) - circle(r: 905, center: [0, 1780])) & rect(2200, 1700, center: [0, 2050])
+  }
+  bow1 = extrude(bow_plan, 170, from: -1670)
+  bow2 = extrude(bow_plan, 170, from: -670)
+  bow3 = extrude(bow_plan, 170, from: 330)
+  bow4 = extrude(bow_plan, 170, from: 1330)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

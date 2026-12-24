@@ -1,0 +1,99 @@
+partdown 2
+part "Depot timber" {
+  material "Painted oak" (density: 0.0007 g/mm3)
+  color "#8e2f27"
+  made by "carpentry"
+
+  param w: length = 12000 in 8000..16000 "Facade width"
+  param d: length = 7400 in 5000..10000 "Depth"
+  param eave: length = 6600 in 5000..8000 "Eave height"
+  param slope: ratio = 0.55 in 0.3..0.7 "Roof slope"
+  let hw = w / 2
+  let hd = d / 2
+
+  // deep arched gate doors set in the recess (two pairs)
+  let gate_x = 2250
+  let gate_r = 1500
+  let gate_h = 2800
+  sketch doors_plan on xz(hd - 120) {
+    door_l = (rect(2 * gate_r - 40, gate_h, center: [-gate_x, gate_h / 2 + 350]) + circle(r: gate_r - 20, center: [-gate_x, gate_h + 350]))
+    door_r = (rect(2 * gate_r - 40, gate_h, center: [gate_x, gate_h / 2 + 350]) + circle(r: gate_r - 20, center: [gate_x, gate_h + 350]))
+  }
+  doors = extrude(doors_plan, 330, down: true)
+
+  // plank seams and the centre split, cut shallow into the doors
+  sketch seams_plan on xz(hd - 120) {
+    sl = repeat(rect(18, 4200), at: [[-gate_x - 1000, 2500], [-gate_x - 500, 2500], [-gate_x, 2500], [-gate_x + 500, 2500], [-gate_x + 1000, 2500], [gate_x - 1000, 2500], [gate_x - 500, 2500], [gate_x, 2500], [gate_x + 500, 2500], [gate_x + 1000, 2500]])
+  }
+  seams = cut(seams_plan, depth: 28)
+
+  // eave brackets (corbels) under the roof, front and back
+  sketch bracket_plan on yz(-hw + 400) {
+    corbel = polygon([[-hd - 280, eave - 60], [-hd - 280, eave - 300], [-hd, eave - 600], [-hd, eave - 60]])
+  }
+  bracket = extrude(bracket_plan, 160, from: 0)
+  front_brackets = repeat(bracket, count: 10, by: [(w - 800) / 9, 0, 0])
+  back_brackets = mirror(bracket + front_brackets, across: xz)
+
+  // eave beam (plate) along the front and back
+  sketch plate_plan on xz(hd + 90) { beam = rect(w + 100, 160, center: [0, eave - 440]) }
+  front_plate = extrude(plate_plan, 470, from: 0)
+
+  // half-timber truss in each gable end
+  sketch truss_plan on yz(-hw - 120) {
+    tie = rect(d - 700, 160, center: [0, eave + 40])
+    post = rect(180, slope * hd - 260, center: [0, eave + (slope * hd) / 2 - 20])
+    brace_l = polygon([[-hd * 0.62, eave + 100], [-hd * 0.62 + 200, eave + 100], [0, eave + slope * hd * 0.45], [-180, eave + slope * hd * 0.45]])
+    brace_r = mirror(brace_l, across: y)
+  }
+  truss = extrude(truss_plan, 120, from: 0)
+  truss_far = mirror(truss, across: yz)
+
+  // red barge boards along the underside of the stone verge, both gable ends
+  sketch barge_plan on yz(-hw - 300) {
+    barge = polygon([[-hd + 300, eave - 480 + slope * 300], [0, eave + slope * hd - 480], [hd - 300, eave - 480 + slope * 300], [hd - 300, eave - 700 + slope * 300], [0, eave + slope * hd - 700], [-hd + 300, eave - 700 + slope * 300]])
+    collar = rect(hd * 1.1, 150, center: [0, eave + slope * hd * 0.55])
+  }
+  barge_boards = extrude(barge_plan, 300, from: 0)
+  barge_far = mirror(barge_boards, across: yz)
+
+  // loading platform on the +x gable end, door at its back
+  sketch deck_plan on xy(1400) { deck = rect(1900, d - 1100 + 1500 - 0, center: [hw + 950, 1250]) }
+  deck_slab = extrude(deck_plan, 200)
+  sketch pile_plan on xy { piles = repeat(rect(260, 260), at: [[hw + 1750, -hd + 3000], [hw + 1750, -hd / 2 + 900], [hw + 1750, 0], [hw + 1750, hd / 2], [hw + 1750, hd + 150], [hw + 1750, hd + 1000]]) }
+  piles = extrude(pile_plan, 1450)
+  sketch beam_plan on xy(1000) { braces = repeat(rect(160, d - 1100 + 1300 - 200, center: [0, 1250]), at: [[hw + 400, 0], [hw + 1100, 0]]) }
+  joists = extrude(beam_plan, 400)
+
+  // railing: posts every 1500 along the outer edge, top and middle rails
+  sketch rpost_plan on xy(1600) { rposts = repeat(rect(140, 140), at: [[hw + 1820, -hd + 1000], [hw + 1820, -hd + 2500], [hw + 1820, -hd + 3150], [hw + 1820, -hd + 4650], [hw + 1820, -hd + 6150], [hw + 1820, hd + 650], [hw + 1820, hd + 1380], [hw + 80, hd + 1380], [hw + 80, -hd + 1000], [hw + 1820, -hd + 7000]]) }
+  rail_posts = extrude(rpost_plan, 1050)
+  sketch rail_plan on xy(2500) { rails = rect(110, d - 1100 + 1250 + 0, center: [hw + 1820, 1250 - 125 + 0]) }
+  top_rail = extrude(rail_plan, 140)
+  sketch rail2_plan on xy(2050) { rails2 = rect(80, d - 1100 + 1250 + 0, center: [hw + 1820, 1250 - 125 + 0]) }
+  mid_rail = extrude(rail2_plan, 100)
+
+  // stair down off the rear end of the platform
+  sketch stair_plan on yz(hw + 800) {
+    stair = polygon([[hd + 1450, 1320], [hd + 1850, 1320], [hd + 1850, 1040], [hd + 2250, 1040], [hd + 2250, 760], [hd + 2650, 760], [hd + 2650, 480], [hd + 3050, 480], [hd + 3050, 200], [hd + 3450, 200], [hd + 3450, 0], [hd + 1450, 0]])
+  }
+  stairs = extrude(stair_plan, 900, from: 0)
+  sketch stair_rail_plan on yz(hw + 1700) { sr = polygon([[hd + 1450, 2600], [hd + 3450, 1200], [hd + 3450, 1330], [hd + 1450, 2740]]) }
+  stair_rail = extrude(stair_rail_plan, 110, from: 0)
+
+  // hoist: beam out of the rear wall above the platform, with a strut
+  sketch hoist_plan on xz(-hd - 3000) { hoist_beam = rect(260, 260, center: [hw - 900, 5700]) }
+  hoist_arm = extrude(hoist_plan, 3000, from: 0)
+  sketch strut_plan on yz(hw - 1040) { strut = polygon([[hd, 3900], [hd + 2300, 5600], [hd + 2300, 5800], [hd, 4150]]) }
+  hoist_strut = extrude(strut_plan, 280, from: 0)
+
+  // side door in its recess above the platform (opening centred y=1500, z 1750..4250)
+  sketch sidedoor_plan on yz(hw - 70) { sidedoor = rect(1240, 2440, center: [1500, 3000]) }
+  side_door = extrude(sidedoor_plan, 300, down: true)
+
+  // shuttered window in the rear wall
+  sketch shutter_plan on xz(-hd) { shutter = rect(820, 1420, corner: 20, center: [0, 4000]) }
+  rear_shutter = extrude(shutter_plan, 120, down: true)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

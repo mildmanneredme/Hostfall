@@ -1,0 +1,19 @@
+partdown 2
+part "Depot cargo" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#7a5230"
+  made by "cooperage"
+
+  // two barrels, then a stack of crates, standing on the platform deck (z 1600)
+  sketch barrel_a_profile on xz(300) { barrel_a_half = path([6900, 1600], line([7230, 1600]), arc([7230, 2300], through: [7320, 1950]), line([6900, 2300])) }
+  barrel_a = revolve(barrel_a_profile, axis: y, at: 6900)
+  sketch barrel_b_profile on xz(-600) { barrel_b_half = path([6900, 1600], line([7230, 1600]), arc([7230, 2300], through: [7320, 1950]), line([6900, 2300])) }
+  barrel_b = revolve(barrel_b_profile, axis: y, at: 6900)
+  sketch barrel_c_profile on xz(-150) { barrel_c_half = path([7500, 1600], line([7830, 1600]), arc([7830, 2300], through: [7920, 1950]), line([7500, 2300])) }
+  barrel_c = revolve(barrel_c_profile, axis: y, at: 7500)
+  sketch crate_plan on xy(1600) { crates = repeat(rect(820, 820, corner: 15), at: [[7000, 2600], [7000, 3550]]) }
+  crates_low = extrude(crate_plan, 780)
+  sketch crate_top_plan on xy(2380) { crate_hi = rect(700, 700, corner: 15, center: [7000, 3075]) }
+  crate_up = extrude(crate_top_plan, 700)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

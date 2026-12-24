@@ -1,0 +1,32 @@
+partdown 2
+part "Depot roof" {
+  material "Zinc-coated steel" (density: 0.0078 g/mm3)
+  color "#3d4a63"
+  made by "sheet roofing"
+
+  param w: length = 12000 in 8000..16000 "Facade width"
+  param d: length = 7400 in 5000..10000 "Depth"
+  param eave: length = 6600 in 5000..8000 "Eave height"
+  param slope: ratio = 0.55 in 0.3..0.7 "Roof slope"
+  param over: length = 650 in 300..1000 "Eave overhang"
+  param thick: length = 200 in 100..400 "Roof slab"
+
+  let hd = d / 2
+  let a = hd + over
+  let ridge = eave + slope * hd + thick
+  // slab bottom passes through the wall top at the eave; overhang continues the slope down
+  let low = ridge - slope * a
+
+  sketch slab_plan on yz(-w / 2 + 380) {
+    slab = polygon([[-a, low], [0, ridge], [a, low], [a, low - thick], [0, ridge - thick], [-a, low - thick]])
+  }
+  roof = extrude(slab_plan, w - 760, from: 0)
+
+  // standing seams: thin ribs down each slope
+  sketch rib_plan on yz(-w / 2 + 800) {
+    ribs = polygon([[-a + 30, low - 30], [-30, ridge - 30], [30, ridge - 30], [a - 30, low - 30], [a - 30, low + 45], [30, ridge + 45], [-30, ridge + 45], [-a + 30, low + 45]])
+  }
+  rib = extrude(rib_plan, 55, from: 0)
+  more_ribs = repeat(rib, count: 10, by: [1000, 0, 0])
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

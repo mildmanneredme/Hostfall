@@ -1,0 +1,16 @@
+partdown 2
+part "Sapper pack" {
+  material "Pine" (density: 0.0006 g/mm3)
+  color "#9a6b3f"
+  made by carpentry
+
+  // tool crate on the back with a rolled bedroll above it, and three wooden rules in the right pouch
+  sketch crate_plan on xy(650) { crate = rect(510, 230, corner: 12, center: [0, 345]) }
+  tool_crate = extrude(crate_plan, 480)
+  sketch bands_plan on xy(650) { cbands = repeat(rect(50, 250, center: [0, 345]), at: [[-170, 0], [170, 0]]) }
+  crate_bands = extrude(bands_plan, 490)
+  bedroll = tube(along: [[-290, 310, 1240], [290, 310, 1240]], d: 220)
+  sketch rules_plan on xz(272) { rules = repeat(rect(30, 360), at: [[220, 840], [255, 850], [290, 840]]) }
+  rules_ext = extrude(rules_plan, 10)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

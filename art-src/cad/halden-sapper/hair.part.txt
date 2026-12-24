@@ -1,0 +1,14 @@
+partdown 2
+part "Sapper beard" {
+  material "Hair" (density: 0.0009 g/mm3)
+  color "#4a3426"
+  made by sculpt
+
+  // full beard and heavy brow
+  beard = sculpt([
+    ball([0, -85, 1170], d: [190, 150, 150]),
+    ball([0, -125, 1198], d: [140, 80, 60]),
+    ball([0, -112, 1300], d: [185, 55, 40])
+  ], blend: 20, detail: 10)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

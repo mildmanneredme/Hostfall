@@ -1,0 +1,76 @@
+{
+  "name": "Halden Depot budget",
+  "parts": [
+    {
+      "file": "stone.stl",
+      "name": "stone",
+      "color": "#b48a58",
+      "roughness": 0.9,
+      "tris": 1400,
+      "crease": 30,
+      "texture": "stone",
+      "tile": 2.2,
+      "seed": 11,
+      "error": 0.1
+    },
+    {
+      "file": "roof.stl",
+      "name": "roof",
+      "color": "#3c4a68",
+      "roughness": 0.5,
+      "metalness": 0.35,
+      "tris": 120,
+      "crease": 30,
+      "team": true,
+      "texture": "metal",
+      "tile": 3,
+      "seed": 5,
+      "error": 0.1
+    },
+    {
+      "file": "timber.stl",
+      "name": "timber",
+      "color": "#6c2420",
+      "roughness": 0.7,
+      "tris": 950,
+      "crease": 30,
+      "texture": "plank",
+      "tile": 2,
+      "seed": 3,
+      "error": 0.1
+    },
+    {
+      "file": "gold.stl",
+      "name": "gold",
+      "color": "#d3a03a",
+      "roughness": 0.3,
+      "metalness": 0.6,
+      "tris": 100,
+      "crease": 50,
+      "lift": [0, 0, 9820],
+      "error": 0.1
+    },
+    {
+      "file": "cargo.stl",
+      "name": "cargo",
+      "color": "#8a5e36",
+      "roughness": 0.85,
+      "tris": 250,
+      "crease": 45,
+      "texture": "plank",
+      "tile": 1,
+      "seed": 9,
+      "error": 0.1
+    },
+    {
+      "file": "hoist.stl",
+      "name": "hoist",
+      "color": "#26272b",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 60,
+      "crease": 40,
+      "error": 0.1
+    }
+  ]
+}

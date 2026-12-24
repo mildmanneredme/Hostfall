@@ -1,0 +1,20 @@
+partdown 2
+part "Depot hoist tackle" {
+  material "Wrought iron" (density: 0.0078 g/mm3)
+  color "#26272b"
+  made by forge
+
+  param d: length = 7400 in 5000..10000 "Depth"
+  let hd = d / 2
+  let hw = 6000
+
+  // hoist: rope, pulley block and hook hang from the beam end (beam y up to hd + 3000, x = hw - 900)
+  sketch rope_plan on xy(2500) { rope = rect(60, 60, center: [hw - 900, hd + 2850]) }
+  rope_line = extrude(rope_plan, 3100)
+  sketch pulley_plan on xz(-(hd + 2850) - 90) { block = rect(300, 520, corner: 60, center: [hw - 900, 2100]) }
+  pulley_block = extrude(pulley_plan, 180, from: 0)
+  sketch hook_plan on xy(1050) { hook_box = rect(120, 120, center: [hw - 900, hd + 2850]) }
+  hook = extrude(hook_plan, 700)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
