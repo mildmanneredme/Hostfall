@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Bulwark footL" {
+  material "Iron" (density: 0.001 g/mm3)
+  color "#3a3b40"
+  made by laser
+
+  sketch p13_s on yz(490) { p13 = polygon([[-1142, 158], [-703, 457], [439, 439], [773, 264], [773, 0], [-1142, 0]]) }
+  p13_b = extrude(p13_s, 1400)
+  sketch p14_s on yz(640) { p14 = polygon([[-527, 598], [316, 598], [316, 246], [-527, 246]]) }
+  p14_b = extrude(p14_s, 1100)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

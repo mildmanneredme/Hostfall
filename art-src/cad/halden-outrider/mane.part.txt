@@ -1,0 +1,11 @@
+partdown 2
+part "Outrider mane" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#3a3942"
+  made by laser
+
+  sketch mane_s on yz(-35) { mane = polygon([[531, 1694], [725, 1889], [933, 1984], [1114, 2016], [1036, 1940], [907, 1850], [725, 1668], [596, 1604]]) }
+  mane_b = extrude(mane_s, 70)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

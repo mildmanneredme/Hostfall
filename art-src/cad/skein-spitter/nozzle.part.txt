@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Spitter nozzle" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#8a6a44"
+  made by carve
+
+  // front nozzle, flared at the mouth
+  nozzle = sculpt([limb([[0, 850, 520], [0, 1300, 440], [0, 1650, 400]], d: [300, 260, 560], blend: 20)], blend: 20, detail: 14)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

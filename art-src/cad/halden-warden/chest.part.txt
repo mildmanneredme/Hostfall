@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Warden chest" {
+  material "Quilted cloth" (density: 0.001 g/mm3)
+  color "#d9c9a0"
+  made by laser
+
+  sketch p6_s on yz(-180) { p6 = polygon([[166, 1491], [-121, 1491], [-151, 1415], [-143, 1196], [-151, 1030], [174, 1030]]) }
+  p6_b = extrude(p6_s, 360)
+  sketch p7_s on yz(-75) { p7 = polygon([[38, 1551], [-113, 1551], [-121, 1475], [38, 1475]]) }
+  p7_b = extrude(p7_s, 150)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

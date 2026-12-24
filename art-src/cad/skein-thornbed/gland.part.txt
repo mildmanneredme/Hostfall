@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Thornbed gland" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#9fd070"
+  made by carve
+
+  // glowing gland bulb at the middle, facing front
+  gland = sculpt([ball([0, 300, 1100], d: [1300, 1150, 1800])], blend: 30, detail: 30)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Outrider upRR" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#68686f"
+  made by laser
+
+  sketch upRR_s on yz(45) { upRR = polygon([[-699, 1150], [-298, 1098], [-383, 640], [-609, 630]]) }
+  upRR_b = extrude(upRR_s, 210)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

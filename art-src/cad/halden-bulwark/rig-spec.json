@@ -1,0 +1,122 @@
+{
+  "frameYaw": 180,
+  "rig": "creature-v1",
+  "bones": {
+    "body": {
+      "parent": null,
+      "pivot": [0, 2.7, 0],
+      "motion": {
+        "kind": "body",
+        "bob": 0.07,
+        "roll": 0.04,
+        "yaw": 0.03,
+        "rear": 0.1,
+        "lunge": 0.35
+      }
+    },
+    "thighL": {
+      "parent": "body",
+      "pivot": [-1.19, 1.97, 0.16],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "seg": 0,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
+        "hang": true
+      }
+    },
+    "shinL": {
+      "parent": "thighL",
+      "pivot": [-1.19, 1.29, -0.48],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "seg": 1,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
+        "hang": true
+      }
+    },
+    "footL": {
+      "parent": "shinL",
+      "pivot": [-1.19, 0.37, -0.09],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "seg": 2,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
+        "hang": true,
+        "foot": true
+      }
+    },
+    "thighR": {
+      "parent": "body",
+      "pivot": [1.19, 1.97, 0.16],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "seg": 0,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
+        "hang": true
+      }
+    },
+    "shinR": {
+      "parent": "thighR",
+      "pivot": [1.19, 1.29, -0.48],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "seg": 1,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
+        "hang": true
+      }
+    },
+    "footR": {
+      "parent": "shinR",
+      "pivot": [1.19, 0.37, -0.09],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "seg": 2,
+        "front": true,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
+        "hang": true,
+        "foot": true
+      }
+    }
+  },
+  "rules": [],
+  "default": "body",
+  "parts": {
+    "hullStone": "body",
+    "hullSlate": "body",
+    "thighL": "thighL",
+    "shinL": "shinL",
+    "footL": "footL",
+    "thighR": "thighR",
+    "shinR": "shinR",
+    "footR": "footR"
+  }
+}

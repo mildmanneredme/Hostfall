@@ -1,0 +1,14 @@
+partdown 2
+part "Threadling core" {
+  material "Moss" (density: 0.0010 g/mm3)
+  color "#5e6a39"
+  made by layup
+
+  // soft underbody and glowing seam, mostly hidden under the plates
+  core = sculpt([
+    ball([0, 0, 470], d: [1200, 1700, 420]),
+    ball([0, 0, 640], d: [1150, 1600, 150]),
+    limb([[0, 560, 420], [0, 900, 330]], d: [300, 150])
+  ], blend: 50, detail: 20)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

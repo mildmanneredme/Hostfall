@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "^(shell|lateral)$": "shell",
+    "^(core)$": "shell",
+    "^mane$": "mane",
+    "^frill$": "frill",
+    "^(up|lo)": "leg",
+    "^kn": "leg"
+  },
+  "swatches": {
+    "shell": [340, 200, 100, 70],
+    "mane": [130, 150, 30, 30],
+    "frill": [280, 260, 60, 40],
+    "leg": [535, 300, 40, 60]
+  },
+  "keep": ["^(up|lo|kn)", "^mane$", "^core$"]
+}

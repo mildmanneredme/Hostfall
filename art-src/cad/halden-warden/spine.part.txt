@@ -1,0 +1,15 @@
+partdown 2
+part "Halden Warden spine" {
+  material "Quilted cloth" (density: 0.001 g/mm3)
+  color "#d9c9a0"
+  made by laser
+
+  sketch p8_s on yz(-180) { p8 = polygon([[174, 1098], [-151, 1098], [-166, 849], [174, 849]]) }
+  p8_b = extrude(p8_s, 360)
+  sketch p9_s on yz(-215) { p9 = polygon([[177, 1121], [-181, 1121], [-181, 1072], [177, 1072]]) }
+  p9_b = extrude(p9_s, 430)
+  sketch p10_s on yz(-25) { p10 = polygon([[-158, 1121], [-196, 1121], [-196, 1072], [-158, 1072]]) }
+  p10_b = extrude(p10_s, 50)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

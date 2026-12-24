@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Heartknot bulb" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#7fe0c8"
+  made by carve
+
+  // glowing heart bulb inside the arch
+  bulb = sculpt([ball([0, 0, 1800], d: [2300, 1800, 2800]), limb([[0, 0, 3000], [0, 0, 3400]], d: [700, 140])], blend: 60, detail: 50)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

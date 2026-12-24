@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Bulwark shinR" {
+  material "Stone and iron" (density: 0.001 g/mm3)
+  color "#c9b690"
+  made by laser
+
+  sketch p17_s on yz(-1840) { p17 = polygon([[-791, 1406], [-88, 1441], [316, 967], [334, 457], [-439, 299], [-791, 527]]) }
+  p17_b = extrude(p17_s, 1300)
+  sketch p18_s on yz(-1930) { p18 = polygon([[-571, 1283], [88, 1283], [220, 615], [-439, 545]]) }
+  p18_b = extrude(p18_s, 1480)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

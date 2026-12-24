@@ -1,0 +1,38 @@
+{
+  "front": {
+    "cx": 352,
+    "gy": 490,
+    "sx": 0.2386,
+    "sy": 0.2386
+  },
+  "back": {
+    "cx": 410,
+    "gy": 490,
+    "sx": 0.2386,
+    "sy": 0.2386
+  },
+  "side": {
+    "cx": 1128,
+    "gy": 490,
+    "sx": 0.2386,
+    "sy": 0.2386,
+    "dir": 1
+  },
+  "roughness": 0.85,
+  "visibility": true,
+  "baseH": 1024,
+  "swatchScale": 0.12,
+  "visEps": 0.02,
+  "mirrorFar": true,
+  "minDot": 0.45,
+  "swatches": {
+    "skin": [352, 95, 22, 24],
+    "cream": [346, 262, 22, 50],
+    "trim": [310, 415, 24, 36],
+    "red": [383, 255, 10, 50],
+    "teal": [310, 248, 16, 24],
+    "iron": [421, 300, 4, 80],
+    "brass": [440, 14, 24, 8]
+  },
+  "flat": ["iron", "brass", "trim", "teal"]
+}

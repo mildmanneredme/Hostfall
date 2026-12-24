@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Ensign hips" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#d8c8a4"
+  made by laser
+
+  sketch p15_s on yz(-200) { p15 = polygon([[117, 1065], [-126, 1065], [-138, 788], [134, 788]]) }
+  p15_b = extrude(p15_s, 400)
+  sketch p16_s on yz(-245) { p16 = polygon([[-34, 1065], [-134, 1065], [-134, 897], [-34, 897]]) }
+  p16_b = extrude(p16_s, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

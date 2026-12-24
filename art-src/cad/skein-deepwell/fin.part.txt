@@ -1,0 +1,15 @@
+partdown 2
+part "Skein Deepwell fin" {
+  material "Root" (density: 0.001 g/mm3)
+  color "#6b5030"
+  made by carve
+
+  // thorn lattice rising over the back of the basin
+  fin = sculpt([
+    limb([[-1800, 300, 700], [-2800, 300, 1800], [-2500, 300, 3000], [-1500, 300, 3500]], d: [800, 600, 380, 70], blend: 40),
+    limb([[-1200, 1500, 700], [-2000, 1500, 1800], [-1900, 1500, 2700], [-1100, 1500, 3000]], d: [600, 460, 300, 60], blend: 40),
+    limb([[-1800, -900, 700], [-2600, -900, 1700], [-2400, -900, 2400]], d: [500, 380, 60], blend: 40),
+    limb([[-600, 1900, 700], [-1100, 1900, 1500], [-800, 1900, 2200]], d: [460, 340, 60], blend: 40)
+  ], blend: 40, detail: 40)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

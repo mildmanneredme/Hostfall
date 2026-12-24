@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Bulwark thighL" {
+  material "Iron plate" (density: 0.001 g/mm3)
+  color "#4b5160"
+  made by laser
+
+  sketch p9_s on yz(615) { p9 = polygon([[-176, 2355], [527, 2355], [633, 1951], [492, 1582], [88, 1371], [-475, 1230], [-773, 1371], [-703, 1705], [-264, 1933]]) }
+  p9_b = extrude(p9_s, 1150)
+  sketch p10_s on yz(410) { p10 = polygon([[-264, 2373], [580, 2373], [615, 1951], [158, 1529], [-264, 1599]]) }
+  p10_b = extrude(p10_s, 1560)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Halden Bulwark hullStone" {
+  material "Stone" (density: 0.001 g/mm3)
+  color "#c9b690"
+  made by laser
+
+  sketch p1_s on yz(-1580) { p1 = polygon([[-1318, 2830], [747, 2830], [747, 2039], [-703, 2039], [-1318, 2258]]) }
+  p1_b = extrude(p1_s, 3160)
+  sketch p2_s on yz(-1500) { p2 = polygon([[-2021, 2830], [-1274, 2830], [-1274, 1933], [-1889, 1933], [-2021, 2127]]) }
+  p2_b = extrude(p2_s, 3000)
+  sketch p3_s on yz(-2200) { p3 = polygon([[-703, 2873], [527, 2873], [527, 2258], [-703, 2258]]) }
+  p3_b = extrude(p3_s, 4400)
+  sketch p4_s on yz(-900) { p4 = polygon([[-703, 3814], [615, 3814], [615, 3603], [-703, 3603]]) }
+  p4_b = extrude(p4_s, 1800)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

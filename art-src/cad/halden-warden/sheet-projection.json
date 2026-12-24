@@ -1,0 +1,38 @@
+{
+  "front": {
+    "cx": 385,
+    "gy": 487,
+    "sx": 0.265,
+    "sy": 0.265
+  },
+  "back": {
+    "cx": 385,
+    "gy": 487,
+    "sx": 0.265,
+    "sy": 0.265
+  },
+  "side": {
+    "cx": 1150,
+    "gy": 487,
+    "sx": 0.265,
+    "sy": 0.265,
+    "dir": 1
+  },
+  "roughness": 0.85,
+  "visibility": true,
+  "baseH": 1024,
+  "swatchScale": 0.12,
+  "visEps": 0.02,
+  "mirrorFar": true,
+  "minDot": 0.45,
+  "swatches": {
+    "helm": [352, 18, 26, 12],
+    "cloth": [312, 150, 50, 50],
+    "maroon": [330, 290, 70, 22],
+    "steel": [318, 385, 16, 26],
+    "trouser": [350, 830, 35, 28],
+    "leather": [322, 262, 32, 26],
+    "shield": [330, 290, 70, 22]
+  },
+  "flat": []
+}

@@ -1,0 +1,31 @@
+partdown 2
+part "Wellspring rocks" {
+  material "Slate" (density: 0.001 g/mm3)
+  color "#6a6f73"
+  made by carve
+
+  // heaped slate slabs in rings around the spring
+  rocks = sculpt([
+    ball([0, 0, 300], d: [5800, 4800, 800]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [2300, 0, 330], turn: [-8 deg, -8 deg, 75 deg]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [1762, 1183, 383], turn: [5 deg, 4 deg, 122 deg]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [399, 1812, 436], turn: [1 deg, -1 deg, 169 deg]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [-1150, 1593, 489], turn: [-3 deg, -6 deg, 216 deg]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [-2161, 629, 382], turn: [-7 deg, 6 deg, 263 deg]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [-2161, -629, 435], turn: [6 deg, 1 deg, 280 deg]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [-1150, -1593, 488], turn: [2 deg, -4 deg, 327 deg]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [399, -1812, 381], turn: [-2 deg, 8 deg, 374 deg]),
+    slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [1762, -1183, 434], turn: [-6 deg, 3 deg, 421 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [2265, 1317, 200], turn: [-8 deg, -8 deg, 111 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [865, 2130, 253], turn: [5 deg, 4 deg, 154 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [-865, 2130, 306], turn: [1 deg, -1 deg, 197 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [-2265, 1317, 359], turn: [-3 deg, -6 deg, 240 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [-2800, 0, 252], turn: [-7 deg, 6 deg, 283 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [-2265, -1317, 305], turn: [6 deg, 1 deg, 296 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [-865, -2130, 358], turn: [2 deg, -4 deg, 339 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [865, -2130, 251], turn: [-2 deg, 8 deg, 382 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [2265, -1317, 304], turn: [-6 deg, 3 deg, 425 deg]),
+    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [2800, 0, 357], turn: [7 deg, -2 deg, 438 deg])
+  ], blend: 20, detail: 70)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Halden Bulwark hullSlate" {
+  material "Iron plate" (density: 0.001 g/mm3)
+  color "#4b5160"
+  made by laser
+
+  sketch p5_s on yz(-2220) { p5 = polygon([[-1318, 3049], [721, 3049], [721, 2847], [-1142, 2847]]) }
+  p5_b = extrude(p5_s, 4440)
+  sketch p6_s on yz(-1500) { p6 = polygon([[-967, 3392], [615, 3392], [721, 3040], [-1142, 3040]]) }
+  p6_b = extrude(p6_s, 3000)
+  sketch p7_s on yz(-900) { p7 = polygon([[-703, 3638], [615, 3638], [615, 3374], [-791, 3374]]) }
+  p7_b = extrude(p7_s, 1800)
+  sketch p8_s on yz(-1400) { p8 = polygon([[-747, 2285], [721, 2285], [721, 1986], [-703, 1986]]) }
+  p8_b = extrude(p8_s, 2800)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

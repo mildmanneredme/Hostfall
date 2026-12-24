@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Ensign shinL" {
+  material "Boots" (density: 0.001 g/mm3)
+  color "#3e4652"
+  made by laser
+
+  sketch p22_s on yz(81) { p22 = polygon([[75, 469], [-101, 469], [-101, 377], [-92, 117], [67, 117]]) }
+  p22_b = extrude(p22_s, 138)
+  sketch p23_s on yz(68) { p23 = polygon([[101, 486], [-105, 486], [-105, 386], [101, 386]]) }
+  p23_b = extrude(p23_s, 165)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -63,7 +63,15 @@ import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
 import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
 import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
 import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
+import cadWardenRig2Url from './assets/cad-warden-rig2.glb?url';
+import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
+import cadBulwarkRig2Url from './assets/cad-bulwark-rig2.glb?url';
+import cadFusilierRig2Url from './assets/cad-fusilier-rig2.glb?url';
+import cadOutriderRig3Url from './assets/cad-outrider-rig3.glb?url';
+import kitFieldBatteryUrl from './assets/kit-field-battery.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
+import { attachCreatureRig } from './creatureRig';
+import { SKEIN_EXTERNALS } from './skeinVersions';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
@@ -96,7 +104,7 @@ const BAKED_REV = WARDEN_REVISIONS;
 const HYPER3D_REV = WARDEN_REVISIONS + 1;
 
 /** Static GLB versions after the procedural revisions: the Hyper3D mesh and the low-fi cleanups. */
-interface ExternalVersion {
+export interface ExternalVersion {
   rev: number;
   url: string;
   /** Version button label. */
@@ -111,6 +119,8 @@ interface ExternalVersion {
   fit?: number;
   /** Rigid parts named after the humanoid rig's bones: the lab plays the game's motions on it (docs/art/rigged-cad-parts.md). */
   rig?: boolean;
+  /** Camera distance and target height in metres, for models much wider than a soldier (default 7.6 and 0.95). */
+  camera?: { dist: number; ty: number };
 }
 const EXTERNALS: ExternalVersion[] = [
   {
@@ -363,6 +373,67 @@ const EXTERNALS: ExternalVersion[] = [
     fit: 1.5,
     rig: true,
   },
+  {
+    rev: WARDEN_REVISIONS + 38,
+    url: cadWardenRig2Url,
+    label: 'Warden from 3D Builds, rigged (pass 4, 642 tris)',
+    tag: 'Warden in 15 closed 3D Builds parts, one per bone, overlapping at the joints; sheet projected; Motion plays the game clips',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-wardens.jpg',
+    fit: 1.8,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 39,
+    url: cadEnsignRig1Url,
+    label: 'Ensign from 3D Builds, rigged (pass 3, 588 tris)',
+    tag: 'Ensign rebuilt from the sheet outlines in closed parts, one per bone; the pole and banner stay upright with the body while the free arm swings',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-ensign.jpg',
+    fit: 1.7,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 40,
+    url: cadBulwarkRig2Url,
+    label: 'Bulwark from 3D Builds, rigged (pass 3, longer stride)',
+    tag: 'Bulwark walker built in 3D Builds as one simplified solid shape; legs only, Motion plays the human walk on its legs',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-bulwark.jpg',
+    fit: 1.5,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 41,
+    url: cadFusilierRig2Url,
+    label: 'Fusilier from 3D Builds, rigged (pass 3, 716 tris)',
+    tag: 'Fusilier built in 3D Builds from the sheet side and front outlines, no weapon (it comes from the game kit); sheet projected',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-fusilier.jpg',
+    fit: 1.9,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 42,
+    url: cadOutriderRig3Url,
+    label: 'Outrider from 3D Builds on the creature rig (pass 4, 728 tris)',
+    tag: 'Outrider and mount built in 3D Builds, no weapon; every leg segment is a closed part overlapping at the joints; walks in diagonal pairs, rears to strike, falls on its side',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-outrider.jpg',
+    fit: 1.5,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 43,
+    url: kitFieldBatteryUrl,
+    label: 'Field Battery from the game kit (pass 2, 794 tris)',
+    tag: 'Field Battery gun modelled with the game kit code (src/render/units/procedural/fieldBattery.ts), because 3D Builds will not model a gun; static, no motion',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-field-battery.jpg',
+    fit: 1.0,
+    camera: { dist: 6.5, ty: 0.7 },
+  },
+  ...SKEIN_EXTERNALS,
 ];
 // Halden structures and fieldworks from 3D Builds take versions 30 to 37 (v40 to v47); see haldenStructures.ts.
 EXTERNALS.push(
@@ -379,7 +450,7 @@ EXTERNALS.push(
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
 const isExternal = (rev: number): boolean => externalOf(rev) !== undefined;
-const LAST_REV = EXTERNALS[EXTERNALS.length - 1]!.rev;
+const LAST_REV = Math.max(...EXTERNALS.map((e) => e.rev));
 /** The Warden's last cleanup stays the default; the 3D Builds pilots are picked with the version list or ?v=. */
 const DEFAULT_REV = WARDEN_REVISIONS + 6;
 
@@ -509,7 +580,7 @@ async function showExternal(rev: number): Promise<void> {
     externalMixer = new AnimationMixer(gltf.scene);
     for (const clip of gltf.animations) externalMixer.clipAction(clip).play();
   }
-  rigDriver = ext.rig ? attachCadRig(gltf.scene) : null;
+  rigDriver = ext.rig ? (attachCadRig(gltf.scene) ?? attachCreatureRig(gltf.scene)) : null;
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {
@@ -628,8 +699,14 @@ function placeCamera(): void {
   const cx = MAP / 2;
   const cz = MAP / 2;
   const span = state.crowd === 1 ? 1 : Math.sqrt(state.crowd) * 1.6;
-  const dist = Number(params.get('dist')) || (state.crowd === 1 ? 7.6 : 9.2 + span * 1.3);
-  const target = params.has('ty') ? Number(params.get('ty')) : state.crowd === 1 ? 0.95 : 0.4;
+  const cam = externalOf(state.rev)?.camera;
+  const dist =
+    Number(params.get('dist')) || (state.crowd === 1 ? (cam?.dist ?? 7.6) : 9.2 + span * 1.3);
+  const target = params.has('ty')
+    ? Number(params.get('ty'))
+    : state.crowd === 1
+      ? (cam?.ty ?? 0.95)
+      : 0.4;
   let az = 0;
   let el = 0.04;
   if (state.view === 'side') az = Math.PI / 2;
@@ -700,7 +777,11 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  Array.from({ length: LAST_REV + 1 }, (_, i) => ({
+  // Procedural revisions, then each static version by its own number (the Skein versions start at v80, so no gap buttons).
+  [
+    ...Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => i),
+    ...EXTERNALS.map((e) => e.rev),
+  ].map((i) => ({
     text:
       i === 0
         ? 'v0 first cut'

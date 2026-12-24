@@ -1,0 +1,11 @@
+partdown 2
+part "Halden Warden footR" {
+  material "Leather" (density: 0.001 g/mm3)
+  color "#5a3c28"
+  made by laser
+
+  sketch p31_s on yz(-262) { p31 = polygon([[143, 155], [-121, 155], [-166, 64], [-196, 11], [128, 0]]) }
+  p31_b = extrude(p31_s, 135)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

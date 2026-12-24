@@ -1,0 +1,11 @@
+partdown 2
+part "Skein Heartknot pool" {
+  material "Water" (density: 0.001 g/mm3)
+  color "#4fe0c8"
+  made by carve
+
+  // glowing pool at the foot of the arch, front
+  sketch pool_plan on xy(520) { pool = ellipse(2400, 700) }
+  pool = extrude(pool_plan, 60)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

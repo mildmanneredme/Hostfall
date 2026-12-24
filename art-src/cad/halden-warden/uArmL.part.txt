@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Warden uArmL" {
+  material "Quilted cloth" (density: 0.001 g/mm3)
+  color "#d9c9a0"
+  made by laser
+
+  sketch p14_s on yz(170) { p14 = polygon([[83, 1521], [-83, 1521], [-106, 1355], [-83, 1136], [68, 1136], [98, 1355]]) }
+  p14_b = extrude(p14_s, 150)
+  sketch p16_s on yz(120) { p16 = polygon([[98, 1536], [-98, 1536], [-98, 1453], [98, 1445]]) }
+  p16_b = extrude(p16_s, 170)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
