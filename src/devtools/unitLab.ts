@@ -61,6 +61,8 @@ import cadConvoyR4Url from './assets/cad-convoy-r4.glb?url';
 import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
 import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
 import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
+import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
+import { attachCadRig, type CadRigDriver } from './cadRig';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
@@ -105,6 +107,8 @@ interface ExternalVersion {
   sheet?: string;
   /** Scale the model to this height in metres (buildings and wagons are far larger than a soldier). */
   fit?: number;
+  /** Rigid parts named after the humanoid rig's bones: the lab plays the game's motions on it (docs/art/rigged-cad-parts.md). */
+  rig?: boolean;
 }
 const EXTERNALS: ExternalVersion[] = [
   {
@@ -347,6 +351,16 @@ const EXTERNALS: ExternalVersion[] = [
     sheet: '/assets/unit-lab/halden-convoy.jpg',
     fit: 1.0,
   },
+  {
+    rev: WARDEN_REVISIONS + 29,
+    url: cadSapperRig1Url,
+    label: 'Sapper rigged: plays the game motions (906 tris)',
+    tag: 'Sapper in rigid parts on the humanoid rig; use Motion to play idle, walk, attack and die (906 triangles)',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-sappers.jpg',
+    fit: 1.5,
+    rig: true,
+  },
 ];
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
@@ -427,6 +441,7 @@ async function loadBakeMaps(): Promise<void> {
 }
 
 let external: Group | null = null;
+let rigDriver: CadRigDriver | null = null;
 let hyper3dToken = 0;
 async function showExternal(rev: number): Promise<void> {
   const token = ++hyper3dToken;
@@ -462,7 +477,8 @@ async function showExternal(rev: number): Promise<void> {
   group.add(gltf.scene, lights);
   group.position.set(MAP / 2, 0, MAP / 2);
   // The export faces +z; the lab's front camera looks from -z. Only the model turns, not the lights.
-  gltf.scene.rotation.y = Math.PI;
+  // Rigged parts are already in the game's frame (facing -z).
+  if (!ext.rig) gltf.scene.rotation.y = Math.PI;
   if (ext.fit) {
     // Fit the model to ext.fit metres tall, standing on the ground and centred, so the camera presets frame it.
     const box = new Box3().setFromObject(gltf.scene);
@@ -472,6 +488,7 @@ async function showExternal(rev: number): Promise<void> {
     gltf.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
   }
   external = group;
+  rigDriver = ext.rig ? attachCadRig(gltf.scene) : null;
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {
@@ -483,6 +500,7 @@ async function showExternal(rev: number): Promise<void> {
 
 function build(): void {
   hyper3dToken++;
+  rigDriver = null;
   const tag = document.getElementById('paneTag');
   if (tag) tag.textContent = externalOf(state.rev)?.tag ?? 'Procedural game asset (live)';
   const sheetImg = document.querySelector<HTMLImageElement>('.pane img');
@@ -785,6 +803,7 @@ function frame(): void {
   if (!state.paused) state.pausedT = t;
   // Clips start at time 0 on each build, so the shader clock is the time since the build.
   if (material && !isExternal(state.rev)) material.uniforms['uTime']!.value = t;
+  if (rigDriver) rigDriver.update(state.clip, t);
   controls.update();
   const t0 = performance.now();
   renderer.render(scene, camera);

@@ -18,7 +18,7 @@ flat = set(cfg.get('flat', []))
 for i, (name, (x, y, w, h)) in enumerate(cells):
     c = im.crop((x, y, x + w, y + h)).resize((CELL, CELL), Image.LANCZOS)
     mean = Image.new('RGB', (CELL, CELL), tuple(int(v) for v in c.resize((1, 1), Image.BOX).getpixel((0, 0))))
-    # keep a third of the detail: swatches stand in for large surfaces, where bright mortar lines would read as white
+    # keep 40% of the detail (config "detail" per swatch overrides): swatches stand in for large surfaces, where bright mortar lines would read as white
     strip.paste(Image.blend(mean, c, 0.0 if name in flat else cfg.get('detail', {}).get(name, 0.4)), (i * CELL, 0))
 res = Image.new('RGB', (W, H + CELL))
 res.paste(im, (0, 0))
