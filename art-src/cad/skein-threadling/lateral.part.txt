@@ -1,0 +1,12 @@
+partdown 2
+part "Threadling lateral plates" {
+  material "Stone" (density: 0.0025 g/mm3)
+  color "#7d7163"
+  made by carve
+
+  // wide skirt plate under the dome
+  lateral = sculpt([
+    slab(polygon([[0, 960], [1010, -40], [820, -840], [-820, -840], [-1010, -40]], corner: 100), 120, on: xy, round: 50, at: [0, 0, 520])
+  ], blend: 30, detail: 18)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
