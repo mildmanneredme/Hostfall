@@ -29,6 +29,13 @@
       "tris": 900
     },
     {
+      "name": "stack",
+      "color": "#2f3238",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 900
+    },
+    {
       "name": "cloth",
       "color": "#8c2a26",
       "roughness": 0.95,
@@ -55,9 +62,10 @@
     "iron": [350, 60, 20, 120],
     "cloth": [235, 335, 14, 60],
     "glow": [521, 395, 8, 20],
-    "hook": [350, 60, 20, 40]
+    "hook": [350, 60, 20, 40],
+    "stack": [350, 60, 20, 120]
   },
-  "flat": ["glow", "cloth", "hook"],
+  "flat": ["glow", "cloth", "hook", "stack"],
   "projection": {
     "slopeMaps": {
       "roof": {

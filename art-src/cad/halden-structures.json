@@ -12,7 +12,7 @@
   "pass": 2
  },
  "gun-foundry": {
-  "tris": 1408,
+  "tris": 1460,
   "pass": 2
  },
  "watchtower": {
@@ -28,7 +28,7 @@
   "pass": 1
  },
  "trench": {
-  "tris": 624,
+  "tris": 716,
   "pass": 1
  }
 }

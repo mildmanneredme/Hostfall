@@ -66,12 +66,19 @@
    60,
    20,
    40
+  ],
+  "stack": [
+   350,
+   60,
+   20,
+   120
   ]
  },
  "flat": [
   "glow",
   "cloth",
-  "hook"
+  "hook",
+  "stack"
  ],
  "slopeMaps": {
   "roof": {

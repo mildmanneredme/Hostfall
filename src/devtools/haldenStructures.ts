@@ -45,8 +45,8 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'gun-foundry',
     url: gunFoundryUrl,
-    label: 'Gun Foundry: 3D Builds, pass 2 (1,408 tris)',
-    tag: 'Gun Foundry from 3D Builds CAD with the reference sheet projected on it (static, textured, 1,408 triangles, not in matches)',
+    label: 'Gun Foundry: 3D Builds, pass 2 (1,460 tris)',
+    tag: 'Gun Foundry from 3D Builds CAD with the reference sheet projected on it (static, textured, 1,460 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-gun-foundry.jpg',
     fit: 1.6,
   },
@@ -77,8 +77,8 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'trench',
     url: trenchUrl,
-    label: 'Trench segment: 3D Builds, pass 1 (624 tris)',
-    tag: 'Trench segment from 3D Builds CAD with the reference sheet projected on it (static, textured, 624 triangles, not in matches)',
+    label: 'Trench segment: 3D Builds, pass 1 (716 tris)',
+    tag: 'Trench segment from 3D Builds CAD with the reference sheet projected on it (static, textured, 716 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-trench.jpg',
     fit: 0.9,
   },

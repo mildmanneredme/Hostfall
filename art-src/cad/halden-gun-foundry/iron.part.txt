@@ -4,25 +4,10 @@ part "Foundry ironwork" {
   color "#2f3238"
   made by "forge"
 
-  // two tall chimneys with banded rings
-  sketch chimney_plan on xy(4200) { stacks = circle(d: 1050, center: [-800, 4500]) + circle(d: 1050, center: [800, 4500]) }
-  chimneys = extrude(chimney_plan, 6200)
-  sketch collar_plan on xy(7000) { collars = circle(d: 1200, center: [-800, 4500]) + circle(d: 1200, center: [800, 4500]) }
-  collars = extrude(collar_plan, 250)
-  sketch rim_plan on xy(10200) { rims = circle(d: 1300, center: [-800, 4500]) + circle(d: 1300, center: [800, 4500]) }
-  rims = extrude(rim_plan, 200)
-
   // door frame: heavy iron surround
   sketch frame_plan on xz(5750) { fr = rect(5200, 4600, center: [0, 3000]) - rect(4600, 4300, center: [0, 2850]) }
   door_frame = extrude(frame_plan, 220)
 
-  // crane gantry on the front gable: two uprights, a beam and a jib reaching forward
-  sketch post_plan on xy(6600) { posts = rect(700, 700, center: [-2900, -4300]) + rect(700, 700, center: [2900, -4300]) }
-  crane_posts = extrude(post_plan, 1800)
-  sketch beam_plan on xz(4600) { beam = rect(7000, 700, center: [0, 8100]) }
-  crane_beam = extrude(beam_plan, 700)
-  sketch jib_plan on yz(-350) { jib = rect(3800, 500, center: [-6150, 8000]) }
-  jib = extrude(jib_plan, 700)
   // wing awning rails
   sketch rail_plan on xz(5900) { rails = rect(2800, 160, center: [-5350, 2900]) + rect(2800, 160, center: [5350, 2900]) }
   rails = extrude(rail_plan, 160)

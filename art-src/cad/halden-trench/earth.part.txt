@@ -11,7 +11,7 @@ part "Trench earth" {
   block = extrude(block_plan, 2800)
 
   // U-shaped channel: round floor, straight sides, through both ends
-  sketch channel on xz { u = circle(d: 2000, center: [0, 1400]) + rect(2000, 2100, center: [0, 2350]) }
+  sketch channel on xz { u = circle(d: 2800, center: [0, 1800]) + rect(2800, 2000, center: [0, 2800]) }
   slot = cut(channel, both: true)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
