@@ -25,7 +25,7 @@
       "bone": "body",
       "color": "#6a6f73",
       "roughness": 0.9,
-      "tris": 300,
+      "tris": 297,
       "crease": 30,
       "error": 0.08
     },
@@ -35,7 +35,7 @@
       "bone": "body",
       "color": "#4fd0c0",
       "roughness": 0.1,
-      "tris": 30,
+      "tris": 27,
       "crease": 60,
       "error": 0.08,
       "emissive": "#1d7a70"
@@ -46,7 +46,7 @@
       "bone": "crystals",
       "color": "#7fd4d4",
       "roughness": 0.12,
-      "tris": 150,
+      "tris": 135,
       "crease": 30,
       "error": 0.08,
       "emissive": "#175a5a"

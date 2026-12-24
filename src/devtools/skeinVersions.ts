@@ -4,12 +4,12 @@ import skeinKnotP2Url from './assets/skein-knot-p2.glb?url';
 import skeinSpitterP3Url from './assets/skein-spitter-p3.glb?url';
 import skeinWeaverP3Url from './assets/skein-weaver-p3.glb?url';
 import skeinBurrowerP3Url from './assets/skein-burrower-p3.glb?url';
-import skeinLoomP3Url from './assets/skein-loom-p3.glb?url';
+import skeinLoomP4Url from './assets/skein-loom-p4.glb?url';
 import skeinDriftsporeP1Url from './assets/skein-driftspore-p1.glb?url';
 import skeinHeartknotP1Url from './assets/skein-heartknot-p1.glb?url';
 import skeinThornbedP1Url from './assets/skein-thornbed-p1.glb?url';
 import skeinDeepwellP1Url from './assets/skein-deepwell-p1.glb?url';
-import skeinWellspringP1Url from './assets/skein-wellspring-p1.glb?url';
+import skeinWellspringP2Url from './assets/skein-wellspring-p2.glb?url';
 import skeinThreadlingP5Url from './assets/skein-threadling-p5.glb?url';
 
 /**
@@ -77,8 +77,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 6,
-    url: skeinLoomP3Url,
-    label: 'Loom pass 3: wide-stance arching canopy on four root pillars',
+    url: skeinLoomP4Url,
+    label: 'Loom pass 4: massive root torso, fan canopy, 888 tris',
     tag: 'Loom on the quadruped rig: four root pillars carry the canopy; use Motion to play idle, walk, attack and die',
     baked: true,
     sheet: '/assets/unit-lab/skein-loom.jpg',
@@ -132,8 +132,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 11,
-    url: skeinWellspringP1Url,
-    label: 'Wellspring pass 1: slate heap, four crystals',
+    url: skeinWellspringP2Url,
+    label: 'Wellspring pass 2: stacked slate ring, chunky crystals, 454 tris',
     tag: 'Wellspring (neutral resource): static, the crystals pulse',
     baked: true,
     sheet: '/assets/unit-lab/shared-wellspring.jpg',

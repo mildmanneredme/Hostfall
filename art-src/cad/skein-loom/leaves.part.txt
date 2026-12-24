@@ -4,11 +4,13 @@ part "Skein Loom leaves" {
   color "#58783a"
   made by carve
 
-  // lily-pad leaves hanging on the shoulders
+  // lily-pad leaves on the shoulders and reeds
   leaves = sculpt([
-    slab(ellipse(900, 600), 60, on: xy, round: 26, at: [-1500, 500, 2750], turn: [0, 20 deg, 0], pair: true),
-    slab(ellipse(900, 600), 60, on: xy, round: 26, at: [-1600, -500, 2800], turn: [0, 22 deg, 0], pair: true),
-    slab(ellipse(760, 520), 60, on: xy, round: 26, at: [-300, 1000, 2600], turn: [-20 deg, 0, 0], pair: true)
+    slab(ellipse(1100, 800), 60, on: xy, round: 26, at: [-1750, 300, 2900], turn: [0, 28 deg, 0], pair: true),
+    slab(ellipse(1000, 760), 60, on: xy, round: 26, at: [-1800, -600, 2950], turn: [0, 26 deg, 0], pair: true),
+    slab(ellipse(900, 640), 60, on: xy, round: 26, at: [-300, 1150, 2800], turn: [-24 deg, 0, 0], pair: true),
+    limb([[-1100, 300, 3300], [-1150, 300, 3800], [-1180, 300, 4150]], d: [60, 60, 130], blend: 10, pair: true),
+    limb([[-1300, -200, 3300], [-1380, -200, 3900], [-1400, -200, 4300]], d: [60, 60, 130], blend: 10, pair: true)
   ], blend: 20, detail: 40)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

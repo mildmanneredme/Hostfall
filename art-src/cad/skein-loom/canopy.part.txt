@@ -4,13 +4,16 @@ part "Skein Loom canopy" {
   color "#7a6040"
   made by carve
 
-  // arching lattice canopy rising toward the rear, with a root-bark underframe
+  // massive arched torso of woven root, with a fan-ribbed canopy rising toward the rear
   canopy = sculpt([
-    slab(polygon([[0, 1100], [1900, 100], [1500, -1100], [-1500, -1100], [-1900, 100]], corner: 120), 260, on: xy, round: 110, at: [0, 0, 2950], turn: [8 deg, 0, 0]),
-    slab(polygon([[0, 800], [1400, 0], [1100, -1000], [-1100, -1000], [-1400, 0]], corner: 100), 240, on: xy, round: 100, at: [0, -100, 3250], turn: [14 deg, 0, 0]),
-    slab(polygon([[0, 500], [700, -50], [560, -800], [-560, -800], [-700, -50]], corner: 60), 220, on: xy, round: 80, at: [0, -250, 3560], turn: [20 deg, 0, 0]),
-    ball([0, 0, 2600], d: [2300, 2100, 900]),
-    limb([[0, -300, 3500], [0, -600, 4100], [0, -850, 4600]], d: [240, 160, 70], blend: 30)
-  ], blend: 80, detail: 60)
+    ball([0, 0, 2650], d: [3100, 2500, 1500]),
+    ball([1500, 0, 2350], d: [1300, 1500, 1200], pair: true),
+    ball([0, -500, 3200], d: [2000, 1500, 900]),
+    slab(polygon([[0, 700], [1900, 100], [1500, -1000], [-1500, -1000], [-1900, 100]], corner: 120), 160, on: xy, round: 70, at: [0, -150, 3650], turn: [16 deg, 0, 0]),
+    limb([[0, -300, 3500], [0, -700, 4300], [0, -1000, 4900]], d: [340, 280, 200], blend: 30),
+    limb([[500, -300, 3500], [1100, -650, 4200], [2000, -900, 4300]], d: [280, 230, 170], blend: 30, pair: true),
+    limb([[300, -300, 3500], [700, -650, 4400], [1200, -950, 4750]], d: [260, 210, 160], blend: 30, pair: true),
+    limb([[700, -200, 3400], [1500, -400, 3900], [2300, -400, 4000]], d: [260, 210, 160], blend: 30, pair: true)
+  ], blend: 90, detail: 60)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
