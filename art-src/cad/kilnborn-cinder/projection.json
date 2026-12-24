@@ -1,61 +1,32 @@
 {
- "front": {
-  "cx": 385,
-  "gy": 455,
-  "sx": 0.434,
-  "sy": 0.434
- },
- "side": {
-  "cx": 1165,
-  "gy": 440,
-  "sx": 0.37,
-  "sy": 0.37
- },
- "back": {
-  "cx": 385,
-  "gy": 455,
-  "sx": 0.434,
-  "sy": 0.434
- },
- "visibility": true,
- "baseH": 1024,
- "swatches": {
-  "ceramic": [
-   440,
-   200,
-   50,
-   50
-  ],
-  "bronze": [
-   370,
-   60,
-   30,
-   30
-  ],
-  "glow": [
-   388,
-   340,
-   14,
-   14
-  ],
-  "iron": [
-   388,
-   392,
-   10,
-   8
-  ],
-  "rust": [
-   236,
-   270,
-   12,
-   20
-  ]
- },
- "flat": [
-  "glow",
-  "iron",
-  "rust"
- ],
- "mirrorFar": false,
- "noSide": true
+  "front": {
+    "cx": 385,
+    "gy": 455,
+    "sx": 0.434,
+    "sy": 0.434
+  },
+  "side": {
+    "cx": 1165,
+    "gy": 440,
+    "sx": 0.37,
+    "sy": 0.37
+  },
+  "back": {
+    "cx": 385,
+    "gy": 455,
+    "sx": 0.434,
+    "sy": 0.434
+  },
+  "visibility": true,
+  "baseH": 1024,
+  "swatches": {
+    "ceramic": [440, 200, 50, 50],
+    "bronze": [370, 60, 30, 30],
+    "glow": [388, 340, 14, 14],
+    "iron": [388, 392, 10, 8],
+    "rust": [236, 270, 12, 20]
+  },
+  "flat": ["glow", "iron", "rust"],
+  "mirrorFar": false,
+  "noSide": true
 }

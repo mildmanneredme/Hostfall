@@ -1,356 +1,195 @@
 {
- "frameYaw": 180,
- "rig": "quadruped-v1",
- "bones": [
-  [
-   "body",
-   null
+  "frameYaw": 180,
+  "rig": "quadruped-v1",
+  "bones": [
+    ["body", null],
+    ["finL", "body"],
+    ["finR", "body"],
+    ["uLegLF", "body"],
+    ["lLegLF", "uLegLF"],
+    ["uLegLB", "body"],
+    ["lLegLB", "uLegLB"],
+    ["uLegRF", "body"],
+    ["lLegRF", "uLegRF"],
+    ["uLegRB", "body"],
+    ["lLegRB", "uLegRB"]
   ],
-  [
-   "finL",
-   "body"
-  ],
-  [
-   "finR",
-   "body"
-  ],
-  [
-   "uLegLF",
-   "body"
-  ],
-  [
-   "lLegLF",
-   "uLegLF"
-  ],
-  [
-   "uLegLB",
-   "body"
-  ],
-  [
-   "lLegLB",
-   "uLegLB"
-  ],
-  [
-   "uLegRF",
-   "body"
-  ],
-  [
-   "lLegRF",
-   "uLegRF"
-  ],
-  [
-   "uLegRB",
-   "body"
-  ],
-  [
-   "lLegRB",
-   "uLegRB"
-  ]
- ],
- "pivots": {
-  "body": [
-   0,
-   1.25,
-   0
-  ],
-  "finL": [
-   -0.25,
-   1.5,
-   0
-  ],
-  "finR": [
-   0.25,
-   1.5,
-   0
-  ],
-  "uLegLF": [
-   -0.56,
-   1.35,
-   -0.5
-  ],
-  "lLegLF": [
-   -0.56,
-   0.8,
-   -0.2
-  ],
-  "uLegLB": [
-   -0.56,
-   1.35,
-   0.8
-  ],
-  "lLegLB": [
-   -0.56,
-   0.8,
-   0.5
-  ],
-  "uLegRF": [
-   0.56,
-   1.35,
-   -0.5
-  ],
-  "lLegRF": [
-   0.56,
-   0.8,
-   -0.2
-  ],
-  "uLegRB": [
-   0.56,
-   1.35,
-   0.8
-  ],
-  "lLegRB": [
-   0.56,
-   0.8,
-   0.5
-  ]
- },
- "rules": [
-  {
-   "bone": "lLegLF",
-   "y": [
-    0,
-    0.82
-   ],
-   "x": [
-    -9,
-    -0.46
-   ],
-   "z": [
-    -9,
-    0.05
-   ]
+  "pivots": {
+    "body": [0, 1.25, 0],
+    "finL": [-0.25, 1.5, 0],
+    "finR": [0.25, 1.5, 0],
+    "uLegLF": [-0.56, 1.35, -0.5],
+    "lLegLF": [-0.56, 0.8, -0.2],
+    "uLegLB": [-0.56, 1.35, 0.8],
+    "lLegLB": [-0.56, 0.8, 0.5],
+    "uLegRF": [0.56, 1.35, -0.5],
+    "lLegRF": [0.56, 0.8, -0.2],
+    "uLegRB": [0.56, 1.35, 0.8],
+    "lLegRB": [0.56, 0.8, 0.5]
   },
-  {
-   "bone": "lLegLB",
-   "y": [
-    0,
-    0.82
-   ],
-   "x": [
-    -9,
-    -0.46
-   ],
-   "z": [
-    0.05,
-    9
-   ]
-  },
-  {
-   "bone": "lLegRF",
-   "y": [
-    0,
-    0.82
-   ],
-   "x": [
-    0.46,
-    9
-   ],
-   "z": [
-    -9,
-    0.05
-   ]
-  },
-  {
-   "bone": "lLegRB",
-   "y": [
-    0,
-    0.82
-   ],
-   "x": [
-    0.46,
-    9
-   ],
-   "z": [
-    0.05,
-    9
-   ]
-  },
-  {
-   "bone": "uLegLF",
-   "y": [
-    0.82,
-    1.45
-   ],
-   "x": [
-    -9,
-    -0.46
-   ],
-   "z": [
-    -9,
-    0.05
-   ]
-  },
-  {
-   "bone": "uLegLB",
-   "y": [
-    0.82,
-    1.45
-   ],
-   "x": [
-    -9,
-    -0.46
-   ],
-   "z": [
-    0.05,
-    9
-   ]
-  },
-  {
-   "bone": "uLegRF",
-   "y": [
-    0.82,
-    1.45
-   ],
-   "x": [
-    0.46,
-    9
-   ],
-   "z": [
-    -9,
-    0.05
-   ]
-  },
-  {
-   "bone": "uLegRB",
-   "y": [
-    0.82,
-    1.45
-   ],
-   "x": [
-    0.46,
-    9
-   ],
-   "z": [
-    0.05,
-    9
-   ]
-  },
-  {
-   "bone": "finL",
-   "y": [
-    1.58,
-    9
-   ],
-   "x": [
-    -9,
-    0
-   ]
-  },
-  {
-   "bone": "finR",
-   "y": [
-    1.58,
-    9
-   ],
-   "x": [
-    0,
-    9
-   ]
-  }
- ],
- "default": "body",
- "motion": {
-  "kind": "walker",
-  "body": "body",
-  "period": 0.75,
-  "swing": 0.5,
-  "knee": 0.8,
-  "bob": 0.05,
-  "pitch": 0.03,
-  "legs": [
-   {
-    "upper": "uLegLF",
-    "lower": "lLegLF",
-    "phase": 0
-   },
-   {
-    "upper": "uLegLB",
-    "lower": "lLegLB",
-    "phase": 0.5
-   },
-   {
-    "upper": "uLegRF",
-    "lower": "lLegRF",
-    "phase": 0.5
-   },
-   {
-    "upper": "uLegRB",
-    "lower": "lLegRB",
-    "phase": 0
-   }
-  ],
-  "idle": [
-   {
-    "bone": "finL",
-    "axis": "z",
-    "amp": 0.05,
-    "hz": 0.6
-   },
-   {
-    "bone": "finR",
-    "axis": "z",
-    "amp": -0.05,
-    "hz": 0.6
-   },
-   {
-    "bone": "body",
-    "axis": "x",
-    "amp": 0.012,
-    "hz": 0.5
-   }
-  ],
-  "walk": [
-   {
-    "bone": "finL",
-    "axis": "z",
-    "amp": 0.08,
-    "hz": 1.3,
-    "off": 0.1
-   },
-   {
-    "bone": "finR",
-    "axis": "z",
-    "amp": -0.08,
-    "hz": 1.3,
-    "off": -0.1
-   }
-  ],
-  "attack": {
-   "bones": [
+  "rules": [
     {
-     "bone": "finL",
-     "axis": "z",
-     "amp": 0.45
+      "bone": "lLegLF",
+      "y": [0, 0.82],
+      "x": [-9, -0.46],
+      "z": [-9, 0.05]
     },
     {
-     "bone": "finR",
-     "axis": "z",
-     "amp": -0.45
+      "bone": "lLegLB",
+      "y": [0, 0.82],
+      "x": [-9, -0.46],
+      "z": [0.05, 9]
     },
     {
-     "bone": "body",
-     "axis": "x",
-     "amp": 0.2
+      "bone": "lLegRF",
+      "y": [0, 0.82],
+      "x": [0.46, 9],
+      "z": [-9, 0.05]
+    },
+    {
+      "bone": "lLegRB",
+      "y": [0, 0.82],
+      "x": [0.46, 9],
+      "z": [0.05, 9]
+    },
+    {
+      "bone": "uLegLF",
+      "y": [0.82, 1.45],
+      "x": [-9, -0.46],
+      "z": [-9, 0.05]
+    },
+    {
+      "bone": "uLegLB",
+      "y": [0.82, 1.45],
+      "x": [-9, -0.46],
+      "z": [0.05, 9]
+    },
+    {
+      "bone": "uLegRF",
+      "y": [0.82, 1.45],
+      "x": [0.46, 9],
+      "z": [-9, 0.05]
+    },
+    {
+      "bone": "uLegRB",
+      "y": [0.82, 1.45],
+      "x": [0.46, 9],
+      "z": [0.05, 9]
+    },
+    {
+      "bone": "finL",
+      "y": [1.58, 9],
+      "x": [-9, 0]
+    },
+    {
+      "bone": "finR",
+      "y": [1.58, 9],
+      "x": [0, 9]
     }
-   ],
-   "lunge": 0.5
-  },
-  "die": {
-   "bones": [
-    {
-     "bone": "finL",
-     "axis": "z",
-     "amp": 0.7
+  ],
+  "default": "body",
+  "motion": {
+    "kind": "walker",
+    "body": "body",
+    "period": 0.75,
+    "swing": 0.5,
+    "knee": 0.8,
+    "bob": 0.05,
+    "pitch": 0.03,
+    "legs": [
+      {
+        "upper": "uLegLF",
+        "lower": "lLegLF",
+        "phase": 0
+      },
+      {
+        "upper": "uLegLB",
+        "lower": "lLegLB",
+        "phase": 0.5
+      },
+      {
+        "upper": "uLegRF",
+        "lower": "lLegRF",
+        "phase": 0.5
+      },
+      {
+        "upper": "uLegRB",
+        "lower": "lLegRB",
+        "phase": 0
+      }
+    ],
+    "idle": [
+      {
+        "bone": "finL",
+        "axis": "z",
+        "amp": 0.05,
+        "hz": 0.6
+      },
+      {
+        "bone": "finR",
+        "axis": "z",
+        "amp": -0.05,
+        "hz": 0.6
+      },
+      {
+        "bone": "body",
+        "axis": "x",
+        "amp": 0.012,
+        "hz": 0.5
+      }
+    ],
+    "walk": [
+      {
+        "bone": "finL",
+        "axis": "z",
+        "amp": 0.08,
+        "hz": 1.3,
+        "off": 0.1
+      },
+      {
+        "bone": "finR",
+        "axis": "z",
+        "amp": -0.08,
+        "hz": 1.3,
+        "off": -0.1
+      }
+    ],
+    "attack": {
+      "bones": [
+        {
+          "bone": "finL",
+          "axis": "z",
+          "amp": 0.45
+        },
+        {
+          "bone": "finR",
+          "axis": "z",
+          "amp": -0.45
+        },
+        {
+          "bone": "body",
+          "axis": "x",
+          "amp": 0.2
+        }
+      ],
+      "lunge": 0.5
     },
-    {
-     "bone": "finR",
-     "axis": "z",
-     "amp": -0.7
+    "die": {
+      "bones": [
+        {
+          "bone": "finL",
+          "axis": "z",
+          "amp": 0.7
+        },
+        {
+          "bone": "finR",
+          "axis": "z",
+          "amp": -0.7
+        }
+      ],
+      "sink": 0.55,
+      "pitch": 0.08,
+      "roll": 0.35
     }
-   ],
-   "sink": 0.55,
-   "pitch": 0.08,
-   "roll": 0.35
   }
- }
 }

@@ -1,154 +1,117 @@
 {
- "frameYaw": 180,
- "rig": "hover-v1",
- "bones": [
-  [
-   "body",
-   null
+  "frameYaw": 180,
+  "rig": "hover-v1",
+  "bones": [
+    ["body", null],
+    ["finL", "body"],
+    ["finR", "body"],
+    ["finD", "body"]
   ],
-  [
-   "finL",
-   "body"
-  ],
-  [
-   "finR",
-   "body"
-  ],
-  [
-   "finD",
-   "body"
-  ]
- ],
- "pivots": {
-  "body": [
-   0,
-   0.6,
-   0
-  ],
-  "finL": [
-   -0.38,
-   0.6,
-   0
-  ],
-  "finR": [
-   0.38,
-   0.6,
-   0
-  ],
-  "finD": [
-   0,
-   1.0,
-   0
-  ]
- },
- "rules": [
-  {
-   "bone": "finL",
-   "x": [
-    -9,
-    -0.43
-   ]
+  "pivots": {
+    "body": [0, 0.6, 0],
+    "finL": [-0.38, 0.6, 0],
+    "finR": [0.38, 0.6, 0],
+    "finD": [0, 1.0, 0]
   },
-  {
-   "bone": "finR",
-   "x": [
-    0.43,
-    9
-   ]
-  },
-  {
-   "bone": "finD",
-   "y": [
-    1.03,
-    9
-   ]
-  }
- ],
- "default": "body",
- "motion": {
-  "kind": "walker",
-  "body": "body",
-  "period": 1.0,
-  "hover": 0.03,
-  "pitch": 0.03,
-  "idle": [
-   {
-    "bone": "finL",
-    "axis": "z",
-    "amp": 0.14,
-    "hz": 1.1
-   },
-   {
-    "bone": "finR",
-    "axis": "z",
-    "amp": -0.14,
-    "hz": 1.1
-   },
-   {
-    "bone": "finD",
-    "axis": "x",
-    "amp": 0.05,
-    "hz": 0.7
-   }
-  ],
-  "walk": [
-   {
-    "bone": "finL",
-    "axis": "z",
-    "amp": 0.2,
-    "hz": 1.6,
-    "off": 0.15
-   },
-   {
-    "bone": "finR",
-    "axis": "z",
-    "amp": -0.2,
-    "hz": 1.6,
-    "off": -0.15
-   },
-   {
-    "bone": "body",
-    "axis": "x",
-    "amp": 0,
-    "off": -0.18
-   }
-  ],
-  "attack": {
-   "bones": [
+  "rules": [
     {
-     "bone": "finL",
-     "axis": "z",
-     "amp": 0.6
+      "bone": "finL",
+      "x": [-9, -0.43]
     },
     {
-     "bone": "finR",
-     "axis": "z",
-     "amp": -0.6
+      "bone": "finR",
+      "x": [0.43, 9]
     },
     {
-     "bone": "body",
-     "axis": "x",
-     "amp": -0.35
+      "bone": "finD",
+      "y": [1.03, 9]
     }
-   ],
-   "lunge": 0.4
-  },
-  "die": {
-   "bones": [
-    {
-     "bone": "finL",
-     "axis": "z",
-     "amp": 0.9
+  ],
+  "default": "body",
+  "motion": {
+    "kind": "walker",
+    "body": "body",
+    "period": 1.0,
+    "hover": 0.03,
+    "pitch": 0.03,
+    "idle": [
+      {
+        "bone": "finL",
+        "axis": "z",
+        "amp": 0.14,
+        "hz": 1.1
+      },
+      {
+        "bone": "finR",
+        "axis": "z",
+        "amp": -0.14,
+        "hz": 1.1
+      },
+      {
+        "bone": "finD",
+        "axis": "x",
+        "amp": 0.05,
+        "hz": 0.7
+      }
+    ],
+    "walk": [
+      {
+        "bone": "finL",
+        "axis": "z",
+        "amp": 0.2,
+        "hz": 1.6,
+        "off": 0.15
+      },
+      {
+        "bone": "finR",
+        "axis": "z",
+        "amp": -0.2,
+        "hz": 1.6,
+        "off": -0.15
+      },
+      {
+        "bone": "body",
+        "axis": "x",
+        "amp": 0,
+        "off": -0.18
+      }
+    ],
+    "attack": {
+      "bones": [
+        {
+          "bone": "finL",
+          "axis": "z",
+          "amp": 0.6
+        },
+        {
+          "bone": "finR",
+          "axis": "z",
+          "amp": -0.6
+        },
+        {
+          "bone": "body",
+          "axis": "x",
+          "amp": -0.35
+        }
+      ],
+      "lunge": 0.4
     },
-    {
-     "bone": "finR",
-     "axis": "z",
-     "amp": -0.9
+    "die": {
+      "bones": [
+        {
+          "bone": "finL",
+          "axis": "z",
+          "amp": 0.9
+        },
+        {
+          "bone": "finR",
+          "axis": "z",
+          "amp": -0.9
+        }
+      ],
+      "sink": 0.45,
+      "pitch": -0.9,
+      "roll": 0.5
     }
-   ],
-   "sink": 0.45,
-   "pitch": -0.9,
-   "roll": 0.5
   }
- }
 }
