@@ -4,31 +4,31 @@ part "Emberwake limbs" {
   color "#4c4944"
   made by cast
   // belly mechanism
-  sketch belly_plan on yz(-310.0) { s = polygon([[-700, 800], [1150, 860], [1150, 700], [-700, 700]]) }
-  belly = extrude(belly_plan, 620)
+  sketch belly_plan on yz(-300.0) { s = polygon([[-700, 1010], [1150, 1070], [1150, 900], [-700, 900]]) }
+  belly = extrude(belly_plan, 600)
   // thigh LF
-  sketch thLF_plan on yz(-660.0) { s = polygon([[-740, 1080], [-460, 1080], [-680, 640], [-930, 600]]) }
+  sketch thLF_plan on yz(-660.0) { s = polygon([[-630, 1400], [-370, 1400], [-70, 800], [-330, 760]]) }
   thLF = extrude(thLF_plan, 200)
   // shin
-  sketch shLF_plan on yz(-650.0) { s = polygon([[-930, 640], [-700, 640], [-480, 230], [-630, 230]]) }
-  shLF = extrude(shLF_plan, 180)
+  sketch shLF_plan on yz(-645.0) { s = polygon([[-330, 820], [-90, 820], [-410, 230], [-570, 230]]) }
+  shLF = extrude(shLF_plan, 170)
   // thigh LB
-  sketch thLB_plan on yz(-660.0) { s = polygon([[610, 1080], [890, 1080], [670, 640], [420, 600]]) }
+  sketch thLB_plan on yz(-660.0) { s = polygon([[670, 1400], [930, 1400], [630, 800], [370, 760]]) }
   thLB = extrude(thLB_plan, 200)
   // shin
-  sketch shLB_plan on yz(-650.0) { s = polygon([[420, 640], [650, 640], [870, 230], [720, 230]]) }
-  shLB = extrude(shLB_plan, 180)
+  sketch shLB_plan on yz(-645.0) { s = polygon([[370, 820], [610, 820], [950, 230], [790, 230]]) }
+  shLB = extrude(shLB_plan, 170)
   // thigh RF
-  sketch thRF_plan on yz(460.0) { s = polygon([[-740, 1080], [-460, 1080], [-680, 640], [-930, 600]]) }
+  sketch thRF_plan on yz(460.0) { s = polygon([[-630, 1400], [-370, 1400], [-70, 800], [-330, 760]]) }
   thRF = extrude(thRF_plan, 200)
   // shin
-  sketch shRF_plan on yz(470.0) { s = polygon([[-930, 640], [-700, 640], [-480, 230], [-630, 230]]) }
-  shRF = extrude(shRF_plan, 180)
+  sketch shRF_plan on yz(475.0) { s = polygon([[-330, 820], [-90, 820], [-410, 230], [-570, 230]]) }
+  shRF = extrude(shRF_plan, 170)
   // thigh RB
-  sketch thRB_plan on yz(460.0) { s = polygon([[610, 1080], [890, 1080], [670, 640], [420, 600]]) }
+  sketch thRB_plan on yz(460.0) { s = polygon([[670, 1400], [930, 1400], [630, 800], [370, 760]]) }
   thRB = extrude(thRB_plan, 200)
   // shin
-  sketch shRB_plan on yz(470.0) { s = polygon([[420, 640], [650, 640], [870, 230], [720, 230]]) }
-  shRB = extrude(shRB_plan, 180)
+  sketch shRB_plan on yz(475.0) { s = polygon([[370, 820], [610, 820], [950, 230], [790, 230]]) }
+  shRB = extrude(shRB_plan, 170)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

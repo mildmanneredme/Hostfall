@@ -19,7 +19,7 @@ iron=['  // underbelly',
  '  stackl = extrude(stackl_plan, 1000)',
  '  sketch stackr_plan on xy(2950) { s = circle(d: 560, center: [420, 2300]) }',
  '  stackr = extrude(stackr_plan, 1000)']
-bronze=[]; glow=[]
+bronze=[]; glow=[]; legs=[]
 rows=[-1600,0,1600]
 n=0
 for s,sn in ((-1,'l'),(1,'r')):
@@ -28,7 +28,7 @@ for s,sn in ((-1,'l'),(1,'r')):
         hx,hz,kx,kz,fx=1650,1450,2350,700,2800
         up=[[s*(hx-300),hz+180],[s*(hx+300),hz+180],[s*(kx+300),kz],[s*(kx-300),kz-60]]
         lo=[[s*(kx-270),kz+80],[s*(kx+270),kz+80],[s*(fx+230),100],[s*(fx-230),100]]
-        iron+=[f'  // leg {sn}{r}: upper and lower slabs',
+        legs+=[f'  // leg {sn}{r}: upper and lower slabs',
                f'  sketch up{sn}{r}_plan on xz({d}) {{ s = polygon({up}) }}', f'  up{sn}{r} = extrude(up{sn}{r}_plan, {t})',
                f'  sketch lo{sn}{r}_plan on xz({d}) {{ s = polygon({lo}) }}', f'  lo{sn}{r} = extrude(lo{sn}{r}_plan, {t})']
         # knee drum (axis along y) and foot pad
@@ -40,5 +40,6 @@ glow=['  // glowing furnace mouth, set into the front slope',
       '  mouth = extrude(mouth_plan, 170)']
 open('hull.part.txt','w').write(part('Foundry hull','Ceramic','#e3d3b4',hull,0.0025))
 open('iron.part.txt','w').write(part('Foundry iron','Cast iron','#4c4944',iron,0.0072))
+open('legs.part.txt','w').write(part('Foundry legs','Cast iron','#4c4944',legs,0.0072))
 open('bronze.part.txt','w').write(part('Foundry bronze','Bronze','#a88438',bronze,0.0085))
 open('glow.part.txt','w').write(part('Foundry furnace','Firebrick','#e8861a',glow,0.002))

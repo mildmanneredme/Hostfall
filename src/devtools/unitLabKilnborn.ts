@@ -80,7 +80,7 @@ export const KILNBORN_VERSIONS: ExternalVersion[] = [
     tag: 'Emberwake pass 1: quadruped striker with vent fins; Motion plays idle, walk, attack and die',
     baked: true,
     sheet: '/assets/unit-lab/kilnborn-emberwake.jpg',
-    fit: 1.9,
+    fitMax: 2.4,
     rig: 'variant',
   },
   {

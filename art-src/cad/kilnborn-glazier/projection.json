@@ -46,7 +46,8 @@
   ]
  },
  "flat": [
-  "glow"
+  "glow",
+  "iron"
  ],
  "mirrorFar": true
 }

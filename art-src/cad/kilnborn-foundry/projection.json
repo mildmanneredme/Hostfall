@@ -43,10 +43,17 @@
    215,
    70,
    50
+  ],
+  "legs": [
+   500,
+   395,
+   40,
+   25
   ]
  },
  "flat": [
-  "glow"
+  "glow",
+  "legs"
  ],
  "mirrorFar": true
 }

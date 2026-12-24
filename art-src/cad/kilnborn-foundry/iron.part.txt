@@ -14,35 +14,5 @@ part "Foundry iron" {
   stackl = extrude(stackl_plan, 1000)
   sketch stackr_plan on xy(2950) { s = circle(d: 560, center: [420, 2300]) }
   stackr = extrude(stackr_plan, 1000)
-  // leg l1: upper and lower slabs
-  sketch upl1_plan on xz(1320.0) { s = polygon([[-1350, 1630], [-1950, 1630], [-2650, 700], [-2050, 640]]) }
-  upl1 = extrude(upl1_plan, 560)
-  sketch lol1_plan on xz(1320.0) { s = polygon([[-2080, 780], [-2620, 780], [-3030, 100], [-2570, 100]]) }
-  lol1 = extrude(lol1_plan, 560)
-  // leg l2: upper and lower slabs
-  sketch upl2_plan on xz(-280.0) { s = polygon([[-1350, 1630], [-1950, 1630], [-2650, 700], [-2050, 640]]) }
-  upl2 = extrude(upl2_plan, 560)
-  sketch lol2_plan on xz(-280.0) { s = polygon([[-2080, 780], [-2620, 780], [-3030, 100], [-2570, 100]]) }
-  lol2 = extrude(lol2_plan, 560)
-  // leg l3: upper and lower slabs
-  sketch upl3_plan on xz(-1880.0) { s = polygon([[-1350, 1630], [-1950, 1630], [-2650, 700], [-2050, 640]]) }
-  upl3 = extrude(upl3_plan, 560)
-  sketch lol3_plan on xz(-1880.0) { s = polygon([[-2080, 780], [-2620, 780], [-3030, 100], [-2570, 100]]) }
-  lol3 = extrude(lol3_plan, 560)
-  // leg r1: upper and lower slabs
-  sketch upr1_plan on xz(1320.0) { s = polygon([[1350, 1630], [1950, 1630], [2650, 700], [2050, 640]]) }
-  upr1 = extrude(upr1_plan, 560)
-  sketch lor1_plan on xz(1320.0) { s = polygon([[2080, 780], [2620, 780], [3030, 100], [2570, 100]]) }
-  lor1 = extrude(lor1_plan, 560)
-  // leg r2: upper and lower slabs
-  sketch upr2_plan on xz(-280.0) { s = polygon([[1350, 1630], [1950, 1630], [2650, 700], [2050, 640]]) }
-  upr2 = extrude(upr2_plan, 560)
-  sketch lor2_plan on xz(-280.0) { s = polygon([[2080, 780], [2620, 780], [3030, 100], [2570, 100]]) }
-  lor2 = extrude(lor2_plan, 560)
-  // leg r3: upper and lower slabs
-  sketch upr3_plan on xz(-1880.0) { s = polygon([[1350, 1630], [1950, 1630], [2650, 700], [2050, 640]]) }
-  upr3 = extrude(upr3_plan, 560)
-  sketch lor3_plan on xz(-1880.0) { s = polygon([[2080, 780], [2620, 780], [3030, 100], [2570, 100]]) }
-  lor3 = extrude(lor3_plan, 560)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

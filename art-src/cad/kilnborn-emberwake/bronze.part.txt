@@ -4,19 +4,19 @@ part "Emberwake bronze" {
   color "#a88438"
   made by cast
   // nose spike
-  sketch nose_plan on yz(-150.0) { s = polygon([[-1100, 1040], [-1700, 860], [-1100, 800]]) }
+  sketch nose_plan on yz(-150.0) { s = polygon([[-1100, 1300], [-1750, 1130], [-1100, 1050]]) }
   nose = extrude(nose_plan, 300)
   // hoof
-  sketch hoofLF_plan on yz(-660.0) { s = polygon([[-640, 260], [-400, 260], [-340, 0], [-720, 0]]) }
+  sketch hoofLF_plan on yz(-660.0) { s = polygon([[-590, 260], [-350, 260], [-280, 0], [-650, 0]]) }
   hoofLF = extrude(hoofLF_plan, 200)
   // hoof
-  sketch hoofLB_plan on yz(-660.0) { s = polygon([[710, 260], [950, 260], [1010, 0], [630, 0]]) }
+  sketch hoofLB_plan on yz(-660.0) { s = polygon([[770, 260], [1010, 260], [1080, 0], [710, 0]]) }
   hoofLB = extrude(hoofLB_plan, 200)
   // hoof
-  sketch hoofRF_plan on yz(460.0) { s = polygon([[-640, 260], [-400, 260], [-340, 0], [-720, 0]]) }
+  sketch hoofRF_plan on yz(460.0) { s = polygon([[-590, 260], [-350, 260], [-280, 0], [-650, 0]]) }
   hoofRF = extrude(hoofRF_plan, 200)
   // hoof
-  sketch hoofRB_plan on yz(460.0) { s = polygon([[710, 260], [950, 260], [1010, 0], [630, 0]]) }
+  sketch hoofRB_plan on yz(460.0) { s = polygon([[770, 260], [1010, 260], [1080, 0], [710, 0]]) }
   hoofRB = extrude(hoofRB_plan, 200)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

@@ -4,16 +4,16 @@ part "Emberwake body" {
   color "#e3d3b4"
   made by cast
   // ceramic body, side profile
-  sketch body_plan on yz(-390.0) { s = polygon([[-1100, 1000], [-700, 1260], [400, 1300], [1250, 1180], [1250, 940], [400, 860], [-700, 820]]) }
-  body = extrude(body_plan, 780)
+  sketch body_plan on yz(-370.0) { s = polygon([[-1100, 1250], [-700, 1500], [400, 1560], [1250, 1400], [1250, 1150], [400, 1050], [-700, 1000]]) }
+  body = extrude(body_plan, 740)
   // broad shoulder plate
-  sketch shoulder_plan on yz(-450.0) { s = polygon([[-900, 1250], [-200, 1330], [-200, 900], [-900, 900]]) }
-  shoulder = extrude(shoulder_plan, 900)
+  sketch shoulder_plan on yz(-430.0) { s = polygon([[-900, 1450], [-150, 1580], [-150, 1100], [-900, 1100]]) }
+  shoulder = extrude(shoulder_plan, 860)
   // vent fin
-  sketch finL_plan on yz(-305.0) { s = polygon([[-500, 1280], [600, 1280], [1100, 1950], [200, 1800]]) }
+  sketch finL_plan on yz(-295.0) { s = polygon([[-400, 1520], [700, 1520], [1250, 2100], [300, 1950]]) }
   finL = extrude(finL_plan, 90)
   // vent fin
-  sketch finR_plan on yz(215.0) { s = polygon([[-500, 1280], [600, 1280], [1100, 1950], [200, 1800]]) }
+  sketch finR_plan on yz(205.0) { s = polygon([[-400, 1520], [700, 1520], [1250, 2100], [300, 1950]]) }
   finR = extrude(finR_plan, 90)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
