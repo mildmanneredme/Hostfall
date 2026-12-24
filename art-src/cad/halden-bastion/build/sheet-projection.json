@@ -83,5 +83,6 @@
  "flat": [
   "glow",
   "cloth"
- ]
+ ],
+ "visMin": 1
 }

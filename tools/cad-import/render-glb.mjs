@@ -25,7 +25,7 @@ const g = (await new GLTFLoader().loadAsync('/model.glb')).scene; scene.add(g);
 const box = new THREE.Box3().setFromObject(g); const ctr = box.getCenter(new THREE.Vector3()); const size = box.getSize(new THREE.Vector3());
 const cam = new THREE.PerspectiveCamera(22, 768 / 512, 0.1, 500);
 const dist = Math.max(size.y * 1.08, size.x * 0.7 * 1.5, size.z * 0.7 * 1.5) / (2 * Math.tan(11 * Math.PI / 180));
-const views = { front: [0, 0.0], side: [90, 0.0], back: [180, 0.0], raised: [38, 0.52] };
+const views = { front: [0, 0.0], side: [${process.env.SIDE_FLIP ? -90 : 90}, 0.0], back: [180, 0.0], raised: [38, 0.52] };
 window.shot = (name) => {
   const [az, el] = views[name]; const a = az * Math.PI / 180;
   cam.position.set(ctr.x + Math.sin(a) * Math.cos(el) * dist, ctr.y + Math.sin(el) * dist * 0.9, ctr.z + Math.cos(a) * Math.cos(el) * dist);

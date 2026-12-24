@@ -4,6 +4,8 @@ assembly "Halden Trench Segment" {
   use stone = part("stone.part")
   use timber = part("timber.part")
   use iron = part("iron.part")
+  use grass = part("grass.part")
+  joint grass_joint = fixed(earth.origin, grass.origin, same_way: true)
   joint stone_joint = fixed(earth.origin, stone.origin, same_way: true)
   joint timber_joint = fixed(earth.origin, timber.origin, same_way: true)
   joint iron_joint = fixed(earth.origin, iron.origin, same_way: true)

@@ -5,7 +5,7 @@ part "Trench coping" {
   made by "hand masonry"
 
   // dressed coping slabs along both lips
-  sketch coping_plan on xy(2800) { strips = rect(520, 6400, center: [-1230, 0]) + rect(520, 6400, center: [1230, 0]) }
+  sketch coping_plan on xy(2800) { strips = rect(520, 6400, center: [-1660, 0]) + rect(520, 6400, center: [1660, 0]) }
   coping = extrude(coping_plan, 150)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

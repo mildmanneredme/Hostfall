@@ -15,8 +15,9 @@ part "Barrier timber" {
   more_stakes = repeat(stake, count: 4, by: [833.33, 0, 0])
 
   // upright feet under the crossbar ends
-  sketch leg_plan on xy(120) { legs = rect(400, 400, center: [-1450, 0]) + rect(400, 400, center: [1450, 0]) }
-  legs = extrude(leg_plan, 700)
+  sketch leg_plan on xz(260) { leg = polygon([[1250, 760], [1650, 760], [1950, 100], [1550, 100]]) }
+  leg_a = extrude(leg_plan, 520)
+  leg_b = mirror(leg_a, across: yz)
 
   // rear braces running back to the ground
   sketch brace_plan on yz(1270) { brace = polygon([[200, 1000], [560, 1000], [1150, 220], [800, 220]]) }

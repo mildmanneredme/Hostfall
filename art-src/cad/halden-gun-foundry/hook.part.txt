@@ -5,10 +5,8 @@ part "Foundry hook block" {
   made by "forge"
 
   // hook block and rope on the jib: lowers and raises
-  sketch block_plan on xy(6900) { block = rect(320, 320, center: [0, -7800]) }
+  sketch block_plan on xy(6000) { block = rect(700, 700, center: [0, -7800]) }
   block = extrude(block_plan, 900)
-  sketch rope_plan on xy(7800) { rope = rect(110, 110, center: [0, -7800]) }
-  rope = extrude(rope_plan, 900)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

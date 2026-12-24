@@ -5,11 +5,11 @@ part "Trench revetment" {
   made by "carpentry"
 
   // plank lining on both straight walls
-  sketch lining_plan on xy(1400) { planks = rect(110, 6300, center: [-945, 0]) + rect(110, 6300, center: [945, 0]) }
-  lining = extrude(lining_plan, 1400)
+  sketch lining_plan on xy(1800) { planks = rect(110, 6300, center: [-1345, 0]) + rect(110, 6300, center: [1345, 0]) }
+  lining = extrude(lining_plan, 1000)
 
   // standing posts every 1.6 m
-  sketch post_plan on xy(1400) { posts = rect(130, 240, center: [-900, -2400]) + rect(130, 240, center: [-900, -800]) + rect(130, 240, center: [-900, 800]) + rect(130, 240, center: [-900, 2400]) + rect(130, 240, center: [900, -2400]) + rect(130, 240, center: [900, -800]) + rect(130, 240, center: [900, 800]) + rect(130, 240, center: [900, 2400]) }
-  posts = extrude(post_plan, 1500)
+  sketch post_plan on xy(1800) { posts = rect(130, 240, center: [-1290, -2400]) + rect(130, 240, center: [-1290, -800]) + rect(130, 240, center: [-1290, 800]) + rect(130, 240, center: [-1290, 2400]) + rect(130, 240, center: [1290, -2400]) + rect(130, 240, center: [1290, -800]) + rect(130, 240, center: [1290, 800]) + rect(130, 240, center: [1290, 2400]) }
+  posts = extrude(post_plan, 1100)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

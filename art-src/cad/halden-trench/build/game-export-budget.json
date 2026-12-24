@@ -37,6 +37,15 @@
    "roughness": 0.5,
    "metalness": 0.5,
    "tris": 100
+  },
+  {
+   "file": "grass.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "grass",
+   "color": "#6e6a34",
+   "roughness": 0.95,
+   "tris": 40
   }
  ]
 }

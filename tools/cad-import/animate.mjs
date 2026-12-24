@@ -2,6 +2,7 @@
 //   node animate.mjs in.glb out.glb model.json
 // motion: { pivots: { node: [x, y, z] mm in CAD axes },
 //           clips: [{ name, tracks: [{ node, rotate: 'x'|'y'|'z' (glTF axes), times: [s], degrees: [..] }
+//                                   | { node, scale: [[x,y,z] per key], times }
 //                                   | { node, move: [dx, dy, dz] mm CAD axes per key, times: [s], k: [0..1 per key] }] }] }
 // A pivot moves the node's origin to that point (mesh re-centred), so rotation turns about it.
 import { readFileSync } from 'node:fs';
@@ -54,6 +55,11 @@ for (const clip of motion.clips ?? []) {
           i * 4,
         );
       });
+    } else if (tr.scale) {
+      path = 'scale';
+      type = 'VEC3';
+      out = new Float32Array(tr.scale.length * 3);
+      tr.scale.forEach((v, i) => out.set(v, i * 3));
     } else {
       path = 'translation';
       type = 'VEC3';

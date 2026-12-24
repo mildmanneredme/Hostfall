@@ -34,6 +34,12 @@
       "tris": 50
     },
     {
+      "name": "banner",
+      "color": "#8c2a26",
+      "roughness": 0.95,
+      "tris": 100
+    },
+    {
       "name": "flag",
       "color": "#a32a2a",
       "roughness": 0.9,
@@ -44,11 +50,12 @@
     "stone": [300, 440, 50, 40],
     "timber": [292, 300, 14, 80],
     "iron": [310, 366, 40, 12],
-    "cloth": [215, 70, 50, 8],
-    "glow": [379, 60, 14, 20],
-    "flag": [405, 16, 25, 10]
+    "cloth": [350, 95, 70, 10],
+    "glow": [378, 45, 12, 20],
+    "flag": [408, 24, 22, 6],
+    "banner": [372, 195, 16, 40]
   },
-  "flat": ["glow", "flag", "cloth"],
+  "flat": ["glow", "flag", "cloth", "banner"],
   "motion": {
     "pivots": {
       "flag": [0, 0, 10450]
@@ -61,7 +68,7 @@
             "node": "flag",
             "rotate": "y",
             "times": [0, 0.6, 1.2, 1.8, 2.4],
-            "degrees": [0, 14, 0, -14, 0]
+            "degrees": [0, 40, 0, -40, 0]
           }
         ]
       }

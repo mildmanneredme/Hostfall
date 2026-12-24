@@ -9,10 +9,6 @@ part "Tower cloth" {
   sketch crown on xy(9500) { outline = rect(260, 260) }
   canopy = loft([eave, crown])
 
-  // red banner hanging below the platform, front face
-  sketch banner_plan on xz(2000) { banner = polygon([[-420, 5500], [420, 5500], [420, 4200], [0, 3850], [-420, 4200]]) }
-  banner = extrude(banner_plan, 60)
-
   // curtains tied back at the four canopy corners
   sketch curtain_plan on xy(7500) { curtains = rect(220, 140, center: [2080, -2080]) + rect(220, 140, center: [-2080, -2080]) + rect(220, 140, center: [2080, 2080]) + rect(220, 140, center: [-2080, 2080]) }
   curtains = extrude(curtain_plan, 900)

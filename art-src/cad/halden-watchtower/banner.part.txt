@@ -1,0 +1,12 @@
+partdown 2
+part "Tower banner" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#8c2a26"
+  made by "sew"
+
+  // red banner hanging below the platform, front face
+  sketch banner_plan on xz(2000) { banner = polygon([[-420, 5500], [420, 5500], [420, 4200], [0, 3850], [-420, 4200]]) }
+  banner = extrude(banner_plan, 60)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

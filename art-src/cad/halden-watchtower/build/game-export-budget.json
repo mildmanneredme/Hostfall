@@ -48,6 +48,15 @@
    "tris": 50
   },
   {
+   "file": "banner.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "banner",
+   "color": "#8c2a26",
+   "roughness": 0.95,
+   "tris": 100
+  },
+  {
    "file": "flag.stl",
    "crease": 30,
    "error": 0.1,

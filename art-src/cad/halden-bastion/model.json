@@ -95,5 +95,8 @@
         ]
       }
     ]
+  },
+  "projection": {
+    "visMin": 1
   }
 }

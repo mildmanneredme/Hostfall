@@ -28,15 +28,22 @@
       "roughness": 0.5,
       "metalness": 0.5,
       "tris": 100
+    },
+    {
+      "name": "grass",
+      "color": "#6e6a34",
+      "roughness": 0.95,
+      "tris": 40
     }
   ],
   "swatches": {
     "earth": [60, 400, 120, 80],
     "stone": [160, 235, 70, 14],
     "timber": [218, 300, 20, 90],
-    "iron": [1030, 262, 14, 18]
+    "iron": [1030, 262, 14, 18],
+    "grass": [110, 232, 60, 22]
   },
-  "flat": ["iron"],
+  "flat": ["iron", "grass"],
   "bboxMargin": 30,
   "bbox": {
     "front": {

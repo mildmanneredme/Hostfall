@@ -13,7 +13,7 @@ const MODELS = [
   { slug: 'muster-yard', title: 'Muster Yard', fit: 0.55 },
   { slug: 'stables', title: 'Stables', fit: 0.75 },
   { slug: 'gun-foundry', title: 'Gun Foundry', fit: 1.6 },
-  { slug: 'watchtower', title: 'Watchtower', fit: 2.0 },
+  { slug: 'watchtower', title: 'Watchtower', fit: 1.6 },
   { slug: 'signal-mast', title: 'Signal Mast', fit: 1.8 },
   { slug: 'stakes', title: 'Stake Barrier', fit: 1.3 },
   { slug: 'trench', title: 'Trench segment', fit: 0.9 },
