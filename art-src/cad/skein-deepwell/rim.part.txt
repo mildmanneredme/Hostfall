@@ -1,0 +1,11 @@
+partdown 2
+part "Skein Deepwell rim" {
+  material "Root" (density: 0.001 g/mm3)
+  color "#7a6340"
+  made by carve
+
+  // raised rim around the pool
+  sketch rim_plan on xy(1100) { rim = ellipse(4000, 3000) - ellipse(3500, 2600) }
+  rim = extrude(rim_plan, 150)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

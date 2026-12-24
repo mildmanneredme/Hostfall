@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Deepwell fin" {
+  material "Root" (density: 0.001 g/mm3)
+  color "#6b5030"
+  made by carve
+
+  // curved thorn-fin rising at one end
+  fin = sculpt([limb([[-1800, 0, 700], [-2300, 0, 1500], [-2100, 0, 2400], [-1500, 0, 2900]], d: [700, 520, 340, 60], blend: 40), limb([[-1900, 400, 800], [-2400, 450, 1500], [-2300, 450, 2100]], d: [420, 300, 60], blend: 40)], blend: 40, detail: 40)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

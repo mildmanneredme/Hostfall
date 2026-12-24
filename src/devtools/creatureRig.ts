@@ -10,7 +10,24 @@ import { CLIPS } from '../render/units/placeholder';
  * lifts with +roll (about z); the left side mirrors both, which `side` handles.
  */
 export type CreatureMotion =
-  | { kind: 'body'; bob?: number; roll?: number; yaw?: number; rear?: number; lunge?: number }
+  | {
+      kind: 'body';
+      bob?: number;
+      roll?: number;
+      yaw?: number;
+      rear?: number;
+      lunge?: number;
+      /** Constant lift in metres (floating creatures); in the die clip it falls to the ground. */
+      hover?: number;
+    }
+  | {
+      /** A reaching limb (feeler arm, claw): sways idle, counter-swings in the walk, strikes in the attack, curls in the die. */
+      kind: 'arm';
+      side: 1 | -1;
+      seg: 0 | 1;
+      strike?: number;
+    }
+  | { kind: 'pulse'; amp: number }
   | {
       kind: 'leg';
       side: 1 | -1;
@@ -76,15 +93,16 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
         let yaw = 0,
           roll = 0,
           pitch = 0;
-        let dx = 0,
-          dy = 0,
+        const dx = 0;
+        let dy = 0,
           dz = 0;
         if (m.kind === 'body') {
+          dy = m.hover ?? 0;
           if (clip === 0) {
-            dy = (m.bob ?? 0.02) * 0.5 * Math.sin(p * TAU);
+            dy += (m.bob ?? 0.02) * 0.5 * Math.sin(p * TAU);
             pitch = 0.01 * Math.sin(p * TAU + 1);
           } else if (clip === 1) {
-            dy = (m.bob ?? 0.02) * Math.cos(p * TAU * 2);
+            dy += (m.bob ?? 0.02) * Math.cos(p * TAU * 2);
             roll = (m.roll ?? 0.03) * Math.sin(p * TAU);
             yaw = (m.yaw ?? 0.02) * Math.cos(p * TAU);
           } else if (clip === 2) {
@@ -93,11 +111,11 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
             const hit = bump(0.25, 0.45, 0.75, p);
             pitch = (m.rear ?? 0.25) * up - 0.12 * hit;
             dz = -(m.lunge ?? 0.3) * hit;
-            dy = 0.05 * up;
+            dy += 0.05 * up;
           } else {
             const e = 1 - Math.pow(1 - p, 3);
             roll = 0.3 * e;
-            dy = -0.2 * e;
+            dy = -0.2 * e - (m.hover ?? 0) * e;
             pitch = -0.08 * e;
           }
         } else if (m.kind === 'leg') {
@@ -130,6 +148,33 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
           yaw = side * (fwd + curl * 0.35);
           if (m.seg === 0) roll = side * (lift * lf + curl * 1.0);
           else roll = -side * (knee * lf + curl * 1.35);
+        } else if (m.kind === 'arm') {
+          const side = m.side;
+          const k = m.strike ?? 0.9;
+          let fwd = 0,
+            up = 0,
+            curl = 0;
+          if (clip === 0) fwd = 0.06 * Math.sin(p * TAU + (side > 0 ? 0 : 1.5));
+          else if (clip === 1) fwd = 0.2 * Math.sin(p * TAU + (side > 0 ? 0 : Math.PI));
+          else if (clip === 2) {
+            const wind = bump(0, 0.25, 0.5, p);
+            const hit = bump(0.25, 0.4, 0.7, p);
+            fwd = k * hit - 0.3 * wind;
+            up = 0.6 * wind;
+          } else curl = 1 - Math.pow(1 - p, 3);
+          yaw = side * (fwd + curl * 0.3);
+          roll =
+            m.seg === 0
+              ? side * (up + curl * 0.8)
+              : -side * (0.5 * up + curl * 1.2 + (clip === 2 ? 0.4 * bump(0.25, 0.4, 0.7, p) : 0));
+        } else if (m.kind === 'pulse') {
+          let sc = 0;
+          if (clip <= 1) sc = m.amp * 0.5 * Math.sin(p * TAU * (clip + 1));
+          else if (clip === 2) sc = m.amp * 2 * bump(0, 0.3, 0.6, p);
+          else sc = -m.amp * 3 * (1 - Math.pow(1 - p, 3));
+          node.scale.setScalar(1 + sc);
+          node.position.copy(rest);
+          continue;
         } else if (m.kind === 'sway') {
           const lag = m.lag ?? 0;
           const a = m.amp;

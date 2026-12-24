@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Heartknot orbs" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#4fd060"
+  made by carve
+
+  // three glowing orbs on the base
+  orbs = sculpt([ball([2350, 300, 420], d: [420, 420, 420], pair: true), ball([0, 1450, 400], d: [440, 440, 440])], blend: 10, detail: 22)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

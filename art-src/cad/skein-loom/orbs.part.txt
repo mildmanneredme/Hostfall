@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Loom orbs" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#6fd0c0"
+  made by carve
+
+  // glowing eggs held under the canopy
+  orbs = sculpt([ball([760, 150, 2400], d: [380, 380, 420], pair: true), ball([0, 500, 2350], d: [320, 320, 360]), ball([0, -500, 2400], d: [320, 320, 360])], blend: 12, detail: 20)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

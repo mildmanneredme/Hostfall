@@ -1,0 +1,16 @@
+partdown 2
+part "Skein Loom canopy" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#7a6040"
+  made by carve
+
+  // arching lattice canopy rising toward the rear, with a root-bark underframe
+  canopy = sculpt([
+    slab(polygon([[0, 1100], [1900, 100], [1500, -1100], [-1500, -1100], [-1900, 100]], corner: 120), 260, on: xy, round: 110, at: [0, 0, 2950], turn: [8 deg, 0, 0]),
+    slab(polygon([[0, 800], [1400, 0], [1100, -1000], [-1100, -1000], [-1400, 0]], corner: 100), 240, on: xy, round: 100, at: [0, -100, 3250], turn: [14 deg, 0, 0]),
+    slab(polygon([[0, 500], [700, -50], [560, -800], [-560, -800], [-700, -50]], corner: 60), 220, on: xy, round: 80, at: [0, -250, 3560], turn: [20 deg, 0, 0]),
+    ball([0, 0, 2600], d: [2300, 2100, 900]),
+    limb([[0, -300, 3500], [0, -600, 4100], [0, -850, 4600]], d: [240, 160, 70], blend: 30)
+  ], blend: 80, detail: 60)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

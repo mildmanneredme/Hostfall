@@ -1,6 +1,15 @@
 import type { ExternalVersion } from './unitLab';
-import skeinThreadlingP2Url from './assets/skein-threadling-p2.glb?url';
-import skeinThreadlingP3Url from './assets/skein-threadling-p3.glb?url';
+import skeinThreadlingP4Url from './assets/skein-threadling-p4.glb?url';
+import skeinKnotP2Url from './assets/skein-knot-p2.glb?url';
+import skeinSpitterP3Url from './assets/skein-spitter-p3.glb?url';
+import skeinWeaverP3Url from './assets/skein-weaver-p3.glb?url';
+import skeinBurrowerP3Url from './assets/skein-burrower-p3.glb?url';
+import skeinLoomP3Url from './assets/skein-loom-p3.glb?url';
+import skeinDriftsporeP1Url from './assets/skein-driftspore-p1.glb?url';
+import skeinHeartknotP1Url from './assets/skein-heartknot-p1.glb?url';
+import skeinThornbedP1Url from './assets/skein-thornbed-p1.glb?url';
+import skeinDeepwellP1Url from './assets/skein-deepwell-p1.glb?url';
+import skeinWellspringP1Url from './assets/skein-wellspring-p1.glb?url';
 
 /**
  * Unit lab versions for the Skein faction models built in 3D Builds (rigid parts, procedural motion).
@@ -12,9 +21,9 @@ const CREATURE_CAMERA = { dist: 12, ty: 0.55 };
 export const SKEIN_EXTERNALS: ExternalVersion[] = [
   {
     rev: SKEIN_REV + 1,
-    url: skeinThreadlingP2Url,
-    label: 'Threadling pass 2: faceted carapace, teal knees',
-    tag: 'Threadling in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die',
+    url: skeinThreadlingP4Url,
+    label: 'Threadling pass 4: kite shell, long legs, mane, trimmed to 896 tris',
+    tag: 'Threadling pass 3 in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die',
     baked: true,
     sheet: '/assets/unit-lab/skein-threadlings.jpg',
     fit: 1.2,
@@ -23,13 +32,112 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 2,
-    url: skeinThreadlingP3Url,
-    label: 'Threadling pass 3: taller kite shell, longer legs, full mane',
-    tag: 'Threadling pass 3 in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die',
+    url: skeinSpitterP3Url,
+    label: 'Spitter pass 3: deeper body, wide scales, bladders, nozzle (trimmed)',
+    tag: 'Spitter in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die (bladders pulse)',
     baked: true,
-    sheet: '/assets/unit-lab/skein-threadlings.jpg',
-    fit: 1.2,
+    sheet: '/assets/unit-lab/skein-spitter.jpg',
+    fit: 1.3,
     camera: CREATURE_CAMERA,
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 3,
+    url: skeinKnotP2Url,
+    label: 'Knot pass 2: knotted mass on trunk legs (trimmed, lighter)',
+    tag: 'Knot in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die (orbs pulse)',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-knot.jpg',
+    fit: 1.6,
+    camera: { dist: 14, ty: 0.7 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 4,
+    url: skeinWeaverP3Url,
+    label: 'Weaver pass 3: larger shell, four long legs, two feeler arms, glands',
+    tag: 'Weaver on the quadruped rig with two feeler arms; use Motion to play idle, walk, attack and die (glands pulse)',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-weavers.jpg',
+    fit: 1.9,
+    camera: { dist: 16, ty: 0.95 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 5,
+    url: skeinBurrowerP3Url,
+    label: 'Burrower pass 3: overlapping bands, digging claws',
+    tag: 'Burrower on the quadruped rig with two digging claws; use Motion to play idle, walk, attack and die',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-burrower.jpg',
+    fit: 0.95,
+    camera: { dist: 11, ty: 0.45 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 6,
+    url: skeinLoomP3Url,
+    label: 'Loom pass 3: wide-stance arching canopy on four root pillars',
+    tag: 'Loom on the quadruped rig: four root pillars carry the canopy; use Motion to play idle, walk, attack and die',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-loom.jpg',
+    fit: 4.2,
+    camera: { dist: 26, ty: 2.0 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 7,
+    url: skeinDriftsporeP1Url,
+    label: 'Driftspore pass 1: floating pod, three filaments',
+    tag: 'Driftspore floats: Motion drifts and bobs it, the filaments sway; attack lunges, die drops it to the ground',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-driftspore.jpg',
+    fit: 1.9,
+    camera: { dist: 14, ty: 0.9 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 8,
+    url: skeinHeartknotP1Url,
+    label: 'Heartknot pass 1: root arch, glowing bulb',
+    tag: 'Heartknot (the Skein core): static structure, the bulb and orbs pulse',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-heartknot.jpg',
+    fit: 4.0,
+    camera: { dist: 28, ty: 1.8 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 9,
+    url: skeinThornbedP1Url,
+    label: 'Thornbed pass 1: five spines, gland',
+    tag: 'Thornbed: static fieldwork, the spines sway slightly and the gland pulses',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-thornbed.jpg',
+    fit: 2.7,
+    camera: { dist: 20, ty: 1.2 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 10,
+    url: skeinDeepwellP1Url,
+    label: 'Deepwell pass 1: terraced basin, thorn-fin',
+    tag: 'Deepwell: static structure, terraced basin with a pool and a thorn-fin',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-deepwell.jpg',
+    fit: 3.0,
+    camera: { dist: 30, ty: 1.0 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 11,
+    url: skeinWellspringP1Url,
+    label: 'Wellspring pass 1: slate heap, four crystals',
+    tag: 'Wellspring (neutral resource): static, the crystals pulse',
+    baked: true,
+    sheet: '/assets/unit-lab/shared-wellspring.jpg',
+    fit: 3.1,
+    camera: { dist: 22, ty: 1.3 },
     rig: true,
   },
 ];

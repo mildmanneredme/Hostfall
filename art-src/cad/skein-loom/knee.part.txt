@@ -1,0 +1,15 @@
+partdown 2
+part "Knee capsule" {
+  material "Glow" (density: 0.0010 g/mm3)
+  color "#5f7a3c"
+  made by layup
+
+  param kx: length = 960 "Knee x"
+  param ky: length = 540 "Knee y"
+  param kz: length = 740 "Knee z"
+  param d: length = 260 "Diameter"
+
+  // joint capsule that covers the knee seam whatever the bend
+  knee = sculpt([ball([kx, ky, kz], d: d)], blend: 10, detail: 14)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

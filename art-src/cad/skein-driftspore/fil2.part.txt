@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Driftspore fil2" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#7a5a38"
+  made by carve
+
+  // hanging root filament
+  fil2 = sculpt([limb([[0, 170, 860], [0, 221, 450], [0, 272, 30]], d: [70, 44, 16], blend: 8)], blend: 8, detail: 8)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

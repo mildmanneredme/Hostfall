@@ -1,0 +1,8 @@
+partdown 2
+assembly "Wellspring" {
+  use rocks = part("rocks.part")
+  use pool = part("pool.part")
+  use crystals = part("crystals.part")
+  joint j1 = fixed(rocks.origin, pool.origin, same_way: true)
+  joint j2 = fixed(rocks.origin, crystals.origin, same_way: true)
+}

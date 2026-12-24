@@ -1,0 +1,12 @@
+partdown 2
+assembly "Skein Driftspore" {
+  use mantle = part("mantle.part")
+  use bulb = part("bulb.part")
+  use fil0 = part("fil0.part")
+  use fil1 = part("fil1.part")
+  use fil2 = part("fil2.part")
+  joint j1 = fixed(mantle.origin, bulb.origin, same_way: true)
+  joint j2 = fixed(mantle.origin, fil0.origin, same_way: true)
+  joint j3 = fixed(mantle.origin, fil1.origin, same_way: true)
+  joint j4 = fixed(mantle.origin, fil2.origin, same_way: true)
+}

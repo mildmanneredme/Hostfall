@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Deepwell mat" {
+  material "Moss" (density: 0.001 g/mm3)
+  color "#4f5e34"
+  made by carve
+
+  // reed and leaf mat spreading out from the terraces
+  mat = sculpt([ball([0, 0, 100], d: [8800, 6800, 260]), ball([-2300, 1500, 260], d: [1800, 1400, 360]), ball([2400, -1400, 260], d: [1800, 1400, 360])], blend: 100, detail: 90)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

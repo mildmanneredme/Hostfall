@@ -1,0 +1,15 @@
+partdown 2
+part "Skein Thornbed leaves" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#4a6a38"
+  made by carve
+
+  // broad leaves over the mat
+  leaves = sculpt([
+    slab(ellipse(900, 650), 40, on: xy, round: 18, at: [-1500, 400, 520], turn: [0, 8 deg, 0]),
+    slab(ellipse(900, 650), 40, on: xy, round: 18, at: [1500, 300, 520], turn: [0, -8 deg, 0]),
+    slab(ellipse(800, 600), 40, on: xy, round: 18, at: [-600, -900, 560]),
+    slab(ellipse(800, 600), 40, on: xy, round: 18, at: [700, -950, 560])
+  ], blend: 12, detail: 40)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

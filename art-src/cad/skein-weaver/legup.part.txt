@@ -1,0 +1,22 @@
+partdown 2
+part "Leg upper" {
+  material "Wood" (density: 0.0009 g/mm3)
+  color "#7d8a82"
+  made by carve
+
+  param hx: length = 560 "Hip x"
+  param hy: length = 500 "Hip y"
+  param hz: length = 560 "Hip z"
+  param kx: length = 960 "Knee x"
+  param ky: length = 540 "Knee y"
+  param kz: length = 740 "Knee z"
+  param d0: length = 230 "Thickness at hip"
+  param d1: length = 190 "Thickness at knee"
+
+  // upper leg ending in a round knee so the joint stays closed when it bends
+  upper = sculpt([
+    limb([[hx, hy, hz], [kx, ky, kz]], d: [d0, d1], blend: 20),
+    ball([kx, ky, kz], d: d1 * 1.1)
+  ], blend: 20, detail: 14)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
