@@ -531,6 +531,7 @@ function build(): void {
     sheetImg.src = externalOf(state.rev)?.sheet ?? '/assets/unit-lab/halden-wardens.jpg';
   if (external) {
     scene.remove(external);
+    externalMixer = null;
     external.traverse((o) => {
       if (o instanceof Mesh) {
         o.geometry.dispose();

@@ -21,7 +21,7 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'bastion',
     url: bastionUrl,
-    label: 'Bastion: 3D Builds, pass 2 (1,824 tris)',
+    label: 'Bastion: 3D Builds, pass 4 (1,824 tris)',
     tag: 'Bastion from 3D Builds CAD with the reference sheet projected on it (static, textured, 1,824 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-bastion.jpg',
     fit: 1,
@@ -29,7 +29,7 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'muster-yard',
     url: musterYardUrl,
-    label: 'Muster Yard: 3D Builds, pass 2 (724 tris)',
+    label: 'Muster Yard: 3D Builds, pass 4 (724 tris)',
     tag: 'Muster Yard from 3D Builds CAD with the reference sheet projected on it (static, textured, 724 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-muster-yard.jpg',
     fit: 0.55,
@@ -37,7 +37,7 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'stables',
     url: stablesUrl,
-    label: 'Stables: 3D Builds, pass 2 (1,004 tris)',
+    label: 'Stables: 3D Builds, pass 4 (1,004 tris)',
     tag: 'Stables from 3D Builds CAD with the reference sheet projected on it (static, textured, 1,004 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-stables.jpg',
     fit: 0.75,
@@ -45,7 +45,7 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'gun-foundry',
     url: gunFoundryUrl,
-    label: 'Gun Foundry: 3D Builds, pass 2 (1,456 tris)',
+    label: 'Gun Foundry: 3D Builds, pass 4 (1,456 tris)',
     tag: 'Gun Foundry from 3D Builds CAD with the reference sheet projected on it (static, textured, 1,456 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-gun-foundry.jpg',
     fit: 1.6,
@@ -53,7 +53,7 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'watchtower',
     url: watchtowerUrl,
-    label: 'Watchtower: 3D Builds, pass 2 (1,036 tris)',
+    label: 'Watchtower: 3D Builds, pass 4 (1,036 tris)',
     tag: 'Watchtower from 3D Builds CAD with the reference sheet projected on it (static, textured, 1,036 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-watchtower.jpg',
     fit: 1.6,
@@ -61,7 +61,7 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'signal-mast',
     url: signalMastUrl,
-    label: 'Signal Mast: 3D Builds, pass 2 (496 tris)',
+    label: 'Signal Mast: 3D Builds, pass 4 (496 tris)',
     tag: 'Signal Mast from 3D Builds CAD with the reference sheet projected on it (static, textured, 496 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-signal-mast.jpg',
     fit: 1.8,
@@ -69,7 +69,7 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'stakes',
     url: stakesUrl,
-    label: 'Stake Barrier: 3D Builds, pass 1 (452 tris)',
+    label: 'Stake Barrier: 3D Builds, pass 4 (452 tris)',
     tag: 'Stake Barrier from 3D Builds CAD with the reference sheet projected on it (static, textured, 452 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-stakes.jpg',
     fit: 1.3,
@@ -77,7 +77,7 @@ export const HALDEN_STRUCTURES: HaldenStructure[] = [
   {
     slug: 'trench',
     url: trenchUrl,
-    label: 'Trench segment: 3D Builds, pass 1 (740 tris)',
+    label: 'Trench segment: 3D Builds, pass 4 (740 tris)',
     tag: 'Trench segment from 3D Builds CAD with the reference sheet projected on it (static, textured, 740 triangles, not in matches)',
     sheet: '/assets/unit-lab/halden-trench.jpg',
     fit: 0.9,

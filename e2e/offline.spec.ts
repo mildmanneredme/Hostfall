@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 // The service worker is off under automation, so this spec starts Chromium without the automation
 // flag. It is the only test that exercises the offline cache (M9-T3).
@@ -24,4 +26,17 @@ test('after one visit the game launches with the network off', async ({ page, co
   await page.reload();
   await expect(page.getByTestId('main-menu')).toBeVisible();
   await expect(page.locator('canvas#game')).toBeVisible();
+});
+
+test('the precache list holds no unit-lab model or texture', async ({ request }) => {
+  // Models and textures imported from src/devtools are built into assets/lab/ and must never
+  // reach every player's cache; a real build is the only place this can be checked.
+  const sw = await (await request.get('/sw.js')).text();
+  const list = JSON.parse(/const PRECACHE = (\[[\s\S]*?\]);/.exec(sw)?.[1] ?? '[]') as string[];
+  expect(list.some((f) => f.startsWith('./assets/'))).toBe(true);
+  expect(list.filter((f) => f.startsWith('./assets/lab/'))).toEqual([]);
+  // The lab folder exists and holds the models, so the filter above is not passing on nothing.
+  const lab = readdirSync(resolve(import.meta.dirname, '../dist/assets/lab'));
+  expect(lab.some((f) => f.endsWith('.glb'))).toBe(true);
+  for (const f of lab) expect(list).not.toContain(`./assets/lab/${f}`);
 });
