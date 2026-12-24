@@ -63,6 +63,7 @@ import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
 import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
 import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
 import cadWardenRig1Url from './assets/cad-warden-rig1.glb?url';
+import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
@@ -370,6 +371,16 @@ const EXTERNALS: ExternalVersion[] = [
     baked: true,
     sheet: '/assets/unit-lab/halden-wardens.jpg',
     fit: 1.8,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 39,
+    url: cadEnsignRig1Url,
+    label: 'Ensign from 3D Builds, rigged (first pass)',
+    tag: 'Ensign built in 3D Builds with the sheet projected, in rigid parts; the banner pole rides the left arm',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-ensign.jpg',
+    fit: 2.3,
     rig: true,
   },
 ];

@@ -1,0 +1,15 @@
+partdown 2
+part "Ensign brass" {
+  material "Brass" (density: 0.001 g/mm3)
+  color "#a88a4c"
+  made by laser
+
+  sketch ferrule_s on xy(0) { ferrule = polygon([[316, -250], [308, -232], [290, -224], [272, -232], [264, -250], [272, -268], [290, -276], [308, -268]]) }
+  ferrule_b = extrude(ferrule_s, 40)
+  sketch finial_s on xy(1920) { finial = rect(60, 40, center: [290, -250]) }
+  finial_b = extrude(finial_s, 50)
+  sketch crossbar_s on xy(1890) { crossbar = rect(300, 22, center: [320, -250]) }
+  crossbar_b = extrude(crossbar_s, 36)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

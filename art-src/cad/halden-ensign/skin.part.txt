@@ -1,0 +1,17 @@
+partdown 2
+part "Ensign skin" {
+  material "Skin" (density: 0.001 g/mm3)
+  color "#c49a78"
+  made by laser
+
+  sketch head_s on xy(1530) { head = polygon([[92, -8], [80, 38], [46, 72], [0, 84], [-46, 72], [-80, 38], [-92, -8], [-80, -54], [-46, -88], [0, -100], [46, -88], [80, -54]]) }
+  head_b = extrude(head_s, 170)
+  sketch neck_s on xy(1470) { neck = polygon([[48, 0], [39, 28], [15, 46], [-15, 46], [-39, 28], [-48, 0], [-39, -28], [-15, -46], [15, -46], [39, -28]]) }
+  neck_b = extrude(neck_s, 70)
+  sketch hand_l_s on xy(780) { hand_l = polygon([[-171, -30], [-184, 1], [-215, 14], [-246, 1], [-259, -30], [-246, -61], [-215, -74], [-184, -61]]) }
+  hand_l_b = extrude(hand_l_s, 110)
+  sketch hand_r_s on xy(1060) { hand_r = polygon([[336, -250], [323, -217], [290, -204], [257, -217], [244, -250], [257, -283], [290, -296], [323, -283]]) }
+  hand_r_b = extrude(hand_r_s, 110)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

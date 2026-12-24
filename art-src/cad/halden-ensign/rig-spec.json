@@ -1,0 +1,32 @@
+{
+  "frameYaw": 180,
+  "pivots": {
+    "hips": [0, 0.95, 0],
+    "spine": [0, 1.0, 0],
+    "chest": [0, 1.28, 0],
+    "head": [0, 1.5, 0],
+    "shield": [-0.3, 1.45, 0],
+    "uArmL": [-0.2, 1.46, 0],
+    "fArmL": [-0.21, 1.1, 0],
+    "uArmR": [0.2, 1.46, 0],
+    "fArmR": [0.21, 1.1, 0],
+    "thighL": [-0.1, 0.93, 0],
+    "shinL": [-0.1, 0.5, 0],
+    "footL": [-0.1, 0.13, 0],
+    "thighR": [0.1, 0.93, 0],
+    "shinR": [0.1, 0.5, 0],
+    "footR": [0.1, 0.13, 0]
+  },
+  "rules": [
+    { "bone": "fArm", "sided": true, "ax": [0.262, 9] },
+    { "bone": "head", "y": [1.47, 9] },
+    { "bone": "uArm", "sided": true, "y": [1.1, 1.6], "ax": [0.15, 9] },
+    { "bone": "fArm", "sided": true, "y": [0.6, 1.1], "ax": [0.15, 9] },
+    { "bone": "thigh", "sided": true, "y": [0.5, 0.76] },
+    { "bone": "shin", "sided": true, "y": [0.13, 0.5] },
+    { "bone": "foot", "sided": true, "y": [-1, 0.13] },
+    { "bone": "chest", "y": [1.15, 9] },
+    { "bone": "spine", "y": [0.95, 1.15] }
+  ],
+  "default": "chest"
+}

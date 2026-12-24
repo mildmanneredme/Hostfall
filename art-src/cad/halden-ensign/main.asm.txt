@@ -1,0 +1,16 @@
+partdown 2
+assembly "Model" {
+  use skin = part("skin.part")
+  use cream = part("cream.part")
+  use trim = part("trim.part")
+  use red = part("red.part")
+  use teal = part("teal.part")
+  use iron = part("iron.part")
+  use brass = part("brass.part")
+  joint j1 = fixed(skin.origin, cream.origin, same_way: true)
+  joint j2 = fixed(skin.origin, trim.origin, same_way: true)
+  joint j3 = fixed(skin.origin, red.origin, same_way: true)
+  joint j4 = fixed(skin.origin, teal.origin, same_way: true)
+  joint j5 = fixed(skin.origin, iron.origin, same_way: true)
+  joint j6 = fixed(skin.origin, brass.origin, same_way: true)
+}
