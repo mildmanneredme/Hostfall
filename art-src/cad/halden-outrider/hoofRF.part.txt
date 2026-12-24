@@ -1,0 +1,11 @@
+partdown 2
+part "Outrider hoofRF" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#3a3942"
+  made by laser
+
+  sketch hoofRF_s on yz(60) { hoofRF = polygon([[466, 101], [790, 101], [798, -3], [472, -3]]) }
+  hoofRF_b = extrude(hoofRF_s, 180)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

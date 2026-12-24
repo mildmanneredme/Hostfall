@@ -17,6 +17,9 @@ export type CreatureMotion =
       yaw?: number;
       rear?: number;
       lunge?: number;
+      /** Die clip: roll in radians (default 0.3) and drop in metres (default 0.2); a mount falls onto its side. */
+      fall?: number;
+      sink?: number;
       /** Constant lift in metres (floating creatures); in the die clip it falls to the ground. */
       hover?: number;
     }
@@ -116,8 +119,8 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
             dy += 0.05 * up;
           } else {
             const e = 1 - Math.pow(1 - p, 3);
-            roll = 0.3 * e;
-            dy = -0.2 * e - (m.hover ?? 0) * e;
+            roll = (m.fall ?? 0.3) * e;
+            dy = -(m.sink ?? 0.2) * e - (m.hover ?? 0) * e;
             pitch = -0.08 * e;
           }
         } else if (m.kind === 'leg') {

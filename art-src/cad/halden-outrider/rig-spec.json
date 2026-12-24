@@ -10,7 +10,9 @@
         "bob": 0.015,
         "roll": 0.02,
         "rear": 0.15,
-        "lunge": 0.25
+        "lunge": 0.25,
+        "fall": 1.35,
+        "sink": 0.1
       }
     },
     "tail": {
@@ -24,7 +26,7 @@
     },
     "upLF": {
       "parent": "body",
-      "pivot": [-0.15, 0.76, -0.58],
+      "pivot": [-0.15, 0.85, -0.58],
       "motion": {
         "kind": "leg",
         "side": -1,
@@ -55,7 +57,7 @@
     },
     "upLR": {
       "parent": "body",
-      "pivot": [-0.15, 0.76, 0.49],
+      "pivot": [-0.15, 1.0, 0.49],
       "motion": {
         "kind": "leg",
         "side": -1,
@@ -70,7 +72,7 @@
     },
     "loLR": {
       "parent": "upLR",
-      "pivot": [-0.15, 0.43, 0.49],
+      "pivot": [-0.15, 0.69, 0.49],
       "motion": {
         "kind": "leg",
         "side": -1,
@@ -86,7 +88,7 @@
     },
     "upRF": {
       "parent": "body",
-      "pivot": [0.15, 0.76, -0.58],
+      "pivot": [0.15, 0.85, -0.58],
       "motion": {
         "kind": "leg",
         "side": 1,
@@ -117,7 +119,7 @@
     },
     "upRR": {
       "parent": "body",
-      "pivot": [0.15, 0.76, 0.49],
+      "pivot": [0.15, 1.0, 0.49],
       "motion": {
         "kind": "leg",
         "side": 1,
@@ -132,7 +134,7 @@
     },
     "loRR": {
       "parent": "upRR",
-      "pivot": [0.15, 0.43, 0.49],
+      "pivot": [0.15, 0.69, 0.49],
       "motion": {
         "kind": "leg",
         "side": 1,
@@ -151,83 +153,21 @@
     {
       "part": "tail",
       "bone": "tail"
-    },
-    {
-      "part": "hoof",
-      "bone": "loLF",
-      "x": [-9, 0],
-      "z": [-9, 0]
-    },
-    {
-      "part": "horselegs",
-      "bone": "loLF",
-      "x": [-9, 0],
-      "z": [-9, 0],
-      "y": [-1, 0.43]
-    },
-    {
-      "part": "horselegs",
-      "bone": "upLF",
-      "x": [-9, 0],
-      "z": [-9, 0]
-    },
-    {
-      "part": "hoof",
-      "bone": "loLR",
-      "x": [-9, 0],
-      "z": [0, 9]
-    },
-    {
-      "part": "horselegs",
-      "bone": "loLR",
-      "x": [-9, 0],
-      "z": [0, 9],
-      "y": [-1, 0.43]
-    },
-    {
-      "part": "horselegs",
-      "bone": "upLR",
-      "x": [-9, 0],
-      "z": [0, 9]
-    },
-    {
-      "part": "hoof",
-      "bone": "loRF",
-      "x": [0, 9],
-      "z": [-9, 0]
-    },
-    {
-      "part": "horselegs",
-      "bone": "loRF",
-      "x": [0, 9],
-      "z": [-9, 0],
-      "y": [-1, 0.43]
-    },
-    {
-      "part": "horselegs",
-      "bone": "upRF",
-      "x": [0, 9],
-      "z": [-9, 0]
-    },
-    {
-      "part": "hoof",
-      "bone": "loRR",
-      "x": [0, 9],
-      "z": [0, 9]
-    },
-    {
-      "part": "horselegs",
-      "bone": "loRR",
-      "x": [0, 9],
-      "z": [0, 9],
-      "y": [-1, 0.43]
-    },
-    {
-      "part": "horselegs",
-      "bone": "upRR",
-      "x": [0, 9],
-      "z": [0, 9]
     }
   ],
-  "default": "body"
+  "default": "body",
+  "parts": {
+    "upLF": "upLF",
+    "loLF": "loLF",
+    "upLR": "upLR",
+    "loLR": "loLR",
+    "upRF": "upRF",
+    "loRF": "loRF",
+    "upRR": "upRR",
+    "loRR": "loRR",
+    "hoofLF": "loLF",
+    "hoofLR": "loLR",
+    "hoofRF": "loRF",
+    "hoofRR": "loRR"
+  }
 }
