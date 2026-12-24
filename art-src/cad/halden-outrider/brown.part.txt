@@ -4,16 +4,16 @@ part "Outrider leather" {
   color "#4d4039"
   made by laser
 
-  sketch thigh_rl_s on xy(1250) { thigh_rl = rect(180, 400, center: [-280, 50]) }
-  thigh_rl_b = extrude(thigh_rl_s, 350)
-  sketch thigh_rr_s on xy(1250) { thigh_rr = rect(180, 400, center: [280, 50]) }
-  thigh_rr_b = extrude(thigh_rr_s, 350)
-  sketch shin_rl_s on xy(820) { shin_rl = rect(100, 220, center: [-390, -10]) }
-  shin_rl_b = extrude(shin_rl_s, 440)
-  sketch shin_rr_s on xy(820) { shin_rr = rect(100, 220, center: [390, -10]) }
-  shin_rr_b = extrude(shin_rr_s, 440)
-  sketch saddle_s on xy(1360) { saddle = rect(500, 700, center: [0, -100]) }
-  saddle_b = extrude(saddle_s, 140)
+  sketch thigh_l_s on yz(-250) { thigh_l = polygon([[142, 1474], [466, 1487], [505, 1280], [427, 1150], [207, 1280]]) }
+  thigh_l_b = extrude(thigh_l_s, 120)
+  sketch thigh_r_s on yz(130) { thigh_r = polygon([[142, 1474], [466, 1487], [505, 1280], [427, 1150], [207, 1280]]) }
+  thigh_r_b = extrude(thigh_r_s, 120)
+  sketch boot_l_s on yz(-275) { boot_l = polygon([[233, 1163], [492, 1163], [505, 839], [220, 839]]) }
+  boot_l_b = extrude(boot_l_s, 120)
+  sketch boot_r_s on yz(155) { boot_r = polygon([[233, 1163], [492, 1163], [505, 839], [220, 839]]) }
+  boot_r_b = extrude(boot_r_s, 120)
+  sketch saddle_s on yz(-150) { saddle = polygon([[-104, 1513], [389, 1513], [427, 1409], [-91, 1396]]) }
+  saddle_b = extrude(saddle_s, 300)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

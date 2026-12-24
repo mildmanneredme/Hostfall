@@ -4,12 +4,8 @@ part "Outrider cap" {
   color "#4a5160"
   made by laser
 
-  sketch cap_s on xy(2340) { cap = polygon([[100, -20], [87, 30], [50, 67], [0, 80], [-50, 67], [-87, 30], [-100, -20], [-87, -70], [-50, -107], [0, -120], [50, -107], [87, -70]]) }
-  cap_b = extrude(cap_s, 90)
-  sketch cuff_l_s on xy(1850) { cuff_l = rect(110, 100, center: [-240, 210]) }
-  cuff_l_b = extrude(cuff_l_s, 100)
-  sketch cuff_r_s on xy(1850) { cuff_r = rect(110, 100, center: [240, 210]) }
-  cuff_r_b = extrude(cuff_r_s, 100)
+  sketch cap_s on yz(-115) { cap = polygon([[-26, 2399], [233, 2399], [228, 2280], [-21, 2280]]) }
+  cap_b = extrude(cap_s, 230)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

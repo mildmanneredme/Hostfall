@@ -4,12 +4,12 @@ part "Outrider skin" {
   color "#a8785c"
   made by laser
 
-  sketch rhead_s on xy(2240) { rhead = polygon([[88, -20], [76, 24], [44, 56], [0, 68], [-44, 56], [-76, 24], [-88, -20], [-76, -64], [-44, -96], [0, -108], [44, -96], [76, -64]]) }
-  rhead_b = extrude(rhead_s, 170)
-  sketch hand_l_s on xy(1700) { hand_l = rect(80, 80, center: [-150, 290]) }
-  hand_l_b = extrude(hand_l_s, 90)
-  sketch hand_r_s on xy(1700) { hand_r = rect(80, 80, center: [150, 290]) }
-  hand_r_b = extrude(hand_r_s, 90)
+  sketch head_s on yz(-95) { head = polygon([[13, 2363], [194, 2363], [233, 2251], [207, 2161], [26, 2161], [-13, 2251]]) }
+  head_b = extrude(head_s, 190)
+  sketch hand_l_s on yz(-270) { hand_l = polygon([[415, 1720], [492, 1720], [492, 1655], [415, 1655]]) }
+  hand_l_b = extrude(hand_l_s, 70)
+  sketch hand_r_s on yz(200) { hand_r = polygon([[415, 1720], [492, 1720], [492, 1655], [415, 1655]]) }
+  hand_r_b = extrude(hand_r_s, 70)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

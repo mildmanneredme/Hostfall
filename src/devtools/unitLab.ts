@@ -66,7 +66,7 @@ import cadWardenRig1Url from './assets/cad-warden-rig1.glb?url';
 import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
 import cadBulwarkRig2Url from './assets/cad-bulwark-rig2.glb?url';
 import cadFusilierRig1Url from './assets/cad-fusilier-rig1.glb?url';
-import cadOutriderRig2Url from './assets/cad-outrider-rig2.glb?url';
+import cadOutriderRig3Url from './assets/cad-outrider-rig3.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
 import { attachCreatureRig } from './creatureRig';
 import { SKEIN_EXTERNALS } from './skeinVersions';
@@ -412,7 +412,7 @@ const EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: WARDEN_REVISIONS + 42,
-    url: cadOutriderRig2Url,
+    url: cadOutriderRig3Url,
     label: 'Outrider from 3D Builds on the creature rig (pass 2)',
     tag: 'Outrider and mount built in 3D Builds, no weapon, one part per bone; the horse walks in diagonal pairs on the creature rig',
     baked: true,

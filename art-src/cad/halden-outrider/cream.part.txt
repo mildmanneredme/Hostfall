@@ -4,16 +4,20 @@ part "Outrider tunic and bags" {
   color "#cdbd9c"
   made by laser
 
-  sketch torso_s on xy(1550) { torso = rect(380, 220, center: [0, 0]) }
-  torso_b = extrude(torso_s, 600)
-  sketch bag_l_s on xy(1060) { bag_l = rect(110, 320, center: [-385, -360]) }
-  bag_l_b = extrude(bag_l_s, 260)
-  sketch bag_r_s on xy(1060) { bag_r = rect(110, 320, center: [385, -360]) }
-  bag_r_b = extrude(bag_r_s, 260)
-  sketch sleeve_l_s on xy(1850) { sleeve_l = rect(100, 310, center: [-240, 95]) }
-  sleeve_l_b = extrude(sleeve_l_s, 250)
-  sketch sleeve_r_s on xy(1850) { sleeve_r = rect(100, 310, center: [240, 95]) }
-  sleeve_r_b = extrude(sleeve_r_s, 250)
+  sketch coat_s on yz(-180) { coat = polygon([[-39, 2109], [220, 2114], [254, 1850], [466, 1500], [363, 1345], [-13, 1358], [-73, 1642]]) }
+  coat_b = extrude(coat_s, 360)
+  sketch bag_l_s on yz(-375) { bag_l = polygon([[-492, 1487], [-168, 1487], [-176, 1202], [-497, 1202]]) }
+  bag_l_b = extrude(bag_l_s, 90)
+  sketch bag_r_s on yz(285) { bag_r = polygon([[-492, 1487], [-168, 1487], [-176, 1202], [-497, 1202]]) }
+  bag_r_b = extrude(bag_r_s, 90)
+  sketch arm_l_s on yz(-275) { arm_l = polygon([[135, 2005], [259, 2018], [337, 1811], [228, 1782]]) }
+  arm_l_b = extrude(arm_l_s, 80)
+  sketch arm_r_s on yz(195) { arm_r = polygon([[135, 2005], [259, 2018], [337, 1811], [228, 1782]]) }
+  arm_r_b = extrude(arm_r_s, 80)
+  sketch fore_l_s on yz(-270) { fore_l = polygon([[233, 1803], [342, 1824], [472, 1725], [430, 1679]]) }
+  fore_l_b = extrude(fore_l_s, 70)
+  sketch fore_r_s on yz(200) { fore_r = polygon([[233, 1803], [342, 1824], [472, 1725], [430, 1679]]) }
+  fore_r_b = extrude(fore_r_s, 70)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

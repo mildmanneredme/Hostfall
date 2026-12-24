@@ -1,0 +1,17 @@
+partdown 2
+part "Outrider hooves" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#3a3942"
+  made by laser
+
+  sketch hfL_s on yz(-240) { hfL = polygon([[466, 101], [790, 101], [798, -3], [472, -3]]) }
+  hfL_b = extrude(hfL_s, 180)
+  sketch hhL_s on yz(-245) { hhL = polygon([[-661, 101], [-316, 101], [-324, -3], [-653, -3]]) }
+  hhL_b = extrude(hhL_s, 190)
+  sketch hfR_s on yz(60) { hfR = polygon([[466, 101], [790, 101], [798, -3], [472, -3]]) }
+  hfR_b = extrude(hfR_s, 180)
+  sketch hhR_s on yz(55) { hhR = polygon([[-661, 101], [-316, 101], [-324, -3], [-653, -3]]) }
+  hhR_b = extrude(hhR_s, 190)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

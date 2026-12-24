@@ -4,12 +4,12 @@ part "Outrider scarf and cloth" {
   color "#80353a"
   made by laser
 
-  sketch scarf_s on xy(2080) { scarf = rect(460, 280, center: [0, 0]) }
-  scarf_b = extrude(scarf_s, 130)
-  sketch cloth_l_s on xy(950) { cloth_l = rect(50, 700, center: [-320, -100]) }
-  cloth_l_b = extrude(cloth_l_s, 450)
-  sketch cloth_r_s on xy(950) { cloth_r = rect(50, 700, center: [320, -100]) }
-  cloth_r_b = extrude(cloth_r_s, 450)
+  sketch scarf_s on yz(-220) { scarf = polygon([[-109, 1889], [-26, 2135], [233, 2122], [259, 1979], [104, 1915], [-26, 1720]]) }
+  scarf_b = extrude(scarf_s, 440)
+  sketch blank_l_s on yz(-320) { blank_l = polygon([[-220, 1358], [518, 1409], [531, 775], [-207, 710]]) }
+  blank_l_b = extrude(blank_l_s, 40)
+  sketch blank_r_s on yz(280) { blank_r = polygon([[-220, 1358], [518, 1409], [531, 775], [-207, 710]]) }
+  blank_r_b = extrude(blank_r_s, 40)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

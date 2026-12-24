@@ -4,8 +4,8 @@ part "Outrider tail" {
   color "#3a3942"
   made by laser
 
-  sketch tail_s on xy(480) { tail = rect(120, 120, center: [0, -840]) }
-  tail_b = extrude(tail_s, 820)
+  sketch tail_s on yz(-75) { tail = polygon([[-622, 1383], [-764, 1189], [-816, 1021], [-725, 684], [-679, 516], [-611, 528], [-539, 813], [-557, 1073]]) }
+  tail_b = extrude(tail_s, 150)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
