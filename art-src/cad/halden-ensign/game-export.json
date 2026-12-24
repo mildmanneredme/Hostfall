@@ -1,70 +1,145 @@
 {
-  "name": "Model",
+  "name": "Halden Ensign",
   "parts": [
     {
-      "file": "skin.stl",
-      "name": "skin",
-      "color": "#c49a78",
-      "roughness": 0.7,
-      "tris": 2000,
-      "crease": 30,
-      "error": 0.01
-    },
-    {
-      "file": "cream.stl",
-      "name": "cream",
+      "file": "head.stl",
+      "name": "head",
       "color": "#d8c8a4",
-      "roughness": 0.95,
-      "tris": 2000,
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 100,
       "crease": 30,
       "error": 0.01
     },
     {
-      "file": "trim.stl",
-      "name": "trim",
-      "color": "#46505e",
-      "roughness": 0.8,
-      "tris": 2000,
+      "file": "chest.stl",
+      "name": "chest",
+      "color": "#d8c8a4",
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 190,
       "crease": 30,
       "error": 0.01
     },
     {
-      "file": "red.stl",
-      "name": "red",
-      "color": "#8a2e30",
-      "roughness": 0.9,
-      "tris": 2000,
-      "crease": 30,
-      "error": 0.01
-    },
-    {
-      "file": "teal.stl",
-      "name": "teal",
-      "color": "#2f5d62",
-      "roughness": 0.8,
-      "tris": 2000,
-      "crease": 30,
-      "error": 0.01
-    },
-    {
-      "file": "iron.stl",
-      "name": "iron",
+      "file": "pole.stl",
+      "name": "pole",
       "color": "#3e4652",
-      "roughness": 0.5,
-      "tris": 2000,
+      "roughness": 0.85,
+      "material": "iron",
+      "tris": 40,
       "crease": 30,
-      "error": 0.01,
-      "metalness": 0.5
+      "error": 0.01
     },
     {
-      "file": "brass.stl",
-      "name": "brass",
-      "color": "#a88a4c",
-      "roughness": 0.35,
-      "tris": 2000,
+      "file": "banner.stl",
+      "name": "banner",
+      "color": "#d8c8a4",
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 60,
       "crease": 30,
-      "error": 0.01,
-      "metalness": 0.7
+      "error": 0.01
+    },
+    {
+      "file": "spine.stl",
+      "name": "spine",
+      "color": "#d8c8a4",
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 36,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "hips.stl",
+      "name": "hips",
+      "color": "#d8c8a4",
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 70,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "uArmR.stl",
+      "name": "uArmR",
+      "color": "#d8c8a4",
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 36,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "fArmR.stl",
+      "name": "fArmR",
+      "color": "#d8c8a4",
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 50,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "thighL.stl",
+      "name": "thighL",
+      "color": "#d8c8a4",
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 48,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "shinL.stl",
+      "name": "shinL",
+      "color": "#3e4652",
+      "roughness": 0.85,
+      "material": "trim",
+      "tris": 44,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "footL.stl",
+      "name": "footL",
+      "color": "#3e4652",
+      "roughness": 0.85,
+      "material": "trim",
+      "tris": 32,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "thighR.stl",
+      "name": "thighR",
+      "color": "#d8c8a4",
+      "roughness": 0.85,
+      "material": "cream",
+      "tris": 48,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "shinR.stl",
+      "name": "shinR",
+      "color": "#3e4652",
+      "roughness": 0.85,
+      "material": "trim",
+      "tris": 44,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "footR.stl",
+      "name": "footR",
+      "color": "#3e4652",
+      "roughness": 0.85,
+      "material": "trim",
+      "tris": 32,
+      "crease": 30,
+      "error": 0.01
     }
   ]
 }

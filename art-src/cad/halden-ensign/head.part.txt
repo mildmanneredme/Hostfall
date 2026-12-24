@@ -1,0 +1,17 @@
+partdown 2
+part "Halden Ensign head" {
+  material "Skin and cap" (density: 0.001 g/mm3)
+  color "#d8c8a4"
+  made by laser
+
+  sketch p1_s on yz(-80) { p1 = polygon([[63, 1635], [-109, 1643], [-134, 1601], [-126, 1542], [-75, 1492], [50, 1492], [67, 1572]]) }
+  p1_b = extrude(p1_s, 160)
+  sketch p2_s on yz(-75) { p2 = polygon([[59, 1534], [-101, 1534], [-109, 1417], [67, 1417]]) }
+  p2_b = extrude(p2_s, 150)
+  sketch p3_s on yz(-88) { p3 = polygon([[67, 1752], [-92, 1769], [-117, 1668], [67, 1660]]) }
+  p3_b = extrude(p3_s, 176)
+  sketch p4_s on yz(-109) { p4 = polygon([[101, 1685], [-142, 1693], [-151, 1647], [92, 1643]]) }
+  p4_b = extrude(p4_s, 218)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

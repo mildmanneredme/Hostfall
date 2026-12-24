@@ -1,0 +1,11 @@
+partdown 2
+part "Halden Ensign uArmR" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#d8c8a4"
+  made by laser
+
+  sketch p17_s on yz(-279) { p17 = polygon([[84, 1274], [-84, 1274], [-88, 956], [75, 956]]) }
+  p17_b = extrude(p17_s, 122)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

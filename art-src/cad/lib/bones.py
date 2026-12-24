@@ -19,8 +19,8 @@ class Model:
     def pts(self, l):
         return [self.S(p) for p in l]
 
-    def bone(self, bone, material, color, tris=120, rough=0.85, group=None):
-        self.bones.setdefault(bone, {"group": group or bone, "material": material, "color": color, "body": "", "tris": tris, "rough": rough})
+    def bone(self, bone, material, color, tris=120, rough=0.85, group=None, rig=None):
+        self.bones.setdefault(bone, {"group": group or bone, "rig": rig or bone, "material": material, "color": color, "body": "", "tris": tris, "rough": rough})
         return self
 
     def prism(self, bone, poly, xc, w):
@@ -57,5 +57,5 @@ def write(m, outdir, extra_export=None):
     spec = f'{outdir}/rig-spec.json'
     if os.path.exists(spec):
         r = json.load(open(spec))
-        r['parts'] = {n: n for n in names}
+        r['parts'] = {n: m.bones[n]['rig'] for n in names}
         open(spec, 'w').write(json.dumps(r, indent=2) + '\n')

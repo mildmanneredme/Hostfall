@@ -1,0 +1,19 @@
+partdown 2
+part "Halden Ensign chest" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#d8c8a4"
+  made by laser
+
+  sketch p5_s on yz(-232) { p5 = polygon([[130, 1433], [-92, 1459], [-117, 1341], [-101, 1215], [117, 1232], [134, 1383]]) }
+  p5_b = extrude(p5_s, 465)
+  sketch p6_s on yz(-175) { p6 = polygon([[92, 1425], [-117, 1425], [-134, 1278], [-126, 1081], [101, 1081]]) }
+  p6_b = extrude(p6_s, 350)
+  sketch p7_s on yz(154) { p7 = polygon([[75, 1266], [-75, 1266], [-84, 1048], [67, 1048]]) }
+  p7_b = extrude(p7_s, 135)
+  sketch p8_s on yz(198) { p8 = polygon([[8, 1194], [-210, 1194], [-226, 1073], [0, 1056]]) }
+  p8_b = extrude(p8_s, 105)
+  sketch p9_s on yz(231) { p9 = polygon([[-176, 1182], [-285, 1182], [-293, 1056], [-184, 1048]]) }
+  p9_b = extrude(p9_s, 92)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

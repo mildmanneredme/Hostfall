@@ -1,0 +1,11 @@
+partdown 2
+part "Halden Ensign banner" {
+  material "Banner" (density: 0.001 g/mm3)
+  color "#d8c8a4"
+  made by laser
+
+  sketch p12_s on yz(278) { p12 = polygon([[-218, 1920], [-260, 1920], [-260, 1316], [-218, 1316]]) }
+  p12_b = extrude(p12_s, 215)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

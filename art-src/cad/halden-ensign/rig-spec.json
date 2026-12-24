@@ -3,19 +3,19 @@
   "pivots": {
     "hips": [0, 0.95, 0],
     "spine": [0, 1.0, 0],
-    "chest": [0, 1.28, 0],
+    "chest": [0, 1.2, 0],
     "head": [0, 1.5, 0],
     "shield": [-0.3, 1.45, 0],
-    "uArmL": [-0.2, 1.46, 0],
-    "fArmL": [-0.21, 1.1, 0],
-    "uArmR": [0.2, 1.46, 0],
-    "fArmR": [0.21, 1.1, 0],
+    "uArmL": [-0.21, 1.38, 0],
+    "fArmL": [-0.215, 1.0, 0],
+    "uArmR": [0.21, 1.38, 0],
+    "fArmR": [0.215, 1.0, 0],
     "thighL": [-0.1, 0.93, 0],
-    "shinL": [-0.1, 0.5, 0],
-    "footL": [-0.1, 0.13, 0],
+    "shinL": [-0.1, 0.48, 0],
+    "footL": [-0.1, 0.117, 0],
     "thighR": [0.1, 0.93, 0],
-    "shinR": [0.1, 0.5, 0],
-    "footR": [0.1, 0.13, 0]
+    "shinR": [0.1, 0.48, 0],
+    "footR": [0.1, 0.117, 0]
   },
   "rules": [
     {
@@ -69,5 +69,21 @@
       "y": [0.95, 1.15]
     }
   ],
-  "default": "chest"
+  "default": "chest",
+  "parts": {
+    "head": "head",
+    "chest": "chest",
+    "pole": "chest",
+    "banner": "chest",
+    "spine": "spine",
+    "hips": "hips",
+    "uArmR": "uArmR",
+    "fArmR": "fArmR",
+    "thighL": "thighL",
+    "shinL": "shinL",
+    "footL": "footL",
+    "thighR": "thighR",
+    "shinR": "shinR",
+    "footR": "footR"
+  }
 }

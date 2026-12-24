@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Ensign spine" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#d8c8a4"
+  made by laser
+
+  sketch p13_s on yz(-168) { p13 = polygon([[92, 1232], [-122, 1232], [-126, 1048], [101, 1048]]) }
+  p13_b = extrude(p13_s, 335)
+  sketch p14_s on yz(-175) { p14 = polygon([[101, 1123], [-134, 1123], [-134, 1056], [101, 1056]]) }
+  p14_b = extrude(p14_s, 350)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
