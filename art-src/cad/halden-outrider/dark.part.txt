@@ -1,21 +1,11 @@
 partdown 2
-part "Outrider hair and hooves" {
-  material "Hair" (density: 0.001 g/mm3)
-  color "#2e2c34"
+part "Outrider mane" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#3a3942"
   made by laser
 
-  sketch mane_s on xy(1700) { mane = rect(70, 350, center: [0, -875]) }
+  sketch mane_s on xy(1700) { mane = rect(70, 350, center: [0, 875]) }
   mane_b = extrude(mane_s, 90)
-  sketch tail_s on xy(480) { tail = rect(120, 120, center: [0, 840]) }
-  tail_b = extrude(tail_s, 820)
-  sketch hoof_lf_s on xy(0) { hoof_lf = rect(200, 260, center: [-200, -620]) }
-  hoof_lf_b = extrude(hoof_lf_s, 100)
-  sketch hoof_lb_s on xy(0) { hoof_lb = rect(200, 260, center: [-200, 600]) }
-  hoof_lb_b = extrude(hoof_lb_s, 100)
-  sketch hoof_rf_s on xy(0) { hoof_rf = rect(200, 260, center: [200, -620]) }
-  hoof_rf_b = extrude(hoof_rf_s, 100)
-  sketch hoof_rb_s on xy(0) { hoof_rb = rect(200, 260, center: [200, 600]) }
-  hoof_rb_b = extrude(hoof_rb_s, 100)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

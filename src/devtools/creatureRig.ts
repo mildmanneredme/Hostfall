@@ -43,6 +43,8 @@ export type CreatureMotion =
       knee?: number;
       /** The lowest point of these bones is planted on the floor. */
       foot?: boolean;
+      /** The leg hangs straight down (a horse's) rather than reaching out along x: swing and lift pitch about x. */
+      hang?: boolean;
     }
   | { kind: 'sway'; amp: number; lag?: number; axis?: 'x' | 'y' | 'z'; droop?: number }
   | { kind: 'static' };
@@ -145,9 +147,14 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
           } else {
             curl = 1 - Math.pow(1 - p, 3);
           }
-          yaw = side * (fwd + curl * 0.35);
-          if (m.seg === 0) roll = side * (lift * lf + curl * 1.0);
-          else roll = -side * (knee * lf + curl * 1.35);
+          if (m.hang) {
+            // Hanging leg: positive pitch about x swings the foot forward (the model faces -z); the knee folds backward.
+            pitch = m.seg === 0 ? fwd + lift * lf - curl * 0.3 : -knee * lf + curl * 0.6;
+          } else {
+            yaw = side * (fwd + curl * 0.35);
+            if (m.seg === 0) roll = side * (lift * lf + curl * 1.0);
+            else roll = -side * (knee * lf + curl * 1.35);
+          }
         } else if (m.kind === 'arm') {
           const side = m.side;
           const k = m.strike ?? 0.9;

@@ -1,18 +1,18 @@
 partdown 2
 part "Outrider tunic and bags" {
-  material "Wool" (density: 0.001 g/mm3)
-  color "#c9b48f"
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#cdbd9c"
   made by laser
 
   sketch torso_s on xy(1550) { torso = rect(380, 220, center: [0, 0]) }
   torso_b = extrude(torso_s, 600)
-  sketch bag_l_s on xy(1060) { bag_l = rect(110, 320, center: [-385, 360]) }
+  sketch bag_l_s on xy(1060) { bag_l = rect(110, 320, center: [-385, -360]) }
   bag_l_b = extrude(bag_l_s, 260)
-  sketch bag_r_s on xy(1060) { bag_r = rect(110, 320, center: [385, 360]) }
+  sketch bag_r_s on xy(1060) { bag_r = rect(110, 320, center: [385, -360]) }
   bag_r_b = extrude(bag_r_s, 260)
-  sketch sleeve_l_s on xy(1850) { sleeve_l = rect(100, 310, center: [-240, -95]) }
+  sketch sleeve_l_s on xy(1850) { sleeve_l = rect(100, 310, center: [-240, 95]) }
   sleeve_l_b = extrude(sleeve_l_s, 250)
-  sketch sleeve_r_s on xy(1850) { sleeve_r = rect(100, 310, center: [240, -95]) }
+  sketch sleeve_r_s on xy(1850) { sleeve_r = rect(100, 310, center: [240, 95]) }
   sleeve_r_b = extrude(sleeve_r_s, 250)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])

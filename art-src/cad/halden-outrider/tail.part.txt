@@ -1,0 +1,11 @@
+partdown 2
+part "Outrider tail" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#3a3942"
+  made by laser
+
+  sketch tail_s on xy(480) { tail = rect(120, 120, center: [0, -840]) }
+  tail_b = extrude(tail_s, 820)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
