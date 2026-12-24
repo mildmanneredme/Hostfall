@@ -59,15 +59,19 @@ and reads right at battle zoom, not close up. Triangle counts: see the table bel
 | --- | --- | --- | --- |
 | Threadling | hexapod | 896 | frill, mane and shell read well; carapace flatter than the sheet's pyramid |
 | Spitter | hexapod | 896 | bladders pulse; legs thicker and body blunter than the sheet |
-| Knot | hexapod | 942 | over budget by about 140; heavy trunk legs |
+| Knot | hexapod | 796 | within budget after trim; heavy trunk legs |
 | Weaver | quad + 2 feeler arms | 804 | closest to its sheet; glands pulse |
 | Burrower | quad + 2 claws | 820 | claws strike in the attack; plates overlap like the sheet |
-| Loom | quad (pillars) | 872 | rough; far less lattice than the sheet |
+| Loom | quad (pillars) | 888 | stocky root torso and antler fan; no lattice or reeds detail; about 90 over |
 | Driftspore | floating | 550 | hovers; filaments sway; die drops it |
 | Heartknot | static + pulse | 950 | arch and bulb; sheet's web detail missing |
 | Thornbed | static + sway | 760 | five spines sway, gland pulses |
 | Deepwell | static + sway | 810 | three terraces, pool, fin |
-| Wellspring | static + pulse | 480 | slate heap too flat; crystals fine |
+| Wellspring | static + pulse | 454 | stacked slate ring and chunky crystals; pool mostly hidden |
 
 Triangle counts are of the GLBs in the lab. The game bake has a 4,096-vertex limit per asset (non-indexed, so about 1,360
 triangles): all fit.
+
+## Sheet projection on creatures (trial, Threadling v91)
+
+`tools/cad-import/project-rig.mjs rig.glb sheet.png out.glb config.json` flattens the rest pose, projects the turnaround sheet and copies the UVs back onto the bone meshes, so the rig is untouched. Tried on the Threadling with legs, knees, mane and core kept flat (`keep`). The texture stays on the shell and frill through walk and attack. Gain at battle zoom is small (frill veins, shell mottling); projected onto legs and mane it smeared, so those stay flat. Not rolled out to the other creatures.

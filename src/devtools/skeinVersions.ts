@@ -1,6 +1,6 @@
 import type { ExternalVersion } from './unitLab';
 import skeinThreadlingP4Url from './assets/skein-threadling-p4.glb?url';
-import skeinKnotP2Url from './assets/skein-knot-p2.glb?url';
+import skeinKnotP3Url from './assets/skein-knot-p3.glb?url';
 import skeinSpitterP3Url from './assets/skein-spitter-p3.glb?url';
 import skeinWeaverP3Url from './assets/skein-weaver-p3.glb?url';
 import skeinBurrowerP3Url from './assets/skein-burrower-p3.glb?url';
@@ -44,8 +44,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 3,
-    url: skeinKnotP2Url,
-    label: 'Knot pass 2: knotted mass on trunk legs (trimmed, lighter)',
+    url: skeinKnotP3Url,
+    label: 'Knot pass 3: knotted mass on trunk legs, 796 tris',
     tag: 'Knot in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die (orbs pulse)',
     baked: true,
     sheet: '/assets/unit-lab/skein-knot.jpg',
