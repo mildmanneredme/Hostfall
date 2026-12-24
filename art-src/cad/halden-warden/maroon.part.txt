@@ -1,0 +1,17 @@
+partdown 2
+part "Warden maroon cloth" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#7a2e34"
+  made by carpentry
+
+  sketch shoulder_l_s on xy(1440) { shoulder_l = rect(170, 230, center: [-250, -2]) }
+  shoulder_l_b = extrude(shoulder_l_s, 110)
+  sketch shoulder_r_s on xy(1440) { shoulder_r = rect(170, 230, center: [250, -2]) }
+  shoulder_r_b = extrude(shoulder_r_s, 110)
+  sketch skirt_s on xy(760) { skirt = rect(420, 290, center: [0, 0]) }
+  skirt_b = extrude(skirt_s, 300)
+  sketch sh_plate_s on xy(815) { sh_plate = rect(300, 28, center: [0, 168]) }
+  sh_plate_b = extrude(sh_plate_s, 710)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

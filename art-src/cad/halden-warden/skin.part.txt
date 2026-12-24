@@ -1,0 +1,17 @@
+partdown 2
+part "Warden skin" {
+  material "Skin" (density: 0.001 g/mm3)
+  color "#b98a6a"
+  made by carpentry
+
+  sketch head_s on xy(1520) { head = polygon([[98, -8], [85, 41], [49, 77], [0, 90], [-49, 77], [-85, 41], [-98, -8], [-85, -57], [-49, -93], [0, -106], [49, -93], [85, -57]]) }
+  head_b = extrude(head_s, 170)
+  sketch neck_s on xy(1470) { neck = polygon([[52, 0], [42, 31], [16, 49], [-16, 49], [-42, 31], [-52, 0], [-42, -31], [-16, -49], [16, -49], [42, -31]]) }
+  neck_b = extrude(neck_s, 70)
+  sketch hand_l_s on xy(700) { hand_l = polygon([[-242, -10], [-256, 24], [-290, 38], [-324, 24], [-338, -10], [-324, -44], [-290, -58], [-256, -44]]) }
+  hand_l_b = extrude(hand_l_s, 115)
+  sketch hand_r_s on xy(700) { hand_r = polygon([[338, -10], [324, 24], [290, 38], [256, 24], [242, -10], [256, -44], [290, -58], [324, -44]]) }
+  hand_r_b = extrude(hand_r_s, 115)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

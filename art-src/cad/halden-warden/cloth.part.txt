@@ -1,0 +1,15 @@
+partdown 2
+part "Warden quilting" {
+  material "Quilted cloth" (density: 0.001 g/mm3)
+  color "#d9c9a0"
+  made by carpentry
+
+  sketch torso_s on xy(1060) { torso = rect(390, 250, center: [0, 0]) }
+  torso_b = extrude(torso_s, 420)
+  sketch sleeve_l_s on xy(1090) { sleeve_l = polygon([[-198, 0], [-219, 49], [-268, 70], [-317, 49], [-338, 0], [-317, -49], [-268, -70], [-219, -49]]) }
+  sleeve_l_b = extrude(sleeve_l_s, 400)
+  sketch sleeve_r_s on xy(1090) { sleeve_r = polygon([[338, 0], [317, 49], [268, 70], [219, 49], [198, 0], [219, -49], [268, -70], [317, -49]]) }
+  sleeve_r_b = extrude(sleeve_r_s, 400)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,35 @@
+partdown 2
+part "Warden steel" {
+  material "Steel" (density: 0.001 g/mm3)
+  color "#777a82"
+  made by carpentry
+
+  sketch helm_s on xy(1640) { helm = polygon([[112, -8], [97, 48], [56, 89], [0, 104], [-56, 89], [-97, 48], [-112, -8], [-97, -64], [-56, -105], [0, -120], [56, -105], [97, -64]]) }
+  helm_b = extrude(helm_s, 120)
+  sketch brim_s on xy(1620) { brim = polygon([[150, -8], [130, 67], [75, 122], [0, 142], [-75, 122], [-130, 67], [-150, -8], [-130, -83], [-75, -138], [0, -158], [75, -138], [130, -83]]) }
+  brim_b = extrude(brim_s, 28)
+  sketch crest_s on xy(1760) { crest = rect(24, 230, center: [0, -8]) }
+  crest_b = extrude(crest_s, 26)
+  sketch gaunt_l_s on xy(815) { gaunt_l = polygon([[-220, 0], [-238, 42], [-280, 60], [-322, 42], [-340, 0], [-322, -42], [-280, -60], [-238, -42]]) }
+  gaunt_l_b = extrude(gaunt_l_s, 285)
+  sketch gaunt_r_s on xy(815) { gaunt_r = polygon([[340, 0], [322, 42], [280, 60], [238, 42], [220, 0], [238, -42], [280, -60], [322, -42]]) }
+  gaunt_r_b = extrude(gaunt_r_s, 285)
+  sketch greave_l_s on xy(130) { greave_l = polygon([[-43, -6], [-67, 52], [-125, 76], [-183, 52], [-207, -6], [-183, -64], [-125, -88], [-67, -64]]) }
+  greave_l_b = extrude(greave_l_s, 330)
+  sketch knee_l_s on xy(460) { knee_l = polygon([[-55, -30], [-76, 19], [-125, 40], [-174, 19], [-195, -30], [-174, -79], [-125, -100], [-76, -79]]) }
+  knee_l_b = extrude(knee_l_s, 90)
+  sketch greave_r_s on xy(130) { greave_r = polygon([[207, -6], [183, 52], [125, 76], [67, 52], [43, -6], [67, -64], [125, -88], [183, -64]]) }
+  greave_r_b = extrude(greave_r_s, 330)
+  sketch knee_r_s on xy(460) { knee_r = polygon([[195, -30], [174, 19], [125, 40], [76, 19], [55, -30], [76, -79], [125, -100], [174, -79]]) }
+  knee_r_b = extrude(knee_r_s, 90)
+  sketch sh_top_s on xy(1530) { sh_top = rect(380, 38, center: [0, 172]) }
+  sh_top_b = extrude(sh_top_s, 40)
+  sketch sh_bot_s on xy(770) { sh_bot = rect(380, 38, center: [0, 172]) }
+  sh_bot_b = extrude(sh_bot_s, 40)
+  sketch sh_side_l_s on xy(810) { sh_side_l = rect(40, 38, center: [-170, 172]) }
+  sh_side_l_b = extrude(sh_side_l_s, 720)
+  sketch sh_side_r_s on xy(810) { sh_side_r = rect(40, 38, center: [170, 172]) }
+  sh_side_r_b = extrude(sh_side_r_s, 720)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

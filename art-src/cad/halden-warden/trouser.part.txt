@@ -1,0 +1,15 @@
+partdown 2
+part "Warden trousers" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#3a3a40"
+  made by carpentry
+
+  sketch thigh_l_s on xy(500) { thigh_l = polygon([[-30, -4], [-56, 58], [-118, 84], [-180, 58], [-206, -4], [-180, -66], [-118, -92], [-56, -66]]) }
+  thigh_l_b = extrude(thigh_l_s, 300)
+  sketch thigh_r_s on xy(500) { thigh_r = polygon([[206, -4], [180, 58], [118, 84], [56, 58], [30, -4], [56, -66], [118, -92], [180, -66]]) }
+  thigh_r_b = extrude(thigh_r_s, 300)
+  sketch hipblock_s on xy(700) { hipblock = rect(330, 230, center: [0, 0]) }
+  hipblock_b = extrude(hipblock_s, 100)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,16 @@
+partdown 2
+assembly "Halden Warden" {
+  use skin = part("skin.part")
+  use steel = part("steel.part")
+  use cloth = part("cloth.part")
+  use maroon = part("maroon.part")
+  use trouser = part("trouser.part")
+  use leather = part("leather.part")
+  use brass = part("brass.part")
+  joint j1 = fixed(skin.origin, steel.origin, same_way: true)
+  joint j2 = fixed(skin.origin, cloth.origin, same_way: true)
+  joint j3 = fixed(skin.origin, maroon.origin, same_way: true)
+  joint j4 = fixed(skin.origin, trouser.origin, same_way: true)
+  joint j5 = fixed(skin.origin, leather.origin, same_way: true)
+  joint j6 = fixed(skin.origin, brass.origin, same_way: true)
+}

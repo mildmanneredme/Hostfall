@@ -62,6 +62,7 @@ import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
 import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
 import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
 import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
+import cadWardenRig1Url from './assets/cad-warden-rig1.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
@@ -352,13 +353,23 @@ const EXTERNALS: ExternalVersion[] = [
     fit: 1.0,
   },
   {
-    rev: WARDEN_REVISIONS + 29,
+    rev: WARDEN_REVISIONS + 37,
     url: cadSapperRig1Url,
     label: 'Sapper rigged: plays the game motions (906 tris)',
     tag: 'Sapper in rigid parts on the humanoid rig; use Motion to play idle, walk, attack and die (906 triangles)',
     baked: true,
     sheet: '/assets/unit-lab/halden-sappers.jpg',
     fit: 1.5,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 38,
+    url: cadWardenRig1Url,
+    label: 'Warden from 3D Builds, rigged (first pass)',
+    tag: 'Warden built in 3D Builds with the sheet projected, in rigid parts; Motion plays the game clips',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-wardens.jpg',
+    fit: 1.8,
     rig: true,
   },
 ];

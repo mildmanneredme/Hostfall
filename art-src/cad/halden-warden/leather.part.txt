@@ -1,0 +1,17 @@
+partdown 2
+part "Warden leather" {
+  material "Leather" (density: 0.001 g/mm3)
+  color "#5a3c28"
+  made by carpentry
+
+  sketch belt_s on xy(1020) { belt = rect(410, 270, center: [0, 0]) }
+  belt_b = extrude(belt_s, 50)
+  sketch pouch_s on xy(960) { pouch = rect(100, 60, center: [-190, -130]) }
+  pouch_b = extrude(pouch_s, 110)
+  sketch boot_l_s on xy(0) { boot_l = rect(120, 300, center: [-125, -35]) }
+  boot_l_b = extrude(boot_l_s, 140)
+  sketch boot_r_s on xy(0) { boot_r = rect(120, 300, center: [125, -35]) }
+  boot_r_b = extrude(boot_r_s, 140)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
