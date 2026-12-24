@@ -74,3 +74,7 @@ Triangles now: Emberwake 622 (slimmer body, longer nose, wider stance), Cinder 5
 ### Fifth round
 
 Emberwake 658 (more facets in the body outline, only marginally rounder). Kilnguard 800: a bone-boundary rework (moving the arm, knee and foot split heights so no part straddles a bone) left standing-pose gaps and was reverted; a thicker upper-arm bar was kept, and the attack clip still shows thin see-through planes at the shoulder. Likely cause is mesh simplification at 800 triangles thinning the slab, so it needs either more triangles or a rig-split that assigns whole CAD components to one bone. Foundry: switching the ceramic hull off the side panel (`noSideMats`) turned the whole side dark brown, so only the iron housing stays off it; the rear-slope streak remains.
+
+### Kilnguard, whole-part-per-bone attempt
+
+Tried the arm bone split at heights where no part straddles it, a smaller elbow barrel at the pivot and 900 triangles (a second try at a position split, the creature-v1 one-part-per-bone method of `rigged-creatures.md` was not ported). The standing pose opened a gap at each elbow and the attack clip still showed the thin planes, so the 800-triangle version stays. A real fix needs the sheet projection to keep material names through to `rig-split` so whole CAD parts can be assigned to bones.
