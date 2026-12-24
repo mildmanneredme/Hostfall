@@ -1,116 +1,67 @@
 {
- "name": "Halden Stables",
- "sheet": "docs/art/faction-turnarounds/halden-stables.png",
- "parts": [
-  {
-   "name": "stone",
-   "color": "#cdb98f",
-   "roughness": 0.9,
-   "tris": 700
+  "name": "Halden Stables",
+  "sheet": "docs/art/faction-turnarounds/halden-stables.png",
+  "parts": [
+    {
+      "name": "stone",
+      "color": "#cdb98f",
+      "roughness": 0.9,
+      "tris": 700
+    },
+    {
+      "name": "timber",
+      "color": "#5a3f2a",
+      "roughness": 0.8,
+      "tris": 900
+    },
+    {
+      "name": "roof",
+      "color": "#7a2630",
+      "roughness": 0.7,
+      "tris": 200
+    },
+    {
+      "name": "iron",
+      "color": "#3c3e44",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 400
+    },
+    {
+      "name": "cloth",
+      "color": "#8c2a26",
+      "roughness": 0.95,
+      "tris": 100
+    },
+    {
+      "name": "glow",
+      "color": "#4fd6e8",
+      "roughness": 0.3,
+      "tris": 50
+    },
+    {
+      "name": "dark",
+      "color": "#2b2018",
+      "roughness": 0.9,
+      "tris": 40
+    }
+  ],
+  "swatches": {
+    "stone": [580, 240, 40, 60],
+    "timber": [215, 212, 40, 30],
+    "roof": [140, 130, 360, 60],
+    "iron": [180, 372, 40, 20],
+    "cloth": [66, 265, 14, 50],
+    "glow": [72, 262, 8, 38],
+    "dark": [140, 265, 60, 50]
   },
-  {
-   "name": "timber",
-   "color": "#5a3f2a",
-   "roughness": 0.8,
-   "tris": 900
-  },
-  {
-   "name": "roof",
-   "color": "#7a2630",
-   "roughness": 0.7,
-   "tris": 200
-  },
-  {
-   "name": "iron",
-   "color": "#3c3e44",
-   "roughness": 0.5,
-   "metalness": 0.5,
-   "tris": 400
-  },
-  {
-   "name": "cloth",
-   "color": "#8c2a26",
-   "roughness": 0.95,
-   "tris": 100
-  },
-  {
-   "name": "glow",
-   "color": "#4fd6e8",
-   "roughness": 0.3,
-   "tris": 50
-  },
-  {
-   "name": "dark",
-   "color": "#2b2018",
-   "roughness": 0.9,
-   "tris": 40
+  "flat": ["glow", "cloth", "dark"],
+  "projection": {
+    "slopeMaps": {
+      "roof": {
+        "front": [90, 130, 600, 215],
+        "back": [190, 640, 740, 745]
+      }
+    }
   }
- ],
- "swatches": {
-  "stone": [
-   580,
-   240,
-   40,
-   60
-  ],
-  "timber": [
-   215,
-   212,
-   40,
-   30
-  ],
-  "roof": [
-   140,
-   130,
-   360,
-   60
-  ],
-  "iron": [
-   180,
-   372,
-   40,
-   20
-  ],
-  "cloth": [
-   66,
-   265,
-   14,
-   50
-  ],
-  "glow": [
-   72,
-   262,
-   8,
-   38
-  ],
-  "dark": [
-   140,
-   265,
-   60,
-   50
-  ]
- },
- "flat": [
-  "glow",
-  "cloth",
-  "dark"
- ],
- "projection": {
-  "slopeMaps": {
-   "roof": {
-    "front": [
-     90,
-     130,
-     600,
-     215
-    ],
-    "back": [
-     190,
-     640,
-     740,
-     745
-    ]
-   }
-  }
- }
 }

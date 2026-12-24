@@ -1,154 +1,87 @@
 {
- "name": "Halden Gun Foundry",
- "sheet": "docs/art/faction-turnarounds/halden-gun-foundry.png",
- "parts": [
-  {
-   "name": "stone",
-   "color": "#cdb98f",
-   "roughness": 0.9,
-   "tris": 700
-  },
-  {
-   "name": "timber",
-   "color": "#5a3f2a",
-   "roughness": 0.8,
-   "tris": 500
-  },
-  {
-   "name": "roof",
-   "color": "#3a4256",
-   "roughness": 0.5,
-   "metalness": 0.35,
-   "tris": 300
-  },
-  {
-   "name": "iron",
-   "color": "#2f3238",
-   "roughness": 0.5,
-   "metalness": 0.5,
-   "tris": 900
-  },
-  {
-   "name": "cloth",
-   "color": "#8c2a26",
-   "roughness": 0.95,
-   "tris": 100
-  },
-  {
-   "name": "glow",
-   "color": "#4fd6e8",
-   "roughness": 0.3,
-   "tris": 50
-  },
-  {
-   "name": "hook",
-   "color": "#3a3d42",
-   "roughness": 0.5,
-   "metalness": 0.5,
-   "tris": 40
-  }
- ],
- "swatches": {
-  "stone": [
-   130,
-   420,
-   60,
-   30
+  "name": "Halden Gun Foundry",
+  "sheet": "docs/art/faction-turnarounds/halden-gun-foundry.png",
+  "parts": [
+    {
+      "name": "stone",
+      "color": "#cdb98f",
+      "roughness": 0.9,
+      "tris": 700
+    },
+    {
+      "name": "timber",
+      "color": "#5a3f2a",
+      "roughness": 0.8,
+      "tris": 500
+    },
+    {
+      "name": "roof",
+      "color": "#3a4256",
+      "roughness": 0.5,
+      "metalness": 0.35,
+      "tris": 300
+    },
+    {
+      "name": "iron",
+      "color": "#2f3238",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 900
+    },
+    {
+      "name": "cloth",
+      "color": "#8c2a26",
+      "roughness": 0.95,
+      "tris": 100
+    },
+    {
+      "name": "glow",
+      "color": "#4fd6e8",
+      "roughness": 0.3,
+      "tris": 50
+    },
+    {
+      "name": "hook",
+      "color": "#3a3d42",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 40
+    }
   ],
-  "timber": [
-   320,
-   380,
-   100,
-   60
-  ],
-  "roof": [
-   1000,
-   215,
-   160,
-   30
-  ],
-  "iron": [
-   350,
-   60,
-   20,
-   120
-  ],
-  "cloth": [
-   235,
-   335,
-   14,
-   60
-  ],
-  "glow": [
-   521,
-   395,
-   8,
-   20
-  ],
-  "hook": [
-   350,
-   60,
-   20,
-   40
-  ]
- },
- "flat": [
-  "glow",
-  "cloth",
-  "hook"
- ],
- "projection": {
-  "slopeMaps": {
-   "roof": {
-    "front": [
-     940,
-     200,
-     1330,
-     275
-    ],
-    "back": [
-     940,
-     200,
-     1330,
-     275
+  "swatches": {
+    "stone": [130, 420, 60, 30],
+    "timber": [320, 380, 100, 60],
+    "roof": [1000, 215, 160, 30],
+    "iron": [350, 60, 20, 120],
+    "cloth": [235, 335, 14, 60],
+    "glow": [521, 395, 8, 20],
+    "hook": [350, 60, 20, 40]
+  },
+  "flat": ["glow", "cloth", "hook"],
+  "projection": {
+    "slopeMaps": {
+      "roof": {
+        "front": [940, 200, 1330, 275],
+        "back": [940, 200, 1330, 275]
+      }
+    }
+  },
+  "motion": {
+    "pivots": {
+      "hook": [0, -7800, 8000]
+    },
+    "clips": [
+      {
+        "name": "lift",
+        "tracks": [
+          {
+            "node": "hook",
+            "move": [0, 0, -1500],
+            "times": [0, 2, 4, 6],
+            "k": [0, 1, 1, 0]
+          }
+        ]
+      }
     ]
-   }
   }
- },
- "motion": {
-  "pivots": {
-   "hook": [
-    0,
-    -7800,
-    8000
-   ]
-  },
-  "clips": [
-   {
-    "name": "lift",
-    "tracks": [
-     {
-      "node": "hook",
-      "move": [
-       0,
-       0,
-       -1500
-      ],
-      "times": [
-       0,
-       2,
-       4,
-       6
-      ],
-      "k": [
-       0,
-       1,
-       1,
-       0
-      ]
-     }
-    ]
-   }
-  ]
- }
 }

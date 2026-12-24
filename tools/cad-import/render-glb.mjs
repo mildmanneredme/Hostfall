@@ -41,20 +41,33 @@ const srv = createServer((q, s) => {
   if (u.startsWith('/three/')) {
     try {
       const b = readFileSync(resolve(repo, 'node_modules/three', u.slice(7)));
-      return s.writeHead(200, { 'content-type': types[extname(u)] ?? 'application/octet-stream' }).end(b);
-    } catch { /* fall through */ }
+      return s
+        .writeHead(200, { 'content-type': types[extname(u)] ?? 'application/octet-stream' })
+        .end(b);
+    } catch {
+      /* fall through */
+    }
   }
   s.writeHead(404).end();
 });
 await new Promise((r) => srv.listen(0, r));
 const port = srv.address().port;
-const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({
+  executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+  args: [
+    '--no-sandbox',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+  ],
+});
 const page = await browser.newPage({ viewport: { width: 768, height: 512 } });
 page.on('pageerror', (e) => console.error('page', e.message));
 await page.goto(`http://localhost:${port}/`);
 await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
 const shots = [];
-for (const v of ['front', 'side', 'back', 'raised']) shots.push(await page.evaluate((n) => window.shot(n), v));
+for (const v of ['front', 'side', 'back', 'raised'])
+  shots.push(await page.evaluate((n) => window.shot(n), v));
 await browser.close();
 srv.close();
 // compose: 2x2 render on the right of the reference sheet (same panel order)
@@ -75,6 +88,12 @@ out.paste(sheet, (0, 0)); out.paste(ren, (W, 0))
 out = out.resize((W * 2 * 2 // 3, H * 2 // 3), Image.LANCZOS)
 out.save(sys.argv[3], quality=88)
 `;
-(await import('node:child_process')).execFileSync('python3', ['-c', py, tmp, resolve(sheetArg), resolve(outArg)]);
+(await import('node:child_process')).execFileSync('python3', [
+  '-c',
+  py,
+  tmp,
+  resolve(sheetArg),
+  resolve(outArg),
+]);
 (await import('node:fs')).unlinkSync(tmp);
 console.log('wrote', outArg);

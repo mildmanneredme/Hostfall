@@ -19,7 +19,9 @@ mkdirSync(tmp, { recursive: true });
 
 if (!flags.includes('--skip-stl')) {
   for (const p of model.parts) {
-    execFileSync(cad, [dir, '--stl', resolve(tmp, p.name + '.stl'), '--body', p.name], { stdio: 'pipe' });
+    execFileSync(cad, [dir, '--stl', resolve(tmp, p.name + '.stl'), '--body', p.name], {
+      stdio: 'pipe',
+    });
   }
 }
 const cfg = {
@@ -28,7 +30,11 @@ const cfg = {
 };
 writeFileSync(resolve(tmp, 'game-export-budget.json'), JSON.stringify(cfg, null, 1));
 const budgetGlb = resolve(tmp, 'budget.glb');
-const log = execFileSync('node', [resolve(here, 'build.mjs'), resolve(tmp, 'game-export-budget.json'), budgetGlb]).toString();
+const log = execFileSync('node', [
+  resolve(here, 'build.mjs'),
+  resolve(tmp, 'game-export-budget.json'),
+  budgetGlb,
+]).toString();
 const rep = JSON.parse(log);
 console.log('budget tris', rep.total, rep.parts.map((p) => `${p.part}:${p.outTris}`).join(' '));
 if (flags.includes('--no-project')) {
@@ -51,11 +57,20 @@ for (const mesh of doc.getRoot().listMeshes())
   }
 const sheet = resolve(here, '../..', model.sheet);
 const bb = JSON.parse(
-  execFileSync('python3', [resolve(here, 'panel-bbox.py'), sheet, '40', String(model.bboxMargin ?? 10), String(model.titleBand ?? 0)]).toString(),
+  execFileSync('python3', [
+    resolve(here, 'panel-bbox.py'),
+    sheet,
+    '40',
+    String(model.bboxMargin ?? 10),
+    String(model.titleBand ?? 0),
+  ]).toString(),
 );
 if (model.bbox) {
   for (const k of Object.keys(model.bbox)) bb[k] = { ...bb[k], ...model.bbox[k] };
-  if (model.bbox.side) { bb.side.l -= 768; bb.side.r -= 768; }
+  if (model.bbox.side) {
+    bb.side.l -= 768;
+    bb.side.r -= 768;
+  }
 }
 const dir_ = model.sideDir ?? -1;
 const H = mx[1] - mn[1];
@@ -89,9 +104,36 @@ const proj = {
 writeFileSync(resolve(tmp, 'sheet-projection.json'), JSON.stringify(proj, null, 1));
 const prepared = resolve(tmp, 'sheet-prepared.jpg');
 const withSw = resolve(tmp, 'sheet-swatched.jpg');
-execFileSync('python3', [resolve(here, 'prep-sheet.py'), sheet, prepared, String(model.ground ?? 486)]);
-execFileSync('python3', [resolve(here, 'add-swatches.py'), prepared, withSw, resolve(tmp, 'sheet-projection.json')]);
+execFileSync('python3', [
+  resolve(here, 'prep-sheet.py'),
+  sheet,
+  prepared,
+  String(model.ground ?? 486),
+]);
+execFileSync('python3', [
+  resolve(here, 'add-swatches.py'),
+  prepared,
+  withSw,
+  resolve(tmp, 'sheet-projection.json'),
+]);
 const projected = model.motion ? resolve(tmp, 'projected.glb') : out;
-execFileSync('node', [resolve(here, 'project-sheet.mjs'), budgetGlb, withSw, projected, resolve(tmp, 'sheet-projection.json')]);
-if (model.motion) execFileSync('node', [resolve(here, 'animate.mjs'), projected, out, resolve(dir, 'model.json')], { stdio: 'inherit' });
-console.log('wrote', out, 'bbox', JSON.stringify(bb), 'model mm', mn.map(Math.round), mx.map(Math.round));
+execFileSync('node', [
+  resolve(here, 'project-sheet.mjs'),
+  budgetGlb,
+  withSw,
+  projected,
+  resolve(tmp, 'sheet-projection.json'),
+]);
+if (model.motion)
+  execFileSync('node', [resolve(here, 'animate.mjs'), projected, out, resolve(dir, 'model.json')], {
+    stdio: 'inherit',
+  });
+console.log(
+  'wrote',
+  out,
+  'bbox',
+  JSON.stringify(bb),
+  'model mm',
+  mn.map(Math.round),
+  mx.map(Math.round),
+);

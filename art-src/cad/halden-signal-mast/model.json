@@ -1,247 +1,105 @@
 {
- "name": "Halden Signal Mast",
- "sheet": "docs/art/faction-turnarounds/halden-signal-mast.png",
- "parts": [
-  {
-   "name": "stone",
-   "color": "#c9b184",
-   "roughness": 0.9,
-   "tris": 400
-  },
-  {
-   "name": "timber",
-   "color": "#5a3b25",
-   "roughness": 0.8,
-   "tris": 100
-  },
-  {
-   "name": "iron",
-   "color": "#3d434b",
-   "roughness": 0.5,
-   "metalness": 0.5,
-   "tris": 800
-  },
-  {
-   "name": "glow",
-   "color": "#4fd6e8",
-   "roughness": 0.3,
-   "tris": 50
-  },
-  {
-   "name": "arm_ul",
-   "color": "#b32a2a",
-   "roughness": 0.7,
-   "tris": 30
-  },
-  {
-   "name": "arm_ur",
-   "color": "#b32a2a",
-   "roughness": 0.7,
-   "tris": 30
-  },
-  {
-   "name": "arm_ll",
-   "color": "#b32a2a",
-   "roughness": 0.7,
-   "tris": 30
-  },
-  {
-   "name": "arm_lr",
-   "color": "#b32a2a",
-   "roughness": 0.7,
-   "tris": 30
-  }
- ],
- "swatches": {
-  "stone": [
-   350,
-   470,
-   80,
-   14
+  "name": "Halden Signal Mast",
+  "sheet": "docs/art/faction-turnarounds/halden-signal-mast.png",
+  "parts": [
+    {
+      "name": "stone",
+      "color": "#c9b184",
+      "roughness": 0.9,
+      "tris": 400
+    },
+    {
+      "name": "timber",
+      "color": "#5a3b25",
+      "roughness": 0.8,
+      "tris": 100
+    },
+    {
+      "name": "iron",
+      "color": "#3d434b",
+      "roughness": 0.5,
+      "metalness": 0.5,
+      "tris": 800
+    },
+    {
+      "name": "glow",
+      "color": "#4fd6e8",
+      "roughness": 0.3,
+      "tris": 50
+    },
+    {
+      "name": "arm_ul",
+      "color": "#b32a2a",
+      "roughness": 0.7,
+      "tris": 30
+    },
+    {
+      "name": "arm_ur",
+      "color": "#b32a2a",
+      "roughness": 0.7,
+      "tris": 30
+    },
+    {
+      "name": "arm_ll",
+      "color": "#b32a2a",
+      "roughness": 0.7,
+      "tris": 30
+    },
+    {
+      "name": "arm_lr",
+      "color": "#b32a2a",
+      "roughness": 0.7,
+      "tris": 30
+    }
   ],
-  "timber": [
-   372,
-   250,
-   20,
-   60
-  ],
-  "iron": [
-   260,
-   105,
-   90,
-   10
-  ],
-  "glow": [
-   378,
-   40,
-   18,
-   18
-  ],
-  "arm_ul": [
-   240,
-   92,
-   50,
-   20
-  ],
-  "arm_ur": [
-   240,
-   92,
-   50,
-   20
-  ],
-  "arm_ll": [
-   240,
-   92,
-   50,
-   20
-  ],
-  "arm_lr": [
-   240,
-   92,
-   50,
-   20
-  ]
- },
- "flat": [
-  "glow",
-  "arm_ul",
-  "arm_ur",
-  "arm_ll",
-  "arm_lr"
- ],
- "motion": {
-  "pivots": {
-   "arm_ul": [
-    -1560,
-    -260,
-    6500
-   ],
-   "arm_ur": [
-    1560,
-    -260,
-    6500
-   ],
-   "arm_ll": [
-    -1560,
-    -260,
-    4800
-   ],
-   "arm_lr": [
-    1560,
-    -260,
-    4800
-   ]
+  "swatches": {
+    "stone": [350, 470, 80, 14],
+    "timber": [372, 250, 20, 60],
+    "iron": [260, 105, 90, 10],
+    "glow": [378, 40, 18, 18],
+    "arm_ul": [240, 92, 50, 20],
+    "arm_ur": [240, 92, 50, 20],
+    "arm_ll": [240, 92, 50, 20],
+    "arm_lr": [240, 92, 50, 20]
   },
-  "clips": [
-   {
-    "name": "signal",
-    "tracks": [
-     {
-      "node": "arm_ur",
-      "rotate": "z",
-      "times": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5,
-       6,
-       7,
-       8
-      ],
-      "degrees": [
-       0,
-       45,
-       45,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "node": "arm_ul",
-      "rotate": "z",
-      "times": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5,
-       6,
-       7,
-       8
-      ],
-      "degrees": [
-       0,
-       -45,
-       -45,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "node": "arm_lr",
-      "rotate": "z",
-      "times": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5,
-       6,
-       7,
-       8
-      ],
-      "degrees": [
-       0,
-       0,
-       0,
-       0,
-       -40,
-       -40,
-       0,
-       0,
-       0
-      ]
-     },
-     {
-      "node": "arm_ll",
-      "rotate": "z",
-      "times": [
-       0,
-       1,
-       2,
-       3,
-       4,
-       5,
-       6,
-       7,
-       8
-      ],
-      "degrees": [
-       0,
-       0,
-       0,
-       0,
-       40,
-       40,
-       0,
-       0,
-       0
-      ]
-     }
+  "flat": ["glow", "arm_ul", "arm_ur", "arm_ll", "arm_lr"],
+  "motion": {
+    "pivots": {
+      "arm_ul": [-1560, -260, 6500],
+      "arm_ur": [1560, -260, 6500],
+      "arm_ll": [-1560, -260, 4800],
+      "arm_lr": [1560, -260, 4800]
+    },
+    "clips": [
+      {
+        "name": "signal",
+        "tracks": [
+          {
+            "node": "arm_ur",
+            "rotate": "z",
+            "times": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            "degrees": [0, 45, 45, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "node": "arm_ul",
+            "rotate": "z",
+            "times": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            "degrees": [0, -45, -45, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "node": "arm_lr",
+            "rotate": "z",
+            "times": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            "degrees": [0, 0, 0, 0, -40, -40, 0, 0, 0]
+          },
+          {
+            "node": "arm_ll",
+            "rotate": "z",
+            "times": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            "degrees": [0, 0, 0, 0, 40, 40, 0, 0, 0]
+          }
+        ]
+      }
     ]
-   }
-  ]
- }
+  }
 }

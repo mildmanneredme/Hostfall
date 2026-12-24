@@ -44,7 +44,15 @@ for (const clip of motion.clips ?? []) {
       tr.degrees.forEach((d, i) => {
         const h = (d * Math.PI) / 360;
         const s = Math.sin(h);
-        out.set([tr.rotate === 'x' ? s : 0, tr.rotate === 'y' ? s : 0, tr.rotate === 'z' ? s : 0, Math.cos(h)], i * 4);
+        out.set(
+          [
+            tr.rotate === 'x' ? s : 0,
+            tr.rotate === 'y' ? s : 0,
+            tr.rotate === 'z' ? s : 0,
+            Math.cos(h),
+          ],
+          i * 4,
+        );
       });
     } else {
       path = 'translation';
@@ -54,8 +62,16 @@ for (const clip of motion.clips ?? []) {
       out = new Float32Array(tr.k.length * 3);
       tr.k.forEach((k, i) => out.set([b[0] + d[0] * k, b[1] + d[1] * k, b[2] + d[2] * k], i * 3));
     }
-    const sampler = doc.createAnimationSampler().setInput(acc(times, 'SCALAR')).setOutput(acc(out, type)).setInterpolation('LINEAR');
-    anim.addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(sampler));
+    const sampler = doc
+      .createAnimationSampler()
+      .setInput(acc(times, 'SCALAR'))
+      .setOutput(acc(out, type))
+      .setInterpolation('LINEAR');
+    anim
+      .addSampler(sampler)
+      .addChannel(
+        doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(sampler),
+      );
   }
 }
 await io.write(outPath, doc);
