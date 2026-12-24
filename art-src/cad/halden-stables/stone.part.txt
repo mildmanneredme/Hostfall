@@ -1,0 +1,25 @@
+partdown 2
+part "Stables stonework" {
+  material "Sandstone" (density: 0.0021 g/mm3)
+  color "#cdb98f"
+  made by "hand masonry"
+
+  // main block: solid stone walls up to the eaves
+  sketch block_plan on xy(400) { outline = rect(11000, 7600) }
+  block = extrude(block_plan, 3300)
+
+  // three open stalls cut into the front, recessed so their backs read dark
+  sketch bay_plan on xz(3800) { bays = rect(2667, 2400, center: [-3267, 1600]) + rect(2667, 2400, center: [0, 1600]) + rect(2667, 2400, center: [3267, 1600]) }
+  bays = cut(bay_plan, depth: 1500)
+
+  // gable infill, both ends
+  sketch gable_w on yz(-5500) { g = polygon([[-3800, 3700], [3800, 3700], [0, 5900]]) }
+  gable_a = extrude(gable_w, 400)
+  gable_b = mirror(gable_a, across: yz)
+
+  // end piers standing proud at the front corners
+  sketch pier_plan on xy(400) { piers = rect(900, 900, center: [-5050, -3900]) + rect(900, 900, center: [5050, -3900]) + rect(560, 700, center: [-1633, -3850]) + rect(560, 700, center: [1633, -3850]) }
+  piers = extrude(pier_plan, 3300)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

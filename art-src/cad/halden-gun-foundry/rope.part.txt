@@ -1,0 +1,12 @@
+partdown 2
+part "Foundry rope block" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#3a3d42"
+  made by "forge"
+
+  // hook block and rope on the jib: lowers and raises
+  sketch rope_plan on xy(6900) { rope = rect(160, 160, center: [0, -7800]) }
+  rope = extrude(rope_plan, 1100)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

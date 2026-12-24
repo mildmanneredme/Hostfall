@@ -129,6 +129,33 @@ describe('pan scene', () => {
   });
 });
 
+describe('pan scene camera', () => {
+  // The e2e run samples the sweep by wall time and cannot rely on a slow runner drawing enough
+  // frames, so the sweep itself is checked here: Strategic at the ends, Close in the middle.
+  const stops = { Close: 28, Battle: 80, Theatre: 160, Strategic: 384 };
+  const widthAt = (elapsed: number) => {
+    let width = -1;
+    const camera = {
+      zoomStops: () => stops,
+      setWidth: (w: number) => void (width = w),
+      panTo: () => undefined,
+    };
+    createScene('pan', 1_000, MAP).camera(elapsed, 8, camera as never);
+    return width;
+  };
+  it('starts and ends at Strategic and reaches Close halfway', () => {
+    expect(widthAt(0)).toBeCloseTo(stops.Strategic);
+    expect(widthAt(8)).toBeCloseTo(stops.Strategic);
+    expect(widthAt(4)).toBeCloseTo(stops.Close);
+  });
+  it('passes through Battle and Theatre widths on the way down', () => {
+    const widths = Array.from({ length: 41 }, (_, i) => widthAt(i * 0.1));
+    for (const stop of [stops.Battle, stops.Theatre]) {
+      expect(widths.some((w) => Math.abs(w - stop) < 8)).toBe(true);
+    }
+  });
+});
+
 describe('vista scene', () => {
   it('is the frozen fight, identical on every tick, framed at a named zoom stop', () => {
     const a = snapshot('vista', 4_000, 1).reader;

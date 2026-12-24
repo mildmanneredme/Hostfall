@@ -1,0 +1,11 @@
+partdown 2
+part "Foundry awnings and banners" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#8c2a26"
+  made by "sew"
+
+  sketch banner_plan on xz(5950) { banners = polygon([[-3050, 4800], [-2550, 4800], [-2550, 2000], [-2800, 1700], [-3050, 2000]]) + polygon([[2550, 4800], [3050, 4800], [3050, 2000], [2800, 1700], [2550, 2000]]) }
+  banners = extrude(banner_plan, 50)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

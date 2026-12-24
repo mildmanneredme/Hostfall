@@ -1,0 +1,26 @@
+partdown 2
+part "Tower stonework" {
+  material "Sandstone" (density: 0.0021 g/mm3)
+  color "#c9b184"
+  made by "hand masonry"
+
+  // plinth blocks at the four corners and a low footing course
+  sketch foot_plan on xy { outline = rect(4200, 4200) }
+  footing = extrude(foot_plan, 420)
+
+  // battered stone core: wider at the foot, narrower under the platform
+  sketch core_low on xy(420) { outline = rect(3300, 3300) }
+  sketch core_mid on xy(2900) { outline = rect(3000, 3000) }
+  sketch core_high on xy(5600) { outline = rect(2700, 2700) }
+  core = loft([core_low, core_mid, core_high])
+
+  // door surround: stone frame standing proud of the front face
+  sketch door_plan on xz(1650) { frame = rect(1500, 2500, center: [0, 1700]) }
+  door_frame = extrude(door_plan, 260)
+
+  // string course under the platform
+  sketch course_plan on xy(5400) { outline = rect(3000, 3000) }
+  course = extrude(course_plan, 260)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

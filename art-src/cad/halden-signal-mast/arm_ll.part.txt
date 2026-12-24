@@ -1,0 +1,12 @@
+partdown 2
+part "Mast signal board" {
+  material "Painted pine" (density: 0.0005 g/mm3)
+  color "#b32a2a"
+  made by "carpentry"
+
+  // red signal board standing proud of the beam, hinged at its inner end
+  sketch board_plan on xz(260) { board = rect(1260, 470, center: [-2120, 4800]) }
+  board = extrude(board_plan, 120)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "Barrier ironwork" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#3a3d42"
+  made by "forge"
+
+  // foot shoes
+  sketch shoe_plan on xy { shoes = rect(900, 1500, center: [-1450, 350]) + rect(900, 1500, center: [1450, 350]) }
+  shoes = extrude(shoe_plan, 150)
+
+  // straps round each stake where it leaves the crossbar
+  sketch strap_plan on xy(1300) { ring = rect(560, 560, center: [-1250, -380]) - rect(380, 380, center: [-1250, -380]) + rect(560, 560, center: [-415, -380]) - rect(380, 380, center: [-415, -380]) + rect(560, 560, center: [415, -380]) - rect(380, 380, center: [415, -380]) + rect(560, 560, center: [1250, -380]) - rect(380, 380, center: [1250, -380]) }
+  straps = extrude(strap_plan, 300)
+
+  // crossbar end clamps
+  sketch clamp_plan on yz(1190) { c = rect(620, 620, center: [0, 910]) - rect(520, 520, center: [0, 910]) }
+  clamp_a = extrude(clamp_plan, 230)
+  clamp_b = mirror(clamp_a, across: yz)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

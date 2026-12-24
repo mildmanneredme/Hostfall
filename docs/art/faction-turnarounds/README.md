@@ -129,3 +129,9 @@ Use a common axle/undercarriage module, detachable roof ribs, stairs and drawbar
 Lock: Lock wheel count, canvas divisions, drawbar and rear stair before animation.
 
 Review: The roof reads as three canvas sections in side and raised views; use side for axle spacing and rear for the stair. Lock the front and rear glazing, lanterns and seal placement separately.
+
+## Halden structures and fieldworks
+Reference sheets for the eight Halden structures, copied unchanged from the launch set made by the product owner (PR #92) so the lab models can be checked against them. Each is 1536 × 1024; panel order is front, side, rear and raised three-quarter.
+
+[halden-bastion.png](./halden-bastion.png), [halden-muster-yard.png](./halden-muster-yard.png), [halden-stables.png](./halden-stables.png), [halden-gun-foundry.png](./halden-gun-foundry.png), [halden-watchtower.png](./halden-watchtower.png), [halden-signal-mast.png](./halden-signal-mast.png), [halden-stakes.png](./halden-stakes.png), [halden-trench.png](./halden-trench.png)
+

@@ -1,0 +1,11 @@
+partdown 2
+part "Foundry gems" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#4fd6e8"
+  made by "glass"
+
+  sketch gem_plan on xz(5950) { gems = rect(300, 650, center: [-3300, 1600]) + rect(300, 650, center: [3300, 1600]) }
+  gems = extrude(gem_plan, 40)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

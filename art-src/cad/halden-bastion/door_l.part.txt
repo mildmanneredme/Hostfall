@@ -1,0 +1,12 @@
+partdown 2
+part "Bastion gate leaf" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a3f2a"
+  made by "carpentry"
+
+  // one leaf of the arched oak gate, hinged at the passage side
+  sketch door_plan on xz(7900) { leaf = (rect(3500, 2400, center: [0, 2300]) + circle(d: 3500, center: [0, 3500])) & rect(1750, 6000, center: [-875, 3000]) }
+  leaf_body = extrude(door_plan, 140)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

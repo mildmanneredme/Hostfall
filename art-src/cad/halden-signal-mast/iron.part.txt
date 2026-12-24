@@ -1,0 +1,33 @@
+partdown 2
+part "Mast ironwork" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#3d434b"
+  made by "forge"
+
+  // four splayed braces from the post foot out to the plinth
+  sketch brace_plan on xz { brace = polygon([[250, 2000], [600, 2000], [1250, 780], [900, 780]]) }
+  brace_a = extrude(brace_plan, 300, both: true)
+  brace_b = mirror(brace_a, across: yz)
+  braces = spin(brace_a + brace_b, count: 2, about: z)
+
+  // foot plates
+  sketch foot_plan on xy(560) { feet = rect(520, 520, center: [1050, 0]) + rect(520, 520, center: [-1050, 0]) + rect(520, 520, center: [0, 1050]) + rect(520, 520, center: [0, -1050]) }
+  feet = extrude(foot_plan, 200)
+
+  // straps round the post
+  sketch band_low on xy(2800) { outline = rect(700, 620) - rect(540, 460) }
+  band_a = extrude(band_low, 300)
+  sketch band_up on xy(7050) { outline = rect(700, 620) - rect(540, 460) }
+  band_b = extrude(band_up, 260)
+  sketch band_foot on xy(780) { outline = rect(700, 620) - rect(540, 460) }
+  band_c = extrude(band_foot, 280)
+
+  // two crossbeams with hub housings
+  sketch beam_hi on xz(0) { beam = rect(4200, 300, center: [0, 6500]) }
+  beam_a = extrude(beam_hi, 260, both: true)
+  sketch beam_lo on xz(0) { beam = rect(4200, 300, center: [0, 4800]) }
+  beam_b = extrude(beam_lo, 260, both: true)
+  sketch hub_hi on xz(0) { hubs = rect(520, 520, center: [-1650, 6500]) + rect(520, 520, center: [1650, 6500]) + rect(520, 520, center: [-1650, 4800]) + rect(520, 520, center: [1650, 4800]) + rect(700, 640, center: [0, 6500]) + rect(700, 640, center: [0, 4800]) }
+  hubs = extrude(hub_hi, 420, both: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

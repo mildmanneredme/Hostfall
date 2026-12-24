@@ -1,0 +1,24 @@
+partdown 2
+part "Bastion roofs" {
+  material "Slate" (density: 0.0028 g/mm3)
+  color "#3a4256"
+  made by "tiling"
+
+  // hip roofs on the four towers
+  sketch eave_a on xy(7000) { e = rect(4000, 4000, center: [-10050, -7550]) }
+  sketch peak_a on xy(8900) { p = rect(300, 300, center: [-10050, -7550]) }
+  roof_a = loft([eave_a, peak_a])
+  roof_b = mirror(roof_a, across: yz)
+  roofs_back = mirror(roof_a + roof_b, across: xz)
+
+  // keep hip roof
+  sketch keep_eave on xy(9800) { e = rect(10200, 8600, center: [0, 2600]) }
+  sketch keep_ridge on xy(11900) { p = rect(3200, 1600, center: [0, 2600]) }
+  keep_roof = loft([keep_eave, keep_ridge])
+
+  // lean-to roof over the inner gallery, in front of the keep
+  sketch lean_plan on yz(-4500) { lean = polygon([[-7400, 5300], [-1000, 7300], [-1000, 7120], [-7400, 5120]]) }
+  lean = extrude(lean_plan, 9000)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

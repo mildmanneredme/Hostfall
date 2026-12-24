@@ -1,0 +1,11 @@
+partdown 2
+part "Yard banners" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#8c2a26"
+  made by "sew"
+
+  sketch banner_plan on xz(8230) { banners = polygon([[-2000, 2300], [-1600, 2300], [-1600, 900], [-1800, 650], [-2000, 900]]) + polygon([[1600, 2300], [2000, 2300], [2000, 900], [1800, 650], [1600, 900]]) }
+  banners = extrude(banner_plan, 40)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
