@@ -12,7 +12,8 @@
         "yaw": 0.05,
         "rear": 0.3,
         "lunge": 0.5,
-        "hover": 0.15
+        "hover": 0.15,
+        "dieRoll": 1.35
       }
     },
     "fil0": {

@@ -62,12 +62,12 @@ and reads right at battle zoom, not close up. Triangle counts: see the table bel
 | Knot | hexapod | 796 | within budget after trim; heavy trunk legs |
 | Weaver | quad + 2 feeler arms | 804 | closest to its sheet; glands pulse |
 | Burrower | quad + 2 claws | 820 | claws strike in the attack; plates overlap like the sheet |
-| Loom | quad (pillars) | 888 | stocky root torso and antler fan; no lattice or reeds detail; about 90 over |
-| Driftspore | floating | 550 | hovers; filaments sway; die drops it |
-| Heartknot | static + pulse | 950 | arch and bulb; sheet's web detail missing |
-| Thornbed | static + sway | 760 | five spines sway, gland pulses |
-| Deepwell | static + sway | 810 | three terraces, pool, fin |
-| Wellspring | static + pulse | 454 | stacked slate ring and chunky crystals; pool mostly hidden |
+| Loom | quad (pillars) | 776 | stocky root torso and antler fan; no lattice or reeds detail; topples when it dies |
+| Driftspore | floating | 550 | tips over and sinks when it dies (`dieRoll`) |
+| Heartknot | static + pulse | 800 | bigger bulb, thicker arch and rim, glowing pool; still plain beside the sheet |
+| Thornbed | static + sway | 608 | tall inward-curving horns, big gland; no leaf tangle detail |
+| Deepwell | static + sway | 656 | three tiers with water and a thorn lattice at the back; much plainer than the sheet |
+| Wellspring | static + pulse | 510 | slate ring and chunky crystals, open glowing pool |
 
 Triangle counts are of the GLBs in the lab. The game bake has a 4,096-vertex limit per asset (non-indexed, so about 1,360
 triangles): all fit.

@@ -4,12 +4,12 @@ import skeinKnotP3Url from './assets/skein-knot-p3.glb?url';
 import skeinSpitterP3Url from './assets/skein-spitter-p3.glb?url';
 import skeinWeaverP3Url from './assets/skein-weaver-p3.glb?url';
 import skeinBurrowerP3Url from './assets/skein-burrower-p3.glb?url';
-import skeinLoomP4Url from './assets/skein-loom-p4.glb?url';
-import skeinDriftsporeP1Url from './assets/skein-driftspore-p1.glb?url';
-import skeinHeartknotP1Url from './assets/skein-heartknot-p1.glb?url';
-import skeinThornbedP1Url from './assets/skein-thornbed-p1.glb?url';
-import skeinDeepwellP1Url from './assets/skein-deepwell-p1.glb?url';
-import skeinWellspringP2Url from './assets/skein-wellspring-p2.glb?url';
+import skeinLoomP5Url from './assets/skein-loom-p5.glb?url';
+import skeinDriftsporeP2Url from './assets/skein-driftspore-p2.glb?url';
+import skeinHeartknotP2Url from './assets/skein-heartknot-p2.glb?url';
+import skeinThornbedP2Url from './assets/skein-thornbed-p2.glb?url';
+import skeinDeepwellP2Url from './assets/skein-deepwell-p2.glb?url';
+import skeinWellspringP3Url from './assets/skein-wellspring-p3.glb?url';
 import skeinThreadlingP5Url from './assets/skein-threadling-p5.glb?url';
 
 /**
@@ -77,8 +77,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 6,
-    url: skeinLoomP4Url,
-    label: 'Loom pass 4: massive root torso, fan canopy, 888 tris',
+    url: skeinLoomP5Url,
+    label: 'Loom pass 5: massive root torso, fan canopy, 776 tris',
     tag: 'Loom on the quadruped rig: four root pillars carry the canopy; use Motion to play idle, walk, attack and die',
     baked: true,
     sheet: '/assets/unit-lab/skein-loom.jpg',
@@ -88,8 +88,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 7,
-    url: skeinDriftsporeP1Url,
-    label: 'Driftspore pass 1: floating pod, three filaments',
+    url: skeinDriftsporeP2Url,
+    label: 'Driftspore pass 2: floating pod, tips over and sinks when it dies',
     tag: 'Driftspore floats: Motion drifts and bobs it, the filaments sway; attack lunges, die drops it to the ground',
     baked: true,
     sheet: '/assets/unit-lab/skein-driftspore.jpg',
@@ -99,7 +99,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 8,
-    url: skeinHeartknotP1Url,
+    url: skeinHeartknotP2Url,
     label: 'Heartknot pass 1: root arch, glowing bulb',
     tag: 'Heartknot (the Skein core): static structure, the bulb and orbs pulse',
     baked: true,
@@ -110,7 +110,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 9,
-    url: skeinThornbedP1Url,
+    url: skeinThornbedP2Url,
     label: 'Thornbed pass 1: five spines, gland',
     tag: 'Thornbed: static fieldwork, the spines sway slightly and the gland pulses',
     baked: true,
@@ -121,7 +121,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 10,
-    url: skeinDeepwellP1Url,
+    url: skeinDeepwellP2Url,
     label: 'Deepwell pass 1: terraced basin, thorn-fin',
     tag: 'Deepwell: static structure, terraced basin with a pool and a thorn-fin',
     baked: true,
@@ -132,8 +132,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 11,
-    url: skeinWellspringP2Url,
-    label: 'Wellspring pass 2: stacked slate ring, chunky crystals, 454 tris',
+    url: skeinWellspringP3Url,
+    label: 'Wellspring pass 3: slate ring, crystals, open glowing pool',
     tag: 'Wellspring (neutral resource): static, the crystals pulse',
     baked: true,
     sheet: '/assets/unit-lab/shared-wellspring.jpg',

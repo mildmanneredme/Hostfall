@@ -15,13 +15,6 @@ m.part('rocks','body','#6a6f73', '''  // heaped slate slabs in rings around the 
     slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [-1150, -1593, 488], turn: [2 deg, -4 deg, 327 deg]),
     slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [399, -1812, 381], turn: [-2 deg, 8 deg, 374 deg]),
     slab(polygon([[-1100, -420], [1000, -520], [1100, 480], [-950, 560]], corner: 50), 300, on: xy, round: 45, at: [1762, -1183, 434], turn: [-6 deg, 3 deg, 421 deg]),
-    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 280, on: xy, round: 45, at: [1351, 521, 700], turn: [-8 deg, -8 deg, 101 deg]),
-    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 280, on: xy, round: 45, at: [334, 1170, 753], turn: [5 deg, 4 deg, 159 deg]),
-    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 280, on: xy, round: 45, at: [-935, 938, 806], turn: [1 deg, -1 deg, 218 deg]),
-    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 280, on: xy, round: 45, at: [-1500, 0, 859], turn: [-3 deg, -6 deg, 276 deg]),
-    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 280, on: xy, round: 45, at: [-935, -938, 752], turn: [-7 deg, 6 deg, 334 deg]),
-    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 280, on: xy, round: 45, at: [334, -1170, 805], turn: [6 deg, 1 deg, 363 deg]),
-    slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 280, on: xy, round: 45, at: [1351, -521, 858], turn: [2 deg, -4 deg, 421 deg]),
     slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [2265, 1317, 200], turn: [-8 deg, -8 deg, 111 deg]),
     slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [865, 2130, 253], turn: [5 deg, 4 deg, 154 deg]),
     slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [-865, 2130, 306], turn: [1 deg, -1 deg, 197 deg]),
@@ -34,8 +27,8 @@ m.part('rocks','body','#6a6f73', '''  // heaped slate slabs in rings around the 
     slab(polygon([[-900, -420], [800, -520], [900, 480], [-750, 560]], corner: 50), 220, on: xy, round: 45, at: [2800, 0, 357], turn: [7 deg, -2 deg, 438 deg])
   ], blend: 20, detail: 70)''', tris=330, rough=0.9, material='Slate', crease=30)
 m.part('pool','body','#4fd0c0', '''  // glowing pool at the foot of the crystals
-  sketch pool_plan on xy(420) { pool = ellipse(2200, 1700) }
-  pool = extrude(pool_plan, 40)''', tris=30, rough=0.1, emissive='#1d7a70', material='Water', crease=60)
+  sketch pool_plan on xy(690) { pool = ellipse(3400, 2600) }
+  pool = extrude(pool_plan, 80)''', tris=30, rough=0.1, emissive='#1d7a70', material='Water', crease=60)
 cr = [('c0',0,0,2600,0,0),('c1',-900,300,1800,-14,0),('c2',950,250,1700,14,0),('c3',350,-900,1300,6,-14)]
 for n,x,y,h,tx,ty in cr:
     pass

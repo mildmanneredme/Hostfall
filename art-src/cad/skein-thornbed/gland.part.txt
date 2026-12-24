@@ -5,6 +5,6 @@ part "Skein Thornbed gland" {
   made by carve
 
   // glowing gland bulb at the middle, facing front
-  gland = sculpt([ball([0, 300, 900], d: [860, 760, 1180])], blend: 30, detail: 30)
+  gland = sculpt([ball([0, 300, 1100], d: [1300, 1150, 1800])], blend: 30, detail: 30)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
