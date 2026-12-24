@@ -4,20 +4,20 @@ part "Fusilier coat" {
   color "#c9b48f"
   made by laser
 
-  sketch coat_s on xy(430) { coat = rect(450, 270, center: [0, 0]) }
-  coat_b = extrude(coat_s, 1020)
-  sketch hem_skirt_s on xy(430) { hem_skirt = rect(500, 300, center: [0, 0]) }
-  hem_skirt_b = extrude(hem_skirt_s, 270)
-  sketch sleeve_l_s on xy(1000) { sleeve_l = polygon([[-207, -20], [-224, 21], [-265, 38], [-306, 21], [-323, -20], [-306, -61], [-265, -78], [-224, -61]]) }
-  sleeve_l_b = extrude(sleeve_l_s, 430)
-  sketch sleeve_r_s on xy(1000) { sleeve_r = polygon([[323, -20], [306, 21], [265, 38], [224, 21], [207, -20], [224, -61], [265, -78], [306, -61]]) }
-  sleeve_r_b = extrude(sleeve_r_s, 430)
-  sketch fore_l_s on xy(1110) { fore_l = rect(120, 270, center: [-140, -195]) }
-  fore_l_b = extrude(fore_l_s, 100)
-  sketch fore_r_s on xy(1190) { fore_r = rect(170, 270, center: [175, -195]) }
-  fore_r_b = extrude(fore_r_s, 100)
-  sketch roll_s on xy(1000) { roll = rect(380, 195, center: [0, 232]) }
-  roll_b = extrude(roll_s, 230)
+  sketch chest_s on yz(-190) { chest = polygon([[182, 1488], [-132, 1488], [-155, 1326], [-140, 1016], [186, 1016]]) }
+  chest_b = extrude(chest_s, 380)
+  sketch skirt_s on yz(-270) { skirt = polygon([[194, 1035], [-155, 1035], [-186, 465], [209, 465]]) }
+  skirt_b = extrude(skirt_s, 540)
+  sketch collar_s on yz(-75) { collar = polygon([[70, 1550], [-70, 1550], [-85, 1473], [78, 1473]]) }
+  collar_b = extrude(collar_s, 150)
+  sketch sleeve_l_s on yz(-340) { sleeve_l = polygon([[85, 1450], [-101, 1450], [-124, 1248], [39, 1132], [116, 1248]]) }
+  sleeve_l_b = extrude(sleeve_l_s, 150)
+  sketch sleeve_r_s on yz(190) { sleeve_r = polygon([[85, 1450], [-101, 1450], [-124, 1248], [39, 1132], [116, 1248]]) }
+  sleeve_r_b = extrude(sleeve_r_s, 150)
+  sketch fore_l_s on yz(-305) { fore_l = polygon([[47, 1240], [-140, 1248], [-186, 1074], [0, 1047]]) }
+  fore_l_b = extrude(fore_l_s, 120)
+  sketch fore_r_s on yz(185) { fore_r = polygon([[47, 1240], [-140, 1248], [-186, 1074], [0, 1047]]) }
+  fore_r_b = extrude(fore_r_s, 120)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

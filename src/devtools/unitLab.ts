@@ -65,7 +65,7 @@ import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
 import cadWardenRig2Url from './assets/cad-warden-rig2.glb?url';
 import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
 import cadBulwarkRig2Url from './assets/cad-bulwark-rig2.glb?url';
-import cadFusilierRig1Url from './assets/cad-fusilier-rig1.glb?url';
+import cadFusilierRig2Url from './assets/cad-fusilier-rig2.glb?url';
 import cadOutriderRig3Url from './assets/cad-outrider-rig3.glb?url';
 import kitFieldBatteryUrl from './assets/kit-field-battery.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
@@ -403,9 +403,9 @@ const EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: WARDEN_REVISIONS + 41,
-    url: cadFusilierRig1Url,
-    label: 'Fusilier from 3D Builds, rigged (first pass)',
-    tag: 'Fusilier built in 3D Builds as one simplified figure with a plain solid bar in place of a weapon; sheet projected',
+    url: cadFusilierRig2Url,
+    label: 'Fusilier from 3D Builds, rigged (pass 2)',
+    tag: 'Fusilier built in 3D Builds from the sheet side and front outlines, no weapon (it comes from the game kit); sheet projected',
     baked: true,
     sheet: '/assets/unit-lab/halden-fusilier.jpg',
     fit: 1.9,

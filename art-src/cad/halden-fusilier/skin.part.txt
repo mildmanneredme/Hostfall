@@ -4,14 +4,12 @@ part "Fusilier skin" {
   color "#b98e72"
   made by laser
 
-  sketch head_s on xy(1520) { head = polygon([[88, -8], [76, 36], [44, 68], [0, 80], [-44, 68], [-76, 36], [-88, -8], [-76, -52], [-44, -84], [0, -96], [44, -84], [76, -52]]) }
-  head_b = extrude(head_s, 140)
-  sketch neck_s on xy(1470) { neck = polygon([[50, 0], [40, 29], [15, 48], [-15, 48], [-40, 29], [-50, 0], [-40, -29], [-15, -48], [15, -48], [40, -29]]) }
-  neck_b = extrude(neck_s, 70)
-  sketch hand_l_s on xy(1120) { hand_l = polygon([[-75, -300], [-88, -268], [-120, -255], [-152, -268], [-165, -300], [-152, -332], [-120, -345], [-88, -332]]) }
-  hand_l_b = extrude(hand_l_s, 100)
-  sketch hand_r_s on xy(1250) { hand_r = polygon([[255, -300], [242, -268], [210, -255], [178, -268], [165, -300], [178, -332], [210, -345], [242, -332]]) }
-  hand_r_b = extrude(hand_r_s, 100)
+  sketch head_s on yz(-85) { head = polygon([[78, 1667], [-78, 1667], [-101, 1597], [-78, 1539], [58, 1539]]) }
+  head_b = extrude(head_s, 170)
+  sketch hand_l_s on yz(-290) { hand_l = polygon([[-124, 1140], [-233, 1140], [-240, 1031], [-140, 1016]]) }
+  hand_l_b = extrude(hand_l_s, 90)
+  sketch hand_r_s on yz(200) { hand_r = polygon([[-124, 1140], [-233, 1140], [-240, 1031], [-140, 1016]]) }
+  hand_r_b = extrude(hand_r_s, 90)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

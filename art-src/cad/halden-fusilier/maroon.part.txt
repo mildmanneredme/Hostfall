@@ -1,13 +1,15 @@
 partdown 2
-part "Fusilier panel" {
+part "Fusilier maroon" {
   material "Wool" (density: 0.001 g/mm3)
   color "#7a2d33"
   made by laser
 
-  sketch vest_f_s on xy(450) { vest_f = rect(260, 22, center: [0, -131]) }
-  vest_f_b = extrude(vest_f_s, 970)
-  sketch vest_b_s on xy(450) { vest_b = rect(260, 22, center: [0, 131]) }
-  vest_b_b = extrude(vest_b_s, 970)
+  sketch tabard_s on yz(-200) { tabard = polygon([[-140, 1450], [-178, 1450], [-198, 492], [-163, 492]]) }
+  tabard_b = extrude(tabard_s, 400)
+  sketch pad_l_s on yz(-274) { pad_l = polygon([[202, 1519], [-116, 1519], [-116, 1422], [202, 1326]]) }
+  pad_l_b = extrude(pad_l_s, 175)
+  sketch pad_r_s on yz(98) { pad_r = polygon([[202, 1519], [-116, 1519], [-116, 1422], [202, 1326]]) }
+  pad_r_b = extrude(pad_r_s, 175)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

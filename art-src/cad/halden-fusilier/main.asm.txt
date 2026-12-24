@@ -1,16 +1,14 @@
 partdown 2
-assembly "Model" {
+assembly "Halden Fusilier" {
   use skin = part("skin.part")
   use coat = part("coat.part")
   use maroon = part("maroon.part")
   use slate = part("slate.part")
   use brown = part("brown.part")
   use teal = part("teal.part")
-  use wood = part("wood.part")
   joint j1 = fixed(skin.origin, coat.origin, same_way: true)
   joint j2 = fixed(skin.origin, maroon.origin, same_way: true)
   joint j3 = fixed(skin.origin, slate.origin, same_way: true)
   joint j4 = fixed(skin.origin, brown.origin, same_way: true)
   joint j5 = fixed(skin.origin, teal.origin, same_way: true)
-  joint j6 = fixed(skin.origin, wood.origin, same_way: true)
 }

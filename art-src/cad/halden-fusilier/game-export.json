@@ -6,7 +6,7 @@
       "name": "skin",
       "color": "#b98e72",
       "roughness": 0.7,
-      "tris": 1500,
+      "tris": 3000,
       "crease": 30,
       "error": 0.01
     },
@@ -15,7 +15,7 @@
       "name": "coat",
       "color": "#c9b48f",
       "roughness": 0.95,
-      "tris": 1500,
+      "tris": 3000,
       "crease": 30,
       "error": 0.01
     },
@@ -24,7 +24,7 @@
       "name": "maroon",
       "color": "#7a2d33",
       "roughness": 0.9,
-      "tris": 1500,
+      "tris": 3000,
       "crease": 30,
       "error": 0.01
     },
@@ -33,7 +33,7 @@
       "name": "slate",
       "color": "#4a5160",
       "roughness": 0.8,
-      "tris": 1500,
+      "tris": 3000,
       "crease": 30,
       "error": 0.01
     },
@@ -42,7 +42,7 @@
       "name": "brown",
       "color": "#4a3c34",
       "roughness": 0.8,
-      "tris": 1500,
+      "tris": 3000,
       "crease": 30,
       "error": 0.01
     },
@@ -51,19 +51,10 @@
       "name": "teal",
       "color": "#2f5d62",
       "roughness": 0.6,
-      "tris": 1500,
+      "tris": 3000,
       "crease": 30,
       "error": 0.01,
       "metalness": 0.3
-    },
-    {
-      "file": "wood.stl",
-      "name": "wood",
-      "color": "#5a3d2a",
-      "roughness": 0.8,
-      "tris": 1500,
-      "crease": 30,
-      "error": 0.01
     }
   ]
 }
