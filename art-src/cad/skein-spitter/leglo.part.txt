@@ -1,7 +1,7 @@
 partdown 2
 part "Leg lower" {
   material "Wood" (density: 0.0009 g/mm3)
-  color "#4a3826"
+  color "#74583a"
   made by carve
 
   param kx: length = 960 "Knee x"

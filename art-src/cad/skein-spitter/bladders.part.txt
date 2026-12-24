@@ -5,6 +5,6 @@ part "Skein Spitter bladders" {
   made by carve
 
   // two glassy fluid bladders on the shoulders
-  bladders = sculpt([ball([430, 330, 900], d: [520, 580, 540], pair: true)], blend: 20, detail: 16)
+  bladders = sculpt([ball([560, 250, 1020], d: [680, 800, 720], pair: true)], blend: 20, detail: 16)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

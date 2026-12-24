@@ -58,15 +58,15 @@ and reads right at battle zoom, not close up. Triangle counts: see the table bel
 | Model | Rig | Tris | Notes |
 | --- | --- | --- | --- |
 | Threadling | hexapod | 896 | frill, mane and shell read well; carapace flatter than the sheet's pyramid |
-| Spitter | hexapod | 896 | bladders pulse; legs thicker and body blunter than the sheet |
+| Spitter | hexapod | 806 | wedge body high at the rear, big bladders, lighter legs; nozzle is a blob, not the sheet funnel; 6 tris over |
 | Knot | hexapod | 796 | within budget after trim; heavy trunk legs |
 | Weaver | quad + 2 feeler arms | 804 | closest to its sheet; glands pulse |
 | Burrower | quad + 2 claws | 820 | claws strike in the attack; plates overlap like the sheet |
-| Loom | quad (pillars) | 776 | stocky root torso and antler fan; no lattice or reeds detail; topples when it dies |
+| Loom | quad (pillars) | 776 | stocky root torso and antler fan; no lattice detail; folds and topples a little when it dies |
 | Driftspore | floating | 550 | tips over and sinks when it dies (`dieRoll`) |
 | Heartknot | static + pulse | 800 | bigger bulb, thicker arch and rim, glowing pool; still plain beside the sheet |
 | Thornbed | static + sway | 608 | tall inward-curving horns, big gland; no leaf tangle detail |
-| Deepwell | static + sway | 656 | three tiers with water and a thorn lattice at the back; much plainer than the sheet |
+| Deepwell | static + sway | 656 | three tiers, visible water rings, thorn lattice; much plainer than the sheet |
 | Wellspring | static + pulse | 510 | slate ring and chunky crystals, open glowing pool |
 
 Triangle counts are of the GLBs in the lab. The game bake has a 4,096-vertex limit per asset (non-indexed, so about 1,360

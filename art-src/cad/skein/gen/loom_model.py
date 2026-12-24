@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0,'/home/user/cad/gen')
 from skein_lib import Model
 m = Model('loom', 'Skein Loom')
-m.bone('body', None, (0,0,2800), {'kind':'body','bob':0.04,'roll':0.02,'rear':0.1,'lunge':0.5,'dieRoll':0.75})
+m.bone('body', None, (0,0,2800), {'kind':'body','bob':0.04,'roll':0.02,'rear':0.1,'lunge':0.5,'dieRoll':0.4})
 m.bone('orbs', 'body', (0,0,2500), {'kind':'pulse','amp':0.12})
 m.part('canopy','body','#7a6040', '''  // massive arched torso of woven root, with a fan-ribbed canopy rising toward the rear
   canopy = sculpt([

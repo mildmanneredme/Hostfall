@@ -11,7 +11,7 @@
         "roll": 0.02,
         "rear": 0.1,
         "lunge": 0.5,
-        "dieRoll": 0.75
+        "dieRoll": 0.4
       }
     },
     "orbs": {

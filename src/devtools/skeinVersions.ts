@@ -1,14 +1,14 @@
 import type { ExternalVersion } from './unitLab';
 import skeinThreadlingP4Url from './assets/skein-threadling-p4.glb?url';
 import skeinKnotP3Url from './assets/skein-knot-p3.glb?url';
-import skeinSpitterP3Url from './assets/skein-spitter-p3.glb?url';
+import skeinSpitterP4Url from './assets/skein-spitter-p4.glb?url';
 import skeinWeaverP3Url from './assets/skein-weaver-p3.glb?url';
 import skeinBurrowerP3Url from './assets/skein-burrower-p3.glb?url';
 import skeinLoomP5Url from './assets/skein-loom-p5.glb?url';
 import skeinDriftsporeP2Url from './assets/skein-driftspore-p2.glb?url';
 import skeinHeartknotP2Url from './assets/skein-heartknot-p2.glb?url';
 import skeinThornbedP2Url from './assets/skein-thornbed-p2.glb?url';
-import skeinDeepwellP2Url from './assets/skein-deepwell-p2.glb?url';
+import skeinDeepwellP3Url from './assets/skein-deepwell-p3.glb?url';
 import skeinWellspringP3Url from './assets/skein-wellspring-p3.glb?url';
 import skeinThreadlingP5Url from './assets/skein-threadling-p5.glb?url';
 
@@ -33,8 +33,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 2,
-    url: skeinSpitterP3Url,
-    label: 'Spitter pass 3: deeper body, wide scales, bladders, nozzle (trimmed)',
+    url: skeinSpitterP4Url,
+    label: 'Spitter pass 4: wedge body high at the rear, big bladders, flared nozzle',
     tag: 'Spitter in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die (bladders pulse)',
     baked: true,
     sheet: '/assets/unit-lab/skein-spitter.jpg',
@@ -121,7 +121,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 10,
-    url: skeinDeepwellP2Url,
+    url: skeinDeepwellP3Url,
     label: 'Deepwell pass 1: terraced basin, thorn-fin',
     tag: 'Deepwell: static structure, terraced basin with a pool and a thorn-fin',
     baked: true,

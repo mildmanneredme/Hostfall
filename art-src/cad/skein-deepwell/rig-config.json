@@ -40,7 +40,7 @@
       "tris": 96,
       "crease": 60,
       "error": 0.08,
-      "emissive": "#1b6a58"
+      "emissive": "#2a9a80"
     },
     {
       "file": "mat.stl",

@@ -11,12 +11,12 @@ m.part('terraces','body','#6b5236', '''  // three stepped root terraces climbing
   sketch t3_plan on xy(800) { t3 = ellipse(4600, 3200) }
   t3 = extrude(t3_plan, 640)''', tris=300, rough=0.9, material='Root', crease=50)
 m.part('pool','body','#4fb8a0', '''  // water on each tier
-  sketch p1 on xy(720) { w1 = ellipse(7400, 4500) - ellipse(6700, 3900) }
-  w1 = extrude(p1, 40)
-  sketch p2 on xy(1240) { w2 = ellipse(5600, 3600) - ellipse(4800, 3300) }
-  w2 = extrude(p2, 40)
+  sketch p1 on xy(720) { w1 = ellipse(7500, 4600) - ellipse(6300, 3500) }
+  w1 = extrude(p1, 110)
+  sketch p2 on xy(1240) { w2 = ellipse(5700, 3700) - ellipse(4500, 2900) }
+  w2 = extrude(p2, 110)
   sketch p3 on xy(1500) { w3 = ellipse(3800, 2600) }
-  w3 = extrude(p3, 40)''', tris=120, rough=0.1, emissive='#1b6a58', material='Water', crease=60)
+  w3 = extrude(p3, 110)''', tris=120, rough=0.1, emissive='#2a9a80', material='Water', crease=60)
 m.part('mat','body','#4f5e34', '''  // reed and leaf mat spreading out from the terraces
   mat = sculpt([ball([0, 0, 100], d: [8800, 6800, 260]), ball([-2300, 1500, 260], d: [1800, 1400, 360]), ball([2400, -1400, 260], d: [1800, 1400, 360])], blend: 100, detail: 90)''', tris=180, rough=0.95, material='Moss')
 m.part('fin','fin','#6b5030', '''  // thorn lattice rising over the back of the basin
