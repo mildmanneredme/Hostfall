@@ -26,6 +26,8 @@ export function attachCadRig(model: Object3D): CadRigDriver | null {
   const box = new Box3();
   const v = new Vector3();
   const baseY = model.position.y;
+  // The Warden's motions bob and drop the hips in metres for a 0.95 m hip; scale them to this model's hips.
+  const posScale = rest[0]!.y / 0.95;
   return {
     update(clip, seconds) {
       const info = CLIPS[clip] ?? CLIPS[0]!;
@@ -40,15 +42,22 @@ export function attachCadRig(model: Object3D): CadRigDriver | null {
         b!.quaternion.setFromEuler(euler);
         b!.position
           .copy(rest[i]!)
-          .add(v.set(pose.pos[i * 3]!, pose.pos[i * 3 + 1]!, pose.pos[i * 3 + 2]!));
+          .add(
+            v.set(
+              pose.pos[i * 3]! * posScale,
+              pose.pos[i * 3 + 1]! * posScale,
+              pose.pos[i * 3 + 2]! * posScale,
+            ),
+          );
       });
-      // Plant the lowest sole on the floor while walking and idling, as the game's bake does.
-      model.position.y = baseY;
-      model.updateMatrixWorld(true);
+      // Idle and walk plant the lowest sole on the floor; the other clips only lift out of it (as the game's bake does).
       if (clip <= 1) {
         box.makeEmpty();
-        for (const f of feet) box.expandByObject(f);
+        for (const f of feet) box.expandByObject(f, true);
         model.position.y = baseY - box.min.y;
+      } else {
+        box.setFromObject(model, true);
+        if (box.min.y < 0) model.position.y = baseY - box.min.y;
       }
     },
   };

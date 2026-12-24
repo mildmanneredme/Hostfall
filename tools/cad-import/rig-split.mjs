@@ -35,7 +35,7 @@ const yaw = ((spec.frameYaw ?? 180) * Math.PI) / 180;
 const cy = Math.cos(yaw),
   sy = Math.sin(yaw);
 
-// Collect triangles in the game frame.
+// Collect triangles in the game frame. Source node transforms are ignored (build.mjs output has none).
 let minY = Infinity;
 const tris = []; // {p: [9], n: [9], uv: [6]}
 let material = null;
@@ -132,6 +132,9 @@ BONES.forEach(([name, parent], i) => {
     .setMaterial(material);
   nodes[i].setMesh(doc.createMesh(name).addPrimitive(prim));
 });
+// drop accessors the old meshes left behind
+for (const a of root.listAccessors())
+  if (a.listParents().every((p) => p.propertyType === 'Root')) a.dispose();
 scene.setExtras({
   rig: 'humanoid-v1',
   height: Math.max(...tris.flatMap((t) => [t.p[1], t.p[4], t.p[7]])),

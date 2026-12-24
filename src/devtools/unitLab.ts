@@ -492,10 +492,12 @@ async function showExternal(rev: number): Promise<void> {
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {
-    if (o instanceof Mesh) tris += (o.geometry.index?.count ?? 0) / 3;
+    if (o instanceof Mesh)
+      tris += (o.geometry.index?.count ?? o.geometry.getAttribute('position').count) / 3;
   });
   triangles = tris;
   instances = 1;
+  state.start = performance.now() / 1000; // clips (the rigged die) start from their first frame
 }
 
 function build(): void {
