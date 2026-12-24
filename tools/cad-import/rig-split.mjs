@@ -96,7 +96,7 @@ for (const t of tris) {
   // spec "parts": { meshName: boneName } sends every triangle of one CAD part to one bone, so a part is never cut at a joint.
   let bone = spec.parts?.[t.part] ?? null;
   if (bone && !byBone.has(bone)) throw new Error(`Spec "parts" names unknown bone ${bone}`);
-  for (const r of bone ? [] : spec.rules ?? []) {
+  for (const r of bone ? [] : (spec.rules ?? [])) {
     if (
       (!r.part || [].concat(r.part).includes(t.part)) &&
       inRange(cyy, r.y) &&

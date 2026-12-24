@@ -25,3 +25,23 @@ models that were drawn facing +Y.
 3D Builds will not model a gun, so the Field Battery (v53) is built with the game's own kit: `src/render/units/procedural/fieldBattery.ts`
 (wheels, spokes, carriage, barrel, canvas roll), exported for the lab by `tools/cad-import/export-kit-model.ts` (`npx tsx`). Static, vertex colours.
 It is a first pass at the sheet's proportions, not a game recipe: the match renderer's recipes do not include it yet.
+
+## Pass 4 to 6 (this thread): whole closed parts per bone
+
+Position splitting was the cause of the shards in the die clip and the shearing legs: a mesh cut at a joint line leaves open planes that
+show when the bone turns. The humanoids now use the `parts` option of `rig-split.mjs` (see `rigged-cad-parts.md`, "Whole CAD parts per bone"):
+every bone is one closed CAD part, so nothing is cut. Generators: `art-src/cad/lib/bones.py` (shared: sheet pixels to millimetres,
+prisms per bone, part files, `game-export.json`, rig-spec `parts` map) and `gen_bones.py` in `halden-warden`, `halden-fusilier`,
+`halden-ensign`. Rules that made it work:
+
+- Overlap the neighbours at every joint (sleeve down past the elbow, cuff up inside the sleeve, thigh up inside the hip block).
+- Anything that hangs from the legs rides the leg bone: the Fusilier's and Ensign's coat skirt is two halves on the thighs, so it swings with
+  the stride instead of shearing against it. Pouches on a thigh swing with it.
+- Material swatches and flat colours are per material group (`"material"` in `game-export.json`, supported by `build.mjs`), not per part,
+  because the swatch strip holds eight cells.
+- Outrider: `gen_legs.py` writes each leg segment and hoof as its own part (upper and lower overlap by about 100 mm) and moves the
+  hind pivots to the hip and hock; `rig-spec.json` maps them with `parts`. Creature body motion takes `fall` and `sink` for the die clip
+  (the horse rolls onto its side).
+- Bulwark: only the walk numbers changed (swing 0.5, lift 0.6, knee 0.9, more bob).
+- Pipeline per unit (not committed, three commands): export each part as STL with the 3D Builds CLI (`--stl X.stl --body name`), then
+  `build.mjs`, `prep-sheet.py`, `add-swatches.py`, `project-sheet.mjs`, `rig-split.mjs` as in the README.
