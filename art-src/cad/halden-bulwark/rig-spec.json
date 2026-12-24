@@ -16,7 +16,7 @@
     },
     "thighL": {
       "parent": "body",
-      "pivot": [-1.25, 2.3, 0],
+      "pivot": [-1.19, 1.97, 0.16],
       "motion": {
         "kind": "leg",
         "side": -1,
@@ -31,7 +31,7 @@
     },
     "shinL": {
       "parent": "thighL",
-      "pivot": [-1.25, 1.4, -0.43],
+      "pivot": [-1.19, 1.29, -0.48],
       "motion": {
         "kind": "leg",
         "side": -1,
@@ -46,7 +46,7 @@
     },
     "footL": {
       "parent": "shinL",
-      "pivot": [-1.25, 0.53, 0],
+      "pivot": [-1.19, 0.37, -0.09],
       "motion": {
         "kind": "leg",
         "side": -1,
@@ -62,7 +62,7 @@
     },
     "thighR": {
       "parent": "body",
-      "pivot": [1.25, 2.3, 0],
+      "pivot": [1.19, 1.97, 0.16],
       "motion": {
         "kind": "leg",
         "side": 1,
@@ -77,7 +77,7 @@
     },
     "shinR": {
       "parent": "thighR",
-      "pivot": [1.25, 1.4, -0.43],
+      "pivot": [1.19, 1.29, -0.48],
       "motion": {
         "kind": "leg",
         "side": 1,
@@ -92,7 +92,7 @@
     },
     "footR": {
       "parent": "shinR",
-      "pivot": [1.25, 0.53, 0],
+      "pivot": [1.19, 0.37, -0.09],
       "motion": {
         "kind": "leg",
         "side": 1,
@@ -107,34 +107,16 @@
       }
     }
   },
-  "rules": [
-    {
-      "part": "foot",
-      "bone": "foot",
-      "sided": true
-    },
-    {
-      "part": "joint",
-      "bone": "foot",
-      "sided": true,
-      "y": [-1, 1.0]
-    },
-    {
-      "part": "joint",
-      "bone": "thigh",
-      "sided": true
-    },
-    {
-      "part": ["legstone", "legslate"],
-      "bone": "shin",
-      "sided": true,
-      "y": [-1, 1.4]
-    },
-    {
-      "part": ["legstone", "legslate"],
-      "bone": "thigh",
-      "sided": true
-    }
-  ],
-  "default": "body"
+  "rules": [],
+  "default": "body",
+  "parts": {
+    "hullStone": "body",
+    "hullSlate": "body",
+    "thighL": "thighL",
+    "shinL": "shinL",
+    "footL": "footL",
+    "thighR": "thighR",
+    "shinR": "shinR",
+    "footR": "footR"
+  }
 }

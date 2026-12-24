@@ -8,13 +8,14 @@ CAD +x is the figure's left in game frame after build.mjs/rig-split's 180 degree
 import json, os
 
 class Model:
-    def __init__(self, name, cx, gy, k, direction=1):
-        self.name, self.cx, self.gy, self.k, self.dir = name, cx, gy, k, direction
+    def __init__(self, name, cx, gy, k, facing=1):
+        # facing: +1 if the figure faces right in the side panel, -1 if left; CAD then always faces -Y
+        self.name, self.cx, self.gy, self.k, self.facing = name, cx, gy, k, facing
         self.bones = {}   # bone -> {"material", "color", "body": str, "tris"}
         self.n = 0
 
     def S(self, p):
-        return [round(-(p[0] - self.cx) / self.k), round((self.gy - p[1]) / self.k)]
+        return [round(-self.facing * (p[0] - self.cx) / self.k), round((self.gy - p[1]) / self.k)]
 
     def pts(self, l):
         return [self.S(p) for p in l]
