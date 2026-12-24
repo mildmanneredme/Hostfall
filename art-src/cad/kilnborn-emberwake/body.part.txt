@@ -1,0 +1,19 @@
+partdown 2
+part "Emberwake body" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#e3d3b4"
+  made by cast
+  // ceramic body, side profile
+  sketch body_plan on yz(-390.0) { s = polygon([[-1100, 1000], [-700, 1260], [400, 1300], [1250, 1180], [1250, 940], [400, 860], [-700, 820]]) }
+  body = extrude(body_plan, 780)
+  // broad shoulder plate
+  sketch shoulder_plan on yz(-450.0) { s = polygon([[-900, 1250], [-200, 1330], [-200, 900], [-900, 900]]) }
+  shoulder = extrude(shoulder_plan, 900)
+  // vent fin
+  sketch finL_plan on yz(-305.0) { s = polygon([[-500, 1280], [600, 1280], [1100, 1950], [200, 1800]]) }
+  finL = extrude(finL_plan, 90)
+  // vent fin
+  sketch finR_plan on yz(215.0) { s = polygon([[-500, 1280], [600, 1280], [1100, 1950], [200, 1800]]) }
+  finR = extrude(finR_plan, 90)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,49 @@
+partdown 2
+part "Glazier legs and arms" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#4c4944"
+  made by cast
+  // leg LF upper
+  sketch upLF_plan on xz(470.0) { s = polygon([[-350, 1050], [-800, 1050], [-1050, 650], [-700, 600]]) }
+  upLF = extrude(upLF_plan, 360)
+  // lower leg
+  sketch loLF_plan on xz(470.0) { s = polygon([[-700, 720], [-1100, 720], [-1000, 120], [-740, 120]]) }
+  loLF = extrude(loLF_plan, 360)
+  // leg LB upper
+  sketch upLB_plan on xz(-830.0) { s = polygon([[-350, 1050], [-800, 1050], [-1050, 650], [-700, 600]]) }
+  upLB = extrude(upLB_plan, 360)
+  // lower leg
+  sketch loLB_plan on xz(-830.0) { s = polygon([[-700, 720], [-1100, 720], [-1000, 120], [-740, 120]]) }
+  loLB = extrude(loLB_plan, 360)
+  // leg RF upper
+  sketch upRF_plan on xz(470.0) { s = polygon([[350, 1050], [800, 1050], [1050, 650], [700, 600]]) }
+  upRF = extrude(upRF_plan, 360)
+  // lower leg
+  sketch loRF_plan on xz(470.0) { s = polygon([[700, 720], [1100, 720], [1000, 120], [740, 120]]) }
+  loRF = extrude(loRF_plan, 360)
+  // leg RB upper
+  sketch upRB_plan on xz(-830.0) { s = polygon([[350, 1050], [800, 1050], [1050, 650], [700, 600]]) }
+  upRB = extrude(upRB_plan, 360)
+  // lower leg
+  sketch loRB_plan on xz(-830.0) { s = polygon([[700, 720], [1100, 720], [1000, 120], [740, 120]]) }
+  loRB = extrude(loRB_plan, 360)
+  // clamp arm
+  sketch armL_plan on xz(150.0) { s = polygon([[-560, 1850], [-900, 1700], [-1150, 1560], [-1150, 1460], [-900, 1580], [-600, 1700]]) }
+  armL = extrude(armL_plan, 200)
+  // upper jaw
+  sketch clawaL_plan on xz(190.0) { s = polygon([[-1150, 1560], [-1380, 1640], [-1380, 1590], [-1150, 1460]]) }
+  clawaL = extrude(clawaL_plan, 120)
+  // lower jaw
+  sketch clawbL_plan on xz(190.0) { s = polygon([[-1150, 1460], [-1380, 1330], [-1380, 1380], [-1150, 1560]]) }
+  clawbL = extrude(clawbL_plan, 120)
+  // clamp arm
+  sketch armR_plan on xz(150.0) { s = polygon([[560, 1850], [900, 1700], [1150, 1560], [1150, 1460], [900, 1580], [600, 1700]]) }
+  armR = extrude(armR_plan, 200)
+  // upper jaw
+  sketch clawaR_plan on xz(190.0) { s = polygon([[1150, 1560], [1380, 1640], [1380, 1590], [1150, 1460]]) }
+  clawaR = extrude(clawaR_plan, 120)
+  // lower jaw
+  sketch clawbR_plan on xz(190.0) { s = polygon([[1150, 1460], [1380, 1330], [1380, 1380], [1150, 1560]]) }
+  clawbR = extrude(clawbR_plan, 120)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,19 @@
+partdown 2
+part "Cinder fins" {
+  material "Bronze" (density: 0.0085 g/mm3)
+  color "#a88438"
+  made by cast
+  // side fin, left
+  sketch finl_plan on xy(565) { s = polygon([[-380, -150], [-720, -260], [-720, -40], [-380, 130]]) }
+  finl = extrude(finl_plan, 70)
+  // side fin, right
+  sketch finr_plan on xy(565) { s = polygon([[380, -150], [720, -260], [720, -40], [380, 130]]) }
+  finr = extrude(finr_plan, 70)
+  // dorsal fin
+  sketch find_plan on yz(-45.0) { s = polygon([[-180, 980], [260, 980], [100, 1230], [-40, 1230]]) }
+  find = extrude(find_plan, 90)
+  // rear vent frame
+  sketch vent_plan on yz(-210.0) { s = polygon([[330, 320], [700, 320], [700, 820], [330, 820]]) }
+  vent = extrude(vent_plan, 420)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

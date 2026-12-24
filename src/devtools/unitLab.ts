@@ -498,7 +498,11 @@ async function showExternal(rev: number): Promise<void> {
   }
   external = group;
   rigDriver =
-    ext.rig === 'variant' ? attachVariantRig(gltf.scene) : ext.rig ? attachCadRig(gltf.scene) : null;
+    ext.rig === 'variant'
+      ? attachVariantRig(gltf.scene)
+      : ext.rig
+        ? attachCadRig(gltf.scene)
+        : null;
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {

@@ -1,0 +1,10 @@
+partdown 2
+part "Glazier body" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#e3d3b4"
+  made by cast
+  // egg-shaped ceramic body
+  sketch egg_profile on xz { s = polygon([[0, 130], [150, 300], [420, 700], [700, 1200], [800, 1550], [740, 1900], [520, 2150], [300, 2240], [0, 2240]]) }
+  egg = revolve(egg_profile, axis: y, at: 0)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

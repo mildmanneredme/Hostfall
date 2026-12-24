@@ -5,7 +5,10 @@ const [inPath, outPath] = process.argv.slice(2);
 const io = new NodeIO();
 const doc = await io.read(inPath);
 let minY = Infinity;
-const prims = doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives());
+const prims = doc
+  .getRoot()
+  .listMeshes()
+  .flatMap((m) => m.listPrimitives());
 for (const p of prims) {
   for (const name of ['POSITION', 'NORMAL']) {
     const acc = p.getAttribute(name);

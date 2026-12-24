@@ -1,4 +1,4 @@
-import { Box3, type Object3D, Vector3 } from 'three';
+import { Box3, type Object3D, type Vector3 } from 'three';
 
 /**
  * Motion for rigid-part CAD models that are not humanoids (docs/art/rig-variants.md). The skeleton and its motion travel in
@@ -38,6 +38,8 @@ export interface WalkerMotion {
   period?: number;
   /** Body bob, metres, twice per cycle. */
   bob?: number;
+  /** Hover bob of the body in every clip but the fall, metres. */
+  hover?: number;
   /** Body pitch while walking, radians. */
   pitch?: number;
   idle?: Osc[];
@@ -98,7 +100,12 @@ export function attachVariantRig(model: Object3D): VariantRigDriver | null {
     for (const o of list) {
       const b = find(o.bone);
       if (!b) continue;
-      rot(b, o.axis, (o.off ?? 0) * gain + o.amp * gain * Math.sin(2 * Math.PI * ((o.hz ?? 1) * t + (o.phase ?? 0))));
+      rot(
+        b,
+        o.axis,
+        (o.off ?? 0) * gain +
+          o.amp * gain * Math.sin(2 * Math.PI * ((o.hz ?? 1) * t + (o.phase ?? 0))),
+      );
     }
   };
   return {
@@ -111,6 +118,8 @@ export function attachVariantRig(model: Object3D): VariantRigDriver | null {
       }
       body.position.copy(bodyRest);
       model.position.y = baseY;
+      if (clip !== 3 && motion.hover)
+        body.position.y += motion.hover * Math.sin(2 * Math.PI * 0.8 * seconds);
       const period = motion.period ?? 1;
       const cyc = seconds / period;
       if (clip === 0) {

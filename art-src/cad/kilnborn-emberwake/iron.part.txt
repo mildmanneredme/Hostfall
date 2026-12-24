@@ -1,0 +1,34 @@
+partdown 2
+part "Emberwake limbs" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#4c4944"
+  made by cast
+  // belly mechanism
+  sketch belly_plan on yz(-310.0) { s = polygon([[-700, 800], [1150, 860], [1150, 700], [-700, 700]]) }
+  belly = extrude(belly_plan, 620)
+  // thigh LF
+  sketch thLF_plan on yz(-660.0) { s = polygon([[-740, 1080], [-460, 1080], [-680, 640], [-930, 600]]) }
+  thLF = extrude(thLF_plan, 200)
+  // shin
+  sketch shLF_plan on yz(-650.0) { s = polygon([[-930, 640], [-700, 640], [-480, 230], [-630, 230]]) }
+  shLF = extrude(shLF_plan, 180)
+  // thigh LB
+  sketch thLB_plan on yz(-660.0) { s = polygon([[610, 1080], [890, 1080], [670, 640], [420, 600]]) }
+  thLB = extrude(thLB_plan, 200)
+  // shin
+  sketch shLB_plan on yz(-650.0) { s = polygon([[420, 640], [650, 640], [870, 230], [720, 230]]) }
+  shLB = extrude(shLB_plan, 180)
+  // thigh RF
+  sketch thRF_plan on yz(460.0) { s = polygon([[-740, 1080], [-460, 1080], [-680, 640], [-930, 600]]) }
+  thRF = extrude(thRF_plan, 200)
+  // shin
+  sketch shRF_plan on yz(470.0) { s = polygon([[-930, 640], [-700, 640], [-480, 230], [-630, 230]]) }
+  shRF = extrude(shRF_plan, 180)
+  // thigh RB
+  sketch thRB_plan on yz(460.0) { s = polygon([[610, 1080], [890, 1080], [670, 640], [420, 600]]) }
+  thRB = extrude(thRB_plan, 200)
+  // shin
+  sketch shRB_plan on yz(470.0) { s = polygon([[420, 640], [650, 640], [870, 230], [720, 230]]) }
+  shRB = extrude(shRB_plan, 180)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

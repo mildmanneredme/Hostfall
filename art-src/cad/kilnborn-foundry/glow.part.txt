@@ -1,0 +1,10 @@
+partdown 2
+part "Foundry furnace" {
+  material "Firebrick" (density: 0.002 g/mm3)
+  color "#e8861a"
+  made by cast
+  // glowing furnace mouth, set into the front slope
+  sketch mouth_plan on xz(1960) { s = polygon([[-700,1650],[700,1650],[700,2150],[400,2400],[-400,2400],[-700,2150]]) }
+  mouth = extrude(mouth_plan, 170)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

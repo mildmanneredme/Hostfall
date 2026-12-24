@@ -1,0 +1,31 @@
+partdown 2
+part "Foundry bronze" {
+  material "Bronze" (density: 0.0085 g/mm3)
+  color "#a88438"
+  made by cast
+  sketch kneel1_plan on xz(1340) { s = circle(d: 520, center: [-2350, 740]) }
+  kneel1 = extrude(kneel1_plan, 520)
+  sketch footl1_plan on xy(0) { s = rect(560, 560, center: [-2800, -1600], corner: 110) }
+  footl1 = extrude(footl1_plan, 150)
+  sketch kneel2_plan on xz(-260) { s = circle(d: 520, center: [-2350, 740]) }
+  kneel2 = extrude(kneel2_plan, 520)
+  sketch footl2_plan on xy(0) { s = rect(560, 560, center: [-2800, 0], corner: 110) }
+  footl2 = extrude(footl2_plan, 150)
+  sketch kneel3_plan on xz(-1860) { s = circle(d: 520, center: [-2350, 740]) }
+  kneel3 = extrude(kneel3_plan, 520)
+  sketch footl3_plan on xy(0) { s = rect(560, 560, center: [-2800, 1600], corner: 110) }
+  footl3 = extrude(footl3_plan, 150)
+  sketch kneer1_plan on xz(1340) { s = circle(d: 520, center: [2350, 740]) }
+  kneer1 = extrude(kneer1_plan, 520)
+  sketch footr1_plan on xy(0) { s = rect(560, 560, center: [2800, -1600], corner: 110) }
+  footr1 = extrude(footr1_plan, 150)
+  sketch kneer2_plan on xz(-260) { s = circle(d: 520, center: [2350, 740]) }
+  kneer2 = extrude(kneer2_plan, 520)
+  sketch footr2_plan on xy(0) { s = rect(560, 560, center: [2800, 0], corner: 110) }
+  footr2 = extrude(footr2_plan, 150)
+  sketch kneer3_plan on xz(-1860) { s = circle(d: 520, center: [2350, 740]) }
+  kneer3 = extrude(kneer3_plan, 520)
+  sketch footr3_plan on xy(0) { s = rect(560, 560, center: [2800, 1600], corner: 110) }
+  footr3 = extrude(footr3_plan, 150)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

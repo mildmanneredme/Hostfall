@@ -1,0 +1,5 @@
+{"name":"Walking Foundry","parts":[
+{"file":"hull.stl","name":"ceramic","color":"#e3d3b4","roughness":0.7,"tris":300,"crease":40,"error":0.03},
+{"file":"iron.stl","name":"iron","color":"#4c4944","roughness":0.5,"metalness":0.4,"tris":700,"crease":40,"error":0.03},
+{"file":"bronze.stl","name":"bronze","color":"#a88438","roughness":0.45,"metalness":0.5,"tris":420,"crease":40,"error":0.03},
+{"file":"glow.stl","name":"glow","color":"#e8861a","roughness":0.4,"tris":24,"crease":40,"error":0.03}]}

@@ -1,0 +1,10 @@
+partdown 2
+part "Cinder eye" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#f0a020"
+  made by cast
+  // glowing eye on the nose
+  sketch eye_plan on xz(640) { s = circle(d: 300, center: [0, 600]) }
+  eye = extrude(eye_plan, 60)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
