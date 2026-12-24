@@ -67,6 +67,7 @@ import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
 import cadSapperR4BUrl from './assets/cad-sapper-r4-budget.glb?url';
+import { KILNBORN_VERSIONS } from './unitLabKilnborn';
 import bakeNormalUrl from './assets/warden-bake-normal-ao.png?url';
 import bakeAlbedoUrl from './assets/warden-bake-albedo.jpg?url';
 import {
@@ -94,7 +95,7 @@ const BAKED_REV = WARDEN_REVISIONS;
 const HYPER3D_REV = WARDEN_REVISIONS + 1;
 
 /** Static GLB versions after the procedural revisions: the Hyper3D mesh and the low-fi cleanups. */
-interface ExternalVersion {
+export interface ExternalVersion {
   rev: number;
   url: string;
   /** Version button label. */
@@ -361,11 +362,13 @@ const EXTERNALS: ExternalVersion[] = [
     fit: 1.5,
     rig: true,
   },
+  // Kilnborn models (own revision block, see unitLabKilnborn.ts).
+  ...KILNBORN_VERSIONS,
 ];
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
 const isExternal = (rev: number): boolean => externalOf(rev) !== undefined;
-const LAST_REV = EXTERNALS[EXTERNALS.length - 1]!.rev;
+const LAST_REV = Math.max(...EXTERNALS.map((e) => e.rev));
 /** The Warden's last cleanup stays the default; the 3D Builds pilots are picked with the version list or ?v=. */
 const DEFAULT_REV = WARDEN_REVISIONS + 6;
 
@@ -678,17 +681,19 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  Array.from({ length: LAST_REV + 1 }, (_, i) => ({
-    text:
-      i === 0
-        ? 'v0 first cut'
-        : i === 9
-          ? 'v9 game mesh + baked detail'
-          : i === BAKED_REV
-            ? 'v10 baked from Hyper3D'
-            : (externalOf(i)?.label ?? `v${i}`),
-    value: i,
-  })),
+  Array.from({ length: LAST_REV + 1 }, (_, i) => i)
+    .filter((i) => i <= WARDEN_REVISIONS || isExternal(i))
+    .map((i) => ({
+      text:
+        i === 0
+          ? 'v0 first cut'
+          : i === 9
+            ? 'v9 game mesh + baked detail'
+            : i === BAKED_REV
+              ? 'v10 baked from Hyper3D'
+              : (externalOf(i)?.label ?? `v${i}`),
+      value: i,
+    })),
   () => state.rev,
   (v) => {
     state.rev = v;
