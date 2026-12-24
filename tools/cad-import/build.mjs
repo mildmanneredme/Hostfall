@@ -108,8 +108,10 @@ for (const part of cfg.parts) {
   // CAD mm, Z up -> metres, Y up: (x, y, z) -> (x, z, -y)
   const m = new Float32Array(raw.length);
   for (let i = 0; i < raw.length; i += 3) {
-    const x = raw[i] + lift[0],
-      y = raw[i + 1] + lift[1],
+    // "rotZ180": the CAD model faces +Y; turn it half a turn about Z so it faces -Y like the other models here
+    const rz = cfg.rotZ180 ? -1 : 1;
+    const x = rz * (raw[i] + lift[0]),
+      y = rz * (raw[i + 1] + lift[1]),
       z = raw[i + 2] + lift[2];
     m[i] = x * 0.001;
     m[i + 1] = z * 0.001;
@@ -142,7 +144,7 @@ for (const part of cfg.parts) {
     }
   }
   const mat = doc
-    .createMaterial(part.name)
+    .createMaterial(part.material ?? part.name)
     .setBaseColorFactor(part.texture ? [1, 1, 1, 1] : hex(part.color))
     .setRoughnessFactor(part.roughness ?? 0.8)
     .setMetallicFactor(part.metalness ?? 0)

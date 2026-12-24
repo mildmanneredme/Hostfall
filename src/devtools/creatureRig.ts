@@ -21,6 +21,8 @@ export type CreatureMotion =
       hover?: number;
       /** Roll in radians reached at the end of the die clip (default 0.3); a floating pod tips right over. */
       dieRoll?: number;
+      /** Die clip: how far the body drops, in metres (default 0.2). */
+      sink?: number;
     }
   | {
       /** A reaching limb (feeler arm, claw): sways idle, counter-swings in the walk, strikes in the attack, curls in the die. */
@@ -117,7 +119,7 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
           } else {
             const e = 1 - Math.pow(1 - p, 3);
             roll = (m.dieRoll ?? 0.3) * e;
-            dy = -0.2 * e - (m.hover ?? 0) * e;
+            dy = -(m.sink ?? 0.2) * e - (m.hover ?? 0) * e;
             pitch = -0.08 * e;
           }
         } else if (m.kind === 'leg') {

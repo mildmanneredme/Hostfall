@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Ensign thighR" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#d8c8a4"
+  made by laser
+
+  sketch p25_s on yz(-245) { p25 = polygon([[67, 972], [-101, 972], [-113, 671], [-109, 394], [84, 394]]) }
+  p25_b = extrude(p25_s, 190)
+  sketch p26_s on yz(-199) { p26 = polygon([[142, 813], [-134, 813], [-138, 604], [159, 604], [142, 671]]) }
+  p26_b = extrude(p26_s, 200)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Halden Fusilier fArmR" {
+  material "Wool and skin" (density: 0.001 g/mm3)
+  color "#c9b48f"
+  made by laser
+
+  sketch p19_s on yz(-305) { p19 = polygon([[47, 1240], [-140, 1248], [-186, 1074], [0, 1047]]) }
+  p19_b = extrude(p19_s, 120)
+  sketch p21_s on yz(-310) { p21 = polygon([[-70, 1240], [-178, 1256], [-194, 1140], [-85, 1112]]) }
+  p21_b = extrude(p21_s, 130)
+  sketch p23_s on yz(-290) { p23 = polygon([[-124, 1140], [-233, 1140], [-240, 1031], [-140, 1016]]) }
+  p23_b = extrude(p23_s, 90)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

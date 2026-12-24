@@ -63,6 +63,12 @@ import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
 import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
 import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
 import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
+import cadWardenRig2Url from './assets/cad-warden-rig2.glb?url';
+import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
+import cadBulwarkRig2Url from './assets/cad-bulwark-rig2.glb?url';
+import cadFusilierRig2Url from './assets/cad-fusilier-rig2.glb?url';
+import cadOutriderRig3Url from './assets/cad-outrider-rig3.glb?url';
+import kitFieldBatteryUrl from './assets/kit-field-battery.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
 import { attachCreatureRig } from './creatureRig';
 import { SKEIN_EXTERNALS } from './skeinVersions';
@@ -366,6 +372,66 @@ const EXTERNALS: ExternalVersion[] = [
     sheet: '/assets/unit-lab/halden-sappers.jpg',
     fit: 1.5,
     rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 38,
+    url: cadWardenRig2Url,
+    label: 'Warden from 3D Builds, rigged (pass 4, 642 tris)',
+    tag: 'Warden in 15 closed 3D Builds parts, one per bone, overlapping at the joints; sheet projected; Motion plays the game clips',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-wardens.jpg',
+    fit: 1.8,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 39,
+    url: cadEnsignRig1Url,
+    label: 'Ensign from 3D Builds, rigged (pass 3, 588 tris)',
+    tag: 'Ensign rebuilt from the sheet outlines in closed parts, one per bone; the pole and banner stay upright with the body while the free arm swings',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-ensign.jpg',
+    fit: 1.7,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 40,
+    url: cadBulwarkRig2Url,
+    label: 'Bulwark from 3D Builds, rigged (pass 3, longer stride)',
+    tag: 'Bulwark walker built in 3D Builds as one simplified solid shape; legs only, Motion plays the human walk on its legs',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-bulwark.jpg',
+    fit: 1.5,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 41,
+    url: cadFusilierRig2Url,
+    label: 'Fusilier from 3D Builds, rigged (pass 3, 716 tris)',
+    tag: 'Fusilier built in 3D Builds from the sheet side and front outlines, no weapon (it comes from the game kit); sheet projected',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-fusilier.jpg',
+    fit: 1.9,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 42,
+    url: cadOutriderRig3Url,
+    label: 'Outrider from 3D Builds on the creature rig (pass 4, 728 tris)',
+    tag: 'Outrider and mount built in 3D Builds, no weapon; every leg segment is a closed part overlapping at the joints; walks in diagonal pairs, rears to strike, falls on its side',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-outrider.jpg',
+    fit: 1.5,
+    rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 43,
+    url: kitFieldBatteryUrl,
+    label: 'Field Battery from the game kit (pass 2, 794 tris)',
+    tag: 'Field Battery gun modelled with the game kit code (src/render/units/procedural/fieldBattery.ts), because 3D Builds will not model a gun; static, no motion',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-field-battery.jpg',
+    fit: 1.0,
+    camera: { dist: 6.5, ty: 0.7 },
   },
   ...SKEIN_EXTERNALS,
 ];

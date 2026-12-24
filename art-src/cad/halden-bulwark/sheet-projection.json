@@ -1,0 +1,36 @@
+{
+  "front": {
+    "cx": 400,
+    "gy": 482,
+    "sx": 0.1138,
+    "sy": 0.1138
+  },
+  "back": {
+    "cx": 400,
+    "gy": 482,
+    "sx": 0.1138,
+    "sy": 0.1138
+  },
+  "side": {
+    "cx": 1180,
+    "gy": 482,
+    "sx": 0.1138,
+    "sy": 0.1138,
+    "dir": -1
+  },
+  "roughness": 0.85,
+  "visibility": true,
+  "baseH": 1024,
+  "swatchScale": 0.2,
+  "visEps": 0.02,
+  "mirrorFar": true,
+  "minDot": 0.7,
+  "swatches": {
+    "stone": [290, 180, 120, 60],
+    "slate": [200, 120, 30, 12],
+    "legstone": [290, 350, 40, 30],
+    "legslate": [250, 290, 30, 20],
+    "foot": [230, 440, 60, 30]
+  },
+  "flat": ["foot"]
+}

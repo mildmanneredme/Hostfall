@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Ensign pole" {
+  material "Pole" (density: 0.001 g/mm3)
+  color "#3e4652"
+  made by laser
+
+  sketch p10_s on yz(260) { p10 = polygon([[-222, 2003], [-268, 2003], [-268, 25], [-222, 25]]) }
+  p10_b = extrude(p10_s, 33)
+  sketch p11_s on yz(237) { p11 = polygon([[-201, 1995], [-285, 1995], [-285, 1928], [-201, 1928]]) }
+  p11_b = extrude(p11_s, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

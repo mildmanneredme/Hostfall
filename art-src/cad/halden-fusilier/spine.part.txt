@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Fusilier spine" {
+  material "Wool coat" (density: 0.001 g/mm3)
+  color "#c9b48f"
+  made by laser
+
+  sketch p9_s on yz(-190) { p9 = polygon([[186, 1132], [-147, 1132], [-171, 891], [194, 891]]) }
+  p9_b = extrude(p9_s, 380)
+  sketch p10_s on yz(-200) { p10 = polygon([[186, 1132], [-147, 1132], [-147, 1085], [186, 1085]]) }
+  p10_b = extrude(p10_s, 400)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

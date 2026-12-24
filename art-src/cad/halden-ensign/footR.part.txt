@@ -1,0 +1,11 @@
+partdown 2
+part "Halden Ensign footR" {
+  material "Boots" (density: 0.001 g/mm3)
+  color "#3e4652"
+  made by laser
+
+  sketch p29_s on yz(-221) { p29 = polygon([[67, 176], [-92, 176], [-101, 101], [-260, 50], [-268, 8], [67, 4]]) }
+  p29_b = extrude(p29_s, 142)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

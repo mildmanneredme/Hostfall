@@ -1,0 +1,17 @@
+partdown 2
+part "Halden Fusilier chest" {
+  material "Wool coat" (density: 0.001 g/mm3)
+  color "#c9b48f"
+  made by laser
+
+  sketch p5_s on yz(-190) { p5 = polygon([[182, 1488], [-132, 1488], [-155, 1326], [-147, 1078], [186, 1078]]) }
+  p5_b = extrude(p5_s, 380)
+  sketch p6_s on yz(-75) { p6 = polygon([[70, 1550], [-70, 1550], [-85, 1473], [78, 1473]]) }
+  p6_b = extrude(p6_s, 150)
+  sketch p7_s on yz(-220) { p7 = polygon([[128, 1085], [153, 1025], [213, 1000], [273, 1025], [298, 1085], [273, 1146], [213, 1171], [153, 1146]]) }
+  p7_b = extrude(p7_s, 440)
+  sketch p8_s on yz(-200) { p8 = polygon([[-140, 1450], [-178, 1450], [-182, 1047], [-143, 1047]]) }
+  p8_b = extrude(p8_s, 400)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
