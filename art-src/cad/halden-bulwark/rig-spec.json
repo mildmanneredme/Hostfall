@@ -7,9 +7,9 @@
       "pivot": [0, 2.7, 0],
       "motion": {
         "kind": "body",
-        "bob": 0.03,
-        "roll": 0.025,
-        "yaw": 0.02,
+        "bob": 0.07,
+        "roll": 0.04,
+        "yaw": 0.03,
         "rear": 0.05,
         "lunge": 0.15
       }
@@ -23,9 +23,9 @@
         "phase": 0,
         "seg": 0,
         "front": true,
-        "swing": 0.2,
-        "lift": 0.32,
-        "knee": 0.5,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
         "hang": true
       }
     },
@@ -38,9 +38,9 @@
         "phase": 0,
         "seg": 1,
         "front": true,
-        "swing": 0.2,
-        "lift": 0.32,
-        "knee": 0.5,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
         "hang": true
       }
     },
@@ -53,9 +53,9 @@
         "phase": 0,
         "seg": 2,
         "front": true,
-        "swing": 0.2,
-        "lift": 0.32,
-        "knee": 0.5,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
         "hang": true,
         "foot": true
       }
@@ -69,9 +69,9 @@
         "phase": 0.5,
         "seg": 0,
         "front": true,
-        "swing": 0.2,
-        "lift": 0.32,
-        "knee": 0.5,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
         "hang": true
       }
     },
@@ -84,9 +84,9 @@
         "phase": 0.5,
         "seg": 1,
         "front": true,
-        "swing": 0.2,
-        "lift": 0.32,
-        "knee": 0.5,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
         "hang": true
       }
     },
@@ -99,9 +99,9 @@
         "phase": 0.5,
         "seg": 2,
         "front": true,
-        "swing": 0.2,
-        "lift": 0.32,
-        "knee": 0.5,
+        "swing": 0.5,
+        "lift": 0.6,
+        "knee": 0.9,
         "hang": true,
         "foot": true
       }
