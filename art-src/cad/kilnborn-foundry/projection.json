@@ -27,5 +27,6 @@
     "legs": "#524c45"
   },
   "flat": ["glow", "legs"],
-  "mirrorFar": true
+  "mirrorFar": true,
+  "noSideMats": ["iron"]
 }

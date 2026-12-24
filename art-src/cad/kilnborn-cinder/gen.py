@@ -6,9 +6,9 @@ body = rev('shell',[(0,-700),(150,-650),(330,-420),(420,0),(400,300),(300,620),(
 body = ['  // bullet-shaped ceramic shell, axis along y, centre 600 mm up',
         '  sketch shell_profile on xy(600) { s = polygon([[0, -700], [150, -650], [330, -420], [420, 0], [400, 300], [300, 620], [0, 680]]) }',
         '  shell = revolve(shell_profile, axis: y)']
-bronze = xyslab('finl',[[-380,-150],[-720,-260],[-720,-40],[-380,130]],565,70,'side fin, left') \
-       + xyslab('finr',[[380,-150],[720,-260],[720,-40],[380,130]],565,70,'side fin, right') \
-       + yzslab('find',[[-260,990],[300,990],[120,1380],[-60,1380]],0,100,'dorsal fin') \
+bronze = xyslab('finl',[[-380,-200],[-780,-320],[-780,0],[-380,170]],530,140,'side fin, left') \
+       + xyslab('finr',[[380,-200],[780,-320],[780,0],[380,170]],530,140,'side fin, right') \
+       + yzslab('find',[[-300,980],[340,980],[140,1420],[-80,1420]],0,150,'dorsal fin') \
        + yzslab('vent',[[330,320],[700,320],[700,820],[330,820]],0,420,'rear vent frame')
 glow = post('eye',0,-640,600,300,60,'')
 # eye disc on the nose: a short post along z would be wrong; use a small slab facing front

@@ -4,16 +4,16 @@ part "Emberwake thighs" {
   color "#d6c4a0"
   made by cast
   // thigh plate
-  sketch thLF_plan on yz(-715.0) { s = polygon([[-670, 1440], [-330, 1440], [-30, 780], [-370, 740]]) }
+  sketch thLF_plan on yz(-795.0) { s = polygon([[-670, 1440], [-330, 1440], [-30, 780], [-370, 740]]) }
   thLF = extrude(thLF_plan, 230)
   // thigh plate
-  sketch thLB_plan on yz(-715.0) { s = polygon([[630, 1440], [970, 1440], [670, 780], [330, 740]]) }
+  sketch thLB_plan on yz(-795.0) { s = polygon([[630, 1440], [970, 1440], [670, 780], [330, 740]]) }
   thLB = extrude(thLB_plan, 230)
   // thigh plate
-  sketch thRF_plan on yz(485.0) { s = polygon([[-670, 1440], [-330, 1440], [-30, 780], [-370, 740]]) }
+  sketch thRF_plan on yz(565.0) { s = polygon([[-670, 1440], [-330, 1440], [-30, 780], [-370, 740]]) }
   thRF = extrude(thRF_plan, 230)
   // thigh plate
-  sketch thRB_plan on yz(485.0) { s = polygon([[630, 1440], [970, 1440], [670, 780], [330, 740]]) }
+  sketch thRB_plan on yz(565.0) { s = polygon([[630, 1440], [970, 1440], [670, 780], [330, 740]]) }
   thRB = extrude(thRB_plan, 230)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

@@ -4,14 +4,14 @@ part "Cinder fins" {
   color "#a88438"
   made by cast
   // side fin, left
-  sketch finl_plan on xy(565) { s = polygon([[-380, -150], [-720, -260], [-720, -40], [-380, 130]]) }
-  finl = extrude(finl_plan, 70)
+  sketch finl_plan on xy(530) { s = polygon([[-380, -200], [-780, -320], [-780, 0], [-380, 170]]) }
+  finl = extrude(finl_plan, 140)
   // side fin, right
-  sketch finr_plan on xy(565) { s = polygon([[380, -150], [720, -260], [720, -40], [380, 130]]) }
-  finr = extrude(finr_plan, 70)
+  sketch finr_plan on xy(530) { s = polygon([[380, -200], [780, -320], [780, 0], [380, 170]]) }
+  finr = extrude(finr_plan, 140)
   // dorsal fin
-  sketch find_plan on yz(-50.0) { s = polygon([[-260, 990], [300, 990], [120, 1380], [-60, 1380]]) }
-  find = extrude(find_plan, 100)
+  sketch find_plan on yz(-75.0) { s = polygon([[-300, 980], [340, 980], [140, 1420], [-80, 1420]]) }
+  find = extrude(find_plan, 150)
   // rear vent frame
   sketch vent_plan on yz(-210.0) { s = polygon([[330, 320], [700, 320], [700, 820], [330, 820]]) }
   vent = extrude(vent_plan, 420)

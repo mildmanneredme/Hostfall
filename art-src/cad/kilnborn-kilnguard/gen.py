@@ -33,8 +33,8 @@ def side(s,n):
     a(f'  sketch fist_{n} on xy(975) {{ s = circle(d: 555, center: [{x(880)}, 0]) }}')
     a(f'  fist_{n}_x = extrude(fist_{n}, 690)')
     # elbow barrel (axis x), so the forearm keeps contact with the upper arm when the elbow bends
-    a(f'  sketch elbow_{n} on yz({x(880)-110}) {{ s = circle(d: 330, center: [0, 1650]) }}')
-    a(f'  elbow_{n}_x = extrude(elbow_{n}, 220)')
+    a(f'  sketch elbow_{n} on yz({x(880)-150}) {{ s = circle(d: 420, center: [0, 1650]) }}')
+    a(f'  elbow_{n}_x = extrude(elbow_{n}, 300)')
     # shoulder ball under the pauldron
     a(f'  sketch shoulder_{n} on yz({x(600)-120}) {{ s = circle(d: 360, center: [0, 1880]) }}')
     a(f'  shoulder_{n}_x = extrude(shoulder_{n}, 240)')

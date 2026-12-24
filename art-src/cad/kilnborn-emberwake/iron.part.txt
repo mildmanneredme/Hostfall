@@ -7,28 +7,28 @@ part "Emberwake limbs" {
   sketch belly_plan on yz(-280.0) { s = polygon([[-700, 1010], [1150, 1070], [1150, 860], [-700, 860]]) }
   belly = extrude(belly_plan, 560)
   // hip joint
-  sketch hipLF_plan on yz(-575.0) { s = circle(d: 300, center: [-500, 1330]) }
+  sketch hipLF_plan on yz(-635.0) { s = circle(d: 300, center: [-500, 1330]) }
   hipLF = extrude(hipLF_plan, 150)
   // shin
-  sketch shLF_plan on yz(-725.0) { s = polygon([[-300, 830], [-100, 830], [-440, 240], [-580, 240]]) }
+  sketch shLF_plan on yz(-805.0) { s = polygon([[-300, 830], [-100, 830], [-440, 240], [-580, 240]]) }
   shLF = extrude(shLF_plan, 170)
   // hip joint
-  sketch hipLB_plan on yz(-575.0) { s = circle(d: 300, center: [800, 1330]) }
+  sketch hipLB_plan on yz(-635.0) { s = circle(d: 300, center: [800, 1330]) }
   hipLB = extrude(hipLB_plan, 150)
   // shin
-  sketch shLB_plan on yz(-725.0) { s = polygon([[400, 830], [600, 830], [920, 240], [780, 240]]) }
+  sketch shLB_plan on yz(-805.0) { s = polygon([[400, 830], [600, 830], [920, 240], [780, 240]]) }
   shLB = extrude(shLB_plan, 170)
   // hip joint
-  sketch hipRF_plan on yz(425.0) { s = circle(d: 300, center: [-500, 1330]) }
+  sketch hipRF_plan on yz(485.0) { s = circle(d: 300, center: [-500, 1330]) }
   hipRF = extrude(hipRF_plan, 150)
   // shin
-  sketch shRF_plan on yz(555.0) { s = polygon([[-300, 830], [-100, 830], [-440, 240], [-580, 240]]) }
+  sketch shRF_plan on yz(635.0) { s = polygon([[-300, 830], [-100, 830], [-440, 240], [-580, 240]]) }
   shRF = extrude(shRF_plan, 170)
   // hip joint
-  sketch hipRB_plan on yz(425.0) { s = circle(d: 300, center: [800, 1330]) }
+  sketch hipRB_plan on yz(485.0) { s = circle(d: 300, center: [800, 1330]) }
   hipRB = extrude(hipRB_plan, 150)
   // shin
-  sketch shRB_plan on yz(555.0) { s = polygon([[400, 830], [600, 830], [920, 240], [780, 240]]) }
+  sketch shRB_plan on yz(635.0) { s = polygon([[400, 830], [600, 830], [920, 240], [780, 240]]) }
   shRB = extrude(shRB_plan, 170)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

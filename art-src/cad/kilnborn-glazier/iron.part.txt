@@ -27,23 +27,23 @@ part "Glazier legs and arms" {
   // lower leg
   sketch loRB_plan on xz(-830.0) { s = polygon([[700, 720], [1100, 720], [1000, 120], [740, 120]]) }
   loRB = extrude(loRB_plan, 360)
-  // clamp arm
-  sketch armL_plan on xz(150.0) { s = polygon([[-560, 1850], [-900, 1700], [-1150, 1560], [-1150, 1460], [-900, 1580], [-600, 1700]]) }
-  armL = extrude(armL_plan, 200)
+  // sturdy clamp arm
+  sketch armL_plan on xz(100.0) { s = polygon([[-560, 1900], [-900, 1780], [-1150, 1640], [-1150, 1380], [-900, 1520], [-600, 1620]]) }
+  armL = extrude(armL_plan, 300)
   // upper jaw
-  sketch clawaL_plan on xz(190.0) { s = polygon([[-1150, 1560], [-1380, 1640], [-1380, 1590], [-1150, 1460]]) }
-  clawaL = extrude(clawaL_plan, 120)
+  sketch clawaL_plan on xz(165.0) { s = polygon([[-1150, 1640], [-1450, 1700], [-1450, 1610], [-1150, 1500]]) }
+  clawaL = extrude(clawaL_plan, 170)
   // lower jaw
-  sketch clawbL_plan on xz(190.0) { s = polygon([[-1150, 1460], [-1380, 1330], [-1380, 1380], [-1150, 1560]]) }
-  clawbL = extrude(clawbL_plan, 120)
-  // clamp arm
-  sketch armR_plan on xz(150.0) { s = polygon([[560, 1850], [900, 1700], [1150, 1560], [1150, 1460], [900, 1580], [600, 1700]]) }
-  armR = extrude(armR_plan, 200)
+  sketch clawbL_plan on xz(165.0) { s = polygon([[-1150, 1500], [-1450, 1330], [-1450, 1420], [-1150, 1640]]) }
+  clawbL = extrude(clawbL_plan, 170)
+  // sturdy clamp arm
+  sketch armR_plan on xz(100.0) { s = polygon([[560, 1900], [900, 1780], [1150, 1640], [1150, 1380], [900, 1520], [600, 1620]]) }
+  armR = extrude(armR_plan, 300)
   // upper jaw
-  sketch clawaR_plan on xz(190.0) { s = polygon([[1150, 1560], [1380, 1640], [1380, 1590], [1150, 1460]]) }
-  clawaR = extrude(clawaR_plan, 120)
+  sketch clawaR_plan on xz(165.0) { s = polygon([[1150, 1640], [1450, 1700], [1450, 1610], [1150, 1500]]) }
+  clawaR = extrude(clawaR_plan, 170)
   // lower jaw
-  sketch clawbR_plan on xz(190.0) { s = polygon([[1150, 1460], [1380, 1330], [1380, 1380], [1150, 1560]]) }
-  clawbR = extrude(clawbR_plan, 120)
+  sketch clawbR_plan on xz(165.0) { s = polygon([[1150, 1500], [1450, 1330], [1450, 1420], [1150, 1640]]) }
+  clawbR = extrude(clawbR_plan, 170)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

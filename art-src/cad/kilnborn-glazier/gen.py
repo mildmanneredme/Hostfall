@@ -12,9 +12,11 @@ for s,sn in ((-1,'L'),(1,'R')):
         bronze += block(f'foot{sn}{rn}',s*870,yc,0,480,480,130,60,'foot pad')
         bronze += post(f'knee{sn}{rn}',s*900,yc,0,10,10) if False else []
 for s,sn in ((-1,'L'),(1,'R')):
-    iron += xzslab(f'arm{sn}',[[s*560,1850],[s*900,1700],[s*1150,1560],[s*1150,1460],[s*900,1580],[s*600,1700]],-250,200,'clamp arm')
-    iron += xzslab(f'clawa{sn}',[[s*1150,1560],[s*1380,1640],[s*1380,1590],[s*1150,1460]],-250,120,'upper jaw')
-    iron += xzslab(f'clawb{sn}',[[s*1150,1460],[s*1380,1330],[s*1380,1380],[s*1150,1560]],-250,120,'lower jaw')
+    iron += xzslab(f'arm{sn}',[[s*560,1900],[s*900,1780],[s*1150,1640],[s*1150,1380],[s*900,1520],[s*600,1620]],-250,300,'sturdy clamp arm')
+    iron += xzslab(f'clawa{sn}',[[s*1150,1640],[s*1450,1700],[s*1450,1610],[s*1150,1500]],-250,170,'upper jaw')
+    iron += xzslab(f'clawb{sn}',[[s*1150,1500],[s*1450,1330],[s*1450,1420],[s*1150,1640]],-250,170,'lower jaw')
+    bronze += post(f'elbow{sn}',s*900,-250,1500,340,300,'elbow joint')
+    bronze += post(f'shoulder{sn}',s*620,-250,1550,360,300,'shoulder joint')
 glow = ['  // eye lens on the front', '  sketch lens_plan on xz(700) { s = circle(d: 500, center: [0, 1500]) }', '  lens = extrude(lens_plan, 120)']
 bronze += ['  sketch ring_plan on xz(690) { s = circle(d: 680, center: [0, 1500]) - circle(d: 520, center: [0, 1500]) }', '  ring = extrude(ring_plan, 70)']
 open('body.part.txt','w').write(part('Glazier body','Ceramic','#e3d3b4',cer,0.0025))

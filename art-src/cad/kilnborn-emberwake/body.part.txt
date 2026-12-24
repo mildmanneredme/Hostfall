@@ -4,11 +4,11 @@ part "Emberwake body" {
   color "#e3d3b4"
   made by cast
   // ceramic body, side profile
-  sketch body_plan on yz(-350.0) { s = polygon([[-1100, 1250], [-700, 1500], [400, 1560], [1250, 1400], [1250, 1130], [400, 1050], [-700, 1000]]) }
-  body = extrude(body_plan, 700)
+  sketch body_plan on yz(-310.0) { s = polygon([[-1300, 1230], [-800, 1480], [400, 1540], [1300, 1420], [1300, 1160], [400, 1090], [-800, 1040]]) }
+  body = extrude(body_plan, 620)
   // broad shoulder plate
-  sketch shoulder_plan on yz(-450.0) { s = polygon([[-1000, 1400], [-150, 1600], [-100, 1080], [-1000, 1080]]) }
-  shoulder = extrude(shoulder_plan, 900)
+  sketch shoulder_plan on yz(-400.0) { s = polygon([[-1100, 1380], [-150, 1590], [-100, 1100], [-1100, 1100]]) }
+  shoulder = extrude(shoulder_plan, 800)
   // rump plate
   sketch rump_plan on yz(-420.0) { s = polygon([[500, 1560], [1300, 1430], [1300, 1130], [500, 1100]]) }
   rump = extrude(rump_plan, 840)
@@ -16,10 +16,10 @@ part "Emberwake body" {
   sketch crest_plan on yz(-180.0) { s = polygon([[-900, 1500], [300, 1572], [900, 1560], [300, 1500]]) }
   crest = extrude(crest_plan, 360)
   // raked vent fin
-  sketch finL_plan on yz(-310.0) { s = polygon([[-500, 1560], [900, 1560], [1550, 2250], [150, 2100]]) }
-  finL = extrude(finL_plan, 100)
+  sketch finL_plan on yz(-295.0) { s = polygon([[-500, 1560], [1000, 1560], [1750, 2350], [100, 2200]]) }
+  finL = extrude(finL_plan, 110)
   // raked vent fin
-  sketch finR_plan on yz(210.0) { s = polygon([[-500, 1560], [900, 1560], [1550, 2250], [150, 2100]]) }
-  finR = extrude(finR_plan, 100)
+  sketch finR_plan on yz(185.0) { s = polygon([[-500, 1560], [1000, 1560], [1750, 2350], [100, 2200]]) }
+  finR = extrude(finR_plan, 110)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
