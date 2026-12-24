@@ -1,0 +1,18 @@
+partdown 2
+assembly "Skein Thornbed" {
+  use mound = part("mound.part")
+  use leaves = part("leaves.part")
+  use gland = part("gland.part")
+  use sp0 = part("sp0.part")
+  use sp1 = part("sp1.part")
+  use sp2 = part("sp2.part")
+  use sp3 = part("sp3.part")
+  use sp4 = part("sp4.part")
+  joint j1 = fixed(mound.origin, leaves.origin, same_way: true)
+  joint j2 = fixed(mound.origin, gland.origin, same_way: true)
+  joint j3 = fixed(mound.origin, sp0.origin, same_way: true)
+  joint j4 = fixed(mound.origin, sp1.origin, same_way: true)
+  joint j5 = fixed(mound.origin, sp2.origin, same_way: true)
+  joint j6 = fixed(mound.origin, sp3.origin, same_way: true)
+  joint j7 = fixed(mound.origin, sp4.origin, same_way: true)
+}

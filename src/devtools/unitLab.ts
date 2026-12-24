@@ -68,6 +68,8 @@ import cadBulwarkRig1Url from './assets/cad-bulwark-rig1.glb?url';
 import cadFusilierRig1Url from './assets/cad-fusilier-rig1.glb?url';
 import cadOutriderRig1Url from './assets/cad-outrider-rig1.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
+import { attachCreatureRig } from './creatureRig';
+import { SKEIN_EXTERNALS } from './skeinVersions';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
@@ -99,7 +101,7 @@ const BAKED_REV = WARDEN_REVISIONS;
 const HYPER3D_REV = WARDEN_REVISIONS + 1;
 
 /** Static GLB versions after the procedural revisions: the Hyper3D mesh and the low-fi cleanups. */
-interface ExternalVersion {
+export interface ExternalVersion {
   rev: number;
   url: string;
   /** Version button label. */
@@ -114,6 +116,8 @@ interface ExternalVersion {
   fit?: number;
   /** Rigid parts named after the humanoid rig's bones: the lab plays the game's motions on it (docs/art/rigged-cad-parts.md). */
   rig?: boolean;
+  /** Camera distance and target height in metres, for models much wider than a soldier (default 7.6 and 0.95). */
+  camera?: { dist: number; ty: number };
 }
 const EXTERNALS: ExternalVersion[] = [
   {
@@ -416,6 +420,7 @@ const EXTERNALS: ExternalVersion[] = [
     fit: 1.5,
     rig: true,
   },
+  ...SKEIN_EXTERNALS,
 ];
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
@@ -543,7 +548,7 @@ async function showExternal(rev: number): Promise<void> {
     gltf.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
   }
   external = group;
-  rigDriver = ext.rig ? attachCadRig(gltf.scene) : null;
+  rigDriver = ext.rig ? (attachCadRig(gltf.scene) ?? attachCreatureRig(gltf.scene)) : null;
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {
@@ -661,8 +666,14 @@ function placeCamera(): void {
   const cx = MAP / 2;
   const cz = MAP / 2;
   const span = state.crowd === 1 ? 1 : Math.sqrt(state.crowd) * 1.6;
-  const dist = Number(params.get('dist')) || (state.crowd === 1 ? 7.6 : 9.2 + span * 1.3);
-  const target = params.has('ty') ? Number(params.get('ty')) : state.crowd === 1 ? 0.95 : 0.4;
+  const cam = externalOf(state.rev)?.camera;
+  const dist =
+    Number(params.get('dist')) || (state.crowd === 1 ? (cam?.dist ?? 7.6) : 9.2 + span * 1.3);
+  const target = params.has('ty')
+    ? Number(params.get('ty'))
+    : state.crowd === 1
+      ? (cam?.ty ?? 0.95)
+      : 0.4;
   let az = 0;
   let el = 0.04;
   if (state.view === 'side') az = Math.PI / 2;
@@ -733,7 +744,11 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  Array.from({ length: LAST_REV + 1 }, (_, i) => ({
+  // Procedural revisions, then each static version by its own number (the Skein versions start at +300, so no gap buttons).
+  [
+    ...Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => i),
+    ...EXTERNALS.map((e) => e.rev),
+  ].map((i) => ({
     text:
       i === 0
         ? 'v0 first cut'

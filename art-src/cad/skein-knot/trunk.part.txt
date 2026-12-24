@@ -1,0 +1,16 @@
+partdown 2
+part "Skein Knot trunk" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#6a5036"
+  made by carve
+
+  // heavy knotted mass of woody vines, wide and low
+  trunk = sculpt([
+    ball([0, 0, 900], d: [1350, 1550, 1000]),
+    ball([0, 560, 800], d: [900, 800, 760]),
+    ball([-330, -300, 1130], d: [560, 700, 520]),
+    ball([330, -300, 1130], d: [560, 700, 520]),
+    limb([[0, 800, 700], [0, 1050, 560]], d: [420, 240])
+  ], blend: 90, detail: 24)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

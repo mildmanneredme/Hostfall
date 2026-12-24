@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Burrower belly" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#4d5a30"
+  made by carve
+
+  // soft green underside between the bands and the legs
+  belly = sculpt([ball([0, -60, 330], d: [1200, 1800, 420])], blend: 30, detail: 24)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

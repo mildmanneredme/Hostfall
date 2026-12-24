@@ -1,0 +1,13 @@
+partdown 2
+part "Threadling frill" {
+  material "Leaf" (density: 0.0008 g/mm3)
+  color "#aab98b"
+  made by sew
+
+  // two big clover leaves under the nose; their symmetry marks the front
+  frill = sculpt([
+    slab(ellipse(480, 400), 30, on: xz, round: 14, at: [250, 1040, 400], turn: [0, 0, 22 deg], pair: true),
+    slab(ellipse(360, 300), 30, on: xz, round: 14, at: [160, 1020, 170], turn: [0, 0, -12 deg], pair: true)
+  ], blend: 20, detail: 12)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

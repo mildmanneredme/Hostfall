@@ -1,0 +1,16 @@
+partdown 2
+part "Skein Spitter scales" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#5d7a3c"
+  made by carve
+
+  // overlapping leaf scales down the back, each tilted a little more toward the tail
+  scales = sculpt([
+    slab(ellipse(900, 480), 60, on: xy, round: 24, at: [0, 560, 940], turn: [-12 deg, 0, 0]),
+    slab(ellipse(980, 520), 60, on: xy, round: 24, at: [0, 160, 1070], turn: [-8 deg, 0, 0]),
+    slab(ellipse(980, 520), 60, on: xy, round: 24, at: [0, -250, 1170], turn: [-4 deg, 0, 0]),
+    slab(ellipse(900, 500), 60, on: xy, round: 24, at: [0, -620, 1170], turn: [6 deg, 0, 0]),
+    slab(ellipse(700, 420), 60, on: xy, round: 24, at: [0, -900, 1030], turn: [18 deg, 0, 0])
+  ], blend: 12, detail: 14)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

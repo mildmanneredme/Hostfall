@@ -1,0 +1,14 @@
+partdown 2
+part "Skein Knot roots" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#7a5e3c"
+  made by carve
+
+  // root bundle hanging under the rear
+  roots = sculpt([
+    limb([[0, -300, 520], [0, -520, 300], [0, -640, 80]], d: [90, 60, 26], blend: 6),
+    limb([[160, -250, 500], [300, -480, 280], [380, -600, 70]], d: [90, 60, 26], pair: true, blend: 6),
+    limb([[260, 80, 520], [520, -100, 300], [640, -260, 60]], d: [90, 60, 26], pair: true, blend: 6)
+  ], blend: 6, detail: 10)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

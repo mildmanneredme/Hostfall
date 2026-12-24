@@ -1,0 +1,15 @@
+partdown 2
+part "Skein Heartknot arch" {
+  material "Root" (density: 0.001 g/mm3)
+  color "#7d8470"
+  made by carve
+
+  // great arch of fused roots and a central trunk, wide in front view, tall in profile
+  arch = sculpt([
+    limb([[2900, 0, 150], [2600, 0, 1600], [1400, 0, 2900], [0, 0, 3500]], d: [800, 600, 480, 420], pair: true, blend: 80),
+    limb([[0, 0, 150], [0, 0, 1700], [0, 0, 3300]], d: [900, 480, 360], blend: 80),
+    limb([[0, -1500, 150], [0, -1200, 1700], [0, -400, 3200]], d: [700, 420, 300], blend: 70),
+    limb([[2300, -900, 150], [1800, -700, 1200], [900, -300, 2200]], d: [420, 320, 240], pair: true, blend: 60)
+  ], blend: 80, detail: 80)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

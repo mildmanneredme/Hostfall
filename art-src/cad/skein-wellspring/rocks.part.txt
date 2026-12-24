@@ -1,0 +1,16 @@
+partdown 2
+part "Wellspring rocks" {
+  material "Slate" (density: 0.001 g/mm3)
+  color "#6a6f73"
+  made by carve
+
+  // heaped slate slabs around the spring
+  rocks = sculpt([
+    ball([0, 0, 250], d: [5600, 4800, 560]),
+    slab(polygon([[-1100, -400], [1000, -500], [900, 500], [-900, 600]], corner: 40), 300, on: xy, round: 40, at: [-1600, 1000, 470], turn: [6 deg, 12 deg, 20 deg]),
+    slab(polygon([[-1000, -500], [1000, -400], [800, 500], [-1000, 400]], corner: 40), 300, on: xy, round: 40, at: [1800, 700, 520], turn: [-8 deg, -10 deg, -25 deg]),
+    slab(polygon([[-1200, -400], [1100, -500], [900, 500], [-1000, 500]], corner: 40), 320, on: xy, round: 40, at: [-200, -1500, 500], turn: [10 deg, 0, 8 deg]),
+    slab(polygon([[-900, -400], [1000, -500], [1100, 500], [-900, 400]], corner: 40), 300, on: xy, round: 40, at: [1500, -1100, 460], turn: [-6 deg, 8 deg, 40 deg])
+  ], blend: 30, detail: 70)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

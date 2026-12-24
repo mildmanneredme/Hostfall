@@ -1,0 +1,121 @@
+{
+ "name": "Skein Driftspore",
+ "rig": "creature-v1",
+ "bones": {
+  "body": {
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    1250
+   ],
+   "motion": {
+    "kind": "body",
+    "bob": 0.08,
+    "roll": 0.05,
+    "yaw": 0.05,
+    "rear": 0.3,
+    "lunge": 0.5,
+    "hover": 0.15
+   }
+  },
+  "fil0": {
+   "parent": "body",
+   "pivot": [
+    -190,
+    -60,
+    830
+   ],
+   "motion": {
+    "kind": "sway",
+    "amp": 0.35,
+    "lag": 0.2,
+    "axis": "x",
+    "droop": 0.5
+   }
+  },
+  "fil1": {
+   "parent": "body",
+   "pivot": [
+    200,
+    -50,
+    830
+   ],
+   "motion": {
+    "kind": "sway",
+    "amp": 0.35,
+    "lag": 0.4,
+    "axis": "z",
+    "droop": 0.5
+   }
+  },
+  "fil2": {
+   "parent": "body",
+   "pivot": [
+    0,
+    170,
+    830
+   ],
+   "motion": {
+    "kind": "sway",
+    "amp": 0.35,
+    "lag": 0.6000000000000001,
+    "axis": "x",
+    "droop": 0.5
+   }
+  }
+ },
+ "parts": [
+  {
+   "file": "mantle.stl",
+   "name": "mantle",
+   "bone": "body",
+   "color": "#7a6a44",
+   "roughness": 0.85,
+   "tris": 240,
+   "crease": 45,
+   "error": 0.08
+  },
+  {
+   "file": "bulb.stl",
+   "name": "bulb",
+   "bone": "body",
+   "color": "#6fd0b0",
+   "roughness": 0.15,
+   "tris": 130,
+   "crease": 45,
+   "error": 0.08,
+   "emissive": "#1f6a58"
+  },
+  {
+   "file": "fil0.stl",
+   "name": "fil0",
+   "bone": "fil0",
+   "color": "#7a5a38",
+   "roughness": 0.9,
+   "tris": 60,
+   "crease": 45,
+   "error": 0.08
+  },
+  {
+   "file": "fil1.stl",
+   "name": "fil1",
+   "bone": "fil1",
+   "color": "#7a5a38",
+   "roughness": 0.9,
+   "tris": 60,
+   "crease": 45,
+   "error": 0.08
+  },
+  {
+   "file": "fil2.stl",
+   "name": "fil2",
+   "bone": "fil2",
+   "color": "#7a5a38",
+   "roughness": 0.9,
+   "tris": 60,
+   "crease": 45,
+   "error": 0.08
+  }
+ ]
+}

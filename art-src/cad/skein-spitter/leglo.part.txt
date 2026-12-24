@@ -1,0 +1,26 @@
+partdown 2
+part "Leg lower" {
+  material "Wood" (density: 0.0009 g/mm3)
+  color "#4a3826"
+  made by carve
+
+  param kx: length = 960 "Knee x"
+  param ky: length = 540 "Knee y"
+  param kz: length = 740 "Knee z"
+  param mx: length = 1060 "Mid x"
+  param my: length = 640 "Mid y"
+  param mz: length = 380 "Mid z"
+  param tx: length = 1140 "Tip x"
+  param ty: length = 760 "Tip y"
+  param tz: length = 0 "Tip z"
+  param d1: length = 190 "Thickness at knee"
+  param d2: length = 120 "Thickness at mid"
+  param d3: length = 40 "Thickness at tip"
+
+  // lower leg tapering to a point
+  lower = sculpt([
+    ball([kx, ky, kz], d: d1 * 1.02),
+    limb([[kx, ky, kz], [mx, my, mz], [tx, ty, tz + d3 / 2]], d: [d1, d2, d3], blend: 20)
+  ], blend: 20, detail: 12)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

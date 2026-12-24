@@ -1,0 +1,14 @@
+partdown 2
+part "Skein Thornbed mound" {
+  material "Roots" (density: 0.001 g/mm3)
+  color "#4a3d28"
+  made by carve
+
+  // low mat of roots and lily leaves, the fixed footprint
+  mound = sculpt([
+    ball([0, 0, 220], d: [4800, 3400, 560]),
+    ball([-900, 500, 330], d: [1500, 1200, 420]),
+    ball([1000, -400, 330], d: [1600, 1200, 420])
+  ], blend: 90, detail: 70)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

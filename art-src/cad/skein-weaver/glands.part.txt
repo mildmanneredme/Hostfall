@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Weaver glands" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#7da23a"
+  made by carve
+
+  // three fluid glands at the rear
+  glands = sculpt([ball([300, -720, 1560], d: [340, 600, 340], pair: true), ball([0, -820, 1720], d: [360, 620, 360])], blend: 20, detail: 16)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
