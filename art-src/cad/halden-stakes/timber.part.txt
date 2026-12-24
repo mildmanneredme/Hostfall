@@ -1,0 +1,26 @@
+partdown 2
+part "Barrier timber" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#6b4a30"
+  made by "carpentry"
+
+  // heavy crossbar
+  sketch bar_plan on xz(260) { bar = rect(3400, 520, center: [0, 910]) }
+  bar = extrude(bar_plan, 520)
+
+  // four stakes leaning toward the front, all the same way
+  sketch stake_foot on xy(500) { s = rect(430, 430, center: [-1250, 130]) }
+  sketch stake_tip on xy(2500) { s = rect(340, 340, center: [-1250, -1050]) }
+  stake = loft([stake_foot, stake_tip])
+  more_stakes = repeat(stake, count: 4, by: [833.33, 0, 0])
+
+  // upright feet under the crossbar ends
+  sketch leg_plan on xy(120) { legs = rect(400, 400, center: [-1450, 0]) + rect(400, 400, center: [1450, 0]) }
+  legs = extrude(leg_plan, 700)
+
+  // rear braces running back to the ground
+  sketch brace_plan on yz(1270) { brace = polygon([[200, 1000], [560, 1000], [1150, 220], [800, 220]]) }
+  brace_a = extrude(brace_plan, 360)
+  brace_b = mirror(brace_a, across: yz)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

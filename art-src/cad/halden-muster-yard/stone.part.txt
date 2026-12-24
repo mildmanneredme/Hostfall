@@ -1,0 +1,20 @@
+partdown 2
+part "Yard stonework" {
+  material "Sandstone" (density: 0.0021 g/mm3)
+  color "#cdb98f"
+  made by "hand masonry"
+
+  // low yard walls: front (with the gate gap) and both sides
+  sketch wall_plan on xy { walls = rect(8200, 700, center: [-5900, -7650]) + rect(8200, 700, center: [5900, -7650]) + rect(700, 10600, center: [-9650, -2700]) + rect(700, 10600, center: [9650, -2700]) }
+  walls = extrude(wall_plan, 1700)
+
+  // tall corner and gate piers
+  sketch pier_plan on xy { piers = rect(1300, 1300, center: [-9700, -7500]) + rect(1300, 1300, center: [9700, -7500]) + rect(1100, 1100, center: [-1900, -7650]) + rect(1100, 1100, center: [1900, -7650]) + rect(1000, 1000, center: [-9700, 2700]) + rect(1000, 1000, center: [9700, 2700]) }
+  piers = extrude(pier_plan, 2500)
+
+  // cottage footing walls, three bays side by side
+  sketch cot_plan on xy { cottages = rect(4300, 5300, center: [-4600, 5350]) + rect(4300, 5300, center: [0, 5350]) + rect(4300, 5300, center: [4600, 5350]) }
+  cottages = extrude(cot_plan, 2400)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,16 @@
+partdown 2
+assembly "Halden Bastion" {
+  use stone = part("stone.part")
+  use base = part("base.part")
+  use roof = part("roof.part")
+  use timber = part("timber.part")
+  use iron = part("iron.part")
+  use cloth = part("cloth.part")
+  use glow = part("glow.part")
+  joint base_joint = fixed(stone.origin, base.origin, same_way: true)
+  joint roof_joint = fixed(stone.origin, roof.origin, same_way: true)
+  joint timber_joint = fixed(stone.origin, timber.origin, same_way: true)
+  joint iron_joint = fixed(stone.origin, iron.origin, same_way: true)
+  joint cloth_joint = fixed(stone.origin, cloth.origin, same_way: true)
+  joint glow_joint = fixed(stone.origin, glow.origin, same_way: true)
+}

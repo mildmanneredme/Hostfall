@@ -1,0 +1,11 @@
+partdown 2
+part "Mast signal arms" {
+  material "Painted pine" (density: 0.0005 g/mm3)
+  color "#b32a2a"
+  made by "carpentry"
+
+  // four red signal boards, two each side, standing proud of the front of the beams
+  sketch board_plan on xz(260) { boards = rect(1260, 470, center: [-2120, 6500]) + rect(1260, 470, center: [2120, 6500]) + rect(1260, 470, center: [-2120, 4800]) + rect(1260, 470, center: [2120, 4800]) }
+  boards = extrude(board_plan, 120)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

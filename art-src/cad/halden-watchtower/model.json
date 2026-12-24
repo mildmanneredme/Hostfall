@@ -1,0 +1,19 @@
+{
+  "name": "Halden Watchtower",
+  "sheet": "docs/art/faction-turnarounds/halden-watchtower.png",
+  "parts": [
+    { "name": "stone", "color": "#c9b184", "roughness": 0.9, "tris": 800 },
+    { "name": "timber", "color": "#5a3b25", "roughness": 0.75, "tris": 800 },
+    { "name": "iron", "color": "#2f3238", "roughness": 0.5, "metalness": 0.5, "tris": 500 },
+    { "name": "cloth", "color": "#d8c9a4", "roughness": 0.95, "tris": 300 },
+    { "name": "glow", "color": "#4fd6e8", "roughness": 0.3, "tris": 50 }
+  ],
+  "swatches": {
+    "stone": [300, 440, 50, 40],
+    "timber": [292, 300, 14, 80],
+    "iron": [310, 366, 40, 12],
+    "cloth": [300, 100, 60, 10],
+    "glow": [379, 60, 14, 20]
+  },
+  "flat": ["glow"]
+}

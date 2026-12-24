@@ -1,0 +1,17 @@
+partdown 2
+part "Trench earth" {
+  material "Soil" (density: 0.0016 g/mm3)
+  color "#8a5a35"
+  made by "excavation"
+
+  param len: length = 6400 in 4000..9000 "Segment length"
+
+  // the ground block, open at both ends so segments join
+  sketch block_plan on xy { outline = rect(6000, len) }
+  block = extrude(block_plan, 2800)
+
+  // U-shaped channel: round floor, straight sides, through both ends
+  sketch channel on xz { u = circle(d: 2000, center: [0, 1400]) + rect(2000, 2100, center: [0, 2350]) }
+  slot = cut(channel, both: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

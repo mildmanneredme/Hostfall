@@ -1,0 +1,25 @@
+partdown 2
+part "Tower cloth" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#d8c9a4"
+  made by "sew"
+
+  // pyramid canopy: cream cloth, low pitched
+  sketch eave on xy(8400) { outline = rect(4300, 4300) }
+  sketch crown on xy(9500) { outline = rect(260, 260) }
+  canopy = loft([eave, crown])
+
+  // red banner hanging below the platform, front face
+  sketch banner_plan on xz(2000) { banner = polygon([[-420, 5500], [420, 5500], [420, 4200], [0, 3850], [-420, 4200]]) }
+  banner = extrude(banner_plan, 60)
+
+  // curtains tied back at the four canopy corners
+  sketch curtain_plan on xy(7500) { curtains = rect(220, 140, center: [2080, -2080]) + rect(220, 140, center: [-2080, -2080]) + rect(220, 140, center: [2080, 2080]) + rect(220, 140, center: [-2080, 2080]) }
+  curtains = extrude(curtain_plan, 900)
+
+  // pennant on the finial
+  sketch flag_plan on yz(-40) { flag = polygon([[-60, 10200], [-60, 10700], [1000, 10560], [-60, 10200]]) }
+  flag = extrude(flag_plan, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

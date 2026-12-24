@@ -1,0 +1,19 @@
+{
+  "name": "Halden Signal Mast",
+  "sheet": "docs/art/faction-turnarounds/halden-signal-mast.png",
+  "parts": [
+    { "name": "stone", "color": "#c9b184", "roughness": 0.9, "tris": 400 },
+    { "name": "timber", "color": "#5a3b25", "roughness": 0.8, "tris": 100 },
+    { "name": "iron", "color": "#3d434b", "roughness": 0.5, "metalness": 0.5, "tris": 800 },
+    { "name": "arms", "color": "#b32a2a", "roughness": 0.7, "tris": 100 },
+    { "name": "glow", "color": "#4fd6e8", "roughness": 0.3, "tris": 50 }
+  ],
+  "swatches": {
+    "stone": [350, 470, 80, 14],
+    "timber": [372, 250, 20, 60],
+    "iron": [260, 105, 90, 10],
+    "arms": [240, 92, 50, 20],
+    "glow": [378, 40, 18, 18]
+  },
+  "flat": ["glow", "arms"]
+}

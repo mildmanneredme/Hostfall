@@ -1,0 +1,42 @@
+{
+ "name": "Halden Trench Segment",
+ "parts": [
+  {
+   "file": "earth.stl",
+   "crease": 50,
+   "error": 0.1,
+   "name": "earth",
+   "color": "#8a5a35",
+   "roughness": 1,
+   "tris": 600
+  },
+  {
+   "file": "stone.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "stone",
+   "color": "#cdbd96",
+   "roughness": 0.9,
+   "tris": 100
+  },
+  {
+   "file": "timber.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "timber",
+   "color": "#4e3a2a",
+   "roughness": 0.8,
+   "tris": 300
+  },
+  {
+   "file": "iron.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "iron",
+   "color": "#2f3238",
+   "roughness": 0.5,
+   "metalness": 0.5,
+   "tris": 100
+  }
+ ]
+}

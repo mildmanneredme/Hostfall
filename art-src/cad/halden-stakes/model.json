@@ -1,0 +1,62 @@
+{
+ "name": "Halden Stake Barrier",
+ "sheet": "docs/art/faction-turnarounds/halden-stakes.png",
+ "parts": [
+  {
+   "name": "timber",
+   "color": "#6b4a30",
+   "roughness": 0.8,
+   "tris": 700
+  },
+  {
+   "name": "iron",
+   "color": "#3a3d42",
+   "roughness": 0.5,
+   "metalness": 0.5,
+   "tris": 600
+  },
+  {
+   "name": "cloth",
+   "color": "#8c2a26",
+   "roughness": 0.95,
+   "tris": 200
+  },
+  {
+   "name": "glow",
+   "color": "#4fd6e8",
+   "roughness": 0.3,
+   "tris": 50
+  }
+ ],
+ "swatches": {
+  "timber": [
+   60,
+   330,
+   120,
+   60
+  ],
+  "iron": [
+   320,
+   286,
+   60,
+   22
+  ],
+  "cloth": [
+   370,
+   335,
+   40,
+   40
+  ],
+  "glow": [
+   110,
+   328,
+   22,
+   22
+  ]
+ },
+ "flat": [
+  "glow",
+  "cloth"
+ ],
+ "sideDir": 1
+}

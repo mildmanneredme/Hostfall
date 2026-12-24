@@ -1,0 +1,11 @@
+partdown 2
+part "Bastion slits" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#4fd6e8"
+  made by "glass"
+
+  sketch slit_plan on xz(8725) { slits = rect(180, 800, center: [-5400, 3300]) + rect(180, 800, center: [5400, 3300]) }
+  slits = extrude(slit_plan, 20)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

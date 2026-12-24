@@ -1,0 +1,13 @@
+partdown 2
+part "Bastion banners" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#8c2a26"
+  made by "sew"
+
+  sketch banner_plan on xz(8730) { banners = polygon([[-3300, 5100], [-2500, 5100], [-2500, 2500], [-2900, 2100], [-3300, 2500]]) + polygon([[2500, 5100], [3300, 5100], [3300, 2500], [2900, 2100], [2500, 2500]]) }
+  banners = extrude(banner_plan, 40)
+  sketch keep_banner on xz(1050) { kb = polygon([[-700, 9200], [700, 9200], [700, 6000], [0, 5400], [-700, 6000]]) }
+  kbanner = extrude(keep_banner, 40)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

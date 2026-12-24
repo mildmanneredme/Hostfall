@@ -1,0 +1,10 @@
+partdown 2
+part "Trench straps" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#2f3238"
+  made by "forge"
+
+  sketch strap_plan on xy(2300) { straps = rect(60, 220, center: [-860, -2400]) + rect(60, 220, center: [-860, 800]) + rect(60, 220, center: [860, -2400]) + rect(60, 220, center: [860, 800]) }
+  straps = extrude(strap_plan, 300)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

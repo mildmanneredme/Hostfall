@@ -1,0 +1,51 @@
+{
+ "name": "Halden Watchtower",
+ "parts": [
+  {
+   "file": "stone.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "stone",
+   "color": "#c9b184",
+   "roughness": 0.9,
+   "tris": 800
+  },
+  {
+   "file": "timber.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "timber",
+   "color": "#5a3b25",
+   "roughness": 0.75,
+   "tris": 800
+  },
+  {
+   "file": "iron.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "iron",
+   "color": "#2f3238",
+   "roughness": 0.5,
+   "metalness": 0.5,
+   "tris": 500
+  },
+  {
+   "file": "cloth.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "cloth",
+   "color": "#d8c9a4",
+   "roughness": 0.95,
+   "tris": 300
+  },
+  {
+   "file": "glow.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "glow",
+   "color": "#4fd6e8",
+   "roughness": 0.3,
+   "tris": 50
+  }
+ ]
+}

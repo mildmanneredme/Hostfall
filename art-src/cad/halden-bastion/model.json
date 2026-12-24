@@ -1,0 +1,98 @@
+{
+ "name": "Halden Bastion",
+ "sheet": "docs/art/faction-turnarounds/halden-bastion.png",
+ "parts": [
+  {
+   "name": "stone",
+   "color": "#cdb98f",
+   "roughness": 0.9,
+   "tris": 1100
+  },
+  {
+   "name": "base",
+   "color": "#4b4b55",
+   "roughness": 0.9,
+   "tris": 100
+  },
+  {
+   "name": "roof",
+   "color": "#3a4256",
+   "roughness": 0.5,
+   "metalness": 0.35,
+   "tris": 200
+  },
+  {
+   "name": "timber",
+   "color": "#5a3f2a",
+   "roughness": 0.8,
+   "tris": 400
+  },
+  {
+   "name": "iron",
+   "color": "#2f3238",
+   "roughness": 0.5,
+   "metalness": 0.5,
+   "tris": 300
+  },
+  {
+   "name": "cloth",
+   "color": "#8c2a26",
+   "roughness": 0.95,
+   "tris": 100
+  },
+  {
+   "name": "glow",
+   "color": "#4fd6e8",
+   "roughness": 0.3,
+   "tris": 50
+  }
+ ],
+ "swatches": {
+  "stone": [
+   200,
+   330,
+   90,
+   40
+  ],
+  "base": [
+   100,
+   395,
+   60,
+   15
+  ],
+  "roof": [
+   275,
+   80,
+   70,
+   22
+  ],
+  "timber": [
+   345,
+   330,
+   70,
+   60
+  ],
+  "iron": [
+   140,
+   195,
+   30,
+   15
+  ],
+  "cloth": [
+   268,
+   305,
+   20,
+   50
+  ],
+  "glow": [
+   577,
+   320,
+   6,
+   25
+  ]
+ },
+ "flat": [
+  "glow",
+  "cloth"
+ ]
+}

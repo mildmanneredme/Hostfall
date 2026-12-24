@@ -1,0 +1,37 @@
+partdown 2
+part "Stables timber" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a3f2a"
+  made by "carpentry"
+
+  // front lintel beam above the stalls and wall plate along the back
+  sketch lintel_plan on xz(3950) { lintel = rect(11000, 520, center: [0, 3350]) }
+  lintel = extrude(lintel_plan, 420)
+  sketch plate_plan on xz(-3600) { plate = rect(11000, 420, center: [0, 3450]) }
+  plate = extrude(plate_plan, 420)
+
+  // half doors closing each stall
+  sketch door_plan on xz(3500) { doors = rect(2200, 1300, center: [-3267, 1000]) + rect(2200, 1300, center: [0, 1000]) + rect(2200, 1300, center: [3267, 1000]) }
+  doors = extrude(door_plan, 90)
+
+  // posts and braces framing each stall
+  sketch post_plan on xy(400) { posts = rect(300, 300, center: [-4750, -3600]) + rect(300, 300, center: [-1933, -3600]) + rect(300, 300, center: [-1333, -3600]) + rect(300, 300, center: [1333, -3600]) + rect(300, 300, center: [1933, -3600]) + rect(300, 300, center: [4750, -3600]) }
+  posts = extrude(post_plan, 3000)
+
+  // timber king post and braces in the gable ends
+  sketch truss_a on yz(5500) { kingpost = polygon([[-160, 3700], [160, 3700], [160, 5800], [-160, 5800]]) + polygon([[-160, 3700], [-60, 3700], [-1700, 4800], [-1800, 4700]]) + polygon([[160, 3700], [60, 3700], [1700, 4800], [1800, 4700]]) }
+  truss_end = extrude(truss_a, 260)
+  truss_far = mirror(truss_end, across: yz)
+
+  // paddock fence: posts and three rails
+  sketch fpost_plan on xy { fposts = rect(240, 240, center: [8300, -3800]) + rect(240, 240, center: [8300, 0]) + rect(240, 240, center: [8300, 3800]) + rect(240, 240, center: [6900, -3800]) + rect(240, 240, center: [6900, 3800]) + rect(240, 240, center: [5700, -3800]) + rect(240, 240, center: [5700, 3800]) }
+  fposts = extrude(fpost_plan, 1500)
+  sketch rail_far on xy(450) { rails = rect(130, 7600, center: [8300, 0]) + rect(2600, 130, center: [7000, -3800]) + rect(2600, 130, center: [7000, 3800]) }
+  rail_low = extrude(rail_far, 130)
+  sketch rail_mid on xy(850) { rails = rect(130, 7600, center: [8300, 0]) + rect(2600, 130, center: [7000, -3800]) + rect(2600, 130, center: [7000, 3800]) }
+  rail_two = extrude(rail_mid, 130)
+  sketch rail_top on xy(1250) { rails = rect(130, 7600, center: [8300, 0]) + rect(2600, 130, center: [7000, -3800]) + rect(2600, 130, center: [7000, 3800]) }
+  rail_three = extrude(rail_top, 130)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

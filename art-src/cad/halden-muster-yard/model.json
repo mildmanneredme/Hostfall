@@ -1,0 +1,23 @@
+{
+  "name": "Halden Muster Yard",
+  "sheet": "docs/art/faction-turnarounds/halden-muster-yard.png",
+  "parts": [
+    { "name": "stone", "color": "#cdb98f", "roughness": 0.9, "tris": 700 },
+    { "name": "earth", "color": "#a8825a", "roughness": 1, "tris": 20 },
+    { "name": "timber", "color": "#5a3f2a", "roughness": 0.8, "tris": 900 },
+    { "name": "canvas", "color": "#e0d1ae", "roughness": 0.95, "tris": 200 },
+    { "name": "iron", "color": "#3c3e44", "roughness": 0.5, "metalness": 0.5, "tris": 300 },
+    { "name": "cloth", "color": "#8c2a26", "roughness": 0.95, "tris": 100 },
+    { "name": "glow", "color": "#4fd6e8", "roughness": 0.3, "tris": 50 }
+  ],
+  "swatches": {
+    "stone": [100, 345, 50, 20],
+    "earth": [380, 300, 120, 50],
+    "timber": [230, 255, 30, 40],
+    "canvas": [160, 190, 100, 15],
+    "iron": [255, 340, 10, 30],
+    "cloth": [298, 320, 18, 40],
+    "glow": [293, 330, 5, 30]
+  },
+  "flat": ["glow", "cloth"]
+}
