@@ -2,7 +2,7 @@ partdown 2
 part "Warden brass" {
   material "Brass" (density: 0.001 g/mm3)
   color "#b08a45"
-  made by carpentry
+  made by laser
 
   sketch boss_s on xy(1000) { boss = polygon([[70, 205], [57, 246], [22, 272], [-22, 272], [-57, 246], [-70, 205], [-57, 164], [-22, 138], [22, 138], [57, 164]]) }
   boss_b = extrude(boss_s, 22)

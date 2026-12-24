@@ -65,6 +65,16 @@
       "crease": 30,
       "error": 0.01,
       "metalness": 0.7
+    },
+    {
+      "file": "helm.stl",
+      "name": "helm",
+      "color": "#777a82",
+      "roughness": 0.4,
+      "tris": 2000,
+      "crease": 30,
+      "error": 0.01,
+      "metalness": 0.6
     }
   ]
 }

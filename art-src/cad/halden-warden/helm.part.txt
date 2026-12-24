@@ -1,0 +1,15 @@
+partdown 2
+part "Warden helm" {
+  material "Steel" (density: 0.001 g/mm3)
+  color "#777a82"
+  made by laser
+
+  sketch helm_s on xy(1630) { helm = polygon([[112, -8], [97, 48], [56, 89], [0, 104], [-56, 89], [-97, 48], [-112, -8], [-97, -64], [-56, -105], [0, -120], [56, -105], [97, -64]]) }
+  helm_b = extrude(helm_s, 170)
+  sketch brim_s on xy(1622) { brim = polygon([[128, -8], [111, 56], [64, 103], [0, 120], [-64, 103], [-111, 56], [-128, -8], [-111, -72], [-64, -119], [0, -136], [64, -119], [111, -72]]) }
+  brim_b = extrude(brim_s, 26)
+  sketch crest_s on xy(1790) { crest = rect(24, 200, center: [0, -8]) }
+  crest_b = extrude(crest_s, 26)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

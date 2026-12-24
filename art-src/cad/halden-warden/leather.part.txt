@@ -2,7 +2,7 @@ partdown 2
 part "Warden leather" {
   material "Leather" (density: 0.001 g/mm3)
   color "#5a3c28"
-  made by carpentry
+  made by laser
 
   sketch belt_s on xy(1020) { belt = rect(410, 270, center: [0, 0]) }
   belt_b = extrude(belt_s, 50)
