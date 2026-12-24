@@ -1,40 +1,140 @@
 {
   "frameYaw": 180,
-  "pivots": {
-    "hips": [0, 2.7, 0],
-    "spine": [0, 2.8, 0],
-    "chest": [0, 3.0, 0],
-    "head": [0, 3.5, 0],
-    "shield": [-1, 3, 0],
-    "uArmL": [-2, 3, 0],
-    "fArmL": [-2, 2.8, 0],
-    "uArmR": [2, 3, 0],
-    "fArmR": [2, 2.8, 0],
-    "thighL": [-1.25, 1.88, 0],
-    "shinL": [-1.25, 1.4, 0],
-    "footL": [-1.25, 0.53, 0],
-    "thighR": [1.25, 1.88, 0],
-    "shinR": [1.25, 1.4, 0],
-    "footR": [1.25, 0.53, 0]
+  "rig": "creature-v1",
+  "bones": {
+    "body": {
+      "parent": null,
+      "pivot": [0, 2.7, 0],
+      "motion": {
+        "kind": "body",
+        "bob": 0.03,
+        "roll": 0.025,
+        "yaw": 0.02,
+        "rear": 0.05,
+        "lunge": 0.15
+      }
+    },
+    "thighL": {
+      "parent": "body",
+      "pivot": [-1.25, 2.3, 0],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "seg": 0,
+        "front": true,
+        "swing": 0.2,
+        "lift": 0.32,
+        "knee": 0.5,
+        "hang": true
+      }
+    },
+    "shinL": {
+      "parent": "thighL",
+      "pivot": [-1.25, 1.4, -0.43],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "seg": 1,
+        "front": true,
+        "swing": 0.2,
+        "lift": 0.32,
+        "knee": 0.5,
+        "hang": true
+      }
+    },
+    "footL": {
+      "parent": "shinL",
+      "pivot": [-1.25, 0.53, 0],
+      "motion": {
+        "kind": "leg",
+        "side": -1,
+        "phase": 0,
+        "seg": 2,
+        "front": true,
+        "swing": 0.2,
+        "lift": 0.32,
+        "knee": 0.5,
+        "hang": true,
+        "foot": true
+      }
+    },
+    "thighR": {
+      "parent": "body",
+      "pivot": [1.25, 2.3, 0],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "seg": 0,
+        "front": true,
+        "swing": 0.2,
+        "lift": 0.32,
+        "knee": 0.5,
+        "hang": true
+      }
+    },
+    "shinR": {
+      "parent": "thighR",
+      "pivot": [1.25, 1.4, -0.43],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "seg": 1,
+        "front": true,
+        "swing": 0.2,
+        "lift": 0.32,
+        "knee": 0.5,
+        "hang": true
+      }
+    },
+    "footR": {
+      "parent": "shinR",
+      "pivot": [1.25, 0.53, 0],
+      "motion": {
+        "kind": "leg",
+        "side": 1,
+        "phase": 0.5,
+        "seg": 2,
+        "front": true,
+        "swing": 0.2,
+        "lift": 0.32,
+        "knee": 0.5,
+        "hang": true,
+        "foot": true
+      }
+    }
   },
   "rules": [
     {
+      "part": "foot",
+      "bone": "foot",
+      "sided": true
+    },
+    {
+      "part": "joint",
       "bone": "foot",
       "sided": true,
-      "y": [-1, 0.53]
+      "y": [-1, 1.0]
     },
     {
+      "part": "joint",
+      "bone": "thigh",
+      "sided": true
+    },
+    {
+      "part": ["legstone", "legslate"],
       "bone": "shin",
       "sided": true,
-      "y": [0.53, 1.4],
-      "ax": [0.6, 9]
+      "y": [-1, 1.4]
     },
     {
+      "part": ["legstone", "legslate"],
       "bone": "thigh",
-      "sided": true,
-      "y": [1.4, 1.885],
-      "ax": [0.6, 9]
+      "sided": true
     }
   ],
-  "default": "hips"
+  "default": "body"
 }

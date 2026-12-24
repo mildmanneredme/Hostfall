@@ -1,0 +1,17 @@
+partdown 2
+part "Bulwark joints" {
+  material "Iron" (density: 0.001 g/mm3)
+  color "#3a3b40"
+  made by laser
+
+  sketch knee_l_s on xy(1070) { knee_l = rect(820, 860, center: [-1250, -430]) }
+  knee_l_b = extrude(knee_l_s, 660)
+  sketch ankle_l_s on xy(380) { ankle_l = rect(760, 820, center: [-1250, 0]) }
+  ankle_l_b = extrude(ankle_l_s, 380)
+  sketch knee_r_s on xy(1070) { knee_r = rect(820, 860, center: [1250, -430]) }
+  knee_r_b = extrude(knee_r_s, 660)
+  sketch ankle_r_s on xy(380) { ankle_r = rect(760, 820, center: [1250, 0]) }
+  ankle_r_b = extrude(ankle_r_s, 380)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,21 @@
+partdown 2
+part "Bulwark leg plate" {
+  material "Iron plate" (density: 0.001 g/mm3)
+  color "#4b5160"
+  made by laser
+
+  sketch thigh_l_s on yz(-1600) { thigh_l = polygon([[-300, 2400], [400, 2400], [-80, 1400], [-780, 1400]]) }
+  thigh_l_b = extrude(thigh_l_s, 700)
+  sketch shin_l_s on yz(-1600) { shin_l = polygon([[-780, 1400], [-80, 1400], [340, 530], [-360, 530]]) }
+  shin_l_b = extrude(shin_l_s, 700)
+  sketch hip_l_s on xy(1880) { hip_l = rect(900, 1000, center: [-1250, 0]) }
+  hip_l_b = extrude(hip_l_s, 930)
+  sketch thigh_r_s on yz(900) { thigh_r = polygon([[-300, 2400], [400, 2400], [-80, 1400], [-780, 1400]]) }
+  thigh_r_b = extrude(thigh_r_s, 700)
+  sketch shin_r_s on yz(900) { shin_r = polygon([[-780, 1400], [-80, 1400], [340, 530], [-360, 530]]) }
+  shin_r_b = extrude(shin_r_s, 700)
+  sketch hip_r_s on xy(1880) { hip_r = rect(900, 1000, center: [1250, 0]) }
+  hip_r_b = extrude(hip_r_s, 930)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -8,14 +8,6 @@ part "Bulwark stone" {
   slab_b = extrude(slab_s, 920)
   sketch deck_s on xy(3470) { deck = rect(1800, 2100, center: [0, 50]) }
   deck_b = extrude(deck_s, 360)
-  sketch plate_l_s on xy(530) { plate_l = rect(740, 700, center: [-1160, -550]) }
-  plate_l_b = extrude(plate_l_s, 720)
-  sketch plate_r_s on xy(530) { plate_r = rect(740, 700, center: [1160, -550]) }
-  plate_r_b = extrude(plate_r_s, 720)
-  sketch kneeblock_l_s on xy(1400) { kneeblock_l = rect(600, 550, center: [-1100, -575]) }
-  kneeblock_l_b = extrude(kneeblock_l_s, 480)
-  sketch kneeblock_r_s on xy(1400) { kneeblock_r = rect(600, 550, center: [1100, -575]) }
-  kneeblock_r_b = extrude(kneeblock_r_s, 480)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

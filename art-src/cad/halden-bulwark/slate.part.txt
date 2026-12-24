@@ -8,18 +8,6 @@ part "Bulwark slate plate" {
   roof_lo_b = extrude(roof_lo_s, 330)
   sketch roof_hi_s on xy(3140) { roof_hi = rect(3000, 2550, center: [0, 175]) }
   roof_hi_b = extrude(roof_hi_s, 330)
-  sketch shin_l_s on xy(530) { shin_l = rect(700, 900, center: [-1250, 0]) }
-  shin_l_b = extrude(shin_l_s, 870)
-  sketch thigh_l_s on xy(1400) { thigh_l = rect(900, 1000, center: [-1250, 0]) }
-  thigh_l_b = extrude(thigh_l_s, 480)
-  sketch hip_l_s on xy(1880) { hip_l = rect(900, 1000, center: [-1250, 0]) }
-  hip_l_b = extrude(hip_l_s, 930)
-  sketch shin_r_s on xy(530) { shin_r = rect(700, 900, center: [1250, 0]) }
-  shin_r_b = extrude(shin_r_s, 870)
-  sketch thigh_r_s on xy(1400) { thigh_r = rect(900, 1000, center: [1250, 0]) }
-  thigh_r_b = extrude(thigh_r_s, 480)
-  sketch hip_r_s on xy(1880) { hip_r = rect(900, 1000, center: [1250, 0]) }
-  hip_r_b = extrude(hip_r_s, 930)
   sketch belly_s on xy(1890) { belly = rect(2800, 1150, center: [0, 875]) }
   belly_b = extrude(belly_s, 920)
 

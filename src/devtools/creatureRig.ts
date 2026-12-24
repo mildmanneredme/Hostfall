@@ -33,8 +33,8 @@ export type CreatureMotion =
       side: 1 | -1;
       /** Gait phase 0..1 within the cycle (tripod: alternate legs 0 and 0.5). */
       phase: number;
-      /** 0 upper, 1 lower (knee) segment. */
-      seg: 0 | 1;
+      /** 0 upper, 1 lower (knee) segment; 2 a foot of a `hang` leg, which counter-rotates so the sole stays level. */
+      seg: 0 | 1 | 2;
       /** The front pair strikes in the attack clip. */
       front?: boolean;
       /** Radians. */
@@ -149,10 +149,13 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
           }
           if (m.hang) {
             // Hanging leg: positive pitch about x swings the foot forward (the model faces -z); the knee folds backward.
-            pitch = m.seg === 0 ? fwd + lift * lf - curl * 0.3 : -knee * lf + curl * 0.6;
+            const upper = fwd + lift * lf - curl * 0.3;
+            const lower = -knee * lf + curl * 0.6;
+            pitch = m.seg === 0 ? upper : m.seg === 1 ? lower : -(upper + lower);
           } else {
             yaw = side * (fwd + curl * 0.35);
-            if (m.seg === 0) roll = side * (lift * lf + curl * 1.0);
+            if (m.seg === 2) roll = 0;
+            else if (m.seg === 0) roll = side * (lift * lf + curl * 1.0);
             else roll = -side * (knee * lf + curl * 1.35);
           }
         } else if (m.kind === 'arm') {
