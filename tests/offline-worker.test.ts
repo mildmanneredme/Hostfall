@@ -27,7 +27,6 @@ const GAME = {
   'assets/bench-1.js': 'bench',
   'assets/unitLab-1.js': 'lab',
   'assets/warden-lofi-c1-1.glb': 'glb',
-  'assets/skein-loom-p5-1.glb': 'glb',
   'assets/units/manifest.json': '{}',
   'assets/units/sample-soldier.glb': 'glb',
   'bench/index.html': 'bench page',
@@ -41,16 +40,7 @@ describe('offline worker plugin', () => {
     for (const f of ['./', './index.html', './manifest.webmanifest', './assets/main-abc.js']) {
       expect(sw).toContain(`"${f}"`);
     }
-    for (const f of [
-      '.map',
-      'bench',
-      'nav/',
-      'unit-lab',
-      'unitLab',
-      'warden',
-      'skein',
-      'sample-',
-    ]) {
+    for (const f of ['.map', 'bench', 'nav/', 'unit-lab', 'unitLab', 'warden', 'sample-']) {
       expect(sw).not.toContain(f + (f === '.map' ? '"' : ''));
     }
     expect(sw).toContain('assets/units/manifest.json');
