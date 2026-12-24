@@ -689,7 +689,7 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  // Procedural revisions, then each static version by its own number (the Skein versions start at +300, so no gap buttons).
+  // Procedural revisions, then each static version by its own number (the Skein versions start at v80, so no gap buttons).
   [
     ...Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => i),
     ...EXTERNALS.map((e) => e.rev),

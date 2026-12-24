@@ -24,7 +24,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
     rev: SKEIN_REV + 1,
     url: skeinThreadlingP4Url,
     label: 'Threadling pass 4: kite shell, long legs, mane, trimmed to 896 tris',
-    tag: 'Threadling pass 3 in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die',
+    tag: 'Threadling pass 4 in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die',
     baked: true,
     sheet: '/assets/unit-lab/skein-threadlings.jpg',
     fit: 1.2,
@@ -100,7 +100,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   {
     rev: SKEIN_REV + 8,
     url: skeinHeartknotP2Url,
-    label: 'Heartknot pass 1: root arch, glowing bulb',
+    label: 'Heartknot pass 2: root arch, glowing bulb',
     tag: 'Heartknot (the Skein core): static structure, the bulb and orbs pulse',
     baked: true,
     sheet: '/assets/unit-lab/skein-heartknot.jpg',
@@ -111,7 +111,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   {
     rev: SKEIN_REV + 9,
     url: skeinThornbedP2Url,
-    label: 'Thornbed pass 1: five spines, gland',
+    label: 'Thornbed pass 2: five spines, gland',
     tag: 'Thornbed: static fieldwork, the spines sway slightly and the gland pulses',
     baked: true,
     sheet: '/assets/unit-lab/skein-thornbed.jpg',
@@ -122,7 +122,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   {
     rev: SKEIN_REV + 10,
     url: skeinDeepwellP3Url,
-    label: 'Deepwell pass 1: terraced basin, thorn-fin',
+    label: 'Deepwell pass 3: terraced basin, thorn-fin',
     tag: 'Deepwell: static structure, terraced basin with a pool and a thorn-fin',
     baked: true,
     sheet: '/assets/unit-lab/skein-deepwell.jpg',

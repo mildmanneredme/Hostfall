@@ -1,6 +1,6 @@
 # Rigged CAD creatures and structures (rig family `creature-v1`)
 
-Status: first passes of all 11 Skein and neutral models, in the unit lab as versions v80 to v90, 2026-12-24. Lab only: nothing here
+Status: first passes of all 11 Skein and neutral models, in the unit lab as versions v80 to v91, 2026-12-24. Lab only: nothing here
 runs in a match, and nothing was inspected on a real device. The humanoid family is `humanoid-v1` (`rigged-cad-parts.md`);
 this one covers everything else.
 
@@ -53,7 +53,7 @@ separate limbs with ball joints do not.
 Flat colours only (no sheet projection, no normal maps), so none of the sheets' surface detail (cracks, vein pattern, scales) is
 there; the 3D Builds kernel makes clean organic blobs and slabs, not the sheets' fine carving. Everything is a first or second pass
 and reads right at battle zoom, not close up. Triangle counts: see the table below against the L0 budget of 300 to 800 for units
-(`docs/04-performance.md`) and 3,000 for structures.
+(`docs/04-performance.md`) and the 3,000 structure budget Robert's art plan uses (not yet in the performance doc).
 
 | Model | Rig | Tris | Notes |
 | --- | --- | --- | --- |
