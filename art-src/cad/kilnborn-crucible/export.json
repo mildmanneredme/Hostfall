@@ -1,5 +1,43 @@
-{"name":"Crucible","parts":[
-{"file":"body.stl","name":"ceramic","color":"#e5d8c0","roughness":0.7,"tris":260,"crease":40,"error":0.03},
-{"file":"iron.stl","name":"iron","color":"#4a4540","roughness":0.5,"metalness":0.4,"tris":380,"crease":40,"error":0.03},
-{"file":"bronze.stl","name":"bronze","color":"#a88438","roughness":0.45,"metalness":0.5,"tris":220,"crease":40,"error":0.03},
-{"file":"bowl.stl","name":"bowl","color":"#d8c9b0","roughness":0.7,"tris":260,"crease":40,"error":0.03}]}
+{
+  "name": "Crucible",
+  "parts": [
+    {
+      "file": "body.stl",
+      "name": "ceramic",
+      "color": "#e5d8c0",
+      "roughness": 0.7,
+      "tris": 260,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "iron.stl",
+      "name": "iron",
+      "color": "#4a4540",
+      "roughness": 0.5,
+      "metalness": 0.4,
+      "tris": 380,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "bronze.stl",
+      "name": "bronze",
+      "color": "#a88438",
+      "roughness": 0.45,
+      "metalness": 0.5,
+      "tris": 220,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "bowl.stl",
+      "name": "bowl",
+      "color": "#d8c9b0",
+      "roughness": 0.7,
+      "tris": 260,
+      "crease": 40,
+      "error": 0.03
+    }
+  ]
+}

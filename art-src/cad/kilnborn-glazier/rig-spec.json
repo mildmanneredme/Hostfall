@@ -1,334 +1,173 @@
 {
- "frameYaw": 180,
- "rig": "quadruped-v1",
- "bones": [
-  [
-   "body",
-   null
+  "frameYaw": 180,
+  "rig": "quadruped-v1",
+  "bones": [
+    ["body", null],
+    ["armL", "body"],
+    ["armR", "body"],
+    ["uLegLF", "body"],
+    ["lLegLF", "uLegLF"],
+    ["uLegLB", "body"],
+    ["lLegLB", "uLegLB"],
+    ["uLegRF", "body"],
+    ["lLegRF", "uLegRF"],
+    ["uLegRB", "body"],
+    ["lLegRB", "uLegRB"]
   ],
-  [
-   "armL",
-   "body"
-  ],
-  [
-   "armR",
-   "body"
-  ],
-  [
-   "uLegLF",
-   "body"
-  ],
-  [
-   "lLegLF",
-   "uLegLF"
-  ],
-  [
-   "uLegLB",
-   "body"
-  ],
-  [
-   "lLegLB",
-   "uLegLB"
-  ],
-  [
-   "uLegRF",
-   "body"
-  ],
-  [
-   "lLegRF",
-   "uLegRF"
-  ],
-  [
-   "uLegRB",
-   "body"
-  ],
-  [
-   "lLegRB",
-   "uLegRB"
-  ]
- ],
- "pivots": {
-  "body": [
-   0,
-   1.3,
-   0
-  ],
-  "armL": [
-   -0.6,
-   1.75,
-   -0.25
-  ],
-  "armR": [
-   0.6,
-   1.75,
-   -0.25
-  ],
-  "uLegLF": [
-   -0.5,
-   1.0,
-   -0.65
-  ],
-  "lLegLF": [
-   -0.9,
-   0.65,
-   -0.65
-  ],
-  "uLegLB": [
-   -0.5,
-   1.0,
-   0.65
-  ],
-  "lLegLB": [
-   -0.9,
-   0.65,
-   0.65
-  ],
-  "uLegRF": [
-   0.5,
-   1.0,
-   -0.65
-  ],
-  "lLegRF": [
-   0.9,
-   0.65,
-   -0.65
-  ],
-  "uLegRB": [
-   0.5,
-   1.0,
-   0.65
-  ],
-  "lLegRB": [
-   0.9,
-   0.65,
-   0.65
-  ]
- },
- "rules": [
-  {
-   "bone": "lLegLF",
-   "y": [
-    0,
-    0.74
-   ],
-   "x": [
-    -9,
-    -0.5
-   ],
-   "z": [
-    -9,
-    0
-   ]
+  "pivots": {
+    "body": [0, 1.3, 0],
+    "armL": [-0.6, 1.75, -0.25],
+    "armR": [0.6, 1.75, -0.25],
+    "uLegLF": [-0.5, 1.0, -0.65],
+    "lLegLF": [-0.9, 0.65, -0.65],
+    "uLegLB": [-0.5, 1.0, 0.65],
+    "lLegLB": [-0.9, 0.65, 0.65],
+    "uLegRF": [0.5, 1.0, -0.65],
+    "lLegRF": [0.9, 0.65, -0.65],
+    "uLegRB": [0.5, 1.0, 0.65],
+    "lLegRB": [0.9, 0.65, 0.65]
   },
-  {
-   "bone": "lLegLB",
-   "y": [
-    0,
-    0.74
-   ],
-   "x": [
-    -9,
-    -0.5
-   ],
-   "z": [
-    0,
-    9
-   ]
-  },
-  {
-   "bone": "lLegRF",
-   "y": [
-    0,
-    0.74
-   ],
-   "x": [
-    0.5,
-    9
-   ],
-   "z": [
-    -9,
-    0
-   ]
-  },
-  {
-   "bone": "lLegRB",
-   "y": [
-    0,
-    0.74
-   ],
-   "x": [
-    0.5,
-    9
-   ],
-   "z": [
-    0,
-    9
-   ]
-  },
-  {
-   "bone": "uLegLF",
-   "y": [
-    0.74,
-    1.12
-   ],
-   "x": [
-    -9,
-    -0.7
-   ],
-   "z": [
-    -9,
-    0
-   ]
-  },
-  {
-   "bone": "uLegLB",
-   "y": [
-    0.74,
-    1.12
-   ],
-   "x": [
-    -9,
-    -0.7
-   ],
-   "z": [
-    0,
-    9
-   ]
-  },
-  {
-   "bone": "uLegRF",
-   "y": [
-    0.74,
-    1.12
-   ],
-   "x": [
-    0.7,
-    9
-   ],
-   "z": [
-    -9,
-    0
-   ]
-  },
-  {
-   "bone": "uLegRB",
-   "y": [
-    0.74,
-    1.12
-   ],
-   "x": [
-    0.7,
-    9
-   ],
-   "z": [
-    0,
-    9
-   ]
-  },
-  {
-   "bone": "armL",
-   "y": [
-    1.35,
-    9
-   ],
-   "x": [
-    -9,
-    -0.86
-   ]
-  },
-  {
-   "bone": "armR",
-   "y": [
-    1.35,
-    9
-   ],
-   "x": [
-    0.86,
-    9
-   ]
-  }
- ],
- "default": "body",
- "motion": {
-  "kind": "walker",
-  "body": "body",
-  "period": 1.1,
-  "swing": 0.35,
-  "knee": 0.5,
-  "bob": 0.04,
-  "legs": [
-   {
-    "upper": "uLegLF",
-    "lower": "lLegLF",
-    "phase": 0
-   },
-   {
-    "upper": "uLegLB",
-    "lower": "lLegLB",
-    "phase": 0.5
-   },
-   {
-    "upper": "uLegRF",
-    "lower": "lLegRF",
-    "phase": 0.5
-   },
-   {
-    "upper": "uLegRB",
-    "lower": "lLegRB",
-    "phase": 0
-   }
-  ],
-  "idle": [
-   {
-    "bone": "armL",
-    "axis": "z",
-    "amp": 0.06,
-    "hz": 0.5
-   },
-   {
-    "bone": "armR",
-    "axis": "z",
-    "amp": -0.06,
-    "hz": 0.5
-   },
-   {
-    "bone": "body",
-    "axis": "z",
-    "amp": 0.01,
-    "hz": 0.4
-   }
-  ],
-  "attack": {
-   "bones": [
+  "rules": [
     {
-     "bone": "armL",
-     "axis": "y",
-     "amp": 0.7
+      "bone": "lLegLF",
+      "y": [0, 0.74],
+      "x": [-9, -0.5],
+      "z": [-9, 0]
     },
     {
-     "bone": "armR",
-     "axis": "y",
-     "amp": -0.7
-    }
-   ],
-   "lunge": 0.1
-  },
-  "die": {
-   "bones": [
-    {
-     "bone": "armL",
-     "axis": "z",
-     "amp": 0.8
+      "bone": "lLegLB",
+      "y": [0, 0.74],
+      "x": [-9, -0.5],
+      "z": [0, 9]
     },
     {
-     "bone": "armR",
-     "axis": "z",
-     "amp": -0.8
+      "bone": "lLegRF",
+      "y": [0, 0.74],
+      "x": [0.5, 9],
+      "z": [-9, 0]
+    },
+    {
+      "bone": "lLegRB",
+      "y": [0, 0.74],
+      "x": [0.5, 9],
+      "z": [0, 9]
+    },
+    {
+      "bone": "uLegLF",
+      "y": [0.74, 1.12],
+      "x": [-9, -0.7],
+      "z": [-9, 0]
+    },
+    {
+      "bone": "uLegLB",
+      "y": [0.74, 1.12],
+      "x": [-9, -0.7],
+      "z": [0, 9]
+    },
+    {
+      "bone": "uLegRF",
+      "y": [0.74, 1.12],
+      "x": [0.7, 9],
+      "z": [-9, 0]
+    },
+    {
+      "bone": "uLegRB",
+      "y": [0.74, 1.12],
+      "x": [0.7, 9],
+      "z": [0, 9]
+    },
+    {
+      "bone": "armL",
+      "y": [1.35, 9],
+      "x": [-9, -0.86]
+    },
+    {
+      "bone": "armR",
+      "y": [1.35, 9],
+      "x": [0.86, 9]
     }
-   ],
-   "sink": 0.45,
-   "pitch": 0.05,
-   "roll": 0.1
+  ],
+  "default": "body",
+  "motion": {
+    "kind": "walker",
+    "body": "body",
+    "period": 1.1,
+    "swing": 0.35,
+    "knee": 0.5,
+    "bob": 0.04,
+    "legs": [
+      {
+        "upper": "uLegLF",
+        "lower": "lLegLF",
+        "phase": 0
+      },
+      {
+        "upper": "uLegLB",
+        "lower": "lLegLB",
+        "phase": 0.5
+      },
+      {
+        "upper": "uLegRF",
+        "lower": "lLegRF",
+        "phase": 0.5
+      },
+      {
+        "upper": "uLegRB",
+        "lower": "lLegRB",
+        "phase": 0
+      }
+    ],
+    "idle": [
+      {
+        "bone": "armL",
+        "axis": "z",
+        "amp": 0.06,
+        "hz": 0.5
+      },
+      {
+        "bone": "armR",
+        "axis": "z",
+        "amp": -0.06,
+        "hz": 0.5
+      },
+      {
+        "bone": "body",
+        "axis": "z",
+        "amp": 0.01,
+        "hz": 0.4
+      }
+    ],
+    "attack": {
+      "bones": [
+        {
+          "bone": "armL",
+          "axis": "y",
+          "amp": 0.7
+        },
+        {
+          "bone": "armR",
+          "axis": "y",
+          "amp": -0.7
+        }
+      ],
+      "lunge": 0.1
+    },
+    "die": {
+      "bones": [
+        {
+          "bone": "armL",
+          "axis": "z",
+          "amp": 0.8
+        },
+        {
+          "bone": "armR",
+          "axis": "z",
+          "amp": -0.8
+        }
+      ],
+      "sink": 0.45,
+      "pitch": 0.05,
+      "roll": 0.1
+    }
   }
- }
 }

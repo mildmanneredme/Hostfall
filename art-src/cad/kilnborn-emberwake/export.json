@@ -1,43 +1,43 @@
 {
- "name": "Emberwake",
- "parts": [
-  {
-   "file": "body.stl",
-   "name": "ceramic",
-   "color": "#e3d3b4",
-   "roughness": 0.7,
-   "tris": 420,
-   "crease": 40,
-   "error": 0.03
-  },
-  {
-   "file": "iron.stl",
-   "name": "iron",
-   "color": "#4c4944",
-   "roughness": 0.5,
-   "tris": 420,
-   "crease": 40,
-   "error": 0.03,
-   "metalness": 0.4
-  },
-  {
-   "file": "bronze.stl",
-   "name": "bronze",
-   "color": "#a88438",
-   "roughness": 0.45,
-   "tris": 200,
-   "crease": 40,
-   "error": 0.03,
-   "metalness": 0.5
-  },
-  {
-   "file": "glow.stl",
-   "name": "glow",
-   "color": "#f0a020",
-   "roughness": 0.4,
-   "tris": 60,
-   "crease": 40,
-   "error": 0.03
-  }
- ]
+  "name": "Emberwake",
+  "parts": [
+    {
+      "file": "body.stl",
+      "name": "ceramic",
+      "color": "#e3d3b4",
+      "roughness": 0.7,
+      "tris": 420,
+      "crease": 40,
+      "error": 0.03
+    },
+    {
+      "file": "iron.stl",
+      "name": "iron",
+      "color": "#4c4944",
+      "roughness": 0.5,
+      "tris": 420,
+      "crease": 40,
+      "error": 0.03,
+      "metalness": 0.4
+    },
+    {
+      "file": "bronze.stl",
+      "name": "bronze",
+      "color": "#a88438",
+      "roughness": 0.45,
+      "tris": 200,
+      "crease": 40,
+      "error": 0.03,
+      "metalness": 0.5
+    },
+    {
+      "file": "glow.stl",
+      "name": "glow",
+      "color": "#f0a020",
+      "roughness": 0.4,
+      "tris": 60,
+      "crease": 40,
+      "error": 0.03
+    }
+  ]
 }

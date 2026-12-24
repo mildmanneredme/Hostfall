@@ -1,1 +1,14 @@
-{"name":"Kilnguard","parts":[{"file":"kilnguard.stl","name":"all","color":"#d9cdb4","roughness":0.7,"tris":1000,"crease":40,"error":0.03}]}
+{
+  "name": "Kilnguard",
+  "parts": [
+    {
+      "file": "kilnguard.stl",
+      "name": "all",
+      "color": "#d9cdb4",
+      "roughness": 0.7,
+      "tris": 1000,
+      "crease": 40,
+      "error": 0.03
+    }
+  ]
+}
