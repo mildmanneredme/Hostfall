@@ -66,9 +66,9 @@
   ],
   "default": "chest",
   "parts": {
-    "uarmL": "uArmL",
-    "uarmR": "uArmR",
-    "farmL": "fArmL",
-    "farmR": "fArmR"
+    "uarmL": "uArmR",
+    "uarmR": "uArmL",
+    "farmL": "fArmR",
+    "farmR": "fArmL"
   }
 }
