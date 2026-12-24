@@ -4,14 +4,14 @@ part "Warden leather" {
   color "#5a3c28"
   made by laser
 
-  sketch belt_s on xy(1020) { belt = rect(410, 270, center: [0, 0]) }
-  belt_b = extrude(belt_s, 50)
-  sketch pouch_s on xy(960) { pouch = rect(100, 60, center: [-190, -130]) }
-  pouch_b = extrude(pouch_s, 110)
-  sketch boot_l_s on xy(0) { boot_l = rect(120, 300, center: [-125, -35]) }
-  boot_l_b = extrude(boot_l_s, 140)
-  sketch boot_r_s on xy(0) { boot_r = rect(120, 300, center: [125, -35]) }
-  boot_r_b = extrude(boot_r_s, 140)
+  sketch boot_l_s on yz(-262) { boot_l = polygon([[143, 132], [-121, 132], [-166, 64], [-196, 11], [128, 0]]) }
+  boot_l_b = extrude(boot_l_s, 135)
+  sketch boot_r_s on yz(128) { boot_r = polygon([[143, 132], [-121, 132], [-166, 64], [-196, 11], [128, 0]]) }
+  boot_r_b = extrude(boot_r_s, 135)
+  sketch belt_s on yz(-215) { belt = polygon([[177, 1121], [-181, 1121], [-181, 1072], [177, 1072]]) }
+  belt_b = extrude(belt_s, 430)
+  sketch pouch_s on yz(-245) { pouch = polygon([[-83, 1091], [-200, 1091], [-200, 977], [-83, 977]]) }
+  pouch_b = extrude(pouch_s, 80)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

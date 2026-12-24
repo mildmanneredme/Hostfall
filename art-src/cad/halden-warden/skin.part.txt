@@ -4,14 +4,14 @@ part "Warden skin" {
   color "#b98a6a"
   made by laser
 
-  sketch head_s on xy(1520) { head = polygon([[98, -8], [85, 41], [49, 77], [0, 90], [-49, 77], [-85, 41], [-98, -8], [-85, -57], [-49, -93], [0, -106], [49, -93], [85, -57]]) }
+  sketch head_s on yz(-85) { head = polygon([[53, 1713], [-98, 1713], [-143, 1642], [-151, 1596], [-113, 1528], [38, 1521], [75, 1611]]) }
   head_b = extrude(head_s, 170)
-  sketch neck_s on xy(1470) { neck = polygon([[52, 0], [42, 31], [16, 49], [-16, 49], [-42, 31], [-52, 0], [-42, -31], [-16, -49], [16, -49], [42, -31]]) }
-  neck_b = extrude(neck_s, 70)
-  sketch hand_l_s on xy(700) { hand_l = polygon([[-202, -10], [-216, 24], [-250, 38], [-284, 24], [-298, -10], [-284, -44], [-250, -58], [-216, -44]]) }
-  hand_l_b = extrude(hand_l_s, 115)
-  sketch hand_r_s on xy(700) { hand_r = polygon([[298, -10], [284, 24], [250, 38], [216, 24], [202, -10], [216, -44], [250, -58], [284, -44]]) }
-  hand_r_b = extrude(hand_r_s, 115)
+  sketch neck_s on yz(-55) { neck = polygon([[15, 1528], [-91, 1528], [-98, 1475], [15, 1475]]) }
+  neck_b = extrude(neck_s, 110)
+  sketch hand_l_s on yz(-373) { hand_l = polygon([[53, 947], [-60, 947], [-75, 849], [45, 811]]) }
+  hand_l_b = extrude(hand_l_s, 80)
+  sketch hand_r_s on yz(293) { hand_r = polygon([[53, 947], [-60, 947], [-75, 849], [45, 811]]) }
+  hand_r_b = extrude(hand_r_s, 80)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

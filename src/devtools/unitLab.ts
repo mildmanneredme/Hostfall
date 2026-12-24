@@ -62,7 +62,7 @@ import cadConvoyR4BUrl from './assets/cad-convoy-r4-budget.glb?url';
 import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
 import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
 import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
-import cadWardenRig1Url from './assets/cad-warden-rig1.glb?url';
+import cadWardenRig2Url from './assets/cad-warden-rig2.glb?url';
 import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
 import cadBulwarkRig2Url from './assets/cad-bulwark-rig2.glb?url';
 import cadFusilierRig1Url from './assets/cad-fusilier-rig1.glb?url';
@@ -372,7 +372,7 @@ const EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: WARDEN_REVISIONS + 38,
-    url: cadWardenRig1Url,
+    url: cadWardenRig2Url,
     label: 'Warden from 3D Builds, rigged (first pass)',
     tag: 'Warden built in 3D Builds with the sheet projected, in rigid parts; Motion plays the game clips',
     baked: true,

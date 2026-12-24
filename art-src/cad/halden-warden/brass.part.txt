@@ -4,10 +4,10 @@ part "Warden brass" {
   color "#b08a45"
   made by laser
 
-  sketch boss_s on xy(1000) { boss = polygon([[70, 205], [57, 246], [22, 272], [-22, 272], [-57, 246], [-70, 205], [-57, 164], [-22, 138], [22, 138], [57, 164]]) }
-  boss_b = extrude(boss_s, 22)
-  sketch buckle_s on xy(1025) { buckle = rect(50, 20, center: [0, -140]) }
-  buckle_b = extrude(buckle_s, 40)
+  sketch boss_s on yz(-55) { boss = polygon([[302, 1272], [260, 1272], [260, 1026], [302, 1026]]) }
+  boss_b = extrude(boss_s, 110)
+  sketch buckle_s on yz(-25) { buckle = polygon([[-158, 1121], [-196, 1121], [-196, 1072], [-158, 1072]]) }
+  buckle_b = extrude(buckle_s, 50)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

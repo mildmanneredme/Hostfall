@@ -4,26 +4,26 @@ part "Warden steel" {
   color "#777a82"
   made by laser
 
-  sketch gaunt_l_s on xy(815) { gaunt_l = polygon([[-180, 0], [-198, 42], [-240, 60], [-282, 42], [-300, 0], [-282, -42], [-240, -60], [-198, -42]]) }
-  gaunt_l_b = extrude(gaunt_l_s, 285)
-  sketch gaunt_r_s on xy(815) { gaunt_r = polygon([[300, 0], [282, 42], [240, 60], [198, 42], [180, 0], [198, -42], [240, -60], [282, -42]]) }
-  gaunt_r_b = extrude(gaunt_r_s, 285)
-  sketch greave_l_s on xy(130) { greave_l = polygon([[-43, -6], [-67, 52], [-125, 76], [-183, 52], [-207, -6], [-183, -64], [-125, -88], [-67, -64]]) }
-  greave_l_b = extrude(greave_l_s, 330)
-  sketch knee_l_s on xy(460) { knee_l = polygon([[-55, -30], [-76, 19], [-125, 40], [-174, 19], [-195, -30], [-174, -79], [-125, -100], [-76, -79]]) }
-  knee_l_b = extrude(knee_l_s, 90)
-  sketch greave_r_s on xy(130) { greave_r = polygon([[207, -6], [183, 52], [125, 76], [67, 52], [43, -6], [67, -64], [125, -88], [183, -64]]) }
-  greave_r_b = extrude(greave_r_s, 330)
-  sketch knee_r_s on xy(460) { knee_r = polygon([[195, -30], [174, 19], [125, 40], [76, 19], [55, -30], [76, -79], [125, -100], [174, -79]]) }
-  knee_r_b = extrude(knee_r_s, 90)
-  sketch sh_top_s on xy(1530) { sh_top = rect(380, 38, center: [0, 172]) }
-  sh_top_b = extrude(sh_top_s, 40)
-  sketch sh_bot_s on xy(770) { sh_bot = rect(380, 38, center: [0, 172]) }
-  sh_bot_b = extrude(sh_bot_s, 40)
-  sketch sh_side_l_s on xy(810) { sh_side_l = rect(40, 38, center: [-170, 172]) }
-  sh_side_l_b = extrude(sh_side_l_s, 720)
-  sketch sh_side_r_s on xy(810) { sh_side_r = rect(40, 38, center: [170, 172]) }
-  sh_side_r_b = extrude(sh_side_r_s, 720)
+  sketch greave_l_s on yz(-270) { greave_l = polygon([[140, 434], [-155, 449], [-113, 117], [132, 117]]) }
+  greave_l_b = extrude(greave_l_s, 150)
+  sketch greave_r_s on yz(120) { greave_r = polygon([[140, 434], [-155, 449], [-113, 117], [132, 117]]) }
+  greave_r_b = extrude(greave_r_s, 150)
+  sketch knee_l_s on yz(-260) { knee_l = polygon([[-60, 479], [-177, 449], [-166, 336], [-60, 328]]) }
+  knee_l_b = extrude(knee_l_s, 130)
+  sketch knee_r_s on yz(130) { knee_r = polygon([[-60, 479], [-177, 449], [-166, 336], [-60, 328]]) }
+  knee_r_b = extrude(knee_r_s, 130)
+  sketch bracer_l_s on yz(-377) { bracer_l = polygon([[45, 1158], [-98, 1158], [-91, 947], [38, 947]]) }
+  bracer_l_b = extrude(bracer_l_s, 110)
+  sketch bracer_r_s on yz(267) { bracer_r = polygon([[45, 1158], [-98, 1158], [-91, 947], [38, 947]]) }
+  bracer_r_b = extrude(bracer_r_s, 110)
+  sketch sh_top_s on yz(-260) { sh_top = polygon([[272, 1574], [174, 1574], [174, 1536], [272, 1536]]) }
+  sh_top_b = extrude(sh_top_s, 520)
+  sketch sh_bot_s on yz(-260) { sh_bot = polygon([[272, 638], [174, 638], [174, 600], [272, 600]]) }
+  sh_bot_b = extrude(sh_bot_s, 520)
+  sketch sh_side_l_s on yz(-265) { sh_side_l = polygon([[272, 1566], [174, 1566], [174, 600], [272, 600]]) }
+  sh_side_l_b = extrude(sh_side_l_s, 20)
+  sketch sh_side_r_s on yz(245) { sh_side_r = polygon([[272, 1566], [174, 1566], [174, 600], [272, 600]]) }
+  sh_side_r_b = extrude(sh_side_r_s, 20)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

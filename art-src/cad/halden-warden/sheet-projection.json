@@ -16,7 +16,7 @@
     "gy": 487,
     "sx": 0.265,
     "sy": 0.265,
-    "dir": -1
+    "dir": 1
   },
   "roughness": 0.85,
   "visibility": true,
@@ -35,5 +35,5 @@
     "brass": [372, 628, 26, 24],
     "helm": [352, 18, 26, 12]
   },
-  "flat": ["steel", "trouser", "brass"]
+  "flat": ["brass", "trouser"]
 }
