@@ -13,7 +13,7 @@ B('hips', 'Wool coat', '#c9b48f', 60, group='coat')
 for s in 'LR':
     B('uArm' + s, 'Wool coat', '#c9b48f', 40, group='coat')
     B('fArm' + s, 'Wool and skin', '#c9b48f', 50, group='coat')
-    B('thigh' + s, 'Wool and leather', '#4a3c34', 60, group='brown')
+    B('thigh' + s, 'Wool coat and trousers', '#c9b48f', 60, group='coat')
     B('shin' + s, 'Leather', '#4a3c34', 36, group='brown')
     B('foot' + s, 'Leather', '#4a3c34', 30, group='brown')
 roll = [(1095 + 22 * math.cos(a * math.pi / 4), 212 + 22 * math.sin(a * math.pi / 4)) for a in range(8)]
@@ -41,11 +41,11 @@ m.pair('thigh', [(1100,262),(1190,262),(1198,372),(1096,372)], 140, 270)
 m.pair('thigh', [(1096,350),(1200,350),(1200,372),(1096,372)], 140, 280)
 m.pair('thigh', [(1190,296),(1200,296),(1201,365),(1192,365)], 100, 200)
 m.pair('thigh', [(1095,235),(1125,235),(1125,290),(1095,290)], 130, 90)                    # pouch
-m.pair('thigh', [(1115,262),(1178,262),(1182,372),(1182,396),(1118,396)], 150, 213)
-m.pair('shin', [(1115,380),(1178,380),(1182,420),(1160,462),(1120,462)], 150, 213)
-m.pair('foot', [(1120,448),(1158,448),(1162,452),(1200,478),(1196,490),(1118,490)], 160, 165)
+m.pair('thigh', [(1115,262),(1172,262),(1174,372),(1174,396),(1118,396)], 150, 185)
+m.pair('shin', [(1118,380),(1170,380),(1172,420),(1162,462),(1120,462)], 150, 165)
+m.pair('foot', [(1120,448),(1160,448),(1164,452),(1198,478),(1194,490),(1118,490)], 155, 150)
 
 write(m, '.')
 c = json.load(open('sheet-projection.json'))
-c['flat'] = ['teal', 'brown']
+c['flat'] = ['teal']
 json.dump(c, open('sheet-projection.json', 'w'), indent=2)

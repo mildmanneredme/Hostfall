@@ -4,8 +4,8 @@ part "Halden Fusilier shinL" {
   color "#4a3c34"
   made by laser
 
-  sketch p34_s on yz(44) { p34 = polygon([[136, 434], [-109, 434], [-124, 279], [-39, 116], [116, 116]]) }
-  p34_b = extrude(p34_s, 213)
+  sketch p34_s on yz(68) { p34 = polygon([[124, 434], [-78, 434], [-85, 279], [-47, 116], [116, 116]]) }
+  p34_b = extrude(p34_s, 165)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

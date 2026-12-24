@@ -64,9 +64,9 @@
     {
       "file": "thighL.stl",
       "name": "thighL",
-      "color": "#4a3c34",
+      "color": "#c9b48f",
       "roughness": 0.85,
-      "material": "brown",
+      "material": "coat",
       "tris": 60,
       "crease": 30,
       "error": 0.01
@@ -114,9 +114,9 @@
     {
       "file": "thighR.stl",
       "name": "thighR",
-      "color": "#4a3c34",
+      "color": "#c9b48f",
       "roughness": 0.85,
-      "material": "brown",
+      "material": "coat",
       "tris": 60,
       "crease": 30,
       "error": 0.01

@@ -8,7 +8,7 @@ part "Halden Warden fArmR" {
   p19_b = extrude(p19_s, 130)
   sketch p21_s on yz(-377) { p21 = polygon([[45, 1166], [-98, 1166], [-91, 947], [38, 947]]) }
   p21_b = extrude(p21_s, 110)
-  sketch p23_s on yz(-373) { p23 = polygon([[53, 970], [-60, 970], [-75, 849], [45, 811]]) }
+  sketch p23_s on yz(-373) { p23 = polygon([[53, 970], [-60, 970], [-75, 826], [45, 826]]) }
   p23_b = extrude(p23_s, 80)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])

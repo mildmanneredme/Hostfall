@@ -144,9 +144,9 @@
     {
       "file": "shield.stl",
       "name": "shield",
-      "color": "#777a82",
+      "color": "#7a2e34",
       "roughness": 0.85,
-      "material": "steel",
+      "material": "shield",
       "tris": 70,
       "crease": 30,
       "error": 0.01

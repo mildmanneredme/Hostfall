@@ -4,8 +4,8 @@ part "Halden Fusilier footR" {
   color "#4a3c34"
   made by laser
 
-  sketch p37_s on yz(-242) { p37 = polygon([[116, 171], [-31, 171], [-47, 155], [-194, 54], [-178, 8], [124, 8]]) }
-  p37_b = extrude(p37_s, 165)
+  sketch p37_s on yz(-230) { p37 = polygon([[116, 171], [-39, 171], [-54, 155], [-186, 54], [-171, 8], [124, 8]]) }
+  p37_b = extrude(p37_s, 150)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

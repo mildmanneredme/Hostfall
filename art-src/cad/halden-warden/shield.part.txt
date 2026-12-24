@@ -1,7 +1,7 @@
 partdown 2
 part "Halden Warden shield" {
-  material "Steel" (density: 0.001 g/mm3)
-  color "#777a82"
+  material "Maroon shield" (density: 0.001 g/mm3)
+  color "#7a2e34"
   made by laser
 
   sketch p32_s on yz(-220) { p32 = polygon([[260, 1543], [185, 1543], [185, 645], [260, 645]]) }

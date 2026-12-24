@@ -1,7 +1,7 @@
 partdown 2
 part "Halden Fusilier thighL" {
-  material "Wool and leather" (density: 0.001 g/mm3)
-  color "#4a3c34"
+  material "Wool coat and trousers" (density: 0.001 g/mm3)
+  color "#c9b48f"
   made by laser
 
   sketch p24_s on yz(5) { p24 = polygon([[194, 891], [-155, 891], [-186, 465], [209, 465]]) }
@@ -12,8 +12,8 @@ part "Halden Fusilier thighL" {
   p28_b = extrude(p28_s, 200)
   sketch p30_s on yz(85) { p30 = polygon([[213, 996], [97, 996], [97, 783], [213, 783]]) }
   p30_b = extrude(p30_s, 90)
-  sketch p32_s on yz(44) { p32 = polygon([[136, 891], [-109, 891], [-124, 465], [-124, 372], [124, 372]]) }
-  p32_b = extrude(p32_s, 213)
+  sketch p32_s on yz(58) { p32 = polygon([[136, 891], [-85, 891], [-93, 465], [-93, 372], [124, 372]]) }
+  p32_b = extrude(p32_s, 185)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }
