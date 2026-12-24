@@ -67,6 +67,7 @@ import cadEnsignRig1Url from './assets/cad-ensign-rig1.glb?url';
 import cadBulwarkRig2Url from './assets/cad-bulwark-rig2.glb?url';
 import cadFusilierRig1Url from './assets/cad-fusilier-rig1.glb?url';
 import cadOutriderRig3Url from './assets/cad-outrider-rig3.glb?url';
+import kitFieldBatteryUrl from './assets/kit-field-battery.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
 import { attachCreatureRig } from './creatureRig';
 import { SKEIN_EXTERNALS } from './skeinVersions';
@@ -419,6 +420,16 @@ const EXTERNALS: ExternalVersion[] = [
     sheet: '/assets/unit-lab/halden-outrider.jpg',
     fit: 1.5,
     rig: true,
+  },
+  {
+    rev: WARDEN_REVISIONS + 43,
+    url: kitFieldBatteryUrl,
+    label: 'Field Battery from the game kit (first pass)',
+    tag: 'Field Battery gun modelled with the game kit code (src/render/units/procedural/fieldBattery.ts), because 3D Builds will not model a gun; static, no motion',
+    baked: true,
+    sheet: '/assets/unit-lab/halden-field-battery.jpg',
+    fit: 1.0,
+    camera: { dist: 6.5, ty: 0.7 },
   },
   ...SKEIN_EXTERNALS,
 ];
