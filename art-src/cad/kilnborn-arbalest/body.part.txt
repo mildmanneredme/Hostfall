@@ -1,0 +1,16 @@
+partdown 2
+part "Arbalest body" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#e8dcc4"
+  made by cast
+  // vase body with a flared vent rim
+  sketch vase_profile on xz { s = polygon([[0, 690], [280, 690], [295, 850], [300, 1300], [200, 1700], [140, 1840], [150, 2060], [190, 2150], [130, 2160], [0, 2100]]) }
+  vase = revolve(vase_profile, axis: y, at: 0)
+  // flared ceramic boot
+  sketch bootL_profile on xz { s = polygon([[-290, 120], [-70, 120], [-160, 420], [-290, 420]]) }
+  bootL = revolve(bootL_profile, axis: y, at: -290)
+  // flared ceramic boot
+  sketch bootR_profile on xz { s = polygon([[290, 120], [510, 120], [420, 420], [290, 420]]) }
+  bootR = revolve(bootR_profile, axis: y, at: 290)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

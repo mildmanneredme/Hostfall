@@ -1,0 +1,28 @@
+partdown 2
+part "Crucible iron" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#4a4540"
+  made by cast
+  // iron band round the foot of the drum
+  sketch base_band_profile on xz { s = polygon([[1080, 380], [1270, 380], [1255, 700], [1110, 700]]) }
+  base_band = revolve(base_band_profile, axis: y)
+  // iron ring under the cradle
+  sketch top_ring_profile on xz { s = polygon([[900, 1650], [1020, 1650], [1020, 1790], [900, 1790]]) }
+  top_ring = revolve(top_ring_profile, axis: y)
+  // turntable the cradle stands on
+  sketch turntable_profile on xz { s = polygon([[0, 1790], [720, 1790], [720, 1910], [0, 1910]]) }
+  turntable = revolve(turntable_profile, axis: y)
+  // buttress foot 0
+  sketch foot0_side on yz(-1375) { s = polygon([[-1300,0],[-600,0],[-730,800],[-1170,800]]) }
+  foot0 = extrude(foot0_side, 650)
+  // buttress foot 1
+  sketch foot1_side on yz(725) { s = polygon([[-1300,0],[-600,0],[-730,800],[-1170,800]]) }
+  foot1 = extrude(foot1_side, 650)
+  // buttress foot 2
+  sketch foot2_side on yz(-1375) { s = polygon([[600,0],[1300,0],[1170,800],[730,800]]) }
+  foot2 = extrude(foot2_side, 650)
+  // buttress foot 3
+  sketch foot3_side on yz(725) { s = polygon([[600,0],[1300,0],[1170,800],[730,800]]) }
+  foot3 = extrude(foot3_side, 650)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

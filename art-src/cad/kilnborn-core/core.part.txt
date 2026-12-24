@@ -1,0 +1,12 @@
+partdown 2
+part "Core slab" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#d9c9a8"
+  made by cast
+  // slab spans y -59..59; a smaller front hex gives the chamfered rim
+  sketch slab_plan on xz(-59) { s = polygon([[400.0, 346.4], [200.0, 692.8], [-200.0, 692.8], [-400.0, 346.4], [-200.0, 0.0], [200.0, 0.0]]) }
+  slab = extrude(slab_plan, 118)
+  sketch bevel_plan on xz(59) { s = polygon([[354.0, 346.4], [177.0, 653.0], [-177.0, 653.0], [-354.0, 346.4], [-177.0, 39.8], [177.0, 39.8]]) }
+  bevel = extrude(bevel_plan, 14)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

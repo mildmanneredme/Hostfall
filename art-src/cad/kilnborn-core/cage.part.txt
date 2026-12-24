@@ -1,0 +1,23 @@
+partdown 2
+part "Core cage" {
+  material "Bronze" (density: 0.0085 g/mm3)
+  color "#9a7a3a"
+  made by cast
+  sketch ring1_plan on xz(73) { s = polygon([[215.0, 346.4], [107.5, 532.6], [-107.5, 532.6], [-215.0, 346.4], [-107.5, 160.2], [107.5, 160.2]]) - polygon([[165.0, 346.4], [82.5, 489.3], [-82.5, 489.3], [-165.0, 346.4], [-82.5, 203.5], [82.5, 203.5]]) }
+  ring1 = extrude(ring1_plan, 22)
+  sketch ring2_plan on xz(73) { s = polygon([[150.0, 346.4], [75.0, 476.3], [-75.0, 476.3], [-150.0, 346.4], [-75.0, 216.5], [75.0, 216.5]]) - polygon([[112.0, 346.4], [56.0, 443.4], [-56.0, 443.4], [-112.0, 346.4], [-56.0, 249.4], [56.0, 249.4]]) }
+  ring2 = extrude(ring2_plan, 34)
+  sketch spoke0_plan on xz(73) { s = polygon([[-34.0, 561.4], [-34.0, 691.4], [34.0, 691.4], [34.0, 561.4]]) }
+  spoke0 = extrude(spoke0_plan, 18)
+  sketch spoke1_plan on xz(73) { s = polygon([[-203.2, 424.5], [-315.8, 489.5], [-281.8, 548.4], [-169.2, 483.4]]) }
+  spoke1 = extrude(spoke1_plan, 18)
+  sketch spoke2_plan on xz(73) { s = polygon([[-169.2, 209.5], [-281.8, 144.5], [-315.8, 203.4], [-203.2, 268.4]]) }
+  spoke2 = extrude(spoke2_plan, 18)
+  sketch spoke3_plan on xz(73) { s = polygon([[34.0, 131.4], [34.0, 1.4], [-34.0, 1.4], [-34.0, 131.4]]) }
+  spoke3 = extrude(spoke3_plan, 18)
+  sketch spoke4_plan on xz(73) { s = polygon([[203.2, 268.4], [315.8, 203.4], [281.8, 144.5], [169.2, 209.5]]) }
+  spoke4 = extrude(spoke4_plan, 18)
+  sketch spoke5_plan on xz(73) { s = polygon([[169.2, 483.4], [281.8, 548.4], [315.8, 489.5], [203.2, 424.5]]) }
+  spoke5 = extrude(spoke5_plan, 18)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

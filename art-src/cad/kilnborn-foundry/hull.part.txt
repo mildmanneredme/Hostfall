@@ -1,0 +1,13 @@
+partdown 2
+part "Foundry hull" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#e3d3b4"
+  made by cast
+  // hull: wide base narrowing to the deck
+  sketch hull_plan on xy(1500) { s = rect(3600, 4800, center: [0, 0], corner: 160) }
+  hull = extrude(hull_plan, 1500, draft: 28 deg)
+  // raised deck block
+  sketch deck_plan on xy(2950) { s = rect(1500, 2300, center: [0, -300], corner: 60) }
+  deck = extrude(deck_plan, 160)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

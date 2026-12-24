@@ -1,0 +1,33 @@
+{
+  "name": "Core",
+  "parts": [
+    {
+      "file": "core.stl",
+      "name": "ceramic",
+      "color": "#d9c9a8",
+      "roughness": 0.7,
+      "tris": 160,
+      "crease": 35,
+      "error": 0.02
+    },
+    {
+      "file": "cage.stl",
+      "name": "bronze",
+      "color": "#9a7a3a",
+      "roughness": 0.45,
+      "metalness": 0.5,
+      "tris": 420,
+      "crease": 35,
+      "error": 0.02
+    },
+    {
+      "file": "crystal.stl",
+      "name": "glow",
+      "color": "#ffd890",
+      "roughness": 0.3,
+      "tris": 40,
+      "crease": 35,
+      "error": 0.02
+    }
+  ]
+}

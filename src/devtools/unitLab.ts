@@ -71,6 +71,8 @@ import cadOutriderRig3Url from './assets/cad-outrider-rig3.glb?url';
 import kitFieldBatteryUrl from './assets/kit-field-battery.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
 import { attachCreatureRig } from './creatureRig';
+import { attachVariantRig } from './cadRigVariants';
+import { KILNBORN_VERSIONS } from './unitLabKilnborn';
 import { SKEIN_EXTERNALS } from './skeinVersions';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
@@ -118,7 +120,9 @@ export interface ExternalVersion {
   /** Scale the model to this height in metres (buildings and wagons are far larger than a soldier). */
   fit?: number;
   /** Rigid parts named after the humanoid rig's bones: the lab plays the game's motions on it (docs/art/rigged-cad-parts.md). */
-  rig?: boolean;
+  /** Alternative to `fit` for wide, low things: scale so the longest side is this many metres. */
+  fitMax?: number;
+  rig?: boolean | 'variant';
   /** Camera distance and target height in metres, for models much wider than a soldier (default 7.6 and 0.95). */
   camera?: { dist: number; ty: number };
 }
@@ -434,6 +438,8 @@ const EXTERNALS: ExternalVersion[] = [
     camera: { dist: 6.5, ty: 0.7 },
   },
   ...SKEIN_EXTERNALS,
+  // Kilnborn models (own revision block, see unitLabKilnborn.ts).
+  ...KILNBORN_VERSIONS,
 ];
 // Halden structures and fieldworks from 3D Builds take versions 30 to 37 (v40 to v47); see haldenStructures.ts.
 EXTERNALS.push(
@@ -565,10 +571,13 @@ async function showExternal(rev: number): Promise<void> {
   // The export faces +z; the lab's front camera looks from -z. Only the model turns, not the lights.
   // Rigged parts are already in the game's frame (facing -z).
   if (!ext.rig) gltf.scene.rotation.y = Math.PI;
-  if (ext.fit) {
-    // Fit the model to ext.fit metres tall, standing on the ground and centred, so the camera presets frame it.
+  if (ext.fit || ext.fitMax) {
+    // Fit the model to ext.fit metres tall (or its longest side to ext.fitMax), standing on the ground and centred, so the camera presets frame it.
     const box = new Box3().setFromObject(gltf.scene);
-    const k = ext.fit / (box.max.y - box.min.y);
+    const size = box.getSize(new Vector3());
+    const k = ext.fitMax
+      ? ext.fitMax / Math.max(size.x, size.y, size.z)
+      : ext.fit! / (box.max.y - box.min.y);
     const c = box.getCenter(new Vector3());
     gltf.scene.scale.setScalar(k);
     gltf.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
@@ -580,7 +589,12 @@ async function showExternal(rev: number): Promise<void> {
     externalMixer = new AnimationMixer(gltf.scene);
     for (const clip of gltf.animations) externalMixer.clipAction(clip).play();
   }
-  rigDriver = ext.rig ? (attachCadRig(gltf.scene) ?? attachCreatureRig(gltf.scene)) : null;
+  rigDriver =
+    ext.rig === 'variant'
+      ? attachVariantRig(gltf.scene)
+      : ext.rig
+        ? (attachCadRig(gltf.scene) ?? attachCreatureRig(gltf.scene))
+        : null;
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {

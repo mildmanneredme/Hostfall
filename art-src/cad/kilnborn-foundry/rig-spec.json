@@ -1,0 +1,211 @@
+{
+  "frameYaw": 180,
+  "rig": "hexapod-v1",
+  "bones": [
+    ["body", null],
+    ["uLegL1", "body"],
+    ["lLegL1", "uLegL1"],
+    ["uLegL2", "body"],
+    ["lLegL2", "uLegL2"],
+    ["uLegL3", "body"],
+    ["lLegL3", "uLegL3"],
+    ["uLegR1", "body"],
+    ["lLegR1", "uLegR1"],
+    ["uLegR2", "body"],
+    ["lLegR2", "uLegR2"],
+    ["uLegR3", "body"],
+    ["lLegR3", "uLegR3"]
+  ],
+  "pivots": {
+    "body": [0, 1.5, 0],
+    "uLegL1": [-1.65, 1.45, -1.6],
+    "lLegL1": [-2.35, 0.7, -1.6],
+    "uLegL2": [-1.65, 1.45, 0],
+    "lLegL2": [-2.35, 0.7, 0],
+    "uLegL3": [-1.65, 1.45, 1.6],
+    "lLegL3": [-2.35, 0.7, 1.6],
+    "uLegR1": [1.65, 1.45, -1.6],
+    "lLegR1": [2.35, 0.7, -1.6],
+    "uLegR2": [1.65, 1.45, 0],
+    "lLegR2": [2.35, 0.7, 0],
+    "uLegR3": [1.65, 1.45, 1.6],
+    "lLegR3": [2.35, 0.7, 1.6]
+  },
+  "rules": [
+    {
+      "bone": "lLegL1",
+      "y": [0, 0.7],
+      "x": [-9, -1.8],
+      "z": [-9, -0.8]
+    },
+    {
+      "bone": "lLegL2",
+      "y": [0, 0.7],
+      "x": [-9, -1.8],
+      "z": [-0.8, 0.8]
+    },
+    {
+      "bone": "lLegL3",
+      "y": [0, 0.7],
+      "x": [-9, -1.8],
+      "z": [0.8, 9]
+    },
+    {
+      "bone": "lLegR1",
+      "y": [0, 0.7],
+      "x": [1.8, 9],
+      "z": [-9, -0.8]
+    },
+    {
+      "bone": "lLegR2",
+      "y": [0, 0.7],
+      "x": [1.8, 9],
+      "z": [-0.8, 0.8]
+    },
+    {
+      "bone": "lLegR3",
+      "y": [0, 0.7],
+      "x": [1.8, 9],
+      "z": [0.8, 9]
+    },
+    {
+      "bone": "uLegL1",
+      "y": [0.7, 2.0],
+      "x": [-9, -1.85],
+      "z": [-9, -0.8]
+    },
+    {
+      "bone": "uLegL2",
+      "y": [0.7, 2.0],
+      "x": [-9, -1.85],
+      "z": [-0.8, 0.8]
+    },
+    {
+      "bone": "uLegL3",
+      "y": [0.7, 2.0],
+      "x": [-9, -1.85],
+      "z": [0.8, 9]
+    },
+    {
+      "bone": "uLegR1",
+      "y": [0.7, 2.0],
+      "x": [1.85, 9],
+      "z": [-9, -0.8]
+    },
+    {
+      "bone": "uLegR2",
+      "y": [0.7, 2.0],
+      "x": [1.85, 9],
+      "z": [-0.8, 0.8]
+    },
+    {
+      "bone": "uLegR3",
+      "y": [0.7, 2.0],
+      "x": [1.85, 9],
+      "z": [0.8, 9]
+    }
+  ],
+  "default": "body",
+  "motion": {
+    "kind": "walker",
+    "body": "body",
+    "period": 1.4,
+    "swing": 0.32,
+    "knee": 0.45,
+    "bob": 0.05,
+    "pitch": 0.01,
+    "legs": [
+      {
+        "upper": "uLegL1",
+        "lower": "lLegL1",
+        "phase": 0
+      },
+      {
+        "upper": "uLegL2",
+        "lower": "lLegL2",
+        "phase": 0.5
+      },
+      {
+        "upper": "uLegL3",
+        "lower": "lLegL3",
+        "phase": 0
+      },
+      {
+        "upper": "uLegR1",
+        "lower": "lLegR1",
+        "phase": 0.5
+      },
+      {
+        "upper": "uLegR2",
+        "lower": "lLegR2",
+        "phase": 0
+      },
+      {
+        "upper": "uLegR3",
+        "lower": "lLegR3",
+        "phase": 0.5
+      }
+    ],
+    "idle": [
+      {
+        "bone": "body",
+        "axis": "x",
+        "amp": 0.006,
+        "hz": 0.4
+      },
+      {
+        "bone": "body",
+        "axis": "z",
+        "amp": 0.004,
+        "hz": 0.31
+      }
+    ],
+    "attack": {
+      "bones": [
+        {
+          "bone": "body",
+          "axis": "x",
+          "amp": -0.05
+        }
+      ],
+      "lunge": 0.15
+    },
+    "die": {
+      "bones": [
+        {
+          "bone": "uLegL1",
+          "axis": "z",
+          "amp": -0.4
+        },
+        {
+          "bone": "uLegL2",
+          "axis": "z",
+          "amp": -0.4
+        },
+        {
+          "bone": "uLegL3",
+          "axis": "z",
+          "amp": -0.4
+        },
+        {
+          "bone": "uLegR1",
+          "axis": "z",
+          "amp": 0.4
+        },
+        {
+          "bone": "uLegR2",
+          "axis": "z",
+          "amp": 0.4
+        },
+        {
+          "bone": "uLegR3",
+          "axis": "z",
+          "amp": 0.4
+        }
+      ],
+      "sink": 0.6,
+      "pitch": 0.03,
+      "roll": 0.05
+    }
+  }
+}

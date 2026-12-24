@@ -1,0 +1,10 @@
+partdown 2
+part "Cinder ring" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#3c372f"
+  made by cast
+  // dark iron ring round the eye
+  sketch ring_plan on xz(640) { s = circle(d: 420, center: [0, 600]) }
+  ring = extrude(ring_plan, 60)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

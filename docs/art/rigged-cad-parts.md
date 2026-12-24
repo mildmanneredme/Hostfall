@@ -46,3 +46,23 @@ Triangles are never split between bones, so joints show a seam when bent: cut at
 - Arms must hang clear of the body in the CAD pose, or the swing clips through it.
 - Weapons and similar props are not modelled by the 3D Builds tool. Where a sheet shows one, the model is made without it and the prop
   comes from the game's own procedural kit (`src/render/units/kit.ts`) as a separate part on a socket bone.
+
+## Whole CAD parts per bone (`"parts"` in the rig spec)
+
+Added 2026-12-24 (Kilnguard). Position rules split one mesh by triangle centre, so a CAD part that straddles a joint is cut in two and
+shows thin see-through planes when the joint bends. To avoid it, export the pieces that must move together as separate CAD parts
+(separate `parts` entries in `export.json`, each its own STL), then name them in the rig spec:
+
+```json
+"parts": { "uarmL": "uArmL", "uarmR": "uArmR", "farmL": "fArmL", "farmR": "fArmR" }
+```
+
+- The key is the part's `name` in `export.json`. `build.mjs` makes one mesh per part with that name, `project-sheet.mjs` keeps the mesh
+  and only swaps the material (so the sheet texture is still projected), and `rig-split.mjs` sends every triangle of a listed part to the
+  named bone. Parts not listed still use `rules`, so existing models and their specs are unchanged (the default).
+- Give each limb a closed shape of its own: a ball at the joint end of the upper part and a barrel or ball on the lower part, sized
+  to overlap at the pivot. Spend the triangle budget per part (`tris` in `export.json`); the Kilnguard uses 440 for the body and 90 per arm piece.
+- Proved on the Kilnguard (`art-src/cad/kilnborn-kilnguard`, picture `docs/art/kilnborn-passes/kilnguard-pass7-whole-parts.jpg`): the raised
+  arm is one solid piece in the attack clip, with no see-through planes. Still rough: the arm hangs a little low in the idle pose, and the die
+  clip throws the forearm clear of the body.
+- Candidates: the Bulwark (gaps between hull and legs), and any textured character built with this pipeline.
