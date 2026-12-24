@@ -63,6 +63,7 @@ import cadDepotR5BUrl from './assets/cad-depot-r5-budget.glb?url';
 import cadConvoyR5BUrl from './assets/cad-convoy-r5-budget.glb?url';
 import cadSapperRig1Url from './assets/cad-sapper-rig1.glb?url';
 import { attachCadRig, type CadRigDriver } from './cadRig';
+import { attachVariantRig } from './cadRigVariants';
 import cadDepotR6BUrl from './assets/cad-depot-r6-budget.glb?url';
 import cadConvoyR6BUrl from './assets/cad-convoy-r6-budget.glb?url';
 import cadSapperR4Url from './assets/cad-sapper-r4-baked.glb?url';
@@ -108,8 +109,10 @@ export interface ExternalVersion {
   sheet?: string;
   /** Scale the model to this height in metres (buildings and wagons are far larger than a soldier). */
   fit?: number;
+  /** Alternative to `fit` for wide, low things (pickups, structures): scale so the longest side is this many metres. */
+  fitMax?: number;
   /** Rigid parts named after the humanoid rig's bones: the lab plays the game's motions on it (docs/art/rigged-cad-parts.md). */
-  rig?: boolean;
+  rig?: boolean | 'variant';
 }
 const EXTERNALS: ExternalVersion[] = [
   {
@@ -482,16 +485,20 @@ async function showExternal(rev: number): Promise<void> {
   // The export faces +z; the lab's front camera looks from -z. Only the model turns, not the lights.
   // Rigged parts are already in the game's frame (facing -z).
   if (!ext.rig) gltf.scene.rotation.y = Math.PI;
-  if (ext.fit) {
-    // Fit the model to ext.fit metres tall, standing on the ground and centred, so the camera presets frame it.
+  if (ext.fit || ext.fitMax) {
+    // Fit the model to ext.fit metres tall (or its longest side to ext.fitMax), standing on the ground and centred, so the camera presets frame it.
     const box = new Box3().setFromObject(gltf.scene);
-    const k = ext.fit / (box.max.y - box.min.y);
+    const size = box.getSize(new Vector3());
+    const k = ext.fitMax
+      ? ext.fitMax / Math.max(size.x, size.y, size.z)
+      : ext.fit! / (box.max.y - box.min.y);
     const c = box.getCenter(new Vector3());
     gltf.scene.scale.setScalar(k);
     gltf.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
   }
   external = group;
-  rigDriver = ext.rig ? attachCadRig(gltf.scene) : null;
+  rigDriver =
+    ext.rig === 'variant' ? attachVariantRig(gltf.scene) : ext.rig ? attachCadRig(gltf.scene) : null;
   scene.add(group);
   let tris = 0;
   gltf.scene.traverse((o) => {

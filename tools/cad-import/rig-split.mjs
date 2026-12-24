@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 
 // Same names, order and parents as the game's Warden skeleton (src/render/units/procedural/warden.ts), so its motions drive it.
-export const BONES = [
+const HUMANOID_BONES = [
   ['hips', -1],
   ['spine', 0],
   ['chest', 1],
@@ -28,6 +28,11 @@ export const BONES = [
 
 const [inPath, specPath, outPath] = process.argv.slice(2);
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
+// A spec may bring its own skeleton (a variant such as hexapod-v1): "bones": [[name, parentName | null], ...], "rig": "name".
+// Without it the humanoid-v1 bone list above is used.
+const BONES = spec.bones
+  ? spec.bones.map(([n, parent]) => [n, parent ? spec.bones.findIndex((b) => b[0] === parent) : -1])
+  : HUMANOID_BONES;
 const io = new NodeIO();
 const doc = await io.read(inPath);
 const root = doc.getRoot();
@@ -136,7 +141,8 @@ BONES.forEach(([name, parent], i) => {
 for (const a of root.listAccessors())
   if (a.listParents().every((p) => p.propertyType === 'Root')) a.dispose();
 scene.setExtras({
-  rig: 'humanoid-v1',
+  rig: spec.rig ?? 'humanoid-v1',
+  ...(spec.motion ? { motion: spec.motion } : {}),
   height: Math.max(...tris.flatMap((t) => [t.p[1], t.p[4], t.p[7]])),
 });
 await io.write(outPath, doc);

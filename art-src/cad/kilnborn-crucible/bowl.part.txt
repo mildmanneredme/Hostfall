@@ -1,0 +1,13 @@
+partdown 2
+part "Crucible bowl" {
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#d8c9b0"
+  made by cast
+  // hollow bowl, open at the top
+  sketch vessel_profile on xz { s = polygon([[0, 2000], [380, 2050], [610, 2250], [700, 2550], [630, 2550], [540, 2300], [330, 2150], [0, 2110]]) }
+  vessel = revolve(vessel_profile, axis: y)
+  // pouring lip toward the front
+  sketch lip_plan on xz(560) { s = polygon([[-260,2490],[260,2490],[180,2610],[-180,2610]]) }
+  lip = extrude(lip_plan, 400)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
