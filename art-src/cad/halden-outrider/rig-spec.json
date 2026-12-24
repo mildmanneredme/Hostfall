@@ -9,8 +9,8 @@
         "kind": "body",
         "bob": 0.015,
         "roll": 0.02,
-        "rear": 0.15,
-        "lunge": 0.25,
+        "rear": 0.5,
+        "lunge": 0.4,
         "fall": 1.35,
         "sink": 0.1
       }

@@ -10,8 +10,8 @@
         "bob": 0.07,
         "roll": 0.04,
         "yaw": 0.03,
-        "rear": 0.05,
-        "lunge": 0.15
+        "rear": 0.1,
+        "lunge": 0.35
       }
     },
     "thighL": {
