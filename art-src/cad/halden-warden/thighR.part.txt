@@ -1,0 +1,11 @@
+partdown 2
+part "Halden Warden thighR" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#3a3a40"
+  made by laser
+
+  sketch p25_s on yz(-275) { p25 = polygon([[143, 940], [-128, 940], [-136, 592], [-158, 411], [136, 411]]) }
+  p25_b = extrude(p25_s, 170)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

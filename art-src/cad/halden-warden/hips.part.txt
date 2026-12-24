@@ -1,0 +1,15 @@
+partdown 2
+part "Halden Warden hips" {
+  material "Wool" (density: 0.001 g/mm3)
+  color "#7a2e34"
+  made by laser
+
+  sketch p11_s on yz(-260) { p11 = polygon([[177, 887], [-177, 887], [-177, 645], [181, 645]]) }
+  p11_b = extrude(p11_s, 520)
+  sketch p12_s on yz(-150) { p12 = polygon([[158, 917], [-151, 917], [-151, 811], [158, 811]]) }
+  p12_b = extrude(p12_s, 300)
+  sketch p13_s on yz(-245) { p13 = polygon([[-83, 1091], [-200, 1091], [-200, 977], [-83, 977]]) }
+  p13_b = extrude(p13_s, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

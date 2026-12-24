@@ -1,0 +1,15 @@
+partdown 2
+part "Halden Warden fArmL" {
+  material "Steel" (density: 0.001 g/mm3)
+  color "#777a82"
+  made by laser
+
+  sketch p18_s on yz(220) { p18 = polygon([[53, 1234], [-98, 1234], [-98, 1143], [53, 1143]]) }
+  p18_b = extrude(p18_s, 130)
+  sketch p20_s on yz(267) { p20 = polygon([[45, 1166], [-98, 1166], [-91, 947], [38, 947]]) }
+  p20_b = extrude(p20_s, 110)
+  sketch p22_s on yz(293) { p22 = polygon([[53, 970], [-60, 970], [-75, 849], [45, 811]]) }
+  p22_b = extrude(p22_s, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

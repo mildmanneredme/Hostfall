@@ -1,0 +1,13 @@
+partdown 2
+part "Halden Warden shinL" {
+  material "Steel" (density: 0.001 g/mm3)
+  color "#777a82"
+  made by laser
+
+  sketch p26_s on yz(120) { p26 = polygon([[140, 479], [-155, 479], [-113, 94], [132, 94]]) }
+  p26_b = extrude(p26_s, 150)
+  sketch p28_s on yz(130) { p28 = polygon([[-60, 487], [-177, 449], [-166, 336], [-60, 328]]) }
+  p28_b = extrude(p28_s, 130)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

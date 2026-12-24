@@ -1,0 +1,21 @@
+partdown 2
+part "Halden Warden shield" {
+  material "Steel" (density: 0.001 g/mm3)
+  color "#777a82"
+  made by laser
+
+  sketch p32_s on yz(-220) { p32 = polygon([[260, 1543], [185, 1543], [185, 645], [260, 645]]) }
+  p32_b = extrude(p32_s, 440)
+  sketch p33_s on yz(-260) { p33 = polygon([[272, 1574], [174, 1574], [174, 1536], [272, 1536]]) }
+  p33_b = extrude(p33_s, 520)
+  sketch p34_s on yz(-260) { p34 = polygon([[272, 638], [174, 638], [174, 600], [272, 600]]) }
+  p34_b = extrude(p34_s, 520)
+  sketch p35_s on yz(245) { p35 = polygon([[272, 1566], [174, 1566], [174, 600], [272, 600]]) }
+  p35_b = extrude(p35_s, 20)
+  sketch p36_s on yz(-265) { p36 = polygon([[272, 1566], [174, 1566], [174, 600], [272, 600]]) }
+  p36_b = extrude(p36_s, 20)
+  sketch p37_s on yz(-55) { p37 = polygon([[302, 1272], [260, 1272], [260, 1026], [302, 1026]]) }
+  p37_b = extrude(p37_s, 110)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

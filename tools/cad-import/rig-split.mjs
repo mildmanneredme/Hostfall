@@ -3,6 +3,8 @@
 // Usage: node rig-split.mjs in.glb spec.json out.glb
 // Spec: { "frameYaw": 180, "pivots": { bone: [x, y, z] }, "rules": [ { "bone": "head", "sided": false,
 //   "y": [min, max], "ax": [min, max], "x": [min, max], "z": [min, max] } ] }   (game frame; first matching rule wins)
+// Optional "parts": { meshName: boneName } sends every triangle of a CAD part (the mesh name build.mjs gives each exported part,
+// which project-sheet.mjs keeps) to one bone, so a part never straddles a joint; other parts still go by rules.
 // A rule with "sided": true names the bone with L (x < 0) or R (x >= 0): "uArm" becomes "uArmL" or "uArmR".
 import { readFileSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
@@ -91,8 +93,10 @@ for (const t of tris) {
   const cx = (t.p[0] + t.p[3] + t.p[6]) / 3,
     cyy = (t.p[1] + t.p[4] + t.p[7]) / 3,
     cz = (t.p[2] + t.p[5] + t.p[8]) / 3;
-  let bone = null;
-  for (const r of spec.rules) {
+  // spec "parts": { meshName: boneName } sends every triangle of one CAD part to one bone, so a part is never cut at a joint.
+  let bone = spec.parts?.[t.part] ?? null;
+  if (bone && !byBone.has(bone)) throw new Error(`Spec "parts" names unknown bone ${bone}`);
+  for (const r of bone ? [] : spec.rules ?? []) {
     if (
       (!r.part || [].concat(r.part).includes(t.part)) &&
       inRange(cyy, r.y) &&

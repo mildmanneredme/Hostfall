@@ -144,7 +144,7 @@ for (const part of cfg.parts) {
     }
   }
   const mat = doc
-    .createMaterial(part.name)
+    .createMaterial(part.material ?? part.name)
     .setBaseColorFactor(part.texture ? [1, 1, 1, 1] : hex(part.color))
     .setRoughnessFactor(part.roughness ?? 0.8)
     .setMetallicFactor(part.metalness ?? 0)
