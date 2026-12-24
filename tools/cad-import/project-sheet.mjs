@@ -196,7 +196,7 @@ if (vis) {
             const y = Math.min(R - 1, Math.max(0, Math.floor((v - ext[k].c) * ext[k].sc + 1)));
             if (w >= depth[k][y * R + x] - eps) ok++;
           }
-          if (ok < (cfg.visMin ?? 4)) continue;
+          if (ok < 4) continue;
           best = i === 3 ? 2 : i;
           bestDot = dot;
         }
