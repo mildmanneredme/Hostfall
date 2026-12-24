@@ -5,6 +5,6 @@ part "Skein Heartknot bulb" {
   made by carve
 
   // glowing heart bulb inside the arch
-  bulb = sculpt([ball([0, 0, 1750], d: [1500, 1300, 2200]), limb([[0, 0, 2800], [0, 0, 3100]], d: [500, 120])], blend: 60, detail: 50)
+  bulb = sculpt([ball([0, 0, 1800], d: [2300, 1800, 2800]), limb([[0, 0, 3000], [0, 0, 3400]], d: [700, 140])], blend: 60, detail: 50)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

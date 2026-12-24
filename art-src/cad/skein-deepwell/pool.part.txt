@@ -4,8 +4,12 @@ part "Skein Deepwell pool" {
   color "#4fb8a0"
   made by carve
 
-  // the water in the top basin
-  sketch pool_plan on xy(1180) { pool = ellipse(3500, 2600) }
-  pool = extrude(pool_plan, 40)
+  // water on each tier
+  sketch p1 on xy(720) { w1 = ellipse(7500, 4600) - ellipse(6300, 3500) }
+  w1 = extrude(p1, 110)
+  sketch p2 on xy(1240) { w2 = ellipse(5700, 3700) - ellipse(4500, 2900) }
+  w2 = extrude(p2, 110)
+  sketch p3 on xy(1500) { w3 = ellipse(3800, 2600) }
+  w3 = extrude(p3, 110)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

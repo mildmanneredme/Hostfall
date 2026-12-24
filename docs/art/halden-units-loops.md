@@ -40,7 +40,7 @@ prisms per bone, part files, `game-export.json`, rig-spec `parts` map) and `gen_
 - Material swatches and flat colours are per material group (`"material"` in `game-export.json`, supported by `build.mjs`), not per part,
   because the swatch strip holds eight cells.
 - Outrider: `gen_legs.py` writes each leg segment and hoof as its own part (upper and lower overlap by about 100 mm) and moves the
-  hind pivots to the hip and hock; `rig-spec.json` maps them with `parts`. Creature body motion takes `fall` and `sink` for the die clip
+  hind pivots to the hip and hock; `rig-spec.json` maps them with `parts`. Creature body motion takes `dieRoll` (already in creature-v1) and `sink` for the die clip
   (the horse rolls onto its side).
 - Bulwark: only the walk numbers changed (swing 0.5, lift 0.6, knee 0.9, more bob).
 - Pipeline per unit (not committed, three commands): export each part as STL with the 3D Builds CLI (`--stl X.stl --body name`), then

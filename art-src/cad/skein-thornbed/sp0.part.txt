@@ -5,6 +5,6 @@ part "Skein Thornbed sp0" {
   made by carve
 
   // curved thorn spine
-  sp0 = sculpt([limb([[0, 0, 450], [0, 0, 1430], [0, 0, 2600]], d: [340, 200, 40], blend: 16)], blend: 16, detail: 22)
+  sp0 = sculpt([limb([[0, 0, 450], [0, 0, 1950], [0, 0, 3900]], d: [420, 260, 50], blend: 16)], blend: 16, detail: 22)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

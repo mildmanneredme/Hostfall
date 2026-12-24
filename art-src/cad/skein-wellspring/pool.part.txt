@@ -5,7 +5,7 @@ part "Wellspring pool" {
   made by carve
 
   // glowing pool at the foot of the crystals
-  sketch pool_plan on xy(420) { pool = ellipse(2200, 1700) }
-  pool = extrude(pool_plan, 40)
+  sketch pool_plan on xy(690) { pool = ellipse(3400, 2600) }
+  pool = extrude(pool_plan, 80)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

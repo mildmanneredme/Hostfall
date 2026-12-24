@@ -17,11 +17,12 @@ export type CreatureMotion =
       yaw?: number;
       rear?: number;
       lunge?: number;
-      /** Die clip: roll in radians (default 0.3) and drop in metres (default 0.2); a mount falls onto its side. */
-      fall?: number;
-      sink?: number;
       /** Constant lift in metres (floating creatures); in the die clip it falls to the ground. */
       hover?: number;
+      /** Roll in radians reached at the end of the die clip (default 0.3); a floating pod tips right over. */
+      dieRoll?: number;
+      /** Die clip: how far the body drops, in metres (default 0.2). */
+      sink?: number;
     }
   | {
       /** A reaching limb (feeler arm, claw): sways idle, counter-swings in the walk, strikes in the attack, curls in the die. */
@@ -36,8 +37,8 @@ export type CreatureMotion =
       side: 1 | -1;
       /** Gait phase 0..1 within the cycle (tripod: alternate legs 0 and 0.5). */
       phase: number;
-      /** 0 upper, 1 lower (knee) segment; 2 a foot of a `hang` leg, which counter-rotates so the sole stays level. */
-      seg: 0 | 1 | 2;
+      /** 0 upper, 1 lower (knee) segment. */
+      seg: 0 | 1;
       /** The front pair strikes in the attack clip. */
       front?: boolean;
       /** Radians. */
@@ -46,8 +47,6 @@ export type CreatureMotion =
       knee?: number;
       /** The lowest point of these bones is planted on the floor. */
       foot?: boolean;
-      /** The leg hangs straight down (a horse's) rather than reaching out along x: swing and lift pitch about x. */
-      hang?: boolean;
     }
   | { kind: 'sway'; amp: number; lag?: number; axis?: 'x' | 'y' | 'z'; droop?: number }
   | { kind: 'static' };
@@ -119,7 +118,7 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
             dy += 0.05 * up;
           } else {
             const e = 1 - Math.pow(1 - p, 3);
-            roll = (m.fall ?? 0.3) * e;
+            roll = (m.dieRoll ?? 0.3) * e;
             dy = -(m.sink ?? 0.2) * e - (m.hover ?? 0) * e;
             pitch = -0.08 * e;
           }
@@ -150,17 +149,9 @@ export function attachCreatureRig(model: Object3D): CreatureRigDriver | null {
           } else {
             curl = 1 - Math.pow(1 - p, 3);
           }
-          if (m.hang) {
-            // Hanging leg: positive pitch about x swings the foot forward (the model faces -z); the knee folds backward.
-            const upper = fwd + lift * lf - curl * 0.3;
-            const lower = -knee * lf + curl * 0.6;
-            pitch = m.seg === 0 ? upper : m.seg === 1 ? lower : -(upper + lower);
-          } else {
-            yaw = side * (fwd + curl * 0.35);
-            if (m.seg === 2) roll = 0;
-            else if (m.seg === 0) roll = side * (lift * lf + curl * 1.0);
-            else roll = -side * (knee * lf + curl * 1.35);
-          }
+          yaw = side * (fwd + curl * 0.35);
+          if (m.seg === 0) roll = side * (lift * lf + curl * 1.0);
+          else roll = -side * (knee * lf + curl * 1.35);
         } else if (m.kind === 'arm') {
           const side = m.side;
           const k = m.strike ?? 0.9;

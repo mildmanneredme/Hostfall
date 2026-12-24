@@ -6,8 +6,10 @@ part "Skein Heartknot base" {
 
   // oval root-mat footprint with a raised rim
   base = sculpt([
-    ball([0, 0, 130], d: [6400, 4600, 360]),
-    ball([0, 0, 220], d: [5200, 3600, 300])
+    ball([0, 0, 200], d: [6800, 5000, 640]),
+    ball([0, 0, 380], d: [5600, 4000, 500]),
+    ball([0, 1700, 330], d: [3400, 1500, 560]),
+    ball([2600, 300, 420], d: [1500, 1300, 600], pair: true)
   ], blend: 80, detail: 90)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

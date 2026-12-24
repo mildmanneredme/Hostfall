@@ -4,12 +4,12 @@ part "Skein Deepwell terraces" {
   color "#6b5236"
   made by carve
 
-  // three stepped terraces of woven root, the basin's three growth bands
-  sketch t1_plan on xy { t1 = ellipse(7200, 5600) }
+  // three stepped root terraces climbing toward the thorn-fin end
+  sketch t1_plan on xy { t1 = ellipse(8200, 5200) }
   t1 = extrude(t1_plan, 420)
-  sketch t2_plan on xy(300) { t2 = ellipse(5800, 4400) }
-  t2 = extrude(t2_plan, 520)
-  sketch t3_plan on xy(700) { t3 = ellipse(4400, 3300) }
-  t3 = extrude(t3_plan, 520)
+  sketch t2_plan on xy(300) { t2 = ellipse(6400, 4200) }
+  t2 = extrude(t2_plan, 640)
+  sketch t3_plan on xy(800) { t3 = ellipse(4600, 3200) }
+  t3 = extrude(t3_plan, 640)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

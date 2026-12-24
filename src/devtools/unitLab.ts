@@ -362,7 +362,7 @@ const EXTERNALS: ExternalVersion[] = [
     fit: 1.0,
   },
   {
-    rev: WARDEN_REVISIONS + 37,
+    rev: WARDEN_REVISIONS + 29,
     url: cadSapperRig1Url,
     label: 'Sapper rigged: plays the game motions (906 tris)',
     tag: 'Sapper in rigid parts on the humanoid rig; use Motion to play idle, walk, attack and die (906 triangles)',
@@ -436,7 +436,7 @@ const EXTERNALS: ExternalVersion[] = [
 const externalOf = (rev: number): ExternalVersion | undefined =>
   EXTERNALS.find((e) => e.rev === rev);
 const isExternal = (rev: number): boolean => externalOf(rev) !== undefined;
-const LAST_REV = EXTERNALS[EXTERNALS.length - 1]!.rev;
+const LAST_REV = Math.max(...EXTERNALS.map((e) => e.rev));
 /** The Warden's last cleanup stays the default; the 3D Builds pilots are picked with the version list or ?v=. */
 const DEFAULT_REV = WARDEN_REVISIONS + 6;
 
@@ -755,7 +755,7 @@ function choice<T extends string | number>(
 }
 choice(
   'Version',
-  // Procedural revisions, then each static version by its own number (the Skein versions start at +300, so no gap buttons).
+  // Procedural revisions, then each static version by its own number (the Skein versions start at v80, so no gap buttons).
   [
     ...Array.from({ length: WARDEN_REVISIONS + 1 }, (_, i) => i),
     ...EXTERNALS.map((e) => e.rev),

@@ -11,8 +11,8 @@
         "roll": 0.02,
         "rear": 0.5,
         "lunge": 0.4,
-        "fall": 1.35,
-        "sink": 0.1
+        "sink": 0.1,
+        "dieRoll": 1.35
       }
     },
     "tail": {

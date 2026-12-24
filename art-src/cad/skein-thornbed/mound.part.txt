@@ -6,9 +6,9 @@ part "Skein Thornbed mound" {
 
   // low mat of roots and lily leaves, the fixed footprint
   mound = sculpt([
-    ball([0, 0, 220], d: [4800, 3400, 560]),
-    ball([-900, 500, 330], d: [1500, 1200, 420]),
-    ball([1000, -400, 330], d: [1600, 1200, 420])
+    ball([0, 0, 260], d: [6400, 4000, 700]),
+    ball([-1500, 500, 400], d: [2200, 1600, 560]),
+    ball([1700, -500, 400], d: [2200, 1600, 560])
   ], blend: 90, detail: 70)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

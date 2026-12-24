@@ -33,12 +33,17 @@ const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 // A spec with "bones" (name: { parent, pivot, motion }, parents first) makes a creature-v1 rig (docs/art/rigged-creatures.md)
 // instead of humanoid-v1: same position rules, plus an optional "part" condition (mesh name) per rule, so a material that
 // belongs wholly to the body is never cut by position.
-const BONES = spec.bones
-  ? Object.entries(spec.bones).map(([n, b]) => [
-      n,
-      b.parent ? Object.keys(spec.bones).indexOf(b.parent) : -1,
-    ])
-  : HUMANOID_BONES;
+// Two forms of "bones" are accepted: an array [[name, parentName | null], ...] (own skeleton such as hexapod-v1, pivots in spec.pivots,
+// optional scene-level "rig" and "motion"), or an object { name: { parent, pivot, motion } } (creature-v1, per-bone motion).
+const objectBones = spec.bones && !Array.isArray(spec.bones);
+const BONES = Array.isArray(spec.bones)
+  ? spec.bones.map(([n, parent]) => [n, parent ? spec.bones.findIndex((b) => b[0] === parent) : -1])
+  : spec.bones
+    ? Object.entries(spec.bones).map(([n, b]) => [
+        n,
+        b.parent ? Object.keys(spec.bones).indexOf(b.parent) : -1,
+      ])
+    : HUMANOID_BONES;
 const io = new NodeIO();
 const doc = await io.read(inPath);
 const root = doc.getRoot();
@@ -82,7 +87,7 @@ for (const mesh of root.listMeshes()) {
 }
 for (const t of tris) for (let k = 0; k < 3; k++) t.p[k * 3 + 1] -= minY;
 
-const pivots = spec.bones
+const pivots = objectBones
   ? Object.fromEntries(Object.entries(spec.bones).map(([n, b]) => [n, b.pivot]))
   : spec.pivots;
 for (const [name] of BONES) if (!pivots[name]) throw new Error(`Spec has no pivot for ${name}`);
@@ -129,7 +134,8 @@ BONES.forEach(([name, parent], i) => {
   if (parent >= 0) nodes[parent].addChild(nodes[i]);
   else scene.addChild(nodes[i]);
   const list = byBone.get(name);
-  if (spec.bones?.[name]?.motion) nodes[i].setExtras({ motion: spec.bones[name].motion });
+  if (objectBones && spec.bones[name]?.motion)
+    nodes[i].setExtras({ motion: spec.bones[name].motion });
   if (!list.length) return;
   const pv = pivots[name];
   const pos = new Float32Array(list.length * 9),
@@ -159,7 +165,8 @@ BONES.forEach(([name, parent], i) => {
 for (const a of root.listAccessors())
   if (a.listParents().every((p) => p.propertyType === 'Root')) a.dispose();
 scene.setExtras({
-  rig: spec.bones ? (spec.rig ?? 'creature-v1') : 'humanoid-v1',
+  rig: spec.rig ?? (objectBones ? 'creature-v1' : 'humanoid-v1'),
+  ...(spec.motion ? { motion: spec.motion } : {}),
   height: Math.max(...tris.flatMap((t) => [t.p[1], t.p[4], t.p[7]])),
 });
 await io.write(outPath, doc);

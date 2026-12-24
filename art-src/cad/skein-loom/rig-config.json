@@ -10,7 +10,8 @@
         "bob": 0.04,
         "roll": 0.02,
         "rear": 0.1,
-        "lunge": 0.5
+        "lunge": 0.5,
+        "dieRoll": 0.4
       }
     },
     "orbs": {
@@ -145,7 +146,7 @@
       "bone": "body",
       "color": "#7a6040",
       "roughness": 0.95,
-      "tris": 264,
+      "tris": 209,
       "crease": 45,
       "error": 0.08
     },
@@ -155,7 +156,7 @@
       "bone": "body",
       "color": "#58783a",
       "roughness": 0.8,
-      "tris": 120,
+      "tris": 105,
       "crease": 45,
       "error": 0.08
     },
@@ -165,7 +166,7 @@
       "bone": "orbs",
       "color": "#6fd0c0",
       "roughness": 0.2,
-      "tris": 56,
+      "tris": 38,
       "crease": 45,
       "error": 0.08,
       "emissive": "#1f5a50"
@@ -176,7 +177,7 @@
       "bone": "upLF",
       "color": "#7a6040",
       "roughness": 0.85,
-      "tris": 29,
+      "tris": 28,
       "crease": 45,
       "error": 0.08
     },
@@ -186,7 +187,7 @@
       "bone": "loLF",
       "color": "#6a5236",
       "roughness": 0.85,
-      "tris": 35,
+      "tris": 33,
       "crease": 45,
       "error": 0.08
     },
@@ -196,7 +197,7 @@
       "bone": "loLF",
       "color": "#5f7a3c",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     },
@@ -206,7 +207,7 @@
       "bone": "upLR",
       "color": "#7a6040",
       "roughness": 0.85,
-      "tris": 29,
+      "tris": 28,
       "crease": 45,
       "error": 0.08
     },
@@ -216,7 +217,7 @@
       "bone": "loLR",
       "color": "#6a5236",
       "roughness": 0.85,
-      "tris": 35,
+      "tris": 33,
       "crease": 45,
       "error": 0.08
     },
@@ -226,7 +227,7 @@
       "bone": "loLR",
       "color": "#5f7a3c",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     },
@@ -236,7 +237,7 @@
       "bone": "upRF",
       "color": "#7a6040",
       "roughness": 0.85,
-      "tris": 29,
+      "tris": 28,
       "crease": 45,
       "error": 0.08
     },
@@ -246,7 +247,7 @@
       "bone": "loRF",
       "color": "#6a5236",
       "roughness": 0.85,
-      "tris": 35,
+      "tris": 33,
       "crease": 45,
       "error": 0.08
     },
@@ -256,7 +257,7 @@
       "bone": "loRF",
       "color": "#5f7a3c",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     },
@@ -266,7 +267,7 @@
       "bone": "upRR",
       "color": "#7a6040",
       "roughness": 0.85,
-      "tris": 29,
+      "tris": 28,
       "crease": 45,
       "error": 0.08
     },
@@ -276,7 +277,7 @@
       "bone": "loRR",
       "color": "#6a5236",
       "roughness": 0.85,
-      "tris": 35,
+      "tris": 33,
       "crease": 45,
       "error": 0.08
     },
@@ -286,7 +287,7 @@
       "bone": "loRR",
       "color": "#5f7a3c",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     }

@@ -25,7 +25,7 @@
       "bone": "body",
       "color": "#6a6f73",
       "roughness": 0.9,
-      "tris": 300,
+      "tris": 330,
       "crease": 30,
       "error": 0.08
     },

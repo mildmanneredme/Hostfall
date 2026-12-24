@@ -214,7 +214,7 @@
       "bone": "body",
       "color": "#6a5036",
       "roughness": 0.95,
-      "tris": 163,
+      "tris": 120,
       "crease": 45,
       "error": 0.08
     },
@@ -224,7 +224,7 @@
       "bone": "body",
       "color": "#4f6b34",
       "roughness": 0.8,
-      "tris": 82,
+      "tris": 60,
       "crease": 45,
       "error": 0.08
     },
@@ -234,7 +234,7 @@
       "bone": "orbs",
       "color": "#8fe29a",
       "roughness": 0.2,
-      "tris": 34,
+      "tris": 25,
       "crease": 45,
       "error": 0.08,
       "emissive": "#2c6a34"
@@ -245,7 +245,7 @@
       "bone": "roots",
       "color": "#7a5e3c",
       "roughness": 0.9,
-      "tris": 75,
+      "tris": 55,
       "crease": 45,
       "error": 0.08
     },
@@ -255,7 +255,7 @@
       "bone": "upLF",
       "color": "#6b523a",
       "roughness": 0.85,
-      "tris": 23,
+      "tris": 17,
       "crease": 45,
       "error": 0.08
     },
@@ -265,7 +265,7 @@
       "bone": "loLF",
       "color": "#58422d",
       "roughness": 0.85,
-      "tris": 26,
+      "tris": 19,
       "crease": 45,
       "error": 0.08
     },
@@ -275,7 +275,7 @@
       "bone": "loLF",
       "color": "#7fb069",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     },
@@ -285,7 +285,7 @@
       "bone": "upLM",
       "color": "#6b523a",
       "roughness": 0.85,
-      "tris": 23,
+      "tris": 17,
       "crease": 45,
       "error": 0.08
     },
@@ -295,7 +295,7 @@
       "bone": "loLM",
       "color": "#58422d",
       "roughness": 0.85,
-      "tris": 26,
+      "tris": 19,
       "crease": 45,
       "error": 0.08
     },
@@ -305,7 +305,7 @@
       "bone": "loLM",
       "color": "#7fb069",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     },
@@ -315,7 +315,7 @@
       "bone": "upLR",
       "color": "#6b523a",
       "roughness": 0.85,
-      "tris": 23,
+      "tris": 17,
       "crease": 45,
       "error": 0.08
     },
@@ -325,7 +325,7 @@
       "bone": "loLR",
       "color": "#58422d",
       "roughness": 0.85,
-      "tris": 26,
+      "tris": 19,
       "crease": 45,
       "error": 0.08
     },
@@ -335,7 +335,7 @@
       "bone": "loLR",
       "color": "#7fb069",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     },
@@ -345,7 +345,7 @@
       "bone": "upRF",
       "color": "#6b523a",
       "roughness": 0.85,
-      "tris": 23,
+      "tris": 17,
       "crease": 45,
       "error": 0.08
     },
@@ -355,7 +355,7 @@
       "bone": "loRF",
       "color": "#58422d",
       "roughness": 0.85,
-      "tris": 26,
+      "tris": 19,
       "crease": 45,
       "error": 0.08
     },
@@ -365,7 +365,7 @@
       "bone": "loRF",
       "color": "#7fb069",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     },
@@ -375,7 +375,7 @@
       "bone": "upRM",
       "color": "#6b523a",
       "roughness": 0.85,
-      "tris": 23,
+      "tris": 17,
       "crease": 45,
       "error": 0.08
     },
@@ -385,7 +385,7 @@
       "bone": "loRM",
       "color": "#58422d",
       "roughness": 0.85,
-      "tris": 26,
+      "tris": 19,
       "crease": 45,
       "error": 0.08
     },
@@ -395,7 +395,7 @@
       "bone": "loRM",
       "color": "#7fb069",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     },
@@ -405,7 +405,7 @@
       "bone": "upRR",
       "color": "#6b523a",
       "roughness": 0.85,
-      "tris": 23,
+      "tris": 17,
       "crease": 45,
       "error": 0.08
     },
@@ -415,7 +415,7 @@
       "bone": "loRR",
       "color": "#58422d",
       "roughness": 0.85,
-      "tris": 26,
+      "tris": 19,
       "crease": 45,
       "error": 0.08
     },
@@ -425,7 +425,7 @@
       "bone": "loRR",
       "color": "#7fb069",
       "roughness": 0.5,
-      "tris": 10,
+      "tris": 8,
       "crease": 60,
       "error": 0.08
     }

@@ -11,7 +11,7 @@
     },
     "fin": {
       "parent": "body",
-      "pivot": [-1900, 0, 700],
+      "pivot": [-1900, 300, 700],
       "motion": {
         "kind": "sway",
         "amp": 0.03,
@@ -27,7 +27,7 @@
       "bone": "body",
       "color": "#6b5236",
       "roughness": 0.9,
-      "tris": 330,
+      "tris": 240,
       "crease": 50,
       "error": 0.08
     },
@@ -37,20 +37,10 @@
       "bone": "body",
       "color": "#4fb8a0",
       "roughness": 0.1,
-      "tris": 40,
+      "tris": 96,
       "crease": 60,
       "error": 0.08,
-      "emissive": "#1b5a4a"
-    },
-    {
-      "file": "rim.stl",
-      "name": "rim",
-      "bone": "body",
-      "color": "#7a6340",
-      "roughness": 0.9,
-      "tris": 100,
-      "crease": 50,
-      "error": 0.08
+      "emissive": "#2a9a80"
     },
     {
       "file": "mat.stl",
@@ -58,7 +48,7 @@
       "bone": "body",
       "color": "#4f5e34",
       "roughness": 0.95,
-      "tris": 180,
+      "tris": 144,
       "crease": 45,
       "error": 0.08
     },
@@ -68,7 +58,7 @@
       "bone": "fin",
       "color": "#6b5030",
       "roughness": 0.85,
-      "tris": 160,
+      "tris": 176,
       "crease": 45,
       "error": 0.08
     }

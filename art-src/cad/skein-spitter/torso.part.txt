@@ -1,13 +1,13 @@
 partdown 2
 part "Skein Spitter torso" {
   material "Wood" (density: 0.001 g/mm3)
-  color "#6b5238"
+  color "#5a4430"
   made by carve
 
   // long hunched body, low at the head and high over the rear legs
   torso = sculpt([
-    limb([[0, 780, 560], [0, 250, 700], [0, -450, 780], [0, -900, 700]], d: [520, 760, 820, 560], blend: 60),
-    ball([0, 940, 540], d: [380, 460, 340])
+    limb([[0, 780, 520], [0, 250, 760], [0, -350, 980], [0, -950, 840]], d: [340, 720, 960, 560], blend: 60),
+    ball([0, 900, 540], d: [300, 420, 300])
   ], blend: 60, detail: 20)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

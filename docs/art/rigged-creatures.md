@@ -1,6 +1,6 @@
 # Rigged CAD creatures and structures (rig family `creature-v1`)
 
-Status: first passes of all 11 Skein and neutral models, in the unit lab as versions v80 to v90, 2026-12-24. Lab only: nothing here
+Status: first passes of all 11 Skein and neutral models, in the unit lab as versions v80 to v91, 2026-12-24. Lab only: nothing here
 runs in a match, and nothing was inspected on a real device. The humanoid family is `humanoid-v1` (`rigged-cad-parts.md`);
 this one covers everything else.
 
@@ -53,21 +53,25 @@ separate limbs with ball joints do not.
 Flat colours only (no sheet projection, no normal maps), so none of the sheets' surface detail (cracks, vein pattern, scales) is
 there; the 3D Builds kernel makes clean organic blobs and slabs, not the sheets' fine carving. Everything is a first or second pass
 and reads right at battle zoom, not close up. Triangle counts: see the table below against the L0 budget of 300 to 800 for units
-(`docs/04-performance.md`) and 3,000 for structures.
+(`docs/04-performance.md`) and the 3,000 structure budget Robert's art plan uses (not yet in the performance doc).
 
 | Model | Rig | Tris | Notes |
 | --- | --- | --- | --- |
 | Threadling | hexapod | 896 | frill, mane and shell read well; carapace flatter than the sheet's pyramid |
-| Spitter | hexapod | 896 | bladders pulse; legs thicker and body blunter than the sheet |
-| Knot | hexapod | 942 | over budget by about 140; heavy trunk legs |
+| Spitter | hexapod | 806 | wedge body high at the rear, big bladders, lighter legs; nozzle is a blob, not the sheet funnel; 6 tris over |
+| Knot | hexapod | 796 | within budget after trim; heavy trunk legs |
 | Weaver | quad + 2 feeler arms | 804 | closest to its sheet; glands pulse |
 | Burrower | quad + 2 claws | 820 | claws strike in the attack; plates overlap like the sheet |
-| Loom | quad (pillars) | 872 | rough; far less lattice than the sheet |
-| Driftspore | floating | 550 | hovers; filaments sway; die drops it |
-| Heartknot | static + pulse | 950 | arch and bulb; sheet's web detail missing |
-| Thornbed | static + sway | 760 | five spines sway, gland pulses |
-| Deepwell | static + sway | 810 | three terraces, pool, fin |
-| Wellspring | static + pulse | 480 | slate heap too flat; crystals fine |
+| Loom | quad (pillars) | 776 | stocky root torso and antler fan; no lattice detail; folds and topples a little when it dies |
+| Driftspore | floating | 550 | tips over and sinks when it dies (`dieRoll`) |
+| Heartknot | static + pulse | 800 | bigger bulb, thicker arch and rim, glowing pool; still plain beside the sheet |
+| Thornbed | static + sway | 608 | tall inward-curving horns, big gland; no leaf tangle detail |
+| Deepwell | static + sway | 656 | three tiers, visible water rings, thorn lattice; much plainer than the sheet |
+| Wellspring | static + pulse | 510 | slate ring and chunky crystals, open glowing pool |
 
 Triangle counts are of the GLBs in the lab. The game bake has a 4,096-vertex limit per asset (non-indexed, so about 1,360
 triangles): all fit.
+
+## Sheet projection on creatures (trial, Threadling v91)
+
+`tools/cad-import/project-rig.mjs rig.glb sheet.png out.glb config.json` flattens the rest pose, projects the turnaround sheet and copies the UVs back onto the bone meshes, so the rig is untouched. Tried on the Threadling with legs, knees, mane and core kept flat (`keep`). The texture stays on the shell and frill through walk and attack. Gain at battle zoom is small (frill veins, shell mottling); projected onto legs and mane it smeared, so those stay flat. Not rolled out to the other creatures.

@@ -33,7 +33,7 @@
       "bone": "body",
       "color": "#5d6a3c",
       "roughness": 0.95,
-      "tris": 260,
+      "tris": 224,
       "crease": 45,
       "error": 0.08
     },
@@ -43,7 +43,7 @@
       "bone": "body",
       "color": "#7d8470",
       "roughness": 0.85,
-      "tris": 420,
+      "tris": 336,
       "crease": 45,
       "error": 0.08
     },
@@ -53,10 +53,21 @@
       "bone": "bulb",
       "color": "#7fe0c8",
       "roughness": 0.15,
-      "tris": 180,
+      "tris": 144,
       "crease": 45,
       "error": 0.08,
       "emissive": "#1d6a58"
+    },
+    {
+      "file": "pool.stl",
+      "name": "pool",
+      "bone": "body",
+      "color": "#4fe0c8",
+      "roughness": 0.1,
+      "tris": 24,
+      "crease": 60,
+      "error": 0.08,
+      "emissive": "#1d7a68"
     },
     {
       "file": "orbs.stl",
@@ -64,7 +75,7 @@
       "bone": "orbs",
       "color": "#4fd060",
       "roughness": 0.2,
-      "tris": 90,
+      "tris": 72,
       "crease": 45,
       "error": 0.08,
       "emissive": "#1d6a28"

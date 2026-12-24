@@ -1,15 +1,16 @@
 import type { ExternalVersion } from './unitLab';
 import skeinThreadlingP4Url from './assets/skein-threadling-p4.glb?url';
-import skeinKnotP2Url from './assets/skein-knot-p2.glb?url';
-import skeinSpitterP3Url from './assets/skein-spitter-p3.glb?url';
+import skeinKnotP3Url from './assets/skein-knot-p3.glb?url';
+import skeinSpitterP4Url from './assets/skein-spitter-p4.glb?url';
 import skeinWeaverP3Url from './assets/skein-weaver-p3.glb?url';
 import skeinBurrowerP3Url from './assets/skein-burrower-p3.glb?url';
-import skeinLoomP3Url from './assets/skein-loom-p3.glb?url';
-import skeinDriftsporeP1Url from './assets/skein-driftspore-p1.glb?url';
-import skeinHeartknotP1Url from './assets/skein-heartknot-p1.glb?url';
-import skeinThornbedP1Url from './assets/skein-thornbed-p1.glb?url';
-import skeinDeepwellP1Url from './assets/skein-deepwell-p1.glb?url';
-import skeinWellspringP1Url from './assets/skein-wellspring-p1.glb?url';
+import skeinLoomP5Url from './assets/skein-loom-p5.glb?url';
+import skeinDriftsporeP2Url from './assets/skein-driftspore-p2.glb?url';
+import skeinHeartknotP2Url from './assets/skein-heartknot-p2.glb?url';
+import skeinThornbedP2Url from './assets/skein-thornbed-p2.glb?url';
+import skeinDeepwellP3Url from './assets/skein-deepwell-p3.glb?url';
+import skeinWellspringP3Url from './assets/skein-wellspring-p3.glb?url';
+import skeinThreadlingP5Url from './assets/skein-threadling-p5.glb?url';
 
 /**
  * Unit lab versions for the Skein faction models built in 3D Builds (rigid parts, procedural motion).
@@ -23,7 +24,7 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
     rev: SKEIN_REV + 1,
     url: skeinThreadlingP4Url,
     label: 'Threadling pass 4: kite shell, long legs, mane, trimmed to 896 tris',
-    tag: 'Threadling pass 3 in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die',
+    tag: 'Threadling pass 4 in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die',
     baked: true,
     sheet: '/assets/unit-lab/skein-threadlings.jpg',
     fit: 1.2,
@@ -32,8 +33,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 2,
-    url: skeinSpitterP3Url,
-    label: 'Spitter pass 3: deeper body, wide scales, bladders, nozzle (trimmed)',
+    url: skeinSpitterP4Url,
+    label: 'Spitter pass 4: wedge body high at the rear, big bladders, flared nozzle',
     tag: 'Spitter in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die (bladders pulse)',
     baked: true,
     sheet: '/assets/unit-lab/skein-spitter.jpg',
@@ -43,8 +44,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 3,
-    url: skeinKnotP2Url,
-    label: 'Knot pass 2: knotted mass on trunk legs (trimmed, lighter)',
+    url: skeinKnotP3Url,
+    label: 'Knot pass 3: knotted mass on trunk legs, 796 tris',
     tag: 'Knot in rigid parts on the hexapod rig; use Motion to play idle, walk, attack and die (orbs pulse)',
     baked: true,
     sheet: '/assets/unit-lab/skein-knot.jpg',
@@ -76,8 +77,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 6,
-    url: skeinLoomP3Url,
-    label: 'Loom pass 3: wide-stance arching canopy on four root pillars',
+    url: skeinLoomP5Url,
+    label: 'Loom pass 5: massive root torso, fan canopy, 776 tris',
     tag: 'Loom on the quadruped rig: four root pillars carry the canopy; use Motion to play idle, walk, attack and die',
     baked: true,
     sheet: '/assets/unit-lab/skein-loom.jpg',
@@ -87,8 +88,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 7,
-    url: skeinDriftsporeP1Url,
-    label: 'Driftspore pass 1: floating pod, three filaments',
+    url: skeinDriftsporeP2Url,
+    label: 'Driftspore pass 2: floating pod, tips over and sinks when it dies',
     tag: 'Driftspore floats: Motion drifts and bobs it, the filaments sway; attack lunges, die drops it to the ground',
     baked: true,
     sheet: '/assets/unit-lab/skein-driftspore.jpg',
@@ -98,8 +99,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 8,
-    url: skeinHeartknotP1Url,
-    label: 'Heartknot pass 1: root arch, glowing bulb',
+    url: skeinHeartknotP2Url,
+    label: 'Heartknot pass 2: root arch, glowing bulb',
     tag: 'Heartknot (the Skein core): static structure, the bulb and orbs pulse',
     baked: true,
     sheet: '/assets/unit-lab/skein-heartknot.jpg',
@@ -109,8 +110,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 9,
-    url: skeinThornbedP1Url,
-    label: 'Thornbed pass 1: five spines, gland',
+    url: skeinThornbedP2Url,
+    label: 'Thornbed pass 2: five spines, gland',
     tag: 'Thornbed: static fieldwork, the spines sway slightly and the gland pulses',
     baked: true,
     sheet: '/assets/unit-lab/skein-thornbed.jpg',
@@ -120,8 +121,8 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 10,
-    url: skeinDeepwellP1Url,
-    label: 'Deepwell pass 1: terraced basin, thorn-fin',
+    url: skeinDeepwellP3Url,
+    label: 'Deepwell pass 3: terraced basin, thorn-fin',
     tag: 'Deepwell: static structure, terraced basin with a pool and a thorn-fin',
     baked: true,
     sheet: '/assets/unit-lab/skein-deepwell.jpg',
@@ -131,13 +132,24 @@ export const SKEIN_EXTERNALS: ExternalVersion[] = [
   },
   {
     rev: SKEIN_REV + 11,
-    url: skeinWellspringP1Url,
-    label: 'Wellspring pass 1: slate heap, four crystals',
+    url: skeinWellspringP3Url,
+    label: 'Wellspring pass 3: slate ring, crystals, open glowing pool',
     tag: 'Wellspring (neutral resource): static, the crystals pulse',
     baked: true,
     sheet: '/assets/unit-lab/shared-wellspring.jpg',
     fit: 3.1,
     camera: { dist: 22, ty: 1.3 },
+    rig: true,
+  },
+  {
+    rev: SKEIN_REV + 12,
+    url: skeinThreadlingP5Url,
+    label: 'Skein Threadling (sheet projected)',
+    tag: 'pass 5',
+    baked: true,
+    sheet: '/assets/unit-lab/skein-threadlings.jpg',
+    fit: 1.2,
+    camera: CREATURE_CAMERA,
     rig: true,
   },
 ];

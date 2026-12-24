@@ -1,7 +1,7 @@
 partdown 2
 part "Leg upper" {
   material "Wood" (density: 0.0009 g/mm3)
-  color "#5e4630"
+  color "#8a6c48"
   made by carve
 
   param hx: length = 560 "Hip x"

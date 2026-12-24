@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0,'/home/user/cad/gen')
 from skein_lib import Model
 m = Model('driftspore', 'Skein Driftspore')
-m.bone('body', None, (0,0,1250), {'kind':'body','bob':0.08,'roll':0.05,'yaw':0.05,'rear':0.3,'lunge':0.5,'hover':0.15})
+m.bone('body', None, (0,0,1250), {'kind':'body','bob':0.08,'roll':0.05,'yaw':0.05,'rear':0.3,'lunge':0.5,'hover':0.15,'dieRoll':1.35})
 for i,(x,y) in enumerate([(-190,-60),(200,-50),(0,170)]):
     m.bone(f'fil{i}', 'body', (x,y,830), {'kind':'sway','amp':0.35,'lag':0.2*(i+1),'axis':'x' if i!=1 else 'z','droop':0.5})
 m.part('mantle','body','#7a6a44', '''  // leaf-plated mantle with a beaked face on the front, shaped like a folded seed
