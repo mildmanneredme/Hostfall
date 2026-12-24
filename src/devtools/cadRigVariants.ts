@@ -53,8 +53,6 @@ export interface VariantRigDriver {
   update(clip: number, seconds: number): void;
 }
 
-const AXES: Axis[] = ['x', 'y', 'z'];
-
 export function attachVariantRig(model: Object3D): VariantRigDriver | null {
   const motion = model.userData['motion'] as WalkerMotion | undefined;
   if (!motion || motion.kind !== 'walker') return null;
@@ -78,18 +76,13 @@ export function attachVariantRig(model: Object3D): VariantRigDriver | null {
     f: l.foot ? track(l.foot) : null,
   }));
   track(motion.body);
-  const all = new Set<string>([motion.body]);
-  for (const l of motion.legs ?? []) for (const n of [l.upper, l.lower, l.foot]) if (n) all.add(n);
   const oscs = [
     ...(motion.idle ?? []),
     ...(motion.walk ?? []),
     ...(motion.attack?.bones ?? []),
     ...(motion.die?.bones ?? []),
   ];
-  for (const o of oscs) {
-    track(o.bone);
-    all.add(o.bone);
-  }
+  for (const o of oscs) track(o.bone);
   const bodyRest = rest.get(body)!.clone();
   const baseY = model.position.y;
   const box = new Box3();
@@ -160,13 +153,15 @@ export function attachVariantRig(model: Object3D): VariantRigDriver | null {
         body.rotation.z += (d?.roll ?? 0) * e;
       }
       model.updateMatrixWorld(true);
-      if (clip <= 1) {
+      box.makeEmpty();
+      if (clip <= 1 && legs.length) {
         // keep the lowest sole on the floor (the walk's bob lifts, never sinks)
-        box.makeEmpty();
         for (const leg of legs) box.expandByObject(leg.f ?? leg.l ?? leg.u!, true);
-        if (box.min.y < 0) model.position.y = baseY - box.min.y;
+      } else {
+        // attack and die (and legless hovering bodies): only lift the model out of the floor, never sink it
+        box.expandByObject(model, true);
       }
-      void AXES;
+      if (box.min.y < 0) model.position.y = baseY - box.min.y;
     },
   };
 }

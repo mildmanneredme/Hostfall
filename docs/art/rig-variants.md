@@ -77,4 +77,6 @@ Emberwake 658 (more facets in the body outline, only marginally rounder). Kilngu
 
 ### Kilnguard, whole-part-per-bone attempt
 
-Tried the arm bone split at heights where no part straddles it, a smaller elbow barrel at the pivot and 900 triangles (a second try at a position split, the creature-v1 one-part-per-bone method of `rigged-creatures.md` was not ported). The standing pose opened a gap at each elbow and the attack clip still showed the thin planes, so the 800-triangle version stays. A real fix needs the sheet projection to keep material names through to `rig-split` so whole CAD parts can be assigned to bones.
+Tried the arm bone split at heights where no part straddles it, a smaller elbow barrel at the pivot and 900 triangles (a second try at a position split, the creature-v1 one-part-per-bone method of PR 117 was not ported). The standing pose opened a gap at each elbow and the attack clip still showed the thin planes, so the 800-triangle version stays. A real fix needs the sheet projection to keep material names through to `rig-split` so whole CAD parts can be assigned to bones.
+
+Update: the whole-part split described in `rigged-cad-parts.md` ("Whole CAD parts per bone") later solved this for the Kilnguard arms.
