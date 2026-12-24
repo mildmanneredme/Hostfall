@@ -1,0 +1,11 @@
+partdown 2
+part "Outrider loLF" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#68686f"
+  made by laser
+
+  sketch loLF_s on yz(-230) { loLF = polygon([[513, 480], [684, 480], [689, 179], [751, 119], [487, 119], [492, 179]]) }
+  loLF_b = extrude(loLF_s, 160)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

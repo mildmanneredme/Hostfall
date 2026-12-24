@@ -1,0 +1,15 @@
+partdown 2
+part "Outrider skin" {
+  material "Cloth" (density: 0.001 g/mm3)
+  color "#a8785c"
+  made by laser
+
+  sketch head_s on yz(-95) { head = polygon([[13, 2363], [194, 2363], [233, 2251], [207, 2161], [26, 2161], [-13, 2251]]) }
+  head_b = extrude(head_s, 190)
+  sketch hand_l_s on yz(-270) { hand_l = polygon([[415, 1720], [492, 1720], [492, 1655], [415, 1655]]) }
+  hand_l_b = extrude(hand_l_s, 70)
+  sketch hand_r_s on yz(200) { hand_r = polygon([[415, 1720], [492, 1720], [492, 1655], [415, 1655]]) }
+  hand_r_b = extrude(hand_r_s, 70)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

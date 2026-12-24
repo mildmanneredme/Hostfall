@@ -1,0 +1,15 @@
+partdown 2
+part "Halden Fusilier hips" {
+  material "Wool coat" (density: 0.001 g/mm3)
+  color "#c9b48f"
+  made by laser
+
+  sketch p11_s on yz(-270) { p11 = polygon([[194, 938], [-163, 938], [-178, 744], [202, 744]]) }
+  p11_b = extrude(p11_s, 540)
+  sketch p12_s on yz(138) { p12 = polygon([[-101, 1112], [-163, 1112], [-163, 996], [-101, 996]]) }
+  p12_b = extrude(p12_s, 80)
+  sketch p13_s on yz(-200) { p13 = polygon([[-140, 1070], [-186, 1070], [-194, 744], [-155, 744]]) }
+  p13_b = extrude(p13_s, 400)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

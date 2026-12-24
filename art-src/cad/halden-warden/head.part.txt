@@ -1,0 +1,19 @@
+partdown 2
+part "Halden Warden head" {
+  material "Skin and steel" (density: 0.001 g/mm3)
+  color "#b98a6a"
+  made by laser
+
+  sketch p1_s on yz(-85) { p1 = polygon([[53, 1713], [-98, 1713], [-143, 1642], [-151, 1596], [-113, 1528], [38, 1521], [75, 1611]]) }
+  p1_b = extrude(p1_s, 170)
+  sketch p2_s on yz(-55) { p2 = polygon([[15, 1536], [-91, 1536], [-98, 1468], [15, 1468]]) }
+  p2_b = extrude(p2_s, 110)
+  sketch p3_s on yz(-108) { p3 = polygon([[106, 1649], [83, 1732], [8, 1792], [-75, 1777], [-136, 1717], [-158, 1657]]) }
+  p3_b = extrude(p3_s, 215)
+  sketch p4_s on yz(-125) { p4 = polygon([[143, 1660], [-177, 1660], [-177, 1626], [143, 1626]]) }
+  p4_b = extrude(p4_s, 250)
+  sketch p5_s on yz(-12) { p5 = polygon([[75, 1792], [-98, 1792], [-113, 1755], [75, 1755]]) }
+  p5_b = extrude(p5_s, 24)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

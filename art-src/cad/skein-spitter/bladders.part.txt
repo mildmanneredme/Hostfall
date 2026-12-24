@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Spitter bladders" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#a6d68c"
+  made by carve
+
+  // two glassy fluid bladders on the shoulders
+  bladders = sculpt([ball([560, 250, 1020], d: [680, 800, 720], pair: true)], blend: 20, detail: 16)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

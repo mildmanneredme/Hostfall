@@ -3,13 +3,14 @@
 // Usage: node rig-split.mjs in.glb spec.json out.glb
 // Spec: { "frameYaw": 180, "pivots": { bone: [x, y, z] }, "rules": [ { "bone": "head", "sided": false,
 //   "y": [min, max], "ax": [min, max], "x": [min, max], "z": [min, max] } ] }   (game frame; first matching rule wins)
-// Optional "parts": { meshName: boneName } sends every triangle of a CAD part (the mesh name build.mjs gives each exported part, which
-// project-sheet.mjs keeps) to one bone, so a part never straddles a joint; other parts still go by rules. A rule with "sided": true names the bone with L (x < 0) or R (x >= 0): "uArm" becomes "uArmL" or "uArmR".
+// Optional "parts": { meshName: boneName } sends every triangle of a CAD part (the mesh name build.mjs gives each exported part,
+// which project-sheet.mjs keeps) to one bone, so a part never straddles a joint; other parts still go by rules.
+// A rule with "sided": true names the bone with L (x < 0) or R (x >= 0): "uArm" becomes "uArmL" or "uArmR".
 import { readFileSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 
 // Same names, order and parents as the game's Warden skeleton (src/render/units/procedural/warden.ts), so its motions drive it.
-const HUMANOID_BONES = [
+export const HUMANOID_BONES = [
   ['hips', -1],
   ['spine', 0],
   ['chest', 1],
@@ -29,11 +30,20 @@ const HUMANOID_BONES = [
 
 const [inPath, specPath, outPath] = process.argv.slice(2);
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
-// A spec may bring its own skeleton (a variant such as hexapod-v1): "bones": [[name, parentName | null], ...], "rig": "name".
-// Without it the humanoid-v1 bone list above is used.
-const BONES = spec.bones
+// A spec with "bones" (name: { parent, pivot, motion }, parents first) makes a creature-v1 rig (docs/art/rigged-creatures.md)
+// instead of humanoid-v1: same position rules, plus an optional "part" condition (mesh name) per rule, so a material that
+// belongs wholly to the body is never cut by position.
+// Two forms of "bones" are accepted: an array [[name, parentName | null], ...] (own skeleton such as hexapod-v1, pivots in spec.pivots,
+// optional scene-level "rig" and "motion"), or an object { name: { parent, pivot, motion } } (creature-v1, per-bone motion).
+const objectBones = spec.bones && !Array.isArray(spec.bones);
+const BONES = Array.isArray(spec.bones)
   ? spec.bones.map(([n, parent]) => [n, parent ? spec.bones.findIndex((b) => b[0] === parent) : -1])
-  : HUMANOID_BONES;
+  : spec.bones
+    ? Object.entries(spec.bones).map(([n, b]) => [
+        n,
+        b.parent ? Object.keys(spec.bones).indexOf(b.parent) : -1,
+      ])
+    : HUMANOID_BONES;
 const io = new NodeIO();
 const doc = await io.read(inPath);
 const root = doc.getRoot();
@@ -43,7 +53,7 @@ const cy = Math.cos(yaw),
 
 // Collect triangles in the game frame. Source node transforms are ignored (build.mjs output has none).
 let minY = Infinity;
-const tris = []; // {p: [9], n: [9], uv: [6], part: mesh name}
+const tris = []; // {p: [9], n: [9], uv: [6]}
 let material = null;
 for (const mesh of root.listMeshes()) {
   for (const prim of mesh.listPrimitives()) {
@@ -77,7 +87,9 @@ for (const mesh of root.listMeshes()) {
 }
 for (const t of tris) for (let k = 0; k < 3; k++) t.p[k * 3 + 1] -= minY;
 
-const pivots = spec.pivots;
+const pivots = objectBones
+  ? Object.fromEntries(Object.entries(spec.bones).map(([n, b]) => [n, b.pivot]))
+  : spec.pivots;
 for (const [name] of BONES) if (!pivots[name]) throw new Error(`Spec has no pivot for ${name}`);
 const inRange = (v, r) => !r || (v >= r[0] && v < r[1]);
 const byBone = new Map(BONES.map(([n]) => [n, []]));
@@ -86,10 +98,17 @@ for (const t of tris) {
   const cx = (t.p[0] + t.p[3] + t.p[6]) / 3,
     cyy = (t.p[1] + t.p[4] + t.p[7]) / 3,
     cz = (t.p[2] + t.p[5] + t.p[8]) / 3;
-  let bone = spec.parts?.[t.part] ?? null; // whole CAD part -> one bone (spec "parts": { partName: boneName })
+  // spec "parts": { meshName: boneName } sends every triangle of one CAD part to one bone, so a part is never cut at a joint.
+  let bone = spec.parts?.[t.part] ?? null;
   if (bone && !byBone.has(bone)) throw new Error(`Spec "parts" names unknown bone ${bone}`);
-  for (const r of bone ? [] : spec.rules) {
-    if (inRange(cyy, r.y) && inRange(Math.abs(cx), r.ax) && inRange(cx, r.x) && inRange(cz, r.z)) {
+  for (const r of bone ? [] : (spec.rules ?? [])) {
+    if (
+      (!r.part || [].concat(r.part).includes(t.part)) &&
+      inRange(cyy, r.y) &&
+      inRange(Math.abs(cx), r.ax) &&
+      inRange(cx, r.x) &&
+      inRange(cz, r.z)
+    ) {
       bone = r.bone + (r.sided ? (cx < 0 ? 'L' : 'R') : '');
       break;
     }
@@ -115,6 +134,8 @@ BONES.forEach(([name, parent], i) => {
   if (parent >= 0) nodes[parent].addChild(nodes[i]);
   else scene.addChild(nodes[i]);
   const list = byBone.get(name);
+  if (objectBones && spec.bones[name]?.motion)
+    nodes[i].setExtras({ motion: spec.bones[name].motion });
   if (!list.length) return;
   const pv = pivots[name];
   const pos = new Float32Array(list.length * 9),
@@ -144,7 +165,7 @@ BONES.forEach(([name, parent], i) => {
 for (const a of root.listAccessors())
   if (a.listParents().every((p) => p.propertyType === 'Root')) a.dispose();
 scene.setExtras({
-  rig: spec.rig ?? 'humanoid-v1',
+  rig: spec.rig ?? (objectBones ? 'creature-v1' : 'humanoid-v1'),
   ...(spec.motion ? { motion: spec.motion } : {}),
   height: Math.max(...tris.flatMap((t) => [t.p[1], t.p[4], t.p[7]])),
 });

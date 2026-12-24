@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Driftspore bulb" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#6fd0b0"
+  made by carve
+
+  // glowing translucent lower bulb of the spore
+  bulb = sculpt([ball([0, 0, 1080], d: [1100, 1180, 900])], blend: 30, detail: 26)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

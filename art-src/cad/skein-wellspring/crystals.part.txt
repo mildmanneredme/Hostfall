@@ -1,0 +1,15 @@
+partdown 2
+part "Wellspring crystals" {
+  material "Crystal" (density: 0.001 g/mm3)
+  color "#7fd4d4"
+  made by carve
+
+  // four crystal shards, the tallest in the middle
+  crystals = sculpt([
+    limb([[0, 150, 500], [-80, 150, 1900], [-250, 100, 2800], [-400, 50, 3300]], d: [1500, 1250, 900, 130], blend: 10),
+    limb([[-1250, 300, 500], [-1450, 300, 1300], [-1650, 280, 2100]], d: [1000, 850, 120], blend: 10),
+    limb([[1300, 300, 500], [1500, 300, 1200], [1700, 280, 1850]], d: [950, 800, 120], blend: 10),
+    limb([[500, -1300, 500], [650, -1350, 1000], [800, -1400, 1400]], d: [700, 600, 100], blend: 10)
+  ], blend: 10, detail: 36)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

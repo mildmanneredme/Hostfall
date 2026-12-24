@@ -1,0 +1,85 @@
+{
+  "name": "Halden Bulwark",
+  "parts": [
+    {
+      "file": "hullStone.stl",
+      "name": "hullStone",
+      "color": "#c9b690",
+      "roughness": 0.85,
+      "material": "stone",
+      "tris": 220,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "hullSlate.stl",
+      "name": "hullSlate",
+      "color": "#4b5160",
+      "roughness": 0.85,
+      "material": "slate",
+      "tris": 200,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "thighL.stl",
+      "name": "thighL",
+      "color": "#4b5160",
+      "roughness": 0.85,
+      "material": "legslate",
+      "tris": 60,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "shinL.stl",
+      "name": "shinL",
+      "color": "#c9b690",
+      "roughness": 0.85,
+      "material": "legstone",
+      "tris": 70,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "footL.stl",
+      "name": "footL",
+      "color": "#3a3b40",
+      "roughness": 0.85,
+      "material": "foot",
+      "tris": 66,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "thighR.stl",
+      "name": "thighR",
+      "color": "#4b5160",
+      "roughness": 0.85,
+      "material": "legslate",
+      "tris": 60,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "shinR.stl",
+      "name": "shinR",
+      "color": "#c9b690",
+      "roughness": 0.85,
+      "material": "legstone",
+      "tris": 70,
+      "crease": 30,
+      "error": 0.01
+    },
+    {
+      "file": "footR.stl",
+      "name": "footR",
+      "color": "#3a3b40",
+      "roughness": 0.85,
+      "material": "foot",
+      "tris": 66,
+      "crease": 30,
+      "error": 0.01
+    }
+  ]
+}

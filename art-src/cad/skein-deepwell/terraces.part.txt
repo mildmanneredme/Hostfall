@@ -1,0 +1,15 @@
+partdown 2
+part "Skein Deepwell terraces" {
+  material "Root" (density: 0.001 g/mm3)
+  color "#6b5236"
+  made by carve
+
+  // three stepped root terraces climbing toward the thorn-fin end
+  sketch t1_plan on xy { t1 = ellipse(8200, 5200) }
+  t1 = extrude(t1_plan, 420)
+  sketch t2_plan on xy(300) { t2 = ellipse(6400, 4200) }
+  t2 = extrude(t2_plan, 640)
+  sketch t3_plan on xy(800) { t3 = ellipse(4600, 3200) }
+  t3 = extrude(t3_plan, 640)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

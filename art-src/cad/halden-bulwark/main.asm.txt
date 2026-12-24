@@ -1,0 +1,18 @@
+partdown 2
+assembly "Halden Bulwark" {
+  use hullStone = part("hullStone.part")
+  use hullSlate = part("hullSlate.part")
+  use thighL = part("thighL.part")
+  use shinL = part("shinL.part")
+  use footL = part("footL.part")
+  use thighR = part("thighR.part")
+  use shinR = part("shinR.part")
+  use footR = part("footR.part")
+  joint j1 = fixed(hullStone.origin, hullSlate.origin, same_way: true)
+  joint j2 = fixed(hullStone.origin, thighL.origin, same_way: true)
+  joint j3 = fixed(hullStone.origin, shinL.origin, same_way: true)
+  joint j4 = fixed(hullStone.origin, footL.origin, same_way: true)
+  joint j5 = fixed(hullStone.origin, thighR.origin, same_way: true)
+  joint j6 = fixed(hullStone.origin, shinR.origin, same_way: true)
+  joint j7 = fixed(hullStone.origin, footR.origin, same_way: true)
+}

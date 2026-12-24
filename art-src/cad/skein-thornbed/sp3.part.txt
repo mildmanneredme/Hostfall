@@ -1,0 +1,10 @@
+partdown 2
+part "Skein Thornbed sp3" {
+  material "Wood" (density: 0.001 g/mm3)
+  color "#8a7a58"
+  made by carve
+
+  // curved thorn spine
+  sp3 = sculpt([limb([[-2430, 350, 450], [-2970, 350, 1200], [-2065, 350, 2400]], d: [420, 260, 50], blend: 16)], blend: 16, detail: 22)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

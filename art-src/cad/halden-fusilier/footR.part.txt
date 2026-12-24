@@ -1,0 +1,11 @@
+partdown 2
+part "Halden Fusilier footR" {
+  material "Leather" (density: 0.001 g/mm3)
+  color "#4a3c34"
+  made by laser
+
+  sketch p37_s on yz(-230) { p37 = polygon([[116, 171], [-39, 171], [-54, 155], [-186, 54], [-171, 8], [124, 8]]) }
+  p37_b = extrude(p37_s, 150)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

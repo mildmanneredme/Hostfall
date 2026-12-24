@@ -1,0 +1,17 @@
+partdown 2
+part "Threadling shell" {
+  material "Stone" (density: 0.0025 g/mm3)
+  color "#8f8272"
+  made by carve
+
+  // lofted carapace: three kite outlines stacked into a low faceted dome with the point forward
+  // rough: plate seams and cracks come later from the sheet
+  sketch low on xy(560) { outline = polygon([[0, 1010], [880, -60], [640, -860], [-640, -860], [-880, -60]], corner: 110) }
+  sketch mid on xy(830) { outline = polygon([[0, 900], [640, -80], [470, -800], [-470, -800], [-640, -80]], corner: 100) }
+  sketch top on xy(1090) { outline = polygon([[0, 760], [280, -110], [210, -700], [-210, -700], [-280, -110]], corner: 70) }
+  dome = loft([low, mid, top])
+  // raised ridge plate down the middle, the nose of the kite
+  sketch ridge_plan on xy(1080) { ridge = polygon([[0, 820], [100, -60], [80, -660], [-80, -660], [-100, -60]], corner: 30) }
+  ridge = extrude(ridge_plan, 70)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

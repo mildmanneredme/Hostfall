@@ -1,0 +1,11 @@
+partdown 2
+part "Wellspring pool" {
+  material "Water" (density: 0.001 g/mm3)
+  color "#4fd0c0"
+  made by carve
+
+  // glowing pool at the foot of the crystals
+  sketch pool_plan on xy(690) { pool = ellipse(3400, 2600) }
+  pool = extrude(pool_plan, 80)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,207 @@
+{
+  "name": "Halden Outrider",
+  "rotZ180": true,
+  "parts": [
+    {
+      "file": "horse.stl",
+      "name": "horse",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "mane.stl",
+      "name": "mane",
+      "color": "#3a3942",
+      "roughness": 0.9,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "tail.stl",
+      "name": "tail",
+      "color": "#3a3942",
+      "roughness": 0.9,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "cream.stl",
+      "name": "cream",
+      "color": "#cdbd9c",
+      "roughness": 0.95,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "brown.stl",
+      "name": "brown",
+      "color": "#4d4039",
+      "roughness": 0.9,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "maroon.stl",
+      "name": "maroon",
+      "color": "#80353a",
+      "roughness": 0.95,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "skin.stl",
+      "name": "skin",
+      "color": "#a8785c",
+      "roughness": 0.8,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "slate.stl",
+      "name": "slate",
+      "color": "#4a5160",
+      "roughness": 0.8,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "teal.stl",
+      "name": "teal",
+      "color": "#2f5d62",
+      "roughness": 0.9,
+      "tris": 3000,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "upLF.stl",
+      "name": "upLF",
+      "material": "horselegs",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "loLF.stl",
+      "name": "loLF",
+      "material": "horselegs",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "upLR.stl",
+      "name": "upLR",
+      "material": "horselegs",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "loLR.stl",
+      "name": "loLR",
+      "material": "horselegs",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "upRF.stl",
+      "name": "upRF",
+      "material": "horselegs",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "loRF.stl",
+      "name": "loRF",
+      "material": "horselegs",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "upRR.stl",
+      "name": "upRR",
+      "material": "horselegs",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "loRR.stl",
+      "name": "loRR",
+      "material": "horselegs",
+      "color": "#68686f",
+      "roughness": 0.9,
+      "tris": 48,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "hoofLF.stl",
+      "name": "hoofLF",
+      "material": "hoof",
+      "color": "#3a3942",
+      "roughness": 0.9,
+      "tris": 60,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "hoofLR.stl",
+      "name": "hoofLR",
+      "material": "hoof",
+      "color": "#3a3942",
+      "roughness": 0.9,
+      "tris": 60,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "hoofRF.stl",
+      "name": "hoofRF",
+      "material": "hoof",
+      "color": "#3a3942",
+      "roughness": 0.9,
+      "tris": 60,
+      "crease": 40,
+      "error": 0.01
+    },
+    {
+      "file": "hoofRR.stl",
+      "name": "hoofRR",
+      "material": "hoof",
+      "color": "#3a3942",
+      "roughness": 0.9,
+      "tris": 60,
+      "crease": 40,
+      "error": 0.01
+    }
+  ]
+}

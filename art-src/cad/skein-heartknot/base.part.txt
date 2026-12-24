@@ -1,0 +1,15 @@
+partdown 2
+part "Skein Heartknot base" {
+  material "Moss" (density: 0.001 g/mm3)
+  color "#5d6a3c"
+  made by carve
+
+  // oval root-mat footprint with a raised rim
+  base = sculpt([
+    ball([0, 0, 200], d: [6800, 5000, 640]),
+    ball([0, 0, 380], d: [5600, 4000, 500]),
+    ball([0, 1700, 330], d: [3400, 1500, 560]),
+    ball([2600, 300, 420], d: [1500, 1300, 600], pair: true)
+  ], blend: 80, detail: 90)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

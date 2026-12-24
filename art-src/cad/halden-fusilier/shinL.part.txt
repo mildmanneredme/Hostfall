@@ -1,0 +1,11 @@
+partdown 2
+part "Halden Fusilier shinL" {
+  material "Leather" (density: 0.001 g/mm3)
+  color "#4a3c34"
+  made by laser
+
+  sketch p34_s on yz(68) { p34 = polygon([[124, 434], [-78, 434], [-85, 279], [-47, 116], [116, 116]]) }
+  p34_b = extrude(p34_s, 165)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
