@@ -235,10 +235,11 @@ for (const mesh of root.listMeshes()) {
         if (choice === 3) {
           // swatch: a patch of the sheet's own material, mapped planar and identical for every triangle of the material,
           // so neighbouring triangles join without seams
-          const cell = Math.max(0, swNames.indexOf(matName));
+          const cell = swNames.indexOf(matName);
+          if (cell < 0) throw new Error(`No swatch for material "${matName}"`);
           const bb = matBox.get(matName);
           const sm = slope[matName];
-          if (sm && ny > 0.55 && Math.abs(nz) > 0.05) {
+          if (sm && ny > 1.65 && Math.abs(nz) > 0.15) {
             // a sloped roof reads from the drawing of its slope, so seams and ridges survive
             const r = nz > 0 ? sm.front : sm.back;
             const zr = (bb.max[2] + bb.min[2]) / 2;
