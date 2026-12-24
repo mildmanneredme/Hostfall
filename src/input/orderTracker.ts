@@ -6,7 +6,7 @@ import { MAX_SQUADS, type SquadTable } from './squadTable';
  * (docs/05 section 5). The sim stays the authority: this only drives drawing.
  *
  * The snapshot carries soldiers only, so arrival is inferred: an order is dropped when its
- * squad reaches it, or has stood still for STILL_SNAPSHOTS snapshots (it stops short when a
+ * squad reaches it, or has stood still for STILL_TICKS ticks (it stops short when a
  * group order spreads the goals out, or the path is blocked).
  */
 
@@ -17,7 +17,7 @@ export type OrderKindId = (typeof OrderKind)[keyof typeof OrderKind];
 /** The sim's order ring holds eight; a ninth queued order is refused there, so stop at eight. */
 export const MAX_TRACKED_ORDERS = 8;
 export const ARRIVE_M = 4;
-const STILL_SNAPSHOTS = 12;
+const STILL_TICKS = 12; // 1.2 s of game time
 const STILL_M = 0.05;
 /** Close to its goal a squad shuffles into formation or fights; a slow drift there counts as still. */
 const SETTLE_M = 0.25;
@@ -30,12 +30,12 @@ const SETTLE_NEAR_M = 2 * ARRIVE_M;
 const PASSED_NEAR_M = 10;
 const PASSED_AWAY_M = 3;
 /**
- * The last resort: a squad that has made no real progress toward the goal for this many snapshots
+ * The last resort: a squad that has made no real progress toward the goal for this many ticks
  * of advancing time (about 30 s at 1x) is on some other errand, whatever the soldiers' centroid
  * does. A scripted order the main thread never hears about can send a squad away from a goal it
  * only came within a few metres of, and an order line must not outlive that.
  */
-const STALE_SNAPSHOTS = 300;
+const STALE_TICKS = 300;
 const PROGRESS_M = 2;
 const FAR = 1e9;
 
@@ -121,7 +121,10 @@ export function createOrderTracker(): OrderTracker {
     z: (id, i) => zs[id * MAX_TRACKED_ORDERS + i] as number,
     onSnapshot(table, tick) {
       // A paused sim keeps sending snapshots of a standing squad; only advancing time counts as still.
-      const advanced = tick !== lastTick;
+      // Time is counted in sim ticks, not snapshots: the host sends one snapshot for however many ticks
+      // were due, so on a slow device or at x2 a snapshot count would stretch the thresholds in game time.
+      const dt = lastTick < 0 ? (tick > 0 ? 1 : 0) : Math.max(0, tick - lastTick);
+      const advanced = dt > 0;
       lastTick = tick;
       for (let id = 0; id < MAX_SQUADS; id++) {
         if (len[id] === 0) continue;
@@ -143,13 +146,13 @@ export function createOrderTracker(): OrderTracker {
           (closest[id] as number) <= PASSED_NEAR_M &&
           dist >= (closest[id] as number) + PASSED_AWAY_M;
         if (moved >= (dist <= SETTLE_NEAR_M ? SETTLE_M : STILL_M)) still[id] = 0;
-        else if (advanced) still[id] = Math.min(255, (still[id] as number) + 1);
+        else if (advanced) still[id] = Math.min(255, (still[id] as number) + dt);
         if (dist < (mark[id] as number) - PROGRESS_M) {
           mark[id] = dist;
           idle[id] = 0;
-        } else if (advanced) idle[id] = Math.min(65535, (idle[id] as number) + 1);
-        const stale = (idle[id] as number) >= STALE_SNAPSHOTS;
-        if (near || passed || stale || (still[id] as number) >= STILL_SNAPSHOTS) dropFront(id);
+        } else if (advanced) idle[id] = Math.min(65535, (idle[id] as number) + dt);
+        const stale = (idle[id] as number) >= STALE_TICKS;
+        if (near || passed || stale || (still[id] as number) >= STILL_TICKS) dropFront(id);
       }
     },
     clear() {
