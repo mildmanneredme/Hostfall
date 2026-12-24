@@ -1,0 +1,20 @@
+partdown 2
+assembly "Halden Gun Foundry" {
+  use stone = part("stone.part")
+  use timber = part("timber.part")
+  use roof = part("roof.part")
+  use iron = part("iron.part")
+  use stack = part("stack.part")
+  use cloth = part("cloth.part")
+  use glow = part("glow.part")
+  use rope = part("rope.part")
+  use hook = part("hook.part")
+  joint timber_joint = fixed(stone.origin, timber.origin, same_way: true)
+  joint roof_joint = fixed(stone.origin, roof.origin, same_way: true)
+  joint iron_joint = fixed(stone.origin, iron.origin, same_way: true)
+  joint stack_joint = fixed(stone.origin, stack.origin, same_way: true)
+  joint cloth_joint = fixed(stone.origin, cloth.origin, same_way: true)
+  joint glow_joint = fixed(stone.origin, glow.origin, same_way: true)
+  joint rope_joint = fixed(stone.origin, rope.origin, same_way: true)
+  joint hook_joint = fixed(stone.origin, hook.origin, same_way: true)
+}

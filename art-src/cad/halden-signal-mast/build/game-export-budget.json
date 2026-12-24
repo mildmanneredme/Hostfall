@@ -1,0 +1,78 @@
+{
+ "name": "Halden Signal Mast",
+ "parts": [
+  {
+   "file": "stone.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "stone",
+   "color": "#c9b184",
+   "roughness": 0.9,
+   "tris": 400
+  },
+  {
+   "file": "timber.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "timber",
+   "color": "#5a3b25",
+   "roughness": 0.8,
+   "tris": 100
+  },
+  {
+   "file": "iron.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "iron",
+   "color": "#3d434b",
+   "roughness": 0.5,
+   "metalness": 0.5,
+   "tris": 800
+  },
+  {
+   "file": "glow.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "glow",
+   "color": "#4fd6e8",
+   "roughness": 0.3,
+   "tris": 50
+  },
+  {
+   "file": "arm_ul.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "arm_ul",
+   "color": "#b32a2a",
+   "roughness": 0.7,
+   "tris": 30
+  },
+  {
+   "file": "arm_ur.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "arm_ur",
+   "color": "#b32a2a",
+   "roughness": 0.7,
+   "tris": 30
+  },
+  {
+   "file": "arm_ll.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "arm_ll",
+   "color": "#b32a2a",
+   "roughness": 0.7,
+   "tris": 30
+  },
+  {
+   "file": "arm_lr.stl",
+   "crease": 30,
+   "error": 0.1,
+   "name": "arm_lr",
+   "color": "#b32a2a",
+   "roughness": 0.7,
+   "tris": 30
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Yard gems" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#4fd6e8"
+  made by "glass"
+
+  sketch gem_plan on xz(8230) { bars = rect(60, 600, center: [-2120, 1600]) + rect(60, 600, center: [2120, 1600]) }
+  bars = extrude(gem_plan, 30)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

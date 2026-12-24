@@ -1,0 +1,17 @@
+partdown 2
+part "Tower cloth" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#d8c9a4"
+  made by "sew"
+
+  // pyramid canopy: cream cloth, low pitched
+  sketch eave on xy(8400) { outline = rect(4300, 4300) }
+  sketch crown on xy(9500) { outline = rect(260, 260) }
+  canopy = loft([eave, crown])
+
+  // curtains tied back at the four canopy corners
+  sketch curtain_plan on xy(7500) { curtains = rect(220, 140, center: [2080, -2080]) + rect(220, 140, center: [-2080, -2080]) + rect(220, 140, center: [2080, 2080]) + rect(220, 140, center: [-2080, 2080]) }
+  curtains = extrude(curtain_plan, 900)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

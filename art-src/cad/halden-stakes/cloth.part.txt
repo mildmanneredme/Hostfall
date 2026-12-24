@@ -1,0 +1,15 @@
+partdown 2
+part "Barrier cloth" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#8c2a26"
+  made by "sew"
+
+  // pennant-shaped banner hanging from the crossbar front
+  sketch banner_plan on xz(275) { banner = polygon([[-400, 640], [400, 640], [400, 260], [0, 40], [-400, 260]]) }
+  banner = extrude(banner_plan, 40)
+
+  // two fringed cream strips
+  sketch strip_plan on xz(275) { strips = rect(260, 520, center: [-800, 600]) + rect(260, 520, center: [800, 600]) }
+  strips = extrude(strip_plan, 40)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

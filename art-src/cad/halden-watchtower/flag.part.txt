@@ -1,0 +1,12 @@
+partdown 2
+part "Tower pennant" {
+  material "Canvas" (density: 0.0004 g/mm3)
+  color "#a32a2a"
+  made by "sew"
+
+  // pennant on the finial, hinged so it can wave
+  sketch flag_plan on yz(-40) { flag = polygon([[-60, 10100], [-60, 10800], [1800, 10560], [-60, 10100]]) }
+  flag = extrude(flag_plan, 80)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

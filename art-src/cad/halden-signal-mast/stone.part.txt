@@ -1,0 +1,18 @@
+partdown 2
+part "Mast stonework" {
+  material "Sandstone" (density: 0.0021 g/mm3)
+  color "#c9b184"
+  made by "hand masonry"
+
+  // plinth of four dressed blocks
+  sketch plinth_plan on xy { outline = rect(2600, 2400) }
+  plinth = extrude(plinth_plan, 560)
+  sketch step_plan on xy(560) { outline = rect(1300, 1300) }
+  step = extrude(step_plan, 220)
+
+  // pyramid cap above the lantern
+  sketch cap_low on xy(7550) { outline = rect(760, 760) }
+  sketch cap_high on xy(8000) { outline = rect(80, 80) }
+  cap = loft([cap_low, cap_high])
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

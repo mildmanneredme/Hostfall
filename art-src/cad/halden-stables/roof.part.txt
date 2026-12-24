@@ -1,0 +1,12 @@
+partdown 2
+part "Stables roof" {
+  material "Red cedar shingle" (density: 0.0005 g/mm3)
+  color "#7a2630"
+  made by "carpentry"
+
+  // gable roof, ridge along the long side, with generous overhangs
+  sketch roof_plan on yz(-5900) { slab = polygon([[-4700, 3500], [0, 6150], [4700, 3500], [4700, 3330], [0, 5980], [-4700, 3330]]) }
+  roof = extrude(roof_plan, 11800)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

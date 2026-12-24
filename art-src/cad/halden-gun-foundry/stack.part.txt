@@ -1,0 +1,23 @@
+partdown 2
+part "Foundry stacks and gantry" {
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#2f3238"
+  made by "forge"
+
+  // two tall chimneys with banded rings
+  sketch chimney_plan on xy(4200) { stacks = circle(d: 1050, center: [-800, 4500]) + circle(d: 1050, center: [800, 4500]) }
+  chimneys = extrude(chimney_plan, 6200)
+  sketch collar_plan on xy(7000) { collars = circle(d: 1200, center: [-800, 4500]) + circle(d: 1200, center: [800, 4500]) }
+  collars = extrude(collar_plan, 250)
+  sketch rim_plan on xy(10200) { rims = circle(d: 1300, center: [-800, 4500]) + circle(d: 1300, center: [800, 4500]) }
+  rims = extrude(rim_plan, 200)
+
+  // crane gantry on the front gable: two uprights, a beam and a jib reaching forward
+  sketch post_plan on xy(6600) { posts = rect(700, 700, center: [-2900, -4300]) + rect(700, 700, center: [2900, -4300]) }
+  crane_posts = extrude(post_plan, 1800)
+  sketch beam_plan on xz(4600) { beam = rect(7000, 700, center: [0, 8100]) }
+  crane_beam = extrude(beam_plan, 700)
+  sketch jib_plan on yz(-350) { jib = rect(3800, 500, center: [-6150, 8000]) }
+  jib = extrude(jib_plan, 700)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

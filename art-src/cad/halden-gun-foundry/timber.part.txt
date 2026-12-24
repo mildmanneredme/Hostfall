@@ -1,0 +1,25 @@
+partdown 2
+part "Foundry timber" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a3f2a"
+  made by "carpentry"
+
+  // great double door leaf
+  sketch door_plan on xz(5600) { door = rect(4600, 4300, center: [0, 2850]) }
+  door = extrude(door_plan, 150)
+
+  // wing doors (X braced)
+  sketch wdoor_plan on xz(5600) { doors = rect(2400, 2200, center: [-5350, 1800]) + rect(2400, 2200, center: [5350, 1800]) }
+  wdoors = extrude(wdoor_plan, 120)
+
+  // side bay shutters under the windows
+  sketch bay_plan on yz(7000) { bays = rect(1500, 1300, center: [-3600, 1500]) + rect(1500, 1300, center: [-1200, 1500]) + rect(1500, 1300, center: [1200, 1500]) + rect(1500, 1300, center: [3600, 1500]) }
+  bays_r = extrude(bay_plan, 120)
+  bays_l = mirror(bays_r, across: yz)
+
+  // rear lean-to timber wall
+  sketch lean_plan on yz(-7000) { lean = polygon([[4200, 700], [5500, 700], [5500, 2800], [4200, 3000]]) }
+  lean_wall = extrude(lean_plan, 100)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

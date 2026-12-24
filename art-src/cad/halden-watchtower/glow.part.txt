@@ -1,0 +1,12 @@
+partdown 2
+part "Tower lantern" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#4fd6e8"
+  made by "glass"
+
+  // flux lantern above the canopy
+  sketch lamp_plan on xy(9500) { outline = rect(420, 420) }
+  lamp = extrude(lamp_plan, 650)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

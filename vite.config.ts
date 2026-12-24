@@ -24,7 +24,8 @@ function benchRedirect(): Plugin {
 
 /**
  * Writes `sw.js` next to the built game: the template plus the list of every file the game needs
- * offline (the dev pages bench, nav and unit-lab with their chunks and models, and source maps, are left out) and a version
+ * offline (the dev pages bench, nav and unit-lab with their chunks, source maps, and everything
+ * under assets/lab/, where `assetFileNames` sends any asset imported from src/devtools, are left out) and a version
  * hash of their contents, so a new build is a new cache and triggers the update prompt.
  */
 export function offlineWorker(): Plugin {
@@ -49,6 +50,7 @@ export function offlineWorker(): Plugin {
           !f.endsWith('.map') &&
           !/^(bench|nav|unit-lab)\//.test(f) &&
           !f.startsWith('assets/unit-lab/') &&
+          !f.startsWith('assets/lab/') &&
           !/^assets\/(bench|nav|unitLab|hyper3d|warden|cad)-/.test(f) &&
           !f.startsWith('assets/units/sample-'),
       );
@@ -80,6 +82,13 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
+        // Assets imported from src/devtools (unit-lab models and textures) go to assets/lab/, which
+        // the offline worker never precaches. Sorting by origin means no model pull request has to
+        // extend a list of file-name prefixes.
+        assetFileNames: (asset) =>
+          asset.originalFileNames.some((n) => /(^|[\\/])src[\\/]devtools[\\/]/.test(n))
+            ? 'assets/lab/[name]-[hash][extname]'
+            : 'assets/[name]-[hash][extname]',
         // Named so the bundle report and cache headers say what each chunk is: three.js,
         // and the engine code that the game and the bench page share.
         codeSplitting: {
