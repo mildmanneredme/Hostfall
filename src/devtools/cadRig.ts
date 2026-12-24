@@ -50,6 +50,8 @@ export function attachCadRig(model: Object3D): CadRigDriver | null {
             ),
           );
       });
+      model.position.y = baseY;
+      model.updateMatrixWorld(true);
       // Idle and walk plant the lowest sole on the floor; the other clips only lift out of it (as the game's bake does).
       if (clip <= 1) {
         box.makeEmpty();
